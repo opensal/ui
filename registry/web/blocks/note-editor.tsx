@@ -20,7 +20,9 @@ type NoteEditorProps = Omit<React.ComponentProps<typeof Card>, "title" | "childr
 function NoteEditor({ title, clinicians, sections, defaultText, templates = [], defaultTemplate, suggestion, defaultSaved, onSave, onSend, onTakeBack, className, ...props }: NoteEditorProps) {
   const n = useNote({ sections, defaultText, templates, defaultTemplate, suggestion, defaultSaved, onSave, onSend, onTakeBack })
   return (
-    <Card aria-label={title} {...props} className={cn("grid grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 lg:grid-cols-[minmax(0,1fr)_388px]", className)}>
+    <Card aria-label={title} {...props} className={cn("@container w-full gap-0 overflow-hidden p-0", className)}>
+      {/* It answers to the room it has, not to the window. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] @4xl:grid-cols-[minmax(0,1fr)_388px]">
       <div className="flex min-w-0 flex-col gap-4 px-6 pt-5 pb-6">
         <div className="flex flex-wrap items-center gap-3"><h2 className="flex-1 text-lg/6 font-semibold">{title}</h2><span aria-live="polite" className="text-muted-foreground">{n.saved}</span>{n.sent ? <Tag tone="pending" icon={ClockIcon}>Waiting for signature</Tag> : <Status kind="draft" />}</div>
         {sections.map((s) => (
@@ -30,7 +32,7 @@ function NoteEditor({ title, clinicians, sections, defaultText, templates = [], 
           </Field>
         ))}
       </div>
-      <aside aria-label="Note tools" className="flex flex-col gap-4.5 border-border bg-background px-6 pt-5 pb-6 max-lg:border-t lg:border-l">
+      <aside aria-label="Note tools" className="flex flex-col gap-4.5 border-border bg-background px-6 pt-5 pb-6 @max-4xl:border-t @4xl:border-l">
         {n.sent ? (
           <div role="status" className="flex flex-col gap-3.5"><b className="text-lg/6 font-semibold">{n.signer?.name} has the note</b><p className="text-muted-foreground">It opens for signing on the clinic’s own screen, with a second sign-in step. It stays a draft until then.</p>{onTakeBack && <Button variant="outline" className="self-start" onClick={n.takeBack}>Take it back to edit</Button>}{n.error && <Alert variant="destructive" className="py-3">{n.error}</Alert>}</div>
         ) : (
@@ -43,6 +45,7 @@ function NoteEditor({ title, clinicians, sections, defaultText, templates = [], 
           </>
         )}
       </aside>
+      </div>
     </Card>
   )
 }

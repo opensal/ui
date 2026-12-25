@@ -58,7 +58,7 @@ function DataTable<Row>({ title, noun, rows, columns, rowId, rowLabel, search, f
   const chosen = rows.filter((r) => selected.includes(rowId(r))), all = shown.length > 0 && shown.every((r) => selected.includes(rowId(r))), clear = () => setSelected([])
   const flip = (ids: string[], on: boolean) => setSelected((s) => (on ? [...new Set([...s, ...ids])] : s.filter((id) => !ids.includes(id))))
   return (
-    <section aria-label={title} className={cn("min-w-0 overflow-hidden rounded-card border border-border bg-card text-sm shadow-card", className)}>
+    <section aria-label={title} className={cn("@container min-w-0 overflow-hidden rounded-card border border-border bg-card text-sm shadow-card", className)}>
       <div className="flex min-h-17.5 flex-wrap items-center justify-between gap-4 py-3.5 pr-4 pl-5">
         {chosen.length ? <><b aria-live="polite" className="flex-1 text-lg/6 font-semibold">{chosen.length} selected</b>{actions?.(chosen, clear)}<Button variant="ghost" onClick={clear}>Clear</Button></> : (
           <>
@@ -68,7 +68,7 @@ function DataTable<Row>({ title, noun, rows, columns, rowId, rowLabel, search, f
           </>
         )}
       </div>
-      <Table density="roomy" className="table-fixed max-md:min-w-200">
+      <Table density="roomy" className="table-fixed @max-3xl:min-w-200">
         <thead>
           <tr>
             {actions && <th scope="col" style={{ width: "4%" }}><Checkbox className="align-middle aria-checked:shadow-none" aria-label={`Select every one of these ${noun}`} checked={all} onCheckedChange={(v) => flip(shown.map(rowId), v === true)} /></th>}

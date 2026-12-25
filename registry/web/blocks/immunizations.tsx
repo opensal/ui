@@ -31,16 +31,16 @@ function Immunizations({ records, vaccines = [], onAdd, today = todayHere(), def
       <div className="flex items-center gap-4 px-6 pt-4.5 pb-3.5"><BlockTitle description={description} className="flex-1">{title}</BlockTitle>{onAdd && <Button variant="outline" aria-expanded={e.open} onClick={() => { if (!e.open) e.start() }}><Icon icon={PlusIcon} />Record a vaccine</Button>}</div>
       {onAdd && e.open && (
         <div role="group" aria-label="Record a vaccine" className="mx-6 mb-4.5 flex flex-col gap-4 rounded-xl bg-background p-4">
-          <div className="grid items-start gap-4 sm:grid-cols-2">
+          <div className="grid items-start gap-4 @lg:grid-cols-2">
             <SegmentedField label="What happened" options={VACCINE_KINDS} value={d.kind} onValueChange={(kind) => set({ kind })} />
             <Field><FieldLabel>Vaccine</FieldLabel><Select options={[{ value: "none", label: "Choose a vaccine" }, ...vaccines.map((v) => ({ value: v.text, label: v.text }))]} value={d.vaccine ?? "none"} onValueChange={(v) => set({ vaccine: v === "none" ? null : v })} /></Field>
           </div>
-          {d.kind === "here" && <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
+          {d.kind === "here" && <div className="grid items-start gap-4 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
             <Field invalid={!!problem("lot")}><FieldLabel>Lot number</FieldLabel><Input className="font-mono" placeholder="On the vial" autoComplete="off" value={d.lot} onValueChange={(lot) => set({ lot })} /><FieldError>{problem("lot")}</FieldError></Field>
             <Field invalid={!!problem("expiry")}><FieldLabel>Expiry</FieldLabel><Input className="tabular-nums" placeholder="MM/YYYY" autoComplete="off" value={d.expiry} onValueChange={(expiry) => set({ expiry })} /><FieldError>{problem("expiry")}</FieldError></Field>
             <SegmentedField label="Arm" options={ARMS} value={d.arm} onValueChange={(arm) => set({ arm })} />
           </div>}
-          {d.kind === "elsewhere" && <div className="grid items-start gap-4 sm:grid-cols-2">
+          {d.kind === "elsewhere" && <div className="grid items-start gap-4 @lg:grid-cols-2">
             <Field><FieldLabel>Where, if known</FieldLabel><Input placeholder="Pharmacy or clinic" autoComplete="off" value={d.place} onValueChange={(place) => set({ place })} /></Field>
             <Field invalid={!!problem("when")}><FieldLabel>When</FieldLabel><Input placeholder="Month and year, or just the year" autoComplete="off" value={d.when} onValueChange={(when) => set({ when })} /><FieldError>{problem("when")}</FieldError></Field>
           </div>}
@@ -52,14 +52,14 @@ function Immunizations({ records, vaccines = [], onAdd, today = todayHere(), def
       )}
       {said && !e.open && <Alert role="status" title={said.title} className="mx-6 mb-4.5 py-3">{said.text}</Alert>}
       <Table density="list">
-        <thead><tr><th scope="col" className="w-[36%]">Vaccine</th><th scope="col" className="w-[21%]">Date</th><th scope="col" className="w-1/4 max-md:hidden">Details</th><th scope="col" className="w-[18%] max-md:hidden">Record</th></tr></thead>
+        <thead><tr><th scope="col" className="w-[36%]">Vaccine</th><th scope="col" className="w-[21%]">Date</th><th scope="col" className="w-1/4 @max-2xl:hidden">Details</th><th scope="col" className="w-[18%] @max-2xl:hidden">Record</th></tr></thead>
         <tbody>
           {records.map((r) => (
             <tr key={r.id}>
-              <th scope="row"><b className="font-semibold">{r.vaccine.text}</b><br /><span className="text-muted-foreground">{vaccineCode(r.vaccine)}</span>{/* On a phone the status sits under the name, so "Not given" can never be scrolled out of sight. */}<span className="block py-1 md:hidden"><Given record={r} /><span className="mt-1 block text-muted-foreground"><Details record={r} /></span></span></th>
+              <th scope="row"><b className="font-semibold">{r.vaccine.text}</b><br /><span className="text-muted-foreground">{vaccineCode(r.vaccine)}</span>{/* On a phone the status sits under the name, so "Not given" can never be scrolled out of sight. */}<span className="block py-1 @2xl:hidden"><Given record={r} /><span className="mt-1 block text-muted-foreground"><Details record={r} /></span></span></th>
               <td>{vaccineDate(r.date)}</td>
-              <td className="text-muted-foreground max-md:hidden"><Details record={r} /></td>
-              <td className="max-md:hidden"><Given record={r} /></td>
+              <td className="text-muted-foreground @max-2xl:hidden"><Details record={r} /></td>
+              <td className="@max-2xl:hidden"><Given record={r} /></td>
             </tr>
           ))}
           {!records.length && <tr><td colSpan={4} className="text-muted-foreground">None recorded. Ask, because this does not mean none were given.</td></tr>}

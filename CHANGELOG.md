@@ -10,6 +10,8 @@
 - Clinical blocks: allergies, problems, reported medicine, prescriptions, patient summary, booking, intake, a note draft, vitals, lab results, immunizations, goals, a care plan and consent. New entries show as waiting for review, and a save that fails keeps the words.
 - React Native versions of 31 components, all ten charts and 14 clinical screens, on the same tokens, statuses, dates, chart maths and form rules as the web.
 - A data connection: the adapter interface, React hooks, a mock backend, a server proxy that keeps keys off the device, checks any adapter can run, and a ClinikEHR connection.
+- A docs site with a page for every item: a working example, its code, its props read from the source, and its phone screen. Run it with `npm run docs`.
+- Blocks answer to the room they have, not to the width of the window.
 - Tests that measure the components against the design.
 - Clinical agent: fills forms, asks before saving, never signs, consents or acknowledges a critical result.
 - UI SDK and Base UI editions from one source.

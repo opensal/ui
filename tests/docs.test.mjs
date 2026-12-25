@@ -1,0 +1,63 @@
+// The docs site: every page opens, every example works, and no component cuts anything off when it gets less room than the window.
+import assert from "node:assert/strict"
+import { existsSync, readFileSync } from "node:fs"
+import { createServer } from "node:http"
+import { extname, join } from "node:path"
+import { after, before, test } from "node:test"
+import { chromium } from "playwright-core"
+
+const ROOT = "dist/docs", TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2" }, ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8"))
+const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikehr"]), GUIDES = ["start", "safety", "agents", "your-data", "phones", "theming", "accessibility"]
+let browser, server, url
+before(async () => {
+  server = createServer((q, r) => { const p = join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname)), f = p.endsWith("/") ? p + "index.html" : p; if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f)) }).listen(0)
+  await new Promise((d) => server.once("listening", d)); url = `http://localhost:${server.address().port}/`
+  browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
+})
+after(async () => { await browser?.close(); server?.close() })
+const open = async (route, options) => { const p = await browser.newPage({ viewport: { width: 1440, height: 1000 }, ...options }), errors = []; p.on("pageerror", (e) => errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) }); p.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`) }); await p.goto(`${url}#/${route}`); return { p, errors } }
+
+test("every item has a page with a working example, its props and its rules, and every link inside the site goes somewhere", async () => {
+  const { p, errors } = await open(""), routes = new Set(["", ...GUIDES, ...ITEMS.map((i) => i.name)])
+  for (const route of routes) {
+    await p.evaluate((r) => { location.hash = `#/${r}` }, route); await p.waitForFunction((r) => (r ? document.title !== "OpenSal UI" : document.title === "OpenSal UI"), route); await p.getByRole("heading", { level: 1 }).waitFor()
+    assert.equal(await p.getByRole("heading", { level: 1 }).count(), 1, route); assert.ok(!(await p.locator("main").innerText()).includes("isn’t here"), route); assert.ok(!(await p.locator("main").innerText()).includes("\\`"), `${route} shows a stray backslash`)
+    if (ITEMS.some((i) => i.name === route) && !NO_PICTURE.has(route)) { const shown = p.getByTestId("example"); await shown.locator(":scope > *").first().waitFor(); assert.equal(await p.getByText("This example could not be shown.").count(), 0, route); assert.ok((await shown.locator(":scope > *").first().boundingBox())?.height > 0, `${route} shows nothing`) }
+    const links = await p.locator('main a[href^="#/"]').evaluateAll((a) => a.map((x) => x.getAttribute("href").slice(2))); for (const l of links) assert.ok(routes.has(l), `${route} links to ${l}`)
+  }
+  assert.deepEqual(errors, []); await p.close()
+})
+const TIGHT = ITEMS.filter((i) => /^(blocks|charts)\//.test([i.entry].flat()[0]) || ["data-table", "date-range-picker", "lab-trend"].includes(i.name)).map((i) => i.name)
+test("a component answers to the room it has, not to the window", async () => {
+  const wrong = []
+  const { p, errors } = await open("only/allergies", { viewport: { width: 1440, height: 1200 } })
+  for (const name of TIGHT) {
+    await p.evaluate((n) => { location.hash = `#/only/${n}` }, name); await p.waitForTimeout(150); await p.locator("main > *").first().waitFor()
+    for (const width of [340, 480, 620, 760, 900, 1040, 1180]) {
+      const cut = await p.evaluate(async (w) => {
+        const main = document.querySelector("main"); main.style.width = `${w + 32}px`; await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))
+        const root = main.firstElementChild, edge = root.getBoundingClientRect().right + 1, scrolls = (e) => { for (let x = e.parentElement; x && x !== root.parentElement; x = x.parentElement) if (/auto|scroll/.test(getComputedStyle(x).overflowX)) return true; return false }
+        // Something past the edge is cut off, and so are words that run into the next cell.
+        const out = [...root.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.right > edge && s.visibility !== "hidden" && s.position !== "absolute" && !e.closest("svg svg") && !scrolls(e) })
+        const over = [...root.querySelectorAll("td, th, button, [data-slot=status], [data-slot=tag]")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== "ellipsis" && !scrolls(e) && e.clientWidth > 1)
+        const spill = [...root.querySelectorAll("td, th")].filter((c) => c.checkVisibility() && !scrolls(c) && [...c.querySelectorAll("*")].some((e) => e.checkVisibility() && getComputedStyle(e).position !== "absolute" && e.getBoundingClientRect().right > c.getBoundingClientRect().right + 1))
+        return [...out, ...over, ...spill].slice(0, 3).map((e) => `${e.tagName} ${e.textContent.trim().slice(0, 40)}`)
+      }, width)
+      if (cut.length) wrong.push(`${name} at ${width}: ${cut.join(" | ")}`)
+    }
+  }
+  assert.deepEqual(wrong, []); assert.deepEqual(errors, []); await p.close()
+})
+test("the pretend agent fills in freely, asks before it sends, and is refused the acknowledgement", async () => {
+  const { p, errors } = await open(""), ask = p.getByRole("alertdialog")
+  await p.getByRole("button", { name: "Acknowledge the result" }).click(); await p.getByText(/^Refused\. Only a person/).waitFor(); assert.equal(await ask.count(), 0)
+  await p.getByRole("button", { name: "Fill in a latex allergy" }).click(); await p.getByText(/^Filled in/).waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), "Latex")
+  await p.getByRole("button", { name: "Send it to the clinic" }).click(); await ask.getByText("Sends an allergy to Latex to the clinic for review").waitFor(); await ask.getByRole("button", { name: "No" }).click(); await p.getByText("Stopped, because you said no.").waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), "Latex")
+  await p.getByRole("button", { name: "Send it to the clinic" }).click(); await ask.getByRole("button", { name: "Yes" }).click(); await p.getByText("Sent, because you said yes.").waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), ""); assert.deepEqual(errors, []); await p.close()
+})
+test("search opens from the keyboard and goes to a page", async () => { const { p } = await open(""); await p.getByRole("heading", { level: 1 }).waitFor(); await p.keyboard.press("Control+k"); await p.getByPlaceholder("Search the docs").fill("consent"); await p.keyboard.press("Enter"); await p.getByRole("heading", { level: 1, name: "Consent" }).waitFor(); await p.close() })
+test("on a phone nothing scrolls sideways, and the menu opens every page", async () => {
+  const { p } = await open("", { viewport: { width: 390, height: 844 } })
+  for (const route of ["", ...GUIDES, "lab-results", "button", "data-clinikehr", "vitals-trend"]) { await p.evaluate((r) => { location.hash = `#/${r}` }, route); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => document.scrollingElement.scrollWidth), 390, route) }
+  await p.getByRole("button", { name: "Pages" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Booking" }).click(); await p.getByRole("heading", { level: 1, name: "Booking" }).waitFor(); await p.close()
+})

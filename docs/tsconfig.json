@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.json", "compilerOptions": { "paths": { "@/components/opensal/shared/*": ["../registry/shared/*"], "@/components/opensal/*": ["../registry/web/*"] } }, "include": [".", "../registry/web", "../registry/shared"] }

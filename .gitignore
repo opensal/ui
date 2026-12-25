@@ -4,3 +4,5 @@ dist
 public/r
 .env*
 .DS_Store
+# Read from the code by `npm run docs:props`.
+docs/generated

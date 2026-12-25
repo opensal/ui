@@ -35,8 +35,10 @@ function Wording({ wording, onRead }: { wording: ConsentWording; onRead: () => v
 function Consent({ items, defaultItem, signer, onAnswer, onWithdraw, wordingFor, handoff, actions, title = "Consent", description = "Agreeing and changing your mind take the same effort.", className, ...props }: ConsentProps) {
   const c = useConsent({ items, defaultItem, signer, onAnswer, onWithdraw }), item = c.item, wording = item && wordingFor(item)
   return (
-    <Card aria-label={title} {...props} className={cn("grid grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 lg:grid-cols-[388px_minmax(0,1fr)]", className)}>
-      <div className="border-border px-6 py-5 max-lg:border-b lg:border-r">
+    <Card aria-label={title} {...props} className={cn("@container w-full gap-0 overflow-hidden p-0", className)}>
+      {/* It answers to the room it has, not to the window. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] @4xl:grid-cols-[388px_minmax(0,1fr)]">
+      <div className="border-border px-6 py-5 @max-4xl:border-b @4xl:border-r">
         <BlockTitle description={description}>{title}</BlockTitle>
         <ul className="pt-3.5">{items.map((i) => <li key={i.id} className="flex items-center gap-3 border-t border-border py-3.5"><span className="min-w-0 flex-1"><b className="font-semibold">{i.name}</b><br /><span className="text-muted-foreground">{i.detail}</span></span>{i.status === "agreed" ? <Button variant="outline" personOnly aria-label={`Withdraw ${i.name.toLowerCase()}`} onClick={() => c.withdraw(i)}>Withdraw</Button> : <Button variant="outline" aria-label={`Read and decide: ${i.name.toLowerCase()}`} onClick={() => c.open(i.id)}>Read and decide</Button>}</li>)}</ul>
       </div>
@@ -49,7 +51,7 @@ function Consent({ items, defaultItem, signer, onAnswer, onWithdraw, wordingFor,
             <Wording key={`${item.id}-${wording.version}`} wording={wording} onRead={() => { if (!c.read) c.finishReading() }} />
             <fieldset disabled={!c.read} className="flex min-w-0 flex-col gap-3.5">
               <legend aria-live="polite" className="mb-2.5 font-semibold">{c.question}</legend>
-              <div className="grid gap-2.5 sm:grid-cols-2">{[true, false].map((yes) => <ChoiceCard key={String(yes)} data-person-only="" data-agent-confirm="Only a person can do this" className="min-h-13" selected={c.agree === yes} disabled={!c.read} onClick={(_: unknown, details?: { source?: string }) => { if (details?.source !== "agent") c.choose(yes) }}>{yes ? "Yes, I agree" : "No, I do not agree"}</ChoiceCard>)}</div>
+              <div className="grid gap-2.5 @xl:grid-cols-2">{[true, false].map((yes) => <ChoiceCard key={String(yes)} data-person-only="" data-agent-confirm="Only a person can do this" className="min-h-13" selected={c.agree === yes} disabled={!c.read} onClick={(_: unknown, details?: { source?: string }) => { if (details?.source !== "agent") c.choose(yes) }}>{yes ? "Yes, I agree" : "No, I do not agree"}</ChoiceCard>)}</div>
               {c.agree && <Field invalid={!!c.nameError} agentSecret><FieldLabel>Type your full name to sign</FieldLabel><Input autoComplete="off" value={c.name} onValueChange={c.sign} /><FieldError>{c.nameError}</FieldError></Field>}
               <div className="flex flex-wrap items-center justify-between gap-4"><span className="text-muted-foreground">{`Signed in as ${signer}. Wording version ${wording.version}`}</span><Button personOnly disabled={!c.ready} onClick={() => c.save(wording)}>Save my answer</Button></div>
             </fieldset>
@@ -58,6 +60,7 @@ function Consent({ items, defaultItem, signer, onAnswer, onWithdraw, wordingFor,
         {c.error && <Alert variant="destructive" className="py-3">{c.error}</Alert>}
         {c.message && <Alert role="status" className="py-3">{c.message}</Alert>}
         {!item && !handoff && <p className="text-muted-foreground">Pick something on the left to read and decide.</p>}
+      </div>
       </div>
     </Card>
   )

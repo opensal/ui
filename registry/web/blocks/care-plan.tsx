@@ -17,7 +17,7 @@ function CarePlan({ problems, people, onDone, onOwner, title = "Care plan", desc
   return (
     <Block aria-label={title} {...props}>
       <div className="flex flex-wrap items-center gap-4"><BlockTitle description={description} className="flex-1">{title}</BlockTitle>{missing && <span aria-live="polite" className="font-semibold text-status-pending">{missing}</span>}<Segmented size="lg" className="overflow-x-auto [&>button]:px-3.5" aria-label="Show tasks for" options={[{ value: "everyone", label: "Everyone" }, ...people.map((p) => ({ value: p, label: p }))]} value={person} onValueChange={setPerson} /></div>
-      <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid items-start gap-4 @2xl:grid-cols-2 @4xl:grid-cols-3">
         {problems.map((p) => {
           const tasks = p.tasks.filter((t) => person === "everyone" || t.owner === person)
           return (

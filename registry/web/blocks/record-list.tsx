@@ -16,7 +16,7 @@ type BlockProps = Omit<React.ComponentProps<typeof Card>, "title"> & { title?: s
 
 /** The card a clinical block sits in, with its heading. */
 function Block({ title, description, className, children, ...props }: BlockProps) {
-  return <Card aria-label={title} {...props} className={className}>{title && <BlockTitle description={description}>{title}</BlockTitle>}{children}</Card>
+  return <Card aria-label={title} {...props} className={cn("@container w-full", className)}>{title && <BlockTitle description={description}>{title}</BlockTitle>}{children}</Card>
 }
 function BlockTitle({ description, className, children }: { description?: string; className?: string; children: React.ReactNode }) {
   return <div className={className}><h2 className="text-lg/6 font-semibold">{children}</h2>{description && <p className="mt-0.5 text-pretty text-muted-foreground">{description}</p>}</div>

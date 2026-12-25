@@ -1,0 +1,102 @@
+import * as React from "react"
+import { CONFIG, DOCS } from "./content"
+import { Code, H1, H2, List, P } from "./ui"
+
+const Table = ({ head, rows }: { head: string[]; rows: string[][] }) => <div className="overflow-x-auto"><table className="w-full max-w-3xl text-left text-base/6"><thead><tr>{head.map((h) => <th key={h} scope="col" className="border-b border-border-strong py-2.5 pr-6 font-semibold">{h}</th>)}</tr></thead><tbody>{rows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} className="border-b border-border py-2.5 pr-6 align-top">{c}</td>)}</tr>)}</tbody></table></div>
+
+function Start() {
+  return <>
+    <H1>Start here</H1>
+    <P>OpenSal UI is a set of healthcare components for React and React Native. The source lands in your project and it is yours to change.</P>
+    <H2>Where it stands</H2>
+    <P>This is early development. Nothing is released, there is no package or install command yet, and names and props will change. Please don't use it in a live clinical system.</P>
+    <H2>Try it now</H2>
+    <P>You can run the components from the source today.</P>
+    <Code>{`git clone https://github.com/opensal/ui\ncd ui\nnpm ci\nnpm run docs`}</Code>
+    <H2>What you will need</H2>
+    <List items={["React 19 and Tailwind CSS 4.", "For phones, Expo with Uniwind, which brings Tailwind classes to React Native.", "Your own backend. Components take data and callbacks. They never fetch or store patient data."]} />
+    <H2>Two editions</H2>
+    <P>Both editions are built from the same files and pass the same tests. Pick one when you install.</P>
+    <Table head={["", "UI SDK edition", "Base UI edition"]} rows={[["Item name", "button", "button-base"], ["AI agents can operate it", "Yes", "No"], ["Foundation", "UI SDK, in beta", "Base UI, stable"]]} />
+  </>
+}
+function Safety() {
+  return <>
+    <H1>Safety rules</H1>
+    <P>Health software has rules a general library doesn't know about. These hold in every component, on the web and on phones, and each one has a test.</P>
+    <H2>What a person sees</H2>
+    <List items={["Every clinical status has a shape and a word. Color is never the only sign, and critical is the only solid fill.", "What is missing says so. An empty allergy list means ask, not none. An empty vital means not measured, not zero.", "Old data looks old. A stale number is grey and says how old it is.", "Doses are written one safe way: 0.5, never .5, and 5, never 5.0."]} />
+    <H2>What a form does</H2>
+    <List items={["It never chooses a severity, an arm or a consent answer for anyone.", "A save that fails keeps the words, and trying again can't make a second record.", "Something sent for review looks pending until a clinician accepts it."]} />
+    <H2>What the kit won't do</H2>
+    <List items={["Sign a note, write a prescription or delete from a chart. There is no function for any of them.", "Decide what is critical. Ranges and critical flags come from your clinic or lab.", "Give medical advice, or make your product compliant with any law or standard. That depends on your whole system."]} />
+  </>
+}
+function Agents() {
+  return <>
+    <H1>AI agents</H1>
+    <P>In the UI SDK edition, an agent can read the screen and help fill it in. It does nothing until your app switches it on. Whatever it can read goes to the model you connect, so make sure you are allowed to send it there first.</P>
+    <Table head={["An agent may", ""]} rows={[["Fill in fields that aren't saved yet", "Yes"], ["Press a button", "After a person says yes"], ["Press a personOnly button", "Never"], ["Read an agentSecret field", "Never. It reads [redacted]"]]} />
+    <H2>Switch it on</H2>
+    <Code>{`import { createClinicalAgent } from "@/components/opensal/lib/clinical-agent"\n\ncreateClinicalAgent({\n  // Show the sentence to the person and resolve with their answer.\n  confirm: (sentence, { signal }) => askThePerson(sentence, signal),\n})`}</Code>
+    <H2>Mark your own controls</H2>
+    <Code>{`<Button agentConfirm="Sends this allergy to the clinic for review">Send for review</Button>\n<Button personOnly>Acknowledge result</Button>\n<Field agentSecret>…</Field>`}</Code>
+    <P>Write `agentConfirm` so a person knows exactly what will happen, with the names and numbers in it. React Native has no agent support yet, so there only a person can press anything.</P>
+  </>
+}
+function YourData() {
+  return <>
+    <H1>Your data</H1>
+    <P>An adapter is one plain object that connects the blocks to your backend. You say what it can do, and a form only appears where your backend can take it.</P>
+    <H2>Show a list</H2>
+    <Code>{`const adapter = createHttpAdapter({ url: "/api/clinical" })\n\nfunction Chart({ patientId }: { patientId: string }) {\n  const { items, add, withdraw } = useRecords(patientId, "allergies")\n  return <Allergies allergies={items} onAdd={add} onWithdraw={withdraw} />\n}\n\n<ClinicalProvider adapter={adapter}><Chart patientId={id} /></ClinicalProvider>`}</Code>
+    <H2>Keep keys on your server</H2>
+    <P>The browser and the phone only know your own address. Your server decides who may see which patient, in one function.</P>
+    <Code>{`// app/api/clinical/route.ts\nexport const POST = createClinicalHandler({\n  authorize: async (request, { patientId }) => {\n    const user = await sessionOf(request)\n    if (!user || (patientId && !(await maySee(user, patientId)))) return null\n    return { adapter: yourAdapter, context: { user: user.id } }\n  },\n})`}</Code>
+    <List items={["It only answers JSON from your own site, up to 64 KB, and only calls it knows.", "Patient ids travel in the body, never in an address, a log or a browser's history.", "A refused patient looks exactly like one that doesn't exist.", "It has no rate limit of its own. Add yours in front."]} />
+    <H2>Write an adapter</H2>
+    <P>Start from `createMockAdapter`, which has made-up patients, and replace one function at a time. Then run the checks in your own tests, against a sandbox.</P>
+    <Code>{`import { adapterChecks } from "@/components/opensal/shared/data/conformance"\n\nfor (const check of adapterChecks({ make: () => yourAdapter, patientId: "a-made-up-patient" })) test(check.name, check.run)`}</Code>
+    <H2>ClinikEHR</H2>
+    <P>`createClinikEhrAdapter` reads and sends allergies, problems and reported medicines, reads prescriptions, notes and visits, and books, moves and cancels visits. What you send waits for a clinician at the clinic. Vitals, lab results, immunizations, goals, care plans and consent aren't in its API yet, so those parts say they are not supported.</P>
+    <Code>{`// On your server only\nconst adapter = createClinikEhrAdapter({ apiKey: process.env.CLINIKEHR_API_KEY!, clinicId: clinicOf(user) })`}</Code>
+    <P>The clinic can see what your key read, but not which of your people was looking. Keep that record yourself.</P>
+    <H2>FHIR</H2>
+    <P>A general FHIR R4 connection is not ready yet.</P>
+  </>
+}
+function Phones() {
+  const n = DOCS.filter((d) => d.native).length
+  return <>
+    <H1>React Native</H1>
+    <P>{`${n} of the ${DOCS.length} items on this site have a phone version, with \`-native\` after the name. The clinical blocks are whole screens there, with one main action at the bottom.`}</P>
+    <List items={["The same rules, because the behavior is the same code. Only the drawing differs.", "The same tokens, so light and dark match the web.", "Everything to press is at least 44 points, or has the touch area for it."]} />
+    <H2>A screen</H2>
+    <Code>{`import { useSafeAreaInsets } from "react-native-safe-area-context"\nimport { Allergies } from "@/components/opensal/blocks/allergies"\n\nexport default function Screen() {\n  const { top, bottom } = useSafeAreaInsets()\n  return <Allergies top={top} bottom={bottom} allergies={allergies} onAdd={add} onBack={back} />\n}`}</Code>
+    <P>Phone components are styled with Tailwind classes through Uniwind. The `apps/expo-example` folder is a working Expo app with every screen.</P>
+    <H2>Not there yet</H2>
+    <List items={["Agent support.", "Tests with VoiceOver and TalkBack on real phones."]} />
+  </>
+}
+function Theming() {
+  return <>
+    <H1>Theming</H1>
+    <P>Colors, corners, shadows and type come from one file of tokens, for the web and for phones. Change a value there and both follow. The build stops if a listed text and background pair falls below its contrast minimum.</P>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{["background", "card", "muted", "primary", "accent", "destructive", "status-normal", "status-high", "status-low", "status-critical-surface", "status-pending", "border-strong"].map((c) => <div key={c} className="flex flex-col gap-2"><span className="h-16 rounded-card border border-border" style={{ background: `var(--${c})` }} /><code className="font-mono text-[13px]">{c}</code></div>)}</div>
+    <H2>Dark mode</H2>
+    <P>Add the `dark` class to the page's `html` element. Nothing else changes.</P>
+    <H2>Your brand</H2>
+    <P>Change `primary`, `accent` and `ring` freely. Think twice before changing the status colors: they are tuned to stay apart for people who don't see red and green the same way, and critical should stay the loudest.</P>
+  </>
+}
+function Accessibility() {
+  return <>
+    <H1>Accessibility</H1>
+    <P>The components are built toward WCAG 2.2 AA. That is a target we test against, not a certificate, and your own pages decide the result.</P>
+    <List items={["Everything works with a keyboard, with a focus ring you can see.", "Every chart is read out point by point with the arrow keys, and turns into a table.", "Errors say what to do, next to the field, and are read out when they appear.", "Text and background pairs are checked in light and dark on every build.", "Movement is dropped when someone asks for less of it."]} />
+    <H2>Known gaps</H2>
+    <List items={["Not yet tried by people who use a screen reader every day.", "Not yet tried with VoiceOver or TalkBack on real phones."]} />
+  </>
+}
+export const GUIDES: { id: string; title: string; Page: () => React.ReactNode }[] = [{ id: "start", title: "Start here", Page: Start }, { id: "safety", title: "Safety rules", Page: Safety }, { id: "agents", title: "AI agents", Page: Agents }, { id: "your-data", title: "Your data", Page: YourData }, { id: "phones", title: "React Native", Page: Phones }, { id: "theming", title: "Theming", Page: Theming }, { id: "accessibility", title: "Accessibility", Page: Accessibility }]
+export { CONFIG }

@@ -42,7 +42,7 @@ function PatientSummary({ patient, allergies, problems, prescriptions, reported 
   const [hidden, setHidden] = React.useState<Part[]>([]), age = patient.birthDate ? ageOn(patient.birthDate, today) : null, pending = (i: { review?: string }) => (i.review === "pending" ? "pending" : undefined)
   const parts = ([["problems", "Problems", problems], ["medicines", "Medicines", prescriptions], ["nextVisit", "Next visit", nextVisit], ["pastVisits", "Past visits", pastVisits], ["notes", "Notes", notes]] as const).filter(([, , data]) => data !== undefined), on = (p: Part) => !hidden.includes(p) && parts.some(([k]) => k === p)
   return (
-    <Card aria-label={`Summary for ${patient.name}`} {...props} className={className}>
+    <Card aria-label={`Summary for ${patient.name}`} {...props} className={cn("@container w-full", className)}>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <div className="flex flex-[1_1_380px] items-center gap-3.5">
           <Avatar aria-hidden="true" tone="accent" name={patient.name} className="size-13 rounded-[15px] text-lg/5" />
@@ -53,7 +53,7 @@ function PatientSummary({ patient, allergies, problems, prescriptions, reported 
         </div>
         {parts.length > 0 && <div role="group" aria-label="Parts of the summary" className="flex flex-wrap gap-2">{parts.map(([k, name]) => <Toggle key={k} pressed={on(k)} onPressedChange={(show) => setHidden((h) => (show ? h.filter((p) => p !== k) : [...h, k]))}>{name}</Toggle>)}</div>}
       </div>
-      <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid items-start gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
         <Section icon={AllergyIcon} title="Allergies" aside="always shown" empty="None recorded. Ask to be sure.">{allergies.map((a) => <Line tall key={a.id} name={a.substance.text} detail={a.reaction} kind={pending(a)} />)}</Section>
         {on("problems") && <Section icon={ProblemListIcon} title="Problems" empty="None recorded">{(problems ?? []).map((p) => <Line tall key={p.id} name={p.problem.text} detail={p.since && `Since ${p.since}`} kind={pending(p)} />)}</Section>}
         {on("medicines") && <Section icon={CapsuleIcon} title="Medicines" empty="None recorded">{[...(prescriptions ?? []).filter((p) => !p.ended).map((p) => <Line key={p.id} name={`${p.medicine.text} ${p.strength}`} detail={p.frequency ?? p.directions} />), ...reported.map((m) => <Line tall key={m.id} name={medicineName(m)} detail={m.frequency} kind={pending(m)} />)]}</Section>}

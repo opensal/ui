@@ -40,6 +40,9 @@ type ChartProps = ChartCardProps & {
   children?: React.ReactNode
 }
 
+/** The place to point at for one reading. It stops at the edge, so it never covers what is beside the chart. */
+const inside = (a: { x: number; y: number; width: number; height: number }, width: number) => { const x = Math.max(0, a.x); return { ...a, x, width: Math.max(0, Math.min(width, a.x + a.width) - x) } }
+
 /** The card every chart sits in: a sentence, a readout by pointer or arrow keys, and the same numbers as a table. */
 function Chart({ title, summary, scene, startWidth = 371, legend, stale, description = summary, empty = "No readings recorded", className, children, ...props }: ChartProps) {
   const [table, setTable] = React.useState(false), [active, setActive] = React.useState<number | null>(null), [width, setWidth] = React.useState(startWidth)
@@ -81,7 +84,7 @@ function Chart({ title, summary, scene, startWidth = 371, legend, stale, descrip
             <svg width={s.width} height={s.height} viewBox={`0 0 ${s.width} ${s.height}`} aria-hidden="true" className="block overflow-visible [&_text]:pointer-events-none">
               <Marks marks={s.marks} />
               {now && (now.outline ? <path d={now.outline} fill="none" strokeWidth={1.5} className="stroke-foreground" pointerEvents="none" /> : s.cross && <path d={`M${Math.round(now.x * 10) / 10} ${s.cross[0]}V${s.cross[1]}`} className="stroke-foreground" pointerEvents="none" />)}
-              {s.readings.map((r, i) => typeof r.area === "string" ? <path key={i} d={r.area} fill="transparent" onPointerEnter={() => setActive(i)} /> : <rect key={i} {...r.area} fill="transparent" onPointerEnter={() => setActive(i)} />)}
+              {s.readings.map((r, i) => typeof r.area === "string" ? <path key={i} d={r.area} fill="transparent" onPointerEnter={() => setActive(i)} /> : <rect key={i} {...inside(r.area, s.width)} fill="transparent" onPointerEnter={() => setActive(i)} />)}
             </svg>
             {now && (
               <div role="status" className="pointer-events-none absolute top-0 z-2 flex min-w-29.5 flex-col gap-0.75 rounded-control border border-border bg-popover px-3 py-2.25 whitespace-nowrap text-popover-foreground shadow-popover" style={{ left: now.x, transform: now.x > width * 0.55 ? "translateX(calc(-100% - 14px))" : "translateX(14px)" }}>

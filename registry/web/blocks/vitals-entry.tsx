@@ -25,7 +25,7 @@ function VitalsEntry({ ranges, metric, lastWeight, defaultValues, onSave, taken,
         {ROWS.map((r) => {
           const s = v.states[r.id], pair = r.fields.length > 1, swap = r.id === "temperature" || r.id === "weight" ? r.id : null, second = swap === "temperature" ? v.celsius : v.kilos
           return (
-            <div key={r.id} role="group" aria-label={r.name} className="box-content grid min-h-15.5 grid-cols-1 items-center gap-x-4 gap-y-2 border-t border-border max-md:py-3 md:grid-cols-[172px_218px_minmax(0,1fr)]">
+            <div key={r.id} role="group" aria-label={r.name} className="box-content grid min-h-15.5 grid-cols-1 items-center gap-x-4 gap-y-2 border-t border-border @max-2xl:py-3 @2xl:grid-cols-[172px_218px_minmax(0,1fr)]">
               <span className="flex items-center gap-2.5 font-semibold"><Icon icon={ICON[r.id]} size={22} className="text-muted-foreground" />{r.name}</span>
               <span className="flex items-center gap-2">{r.fields.map((f, i) => <React.Fragment key={f.id}>{i > 0 && <span className="text-muted-foreground">/</span>}<Input aria-label={f.label} aria-invalid={s.error ? true : undefined} inputMode="decimal" autoComplete="off" className={cn("tabular-nums", pair ? "w-24.5" : "w-54.5")} value={v.text[f.id]} onValueChange={(value) => v.set(f.id, value)} /></React.Fragment>)}</span>
               <span className="flex min-w-0 items-center gap-3">
