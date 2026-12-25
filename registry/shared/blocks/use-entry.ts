@@ -37,6 +37,6 @@ export function useEntry<D extends object>({ empty, check, save, nameOf, default
     if ("error" in result) return setError(result.error)
     setSent({ name: nameOf(draft), outcome: result.outcome }); reset(); setOpen(false)
   }
-  return { open, draft, set, problem, busy, error, sent, submit, start: () => { setSent(null); setOpen(true) }, cancel: () => { reset(); setOpen(false) }, forget: () => setSent(null) }
+  return { open, tried, problems, draft, set, problem, busy, error, sent, submit, start: () => { setSent(null); setOpen(true) }, cancel: () => { reset(); setOpen(false) }, forget: () => setSent(null) }
 }
 export type Entry<D extends object> = ReturnType<typeof useEntry<D>>

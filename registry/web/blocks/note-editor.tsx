@@ -6,25 +6,23 @@ import type { Clinician } from "../../shared/blocks/booking"
 import { useNote, type NoteOptions } from "../../shared/blocks/note"
 import { ClockIcon } from "../../shared/icons"
 import { Status } from "../clinical/status"
+import { Tag } from "../clinical/tag"
 import { cn } from "../lib/utils"
 import { Alert } from "../ui/alert"
 import { Button } from "../ui/button"
 import { Card } from "../ui/card"
 import { Field, FieldLabel, Textarea } from "../ui/field"
-import { Icon } from "../ui/icon"
 import { Select } from "../ui/select"
 
 type NoteEditorProps = Omit<React.ComponentProps<typeof Card>, "title" | "children"> & NoteOptions & { title: string; clinicians: Clinician[] }
-
-const Tag = ({ className, ...props }: React.ComponentProps<"span">) => <span {...props} className={cn("inline-flex h-6.5 items-center rounded-chip border border-transparent bg-accent pr-2.25 pl-2 text-[13px]/4.5 font-semibold whitespace-nowrap text-accent-foreground", className)} />
 
 /** A draft that goes to a clinician to sign. There is no way to sign from here. */
 function NoteEditor({ title, clinicians, sections, defaultText, templates = [], defaultTemplate, suggestion, defaultSaved, onSave, onSend, onTakeBack, className, ...props }: NoteEditorProps) {
   const n = useNote({ sections, defaultText, templates, defaultTemplate, suggestion, defaultSaved, onSave, onSend, onTakeBack })
   return (
-    <Card aria-label={title} {...props} className={cn("grid gap-0 overflow-hidden p-0 lg:grid-cols-[minmax(0,1fr)_388px]", className)}>
+    <Card aria-label={title} {...props} className={cn("grid grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden p-0 lg:grid-cols-[minmax(0,1fr)_388px]", className)}>
       <div className="flex min-w-0 flex-col gap-4 px-6 pt-5 pb-6">
-        <div className="flex flex-wrap items-center gap-3"><h2 className="flex-1 text-lg/6 font-semibold">{title}</h2><span aria-live="polite" className="text-muted-foreground">{n.saved}</span>{n.sent ? <Tag className="gap-1.5 border-dashed border-status-pending-border bg-status-pending-surface text-status-pending"><Icon icon={ClockIcon} size={14} strokeWidth={2} />Waiting for signature</Tag> : <Status kind="draft" />}</div>
+        <div className="flex flex-wrap items-center gap-3"><h2 className="flex-1 text-lg/6 font-semibold">{title}</h2><span aria-live="polite" className="text-muted-foreground">{n.saved}</span>{n.sent ? <Tag tone="pending" icon={ClockIcon}>Waiting for signature</Tag> : <Status kind="draft" />}</div>
         {sections.map((s) => (
           <Field key={s.id} disabled={n.sent}>
             <div className="flex min-h-6.5 flex-wrap items-center gap-2.5"><FieldLabel>{s.label}</FieldLabel>{n.isUnchecked(s.id) && <><Tag>AI text, not checked</Tag><Button variant="link" size="link" personOnly aria-label={`I have checked ${s.label.toLowerCase()}`} onClick={() => n.markChecked(s.id)}>I have checked it</Button></>}</div>

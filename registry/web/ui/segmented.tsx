@@ -14,8 +14,8 @@ type SegmentedProps<T extends string> = {
   defaultValue?: T
   onValueChange?: (value: T) => void
   "aria-label": string
-  /** "lg" is as tall as a form field. */
-  size?: "default" | "lg"
+  /** "lg" is as tall as a form field. "sm" sits beside one, for a unit. */
+  size?: "sm" | "default" | "lg"
   className?: string
 }
 
@@ -23,9 +23,9 @@ type SegmentedProps<T extends string> = {
 function Segmented<T extends string>({ options, value, defaultValue, onValueChange, size, className, ...props }: SegmentedProps<T>) {
   const [own, setOwn] = React.useState<T | null>(defaultValue ?? options[0]?.value), now = value === undefined ? own : value
   return (
-    <div role="group" {...props} className={cn("flex gap-0.75 rounded-[10px] bg-muted p-0.75", className)}>
+    <div role="group" {...props} className={cn("flex gap-0.75 rounded-[10px] bg-muted p-0.75", size === "sm" && "inline-flex gap-0 rounded-lg p-0.5", className)}>
       {options.map((o) => (
-        <ButtonPrimitive key={o.value} aria-pressed={o.value === now} onClick={() => { setOwn(o.value); onValueChange?.(o.value) }} className={cn("h-8.5 flex-1 cursor-pointer rounded-chip px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-segment", size === "lg" && "h-9 px-2")}>
+        <ButtonPrimitive key={o.value} aria-pressed={o.value === now} onClick={() => { setOwn(o.value); onValueChange?.(o.value) }} className={cn("h-8.5 flex-1 cursor-pointer rounded-chip px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-segment", size === "lg" && "h-9 px-2", size === "sm" && "h-7 min-w-8.5 flex-none rounded-check px-2 text-[13px]/4.5")}>
           {o.count === undefined ? o.label : <>{`${o.label} `}<span className="font-normal tabular-nums">{o.count}</span></>}
         </ButtonPrimitive>
       ))}

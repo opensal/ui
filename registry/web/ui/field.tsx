@@ -28,7 +28,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<typeof D
 
 function FieldError({ className, children, ...props }: Omit<React.ComponentProps<typeof ErrorPrimitive>, "children"> & { children: React.ReactNode }) {
   return (
-    <ErrorPrimitive {...props} className={cn("flex items-center gap-1.5 text-sm text-destructive", className as string)}>
+    <ErrorPrimitive {...props} className={cn("flex items-start gap-1.5 text-sm text-destructive", className as string)}>
       <Icon icon={AlertCircleIcon} />
       {children}
     </ErrorPrimitive>

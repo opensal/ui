@@ -62,5 +62,13 @@
   {"name": "booking", "title": "Booking", "description": "Real free times to book, change and cancel.", "entry": "blocks/booking.tsx"},
   {"name": "intake", "title": "Intake", "description": "A few questions before a visit, checked before they are sent.", "entry": "blocks/intake.tsx"},
   {"name": "note-editor", "title": "Note draft", "description": "A note that goes to a clinician to sign, with AI text marked until a person has checked it.", "entry": "blocks/note-editor.tsx"},
+  {"name": "range-plot", "title": "Range plot", "description": "The last few readings, small, against a range that can be open at one end.", "entry": "charts/range-plot.tsx"},
+  {"name": "vitals-entry", "title": "Vitals", "description": "Enter vital signs. A critical number is measured again before it is saved.", "entry": "blocks/vitals-entry.tsx"},
+  {"name": "vitals-history", "title": "Vitals history", "description": "One vital sign at a time, against its range.", "entry": "blocks/vitals-history.tsx"},
+  {"name": "lab-results", "title": "Lab results", "description": "Results against their ranges. Only a person can acknowledge one.", "entry": "blocks/lab-results.tsx"},
+  {"name": "immunizations", "title": "Immunizations", "description": "Given here, given elsewhere, or not given and why.", "entry": "blocks/immunizations.tsx"},
+  {"name": "goals", "title": "Goals", "description": "The patient's goals, in their words.", "entry": "blocks/goals.tsx"},
+  {"name": "care-plan", "title": "Care plan", "description": "Tasks under each problem, each with one owner.", "entry": "blocks/care-plan.tsx"},
+  {"name": "consent", "title": "Consent", "description": "Read to the end, then agree, refuse or withdraw.", "entry": "blocks/consent.tsx"},
   {"name": "clinical-agent", "title": "Clinical agent", "description": "Agent bridge that fills forms, asks before saving and never signs.", "entry": "lib/clinical-agent.ts", "type": "registry:lib", "sdkOnly": true}
 ]

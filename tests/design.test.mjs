@@ -35,6 +35,7 @@ const measure = (l) => l.evaluate((root, source) => new Function("root", `${sour
 const outline = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return [c.outlineWidth, c.outlineStyle, c.outlineColor, c.outlineOffset] })
 
 const rest = async (p) => { await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) }
+const pickIn = async (b, p, name, option) => { await b.getByRole("combobox", { name }).click(); await p.getByRole("option", { name: option }).click() }
 const spec = (p, name) => p.locator(`[data-spec="${name}"]`)
 const open1 = (name, press) => async (p) => { await spec(p, name).getByRole("button").first()[press ?? "click"](); await p.mouse.move(0, 0) }
 /** Pictures of a state the board doesn't start in: how to get there. The name is "<part>, <state>". */
@@ -64,6 +65,24 @@ const STATES = {
     "Intake, sent": async (b, go) => { for (const n of ["Next", "No", "Next", "Yes", "Next", "Send to clinic"]) await go(n); await b.getByText("Sent to the clinic").waitFor() },
     "Note for Rowan Sample, AI not checked": async (b, go) => { await go("Add to note"); await go("Send to clinician to sign") },
     "Note for Rowan Sample, sent": async (b, go, p) => { await b.getByRole("combobox", { name: "Who signs it" }).click(); await p.getByRole("option", { name: "Dr. Test" }).click(); await go("Send to clinician to sign"); await b.getByText("has the note").waitFor() },
+    "Vitals, critical": async (b, go) => { await b.getByLabel("Systolic").fill("192"); await b.getByLabel("Diastolic").fill("124"); await go("Save vitals") },
+    "Vitals, wrong": async (b, go) => { await b.getByLabel("Systolic").fill("80"); await b.getByLabel("Pulse", { exact: true }).last().fill("740"); await b.getByRole("textbox", { name: "Weight" }).fill("195"); await go("Save vitals") },
+    "Vitals, saved": async (b, go) => { await go("Save vitals"); await b.getByText("Saved 4 readings.").waitFor() },
+    "Vitals trend, after a save": async (b, go, p) => { await p.getByRole("button", { name: "Save vitals" }).click(); await b.getByText(/, today$/).waitFor() },
+    "Vitals trend, weight": async (b, go) => { await go("Weight") },
+    "Lab results, needs a note": async (b, go) => { await go("Acknowledge chemistry"); await go("Acknowledge chemistry") },
+    "Lab results, eGFR": async (b, go) => { await go("eGFR") },
+    "Lab results, corrected": async (b, go) => { await go("Glucose") },
+    "Lab results, lipids": async (b) => { await b.getByRole("button", { name: /^Lipids/ }).click() },
+    "Lab results, preliminary": async (b) => { await b.getByRole("button", { name: /^Urine/ }).click() },
+    "Immunizations, expired": async (b, go, p) => { await pickIn(b, p, "Vaccine", "Flu, 2026 to 2027"); await b.getByLabel("Lot number").fill("FX3310"); await b.getByLabel("Expiry").fill("11/2026"); await go("Save") },
+    "Immunizations, elsewhere": async (b, go) => { await go("Elsewhere") },
+    "Immunizations, not given": async (b, go, p) => { await go("Not given"); await pickIn(b, p, "Vaccine", "Hepatitis B"); await go("Save") },
+    "Goals, adding": async (b, go) => { await go("Add goal"); await go("Add goal") },
+    "Care plan, Rowan": async (b, go) => { await go("Rowan") },
+    "Consent, wrong name": async (b, go) => { const w = b.getByRole("region", { name: "Consent wording" }); await w.evaluate((e) => { e.scrollTop = 9999 }); await go("Yes, I agree"); await b.getByLabel("Type your full name to sign").fill("Rowan"); await w.evaluate((e) => { e.scrollTop = 0 }) },
+    "Consent, withdrawn": async (b, go) => { await go("Withdraw video visits"); await b.getByText("It stops now").waitFor() },
+    "Consent, handed off": async (b, go) => { await go("On Example EHR") },
   }).map(([name, act]) => [name, async (p) => { const b = spec(p, name.split(", ")[0]); await act(b, (text) => b.getByRole("button", { name: text, exact: true }).click(), p); await rest(p) }])),
   "Allergies, sent": async (p) => { const s = spec(p, "Allergies"); await s.getByLabel("Allergic to").fill("Latex"); await s.getByRole("button", { name: "Send for review" }).click(); await s.getByRole("button", { name: "Add allergy" }).waitFor(); await rest(p) },
   "Reported medicine, wrong dose": async (p) => { const s = spec(p, "Reported medicine"); await s.getByLabel("Dose, mg").fill(".5"); await s.getByRole("button", { name: "Send for review" }).click(); await rest(p) },
