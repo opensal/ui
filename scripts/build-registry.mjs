@@ -59,7 +59,8 @@ for (const it of PHONE) {
   while (queue.length) {
     const path = queue.pop()
     if (files.has(path)) continue
-    const src = readFileSync(at(path), "utf8").replaceAll('"../../shared/', '"../shared/')
+    // "use client" is for server components on the web. It means nothing on a phone.
+    const src = readFileSync(at(path), "utf8").replace(/^"use client"\n+/, "").replaceAll('"../../shared/', '"../shared/')
     files.set(path, src)
     for (const [, id] of src.matchAll(IMPORT)) {
       if (id.startsWith(".")) { const base = normalize(join(dirname(path), id)); queue.push([".tsx", ".ts"].map((x) => base + x).find((f) => existsSync(at(f)))) }
