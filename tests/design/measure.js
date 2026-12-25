@@ -35,7 +35,7 @@ export function measure(root) {
     const mark = getComputedStyle(el, "::before")
     if (mark.content !== "none" && mark.content !== "normal") out.push({ kind: "mark", color: mark.borderBottomColor, width: mark.borderBottomWidth })
     if (el.tagName === "INPUT" && (el.type === "range" || el.getBoundingClientRect().width <= 1)) return // the hidden input that submits with a form
-    if (el.tagName === "INPUT" && el.type !== "checkbox") { out.push({ kind: "value", text: el.value || el.placeholder, inset: n(parseFloat(cs.paddingLeft)), ...text(cs) }); return }
+    if (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type !== "checkbox")) { out.push({ kind: "value", text: el.value || el.placeholder, inset: n(parseFloat(cs.paddingLeft)), ...text(cs) }); return }
     for (const c of el.childNodes) {
       if (c.nodeType === 1) walk(c)
       else if (c.nodeType === 3 && c.textContent.trim()) {

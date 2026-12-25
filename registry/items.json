@@ -51,5 +51,16 @@
   {"name": "blood-pressure", "title": "Blood pressure", "description": "Systolic and diastolic together, against a target.", "entry": "charts/blood-pressure.tsx"},
   {"name": "medication-timeline", "title": "Medication timeline", "description": "Which medicine, what dose, and when.", "entry": "charts/medication-timeline.tsx"},
   {"name": "growth-chart", "title": "Growth chart", "description": "Height for age against the CDC percentiles, for girls and boys from 2 to 20.", "entry": "charts/growth-chart.tsx"},
+  {"name": "toggle", "title": "Toggle", "description": "A small button that stays on or off.", "entry": "ui/toggle.tsx"},
+  {"name": "choice", "title": "Choice cards and rows", "description": "A few big choices with a line about each, or a short list where one is chosen.", "entry": "ui/choice.tsx"},
+  {"name": "save-status", "title": "Save status", "description": "What happened to a save: on the record, waiting for a clinician, a draft, on this device only, or not saved.", "entry": "clinical/save-status.tsx"},
+  {"name": "allergies", "title": "Allergies", "description": "The allergy list, and a form that sends a new one for review.", "entry": "blocks/allergies.tsx"},
+  {"name": "problems", "title": "Problems", "description": "The problem list, and a search that keeps each code.", "entry": "blocks/problems.tsx"},
+  {"name": "reported-medicines", "title": "Reported medicine", "description": "What the patient says they take. It never writes a prescription.", "entry": "blocks/reported-medicines.tsx"},
+  {"name": "prescriptions", "title": "Prescriptions", "description": "Active and ended prescriptions, read only.", "entry": "blocks/prescriptions.tsx"},
+  {"name": "patient-summary", "title": "Patient summary", "description": "The chart at a glance. Allergies always show.", "entry": "blocks/patient-summary.tsx"},
+  {"name": "booking", "title": "Booking", "description": "Real free times to book, change and cancel.", "entry": "blocks/booking.tsx"},
+  {"name": "intake", "title": "Intake", "description": "A few questions before a visit, checked before they are sent.", "entry": "blocks/intake.tsx"},
+  {"name": "note-editor", "title": "Note draft", "description": "A note that goes to a clinician to sign, with AI text marked until a person has checked it.", "entry": "blocks/note-editor.tsx"},
   {"name": "clinical-agent", "title": "Clinical agent", "description": "Agent bridge that fills forms, asks before saving and never signs.", "entry": "lib/clinical-agent.ts", "type": "registry:lib", "sdkOnly": true}
 ]

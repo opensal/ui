@@ -10,7 +10,7 @@ import { inputStyle } from "./field"
 import { Icon } from "./icon"
 import { floating, menuItem } from "./menu-style"
 
-type ComboboxOption = { value: string; label: string; disabled?: boolean }
+type ComboboxOption = { value: string; label: string; /** Beside the label, such as a code. It can be searched too. */ detail?: string; disabled?: boolean }
 type ComboboxProps = {
   options: ComboboxOption[]
   value?: string | null
@@ -19,6 +19,8 @@ type ComboboxProps = {
   /** Runs as someone types. Use it to load options from a server. */
   onQueryChange?: (query: string) => void
   placeholder?: string
+  /** For a long list: no arrow, and nothing shows until someone types. */
+  search?: boolean
   empty?: string
   name?: string
   disabled?: boolean
@@ -35,21 +37,22 @@ function Match({ label, query }: { label: string; query: string }) {
 }
 
 /** Put it in a Field with a FieldLabel, or give it an aria-label. */
-function Combobox({ options, value, defaultValue, onValueChange, onQueryChange, placeholder, empty = "Nothing matches", name, disabled, className, ...input }: ComboboxProps) {
+function Combobox({ options, value, defaultValue, onValueChange, onQueryChange, placeholder, search, empty = "Nothing matches", name, disabled, className, ...input }: ComboboxProps) {
   const [query, setQuery] = React.useState("")
   const shown = searchOptions(options, query)
   return (
     <ComboboxPrimitive items={options} filter={(item, text) => searchOptions(options, text).some((o) => o.value === item.value)} autoHighlight value={value} defaultValue={defaultValue} disabled={disabled} name={name} onValueChange={(next: string | null) => onValueChange?.(next)} onQueryChange={(next: string) => { setQuery(next); onQueryChange?.(next) }}>
       <div className={cn("relative", className)}>
-        <ComboboxInput {...input} placeholder={placeholder} className={cn(inputStyle, "h-10.5 pr-10 aria-expanded:border-ring")} />
-        <ComboboxTrigger aria-label="Show the list" tabIndex={-1} className="absolute top-0 right-0 flex h-10.5 w-10.5 cursor-pointer items-center justify-center disabled:cursor-not-allowed"><Icon icon={ChevronDownIcon} /></ComboboxTrigger>
+        <ComboboxInput {...input} placeholder={placeholder} className={cn(inputStyle, "h-10.5 aria-expanded:border-ring", !search && "pr-10")} />
+        {!search && <ComboboxTrigger aria-label="Show the list" tabIndex={-1} className="absolute top-0 right-0 flex h-10.5 w-10.5 cursor-pointer items-center justify-center disabled:cursor-not-allowed"><Icon icon={ChevronDownIcon} /></ComboboxTrigger>}
       </div>
-      <ComboboxContent sideOffset={6} className={cn(floating, "z-50 max-h-(--available-height) w-(--anchor-width) overflow-y-auto p-1.5 outline-none")}>
+      <ComboboxContent sideOffset={6} className={cn(floating, search && !query.trim() && "hidden", "z-50 max-h-(--available-height) w-(--anchor-width) overflow-y-auto p-1.5 outline-none")}>
         <ComboboxEmpty className="px-2.5 text-muted-foreground not-empty:py-2.25">{shown.length ? null : empty}</ComboboxEmpty>
         <ComboboxList>
           {shown.map((o) => (
             <ComboboxItem key={o.value} value={o.value} label={o.label} disabled={o.disabled} className={cn(menuItem, "cursor-pointer")}>
               <span className="flex-1 tabular-nums"><Match label={o.label} query={shown === options ? "" : query.trim()} /></span>
+              {o.detail && <span className="tabular-nums text-muted-foreground">{o.detail}</span>}
               <ComboboxItemIndicator><Icon icon={CheckIcon} /></ComboboxItemIndicator>
             </ComboboxItem>
           ))}

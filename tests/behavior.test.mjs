@@ -170,3 +170,54 @@ both("Every chart reads out each value by keyboard and by pointer, and turns int
     await c.getByRole("button", { name: /as a table$/ }).click(); assert.equal(await c.locator("tbody tr").count(), count, title); assert.ok(await c.getByRole("region").evaluate((e) => e.scrollWidth <= e.clientWidth + 1)); await c.getByRole("button", { name: /as a table$/ }).click()
   }
 })
+
+// Clinical blocks: the record
+// Found by its words, because Base UI hides the rest of the page from screen readers while a list is open.
+const send = (b) => b.locator("button", { hasText: "Send for review" }).click()
+both("Allergies: asks for a name, warns about doubles, never picks a severity, and shows new ones as pending", "record", async (p, spec) => {
+  const b = spec("Allergies"), sum = spec("Rowan Sample"); await send(b); await b.getByText("Add what the patient reacts to").waitFor(); assert.equal(await b.locator("[aria-pressed=true]").count(), 0)
+  await b.getByLabel("Allergic to").fill(" peniCillin "); await b.getByText("Already on this list").waitFor(); await send(b); assert.equal(await b.getByRole("listitem").count(), 2)
+  await b.getByLabel("Allergic to").fill("Latex"); await b.getByLabel("Reaction").fill("Rash"); await send(b); await b.getByText("Latex sent for review.").waitFor(); const row = b.getByRole("listitem").nth(2); await row.getByText("Pending review").waitFor(); await row.getByText("Rash. Reported today").waitFor(); await sum.getByText("Latex").waitFor()
+  assert.equal(await b.getByRole("button", { name: "Withdraw Penicillin" }).count(), 0); await b.getByRole("button", { name: "Withdraw Latex" }).click(); await b.getByText("Latex").waitFor({ state: "detached" }); assert.equal(await sum.getByText("Latex").count(), 0)
+})
+both("A save that fails keeps the words and sends the same key again", "record", async (p, spec) => {
+  const b = spec("Allergies"), keys = async () => (await p.getByTestId("keys").textContent()).split(" ").filter(Boolean); await b.getByLabel("Allergic to").fill("Offline test"); await b.getByLabel("Reaction").fill("Hives"); await b.getByRole("button", { name: "Severe" }).click(); await send(b); await b.getByText("The clinic could not be reached.").waitFor()
+  assert.equal(await b.getByLabel("Allergic to").inputValue(), "Offline test"); assert.equal(await b.getByLabel("Reaction").inputValue(), "Hives"); assert.equal(await b.getByRole("button", { name: "Severe" }).getAttribute("aria-pressed"), "true"); assert.equal(await b.getByRole("listitem").count(), 2)
+  await send(b); await b.getByText("Offline test sent for review.").waitFor(); await b.getByText("Hives, severe. Reported today").waitFor(); const [one, two] = await keys(); assert.ok(one.length > 8); assert.equal(one, two)
+  await b.getByRole("button", { name: "Add allergy" }).click(); await b.getByLabel("Allergic to").fill("Latex"); await send(b); await b.getByText("Latex sent for review.").waitFor(); assert.notEqual((await keys())[2], one)
+})
+both("Problems: free text is refused, and a pick keeps its code", "record", async (p, spec) => {
+  const b = spec("Problems"), q = b.getByRole("combobox", { name: "Problem" }), item = p.locator("[data-slot=combobox-item]"); await q.click(); await q.pressSequentially("head"); await p.getByText("Nothing matches").waitFor(); await send(b); await b.getByText("so its code is kept").waitFor(); assert.equal(await b.getByRole("listitem").count(), 3)
+  await q.fill("g43"); await item.first().waitFor(); assert.equal(await item.count(), 1); await item.first().click(); assert.equal(await q.inputValue(), "Migraine"); await b.getByLabel("Since").fill("19"); await send(b); await b.getByText("Write the year, like 2019").waitFor(); await b.getByLabel("Since").fill("2015"); await send(b); await b.getByText("G43.909, since 2015. Reported today").waitFor(); await spec("Rowan Sample").getByText("Migraine").waitFor()
+  await b.getByRole("button", { name: "Add problem" }).click(); await q.fill("diab"); await item.first().click(); await b.getByText("Already on this list").waitFor()
+})
+both("Reported medicine: a dose is written safely or not sent, and it never becomes a prescription", "record", async (p, spec) => {
+  const b = spec("Reported medicine"), dose = b.getByLabel("Dose, mg"); await b.getByLabel("Medicine", { exact: true }).fill("Aspirin")
+  for (const [typed, said] of [[".5", "Write 0.5"], ["5.0", "Write 5"], ["5.", "Write 5"], ["2.50", "Write 2.5"], ["05", "Write 5"], ["abc", "Numbers only"], ["5 mg", "Numbers only"], ["0", "Cannot be 0"], ["0.0", "Write 0"]]) { await dose.fill(typed); await b.getByText(said, { exact: true }).waitFor(); await send(b); assert.equal(await b.getByRole("listitem").count(), 1, typed) }
+  await dose.fill("81"); await b.getByRole("button", { name: "Twice" }).click(); await send(b); await b.getByText("Aspirin 81 mg sent for review.").waitFor(); await b.getByText("Twice a day. Reported today").waitFor(); assert.equal(await spec("Prescriptions").getByText("Aspirin").count(), 0)
+})
+both("Prescriptions are read only, and allergies can't be hidden from the summary", "record", async (p, spec) => {
+  const r = spec("Prescriptions"), s = spec("Rowan Sample"); assert.equal(await r.locator("input, textarea, select").count(), 0); assert.equal(await r.getByRole("button").count(), 2); await r.getByRole("button", { name: "Ended" }).click(); await r.getByText("Naproxen").waitFor(); assert.equal(await r.getByText("Lisinopril").count(), 0)
+  assert.equal(await s.getByRole("button", { name: "Allergies" }).count(), 0); await s.getByRole("button", { name: "Past visits" }).click(); assert.equal(await s.getByText("Blood test").count(), 0); await s.getByRole("button", { name: "Past visits" }).click(); await s.getByText("Blood test").waitFor()
+})
+
+// Clinical blocks: the visit
+const act = (b) => (text) => b.getByRole("button", { name: text, exact: true }).click(), log2 = (p) => p.getByTestId("log").textContent()
+both("Booking: a time that was just taken books nothing, and a visit can be moved or cancelled after asking", "visit", async (p, spec) => {
+  const b = spec("Booking"), go = act(b), book = b.getByRole("button", { name: "Book visit" }); await b.getByRole("button", { name: "2:30 PM" }).waitFor(); assert.ok(await book.isDisabled()); await go("2:30 PM"); await b.getByText("2:30 PM with Dr. Test").waitFor(); await go("Book visit"); await b.getByRole("alert").getByText("Nothing was booked.").waitFor(); assert.ok(await book.isDisabled()); assert.ok(await b.getByRole("button", { name: "2:30 PM, taken" }).isDisabled()); assert.equal(await log2(p), "")
+  await go("9:30 AM"); await go("Book visit"); await b.getByText("Tuesday 5 January, 9:30 AM").waitFor(); await go("Change"); await go("10:00 AM"); await go("Change visit"); await b.getByText("Tuesday 5 January, 10:00 AM").waitFor(); assert.match(await log2(p), /booked .*09:30\|moved .*10:00/)
+  await go("Cancel visit"); await b.getByText("Cancel this visit?").waitFor(); await go("Keep it"); assert.doesNotMatch(await log2(p), /cancelled/); await go("Cancel visit"); await go("Yes, cancel"); await b.getByText("Pick a time").waitFor(); assert.match(await log2(p), /cancelled$/)
+  await b.getByRole("combobox", { name: "Clinician" }).click(); await p.getByRole("option", { name: "Dr. Test" }).click(); await b.getByText("Full").first().waitFor(); assert.ok(await b.getByRole("button", { name: /Full$/ }).first().isDisabled())
+})
+both("Intake: every question needs an answer, and editing keeps what was written", "visit", async (p, spec) => {
+  const b = spec("Intake"), go = act(b); await go("Next"); await go("Next"); await b.getByText("Choose an answer to go on.").waitFor(); await go("Yes"); await go("Next"); await b.getByText("Add at least one").waitFor(); await b.getByLabel("What are you allergic to?").fill("Latex"); await go("Next"); await go("No"); await go("Next"); await b.getByText("None reported").waitFor()
+  await go("Edit allergies"); assert.equal(await b.getByLabel("What are you allergic to?").inputValue(), "Latex"); await go("Next"); await go("Next"); await go("Send to clinic"); await b.getByText("1 answer waits for a clinician").waitFor(); assert.equal(JSON.parse(await log2(p)).allergicTo, "Latex")
+  await go("Start again"); await go("Next"); await go("Yes"); await b.getByLabel("What are you allergic to?").fill("Latex"); await go("No"); await go("Next"); await go("No"); await go("Next"); await go("Send to clinic"); await b.getByText("A clinician reads your answers").waitFor(); assert.equal(JSON.parse((await log2(p)).split("|")[1]).allergicTo, "", "an answer that was changed to No leaves nothing behind")
+})
+both("Note: AI text stays out until added, must be checked by a person, and nobody can sign here", "visit", async (p, spec) => {
+  const b = spec("Note for Rowan Sample"), go = act(b), says = b.getByLabel("What the patient says", { exact: true }), pick = async (name, option) => { await b.getByRole("combobox", { name }).click(); await p.getByRole("option", { name: option }).click() }; assert.doesNotMatch(await says.inputValue(), /ibuprofen/)
+  await go("Add to note"); assert.match(await says.inputValue(), /Feels well\. Taking ibuprofen/); await b.getByText("AI text, not checked").waitFor(); await pick("Who signs it", "Dr. Test"); await go("Send to clinician to sign"); await b.getByText("Check the AI text first").waitFor(); assert.equal(await log2(p), "")
+  await pick("Template", "Phone call"); assert.match(await says.inputValue(), /ibuprofen/); assert.match(await b.getByLabel("What you found").inputValue(), /136\/82/); assert.equal(await b.getByLabel("Plan").inputValue(), "")
+  await b.getByRole("button", { name: "I have checked what the patient says" }).click(); await pick("Who signs it", "Choose a clinician"); await go("Send to clinician to sign"); await b.getByText("Choose who signs it.").waitFor(); await pick("Who signs it", "Dr. Test"); await go("Send to clinician to sign"); await b.getByText("Dr. Test has the note").waitFor(); assert.ok(await says.isDisabled()); assert.equal(await b.getByRole("button", { name: /^sign/i }).count(), 0); assert.equal(await log2(p), "sent to Dr. Test")
+  await go("Take it back to edit"); assert.ok(await says.isEnabled())
+})

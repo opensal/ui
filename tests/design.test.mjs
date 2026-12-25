@@ -34,6 +34,7 @@ function compare(want, got) {
 const measure = (l) => l.evaluate((root, source) => new Function("root", `${source}\nreturn measure(root)`)(root), MEASURE)
 const outline = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return [c.outlineWidth, c.outlineStyle, c.outlineColor, c.outlineOffset] })
 
+const rest = async (p) => { await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) }
 const spec = (p, name) => p.locator(`[data-spec="${name}"]`)
 const open1 = (name, press) => async (p) => { await spec(p, name).getByRole("button").first()[press ?? "click"](); await p.mouse.move(0, 0) }
 /** Pictures of a state the board doesn't start in: how to get there. The name is "<part>, <state>". */
@@ -51,6 +52,22 @@ const STATES = {
   "Date picker, open": async (p) => { await spec(p, "Date picker").getByRole("button", { name: /^Next visit/ }).click(); return p.getByRole("dialog", { name: "Next visit" }) },
   "Data table, selected": async (p) => { await p.getByRole("checkbox", { name: "Select Ada Example" }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) },
   "Data table, empty": async (p) => { await p.getByLabel("Search patients").fill("zzz"); await p.evaluate(() => document.activeElement?.blur()) },
+  ...Object.fromEntries(Object.entries({
+    "Booking, just taken": async (b, go) => { await b.getByRole("button", { name: "2:30 PM" }).click(); await go("Book visit"); await b.getByRole("alert").waitFor() },
+    "Booking, booked": async (b, go) => { await b.getByRole("button", { name: "2:00 PM" }).click(); await go("Book visit"); await b.getByRole("button", { name: "Change" }).waitFor() },
+    "Booking, cancelling": async (b, go) => { await b.getByRole("button", { name: "2:00 PM" }).click(); await go("Book visit"); await go("Cancel visit") },
+    "Intake, no answer": async (b, go) => { await go("Next"); await go("Next") },
+    "Intake, no allergy": async (b, go) => { await go("Next"); await go("Yes"); await go("Next") },
+    "Intake, not sure": async (b, go) => { await go("Next"); await go("Not sure") },
+    "Intake, medicines": async (b, go) => { for (const n of ["Next", "No", "Next", "Yes"]) await go(n) },
+    "Intake, check": async (b, go) => { for (const n of ["Next", "No", "Next", "Yes", "Next"]) await go(n) },
+    "Intake, sent": async (b, go) => { for (const n of ["Next", "No", "Next", "Yes", "Next", "Send to clinic"]) await go(n); await b.getByText("Sent to the clinic").waitFor() },
+    "Note for Rowan Sample, AI not checked": async (b, go) => { await go("Add to note"); await go("Send to clinician to sign") },
+    "Note for Rowan Sample, sent": async (b, go, p) => { await b.getByRole("combobox", { name: "Who signs it" }).click(); await p.getByRole("option", { name: "Dr. Test" }).click(); await go("Send to clinician to sign"); await b.getByText("has the note").waitFor() },
+  }).map(([name, act]) => [name, async (p) => { const b = spec(p, name.split(", ")[0]); await act(b, (text) => b.getByRole("button", { name: text, exact: true }).click(), p); await rest(p) }])),
+  "Allergies, sent": async (p) => { const s = spec(p, "Allergies"); await s.getByLabel("Allergic to").fill("Latex"); await s.getByRole("button", { name: "Send for review" }).click(); await s.getByRole("button", { name: "Add allergy" }).waitFor(); await rest(p) },
+  "Reported medicine, wrong dose": async (p) => { const s = spec(p, "Reported medicine"); await s.getByLabel("Dose, mg").fill(".5"); await s.getByRole("button", { name: "Send for review" }).click(); await rest(p) },
+  "Prescriptions, ended": async (p) => { await spec(p, "Prescriptions").getByRole("button", { name: "Ended" }).click(); await rest(p) },
   ...Object.fromEntries(Object.entries({ "Lab trend": 4, "Vitals trend": 5, "Blood pressure": 8, Line: 12, Bar: 2, Area: 5, "Pie and donut": 1, "Growth chart": 8 }).map(([name, times]) => [`${name}, readout`, async (p) => { await spec(p, name).getByRole("group").focus(); for (let i = 0; i < times; i++) await p.keyboard.press("ArrowRight") }])),
   ...Object.fromEntries(["Lab trend", "Line", "Medication timeline", "Growth chart"].map((name) => [`${name}, table`, async (p) => { await spec(p, name).getByRole("button", { name: /as a table$/ }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) }])),
 }

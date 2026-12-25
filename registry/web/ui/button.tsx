@@ -16,8 +16,9 @@ const buttonVariants = cva(
         outline: "",
         ghost: "border-transparent bg-transparent shadow-none",
         destructive: "text-destructive hover:bg-destructive-surface",
+        link: "border-0 bg-transparent text-accent-foreground shadow-none hover:bg-transparent hover:underline",
       },
-      size: { default: "h-10 px-3.5", sm: "h-8.5 px-3", lg: "h-12.5 rounded-control-lg px-3.5 text-base/5", icon: "size-10" },
+      size: { default: "h-10 px-3.5", sm: "h-8.5 px-3", lg: "h-12.5 rounded-control-lg px-3.5 text-base/5", icon: "size-10", link: "min-h-6.5" },
     },
     defaultVariants: { variant: "default", size: "default" },
   }

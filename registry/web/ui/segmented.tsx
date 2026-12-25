@@ -3,24 +3,29 @@
 import * as React from "react"
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 
+import { AlertCircleIcon } from "../../shared/icons"
 import { cn } from "../lib/utils"
+import { Icon } from "./icon"
 
 type SegmentedProps<T extends string> = {
   options: { value: T; label: string; count?: number }[]
-  value?: T
+  /** Null when nothing is chosen yet. */
+  value?: T | null
   defaultValue?: T
   onValueChange?: (value: T) => void
   "aria-label": string
+  /** "lg" is as tall as a form field. */
+  size?: "default" | "lg"
   className?: string
 }
 
-/** Two to four short choices that change what is shown. For a form answer, use a radio group. */
-function Segmented<T extends string>({ options, value, defaultValue, onValueChange, className, ...props }: SegmentedProps<T>) {
-  const [own, setOwn] = React.useState(defaultValue ?? options[0]?.value), now = value ?? own
+/** Two to four short choices. In a form, use SegmentedField, which has a label and starts with nothing chosen. */
+function Segmented<T extends string>({ options, value, defaultValue, onValueChange, size, className, ...props }: SegmentedProps<T>) {
+  const [own, setOwn] = React.useState<T | null>(defaultValue ?? options[0]?.value), now = value === undefined ? own : value
   return (
     <div role="group" {...props} className={cn("flex gap-0.75 rounded-[10px] bg-muted p-0.75", className)}>
       {options.map((o) => (
-        <ButtonPrimitive key={o.value} aria-pressed={o.value === now} onClick={() => { setOwn(o.value); onValueChange?.(o.value) }} className="h-8.5 flex-1 cursor-pointer rounded-chip px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-segment">
+        <ButtonPrimitive key={o.value} aria-pressed={o.value === now} onClick={() => { setOwn(o.value); onValueChange?.(o.value) }} className={cn("h-8.5 flex-1 cursor-pointer rounded-chip px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-segment", size === "lg" && "h-9 px-2")}>
           {o.count === undefined ? o.label : <>{`${o.label} `}<span className="font-normal tabular-nums">{o.count}</span></>}
         </ButtonPrimitive>
       ))}
@@ -28,4 +33,10 @@ function Segmented<T extends string>({ options, value, defaultValue, onValueChan
   )
 }
 
-export { Segmented, type SegmentedProps }
+type SegmentedFieldProps<T extends string> = Pick<SegmentedProps<T>, "options" | "onValueChange" | "className"> & { label: string; value: T | null; error?: string }
+/** A form answer with a few choices. It never picks one for the person. */
+function SegmentedField<T extends string>({ label, error, className, ...props }: SegmentedFieldProps<T>) {
+  return <div className={cn("flex flex-col gap-1.5 text-sm", className)}><span aria-hidden="true" className="font-semibold">{label}</span><Segmented size="lg" aria-label={label} {...props} />{error && <span role="alert" className="flex items-center gap-1.5 text-destructive"><Icon icon={AlertCircleIcon} />{error}</span>}</div>
+}
+
+export { Segmented, SegmentedField, type SegmentedProps }

@@ -6,6 +6,15 @@ import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 import { formatTime } from "../../shared/times"
 import { cn } from "../lib/utils"
 
+/** One time. A taken one stays on show, crossed out. */
+function SlotButton({ time, taken, selected, hour12 = true, onClick }: { time: string; taken?: boolean; selected: boolean; hour12?: boolean; onClick: () => void }) {
+  return (
+    <ButtonPrimitive aria-label={formatTime(time, hour12) + (taken ? ", taken" : "")} aria-pressed={selected} disabled={taken} onClick={onClick} className="h-11 cursor-pointer rounded-control border border-border-strong bg-card text-sm font-medium outline-offset-1 hover:border-ring focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:line-through aria-pressed:border-primary-hover aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground">
+      {formatTime(time, hour12).replace(/ [AP]M$/, "")}
+    </ButtonPrimitive>
+  )
+}
+
 type TimeSlot = { /** "14:30" */ time: string; taken?: boolean }
 type TimePickerProps = {
   slots: TimeSlot[]
@@ -27,16 +36,7 @@ function TimePicker({ slots, value, onValueChange, note, hour12 = true, classNam
           <span id={`${id}-${p.name}`} className="text-muted-foreground">{p.name}</span>
           <div role="group" aria-labelledby={`${id}-${p.name}`} className="grid grid-cols-3 gap-2">
             {p.slots.map((s) => (
-              <ButtonPrimitive
-                key={s.time}
-                aria-label={formatTime(s.time, hour12) + (s.taken ? ", taken" : "")}
-                aria-pressed={s.time === value}
-                disabled={s.taken}
-                onClick={() => onValueChange?.(s.time)}
-                className="h-11 cursor-pointer rounded-control border border-border-strong bg-card text-sm font-medium outline-offset-1 hover:border-ring focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:line-through aria-pressed:border-primary-hover aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
-              >
-                {formatTime(s.time, hour12).replace(/ [AP]M$/, "")}
-              </ButtonPrimitive>
+              <SlotButton key={s.time} time={s.time} taken={s.taken} selected={s.time === value} hour12={hour12} onClick={() => onValueChange?.(s.time)} />
             ))}
           </div>
         </div>
@@ -46,4 +46,4 @@ function TimePicker({ slots, value, onValueChange, note, hour12 = true, classNam
   )
 }
 
-export { TimePicker, type TimePickerProps, type TimeSlot }
+export { SlotButton, TimePicker, type TimePickerProps, type TimeSlot }
