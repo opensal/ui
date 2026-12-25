@@ -7,7 +7,7 @@ import { after, before, test } from "node:test"
 import { chromium } from "playwright-core"
 
 const ROOT = "dist/docs", TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2" }, ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8"))
-const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikehr"]), GUIDES = ["start", "safety", "agents", "your-data", "phones", "theming", "accessibility"]
+const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikehr"]), GUIDES = ["start", "coding-agents", "safety", "agents", "your-data", "phones", "theming", "accessibility"]
 let browser, server, url
 before(async () => {
   server = createServer((q, r) => { const p = join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname)), f = p.endsWith("/") ? p + "index.html" : p; if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f)) }).listen(0)
@@ -54,6 +54,15 @@ test("the pretend agent fills in freely, asks before it sends, and is refused th
   await p.getByRole("button", { name: "Fill in a latex allergy" }).click(); await p.getByText(/^Filled in/).waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), "Latex")
   await p.getByRole("button", { name: "Send it to the clinic" }).click(); await ask.getByText("Sends an allergy to Latex to the clinic for review").waitFor(); await ask.getByRole("button", { name: "No" }).click(); await p.getByText("Stopped, because you said no.").waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), "Latex")
   await p.getByRole("button", { name: "Send it to the clinic" }).click(); await ask.getByRole("button", { name: "Yes" }).click(); await p.getByText("Sent, because you said yes.").waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), ""); assert.deepEqual(errors, []); await p.close()
+})
+test("a coding agent page: the setup takes your folder, the real tools answer, and an item can be copied whole", async () => {
+  const { p, errors } = await open("coding-agents", { permissions: undefined }); await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: url })
+  await p.getByLabel("Where you cloned it").fill("/work/my kit/"); await p.getByLabel("Setup for Claude Code").getByText('claude mcp add opensal-ui -- node "/work/my kit/mcp/stdio.mjs"').waitFor()
+  for (const [name, key] of [["Claude", "mcpServers"], ["Cursor", "mcpServers"], ["VS Code", "servers"]]) { await p.getByRole("tab", { name, exact: true }).click(); const set = JSON.parse(await p.getByLabel(`Setup for ${name}`, { exact: true }).innerText()); assert.deepEqual(set[key]["opensal-ui"].args, ["/work/my kit/mcp/stdio.mjs"]) }
+  const said = p.getByLabel("What the agent reads"), pick = async (tool) => { await p.getByLabel("Tool", { exact: true }).click(); await p.getByRole("option", { name: tool }).click(); await p.getByRole("button", { name: "Run" }).click() }
+  await p.getByRole("button", { name: "Run" }).click(); await said.getByText("`lab-results`").waitFor(); await pick("View an item"); await said.getByText("Only a person can acknowledge").waitFor(); await pick("Get the add command"); await said.getByText("npx shadcn@latest add").waitFor(); await pick("Safety checklist"); await said.getByText("### Lab results").waitFor(); await pick("Choose a data connection"); await said.getByText("createClinicalHandler").waitFor(); await pick("Get a skill"); await said.getByText("tired nurse").waitFor()
+  for (const href of await p.locator('main a:not([href^="#"]):not([href^="http"])').evaluateAll((a) => a.map((x) => x.getAttribute("href")))) assert.equal((await p.request.get(url + href)).status(), 200, href)
+  await p.evaluate(() => { location.hash = "#allergies" }); await p.getByRole("button", { name: "Copy for your agent" }).click(); await p.getByRole("button", { name: "Copied" }).waitFor(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), readFileSync("docs/public/items/allergies.md", "utf8")); assert.deepEqual(errors, []); await p.close()
 })
 test("search opens from the keyboard and goes to a page", async () => { const { p } = await open(""); await p.getByRole("heading", { level: 1 }).waitFor(); await p.keyboard.press("Control+k"); await p.getByPlaceholder("Search the docs").fill("consent"); await p.keyboard.press("Enter"); await p.getByRole("heading", { level: 1, name: "Consent" }).waitFor(); await p.close() })
 test("on a phone nothing scrolls sideways, and the menu opens every page", async () => {

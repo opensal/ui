@@ -1,4 +1,5 @@
 import * as React from "react"
+import { CodingAgents } from "./coding-agents"
 import { CONFIG, DOCS } from "./content"
 import { Code, H1, H2, List, P } from "./ui"
 
@@ -34,7 +35,7 @@ function Safety() {
 }
 function Agents() {
   return <>
-    <H1>AI agents</H1>
+    <H1>Agents in your app</H1>
     <P>In the UI SDK edition, an agent can read the screen and help fill it in. It does nothing until your app switches it on. Whatever it can read goes to the model you connect, so make sure you are allowed to send it there first.</P>
     <Table head={["An agent may", ""]} rows={[["Fill in fields that aren't saved yet", "Yes"], ["Press a button", "After a person says yes"], ["Press a personOnly button", "Never"], ["Read an agentSecret field", "Never. It reads [redacted]"]]} />
     <H2>Switch it on</H2>
@@ -98,5 +99,5 @@ function Accessibility() {
     <List items={["Not yet tried by people who use a screen reader every day.", "Not yet tried with VoiceOver or TalkBack on real phones."]} />
   </>
 }
-export const GUIDES: { id: string; title: string; Page: () => React.ReactNode }[] = [{ id: "start", title: "Start here", Page: Start }, { id: "safety", title: "Safety rules", Page: Safety }, { id: "agents", title: "AI agents", Page: Agents }, { id: "your-data", title: "Your data", Page: YourData }, { id: "phones", title: "React Native", Page: Phones }, { id: "theming", title: "Theming", Page: Theming }, { id: "accessibility", title: "Accessibility", Page: Accessibility }]
+export const GUIDES: { id: string; title: string; Page: () => React.ReactNode }[] = [{ id: "start", title: "Start here", Page: Start }, { id: "coding-agents", title: "Coding agents", Page: CodingAgents }, { id: "safety", title: "Safety rules", Page: Safety }, { id: "agents", title: "Agents in your app", Page: Agents }, { id: "your-data", title: "Your data", Page: YourData }, { id: "phones", title: "React Native", Page: Phones }, { id: "theming", title: "Theming", Page: Theming }, { id: "accessibility", title: "Accessibility", Page: Accessibility }]
 export { CONFIG }

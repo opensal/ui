@@ -11,6 +11,7 @@
 - React Native versions of 31 components, all ten charts and 14 clinical screens, on the same tokens, statuses, dates, chart maths and form rules as the web.
 - A data connection: the adapter interface, React hooks, a mock backend, a server proxy that keeps keys off the device, checks any adapter can run, and a ClinikEHR connection.
 - A docs site with a page for every item: a working example, its code, its props read from the source, and its phone screen. Run it with `npm run docs`.
+- An MCP server for coding agents with nine read-only tools, seven skills, and a Coding agents page where you can try them. Every item page can be copied for an agent, and the docs come as plain text too.
 - Blocks answer to the room they have, not to the width of the window.
 - Tests that measure the components against the design.
 - Clinical agent: fills forms, asks before saving, never signs, consents or acknowledges a critical result.

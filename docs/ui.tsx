@@ -4,7 +4,7 @@ import { Icon } from "@/components/opensal/ui/icon"
 import { CheckIcon, CopyIcon } from "@/components/opensal/shared/icons"
 import { cn } from "../registry/web/lib/utils"
 
-const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(import|from|export|default|function|const|return|if|await|async|new|type|as|true|false|null|undefined)\b|(<\/?[A-Z][\w.]*)/g
+const TOKEN = /((?<!:)\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(import|from|export|default|function|const|return|if|await|async|new|type|as|true|false|null|undefined)\b|(<\/?[A-Z][\w.]*)/g
 /** Enough color to read code by. It only ever makes text, never markup. */
 function paint(code: string) {
   const out: React.ReactNode[] = []; let at = 0
@@ -15,12 +15,12 @@ function paint(code: string) {
   }
   return [...out, code.slice(at)]
 }
-export function Code({ children, className, label = "Code" }: { children: string; className?: string; label?: string }) {
+export function Code({ children, className, label = "Code", plain, wrap }: { children: string; className?: string; label?: string; plain?: boolean; wrap?: boolean }) {
   const [done, setDone] = React.useState(false)
   return (
     <div className={cn("relative rounded-card border border-border bg-card", className)}>
-      <pre tabIndex={0} aria-label={label} className="max-h-140 overflow-auto rounded-card p-4 pr-14 font-mono text-[13px]/5.5 focus-visible:outline-3 focus-visible:outline-ring"><code>{paint(children.trim())}</code></pre>
-      <Button variant="ghost" size="icon" className="absolute top-2 right-2" aria-label={done ? "Copied" : "Copy code"} onClick={() => { navigator.clipboard?.writeText(children.trim()).then(() => { setDone(true); setTimeout(() => setDone(false), 1500) }, () => {}) }}><Icon icon={done ? CheckIcon : CopyIcon} /></Button>
+      <pre tabIndex={0} aria-label={label} className={cn("max-h-140 overflow-auto rounded-card p-4 pr-14 font-mono text-[13px]/5.5 focus-visible:outline-3 focus-visible:outline-ring", plain && "break-words whitespace-pre-wrap", wrap && "text-base/6.5")}><code className={wrap ? "font-sans" : undefined}>{plain ? children.trim() : paint(children.trim())}</code></pre>
+      <Button variant="ghost" size="icon" className="absolute top-2 right-2 bg-card" aria-label={done ? "Copied" : "Copy code"} onClick={() => { navigator.clipboard?.writeText(children.trim()).then(() => { setDone(true); setTimeout(() => setDone(false), 1500) }, () => {}) }}><Icon icon={done ? CheckIcon : CopyIcon} /></Button>
     </div>
   )
 }

@@ -1,0 +1,10 @@
+{
+  "name": "opensal-ui",
+  "version": "0.0.0",
+  "description": "Playbooks for building healthcare screens with OpenSal UI.",
+  "author": {
+    "name": "Bettar Platforms, Inc."
+  },
+  "homepage": "https://github.com/opensal/ui",
+  "license": "MIT"
+}

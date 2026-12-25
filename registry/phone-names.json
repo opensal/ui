@@ -1,0 +1,9 @@
+{
+  "reported-medicines": "medicines",
+  "prescriptions": "medicines",
+  "lab-results": "lab-result",
+  "data-table": "work-list",
+  "sheet": "dialog",
+  "navigation": "tab-bar",
+  "option": "checkbox"
+}

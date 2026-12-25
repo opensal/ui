@@ -1,0 +1,35 @@
+---
+name: set-up-opensal
+description: Use when adding OpenSal UI to a React or Expo project for the first time, or when its colors, dark mode or fonts look wrong.
+---
+
+# Set up OpenSal UI
+
+OpenSal UI puts source files in your project, under `components/opensal/`. They are yours to change.
+
+1. **Pick one version for the project.** Use `web` when AI agents should be able to operate the screen, `web-base` when they shouldn't, and `native` for Expo. Don't mix `web` and `web-base` in one app: they write the same files.
+2. **Check the project.** Web needs React 19, Tailwind CSS 4 and a `components.json`. Phones need Expo with Uniwind and Tailwind CSS 4.
+3. **Add one small item first**, `button`, with the command from `get_add_command`. The colors come with it. Then add the rest.
+4. **Dark mode** is the `dark` class on the `html` element. Nothing else changes.
+5. **Fonts.** The theme asks for SN Pro, and Geist Mono for record and lot numbers. Load both, or change `--font-sans` and `--font-mono`.
+
+## Write styles with the theme's names
+
+Use classes such as `bg-card`, `text-muted-foreground`, `border-border` and `rounded-card`. Never write a hex color: it will be wrong in dark mode.
+
+```tsx
+import { Status } from "@/components/opensal/clinical/status"
+import { Card, CardTitle } from "@/components/opensal/ui/card"
+
+export function LatestResult() {
+  return (
+    <Card>
+      <CardTitle>Potassium</CardTitle>
+      <p className="text-muted-foreground">Taken today, 7:40 AM</p>
+      <Status kind="critical" />
+    </Card>
+  )
+}
+```
+
+`primary`, `accent` and `ring` are safe to change for a brand. Leave the status colors: they are tuned to stay apart for people who don't see red and green the same way.

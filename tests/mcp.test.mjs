@@ -1,0 +1,66 @@
+// The MCP server and the skills: what an agent is told has to be true, and the server has to give nothing else away.
+import assert from "node:assert/strict"
+import { execFileSync, spawnSync } from "node:child_process"
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { test } from "node:test"
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio"
+import { loadCatalog } from "../mcp/catalog.mjs"
+import { createHandler } from "../mcp/http.mjs"
+import { openLibrary, TOOLS } from "../mcp/library.mjs"
+
+const catalog = loadCatalog(), library = openLibrary(catalog), names = catalog.items.map((i) => i.name)
+const viaStdio = async () => { const c = new Client({ name: "test", version: "1.0.0" }); await c.connect(new StdioClientTransport({ command: "node", args: ["mcp/stdio.mjs"], stderr: "pipe" })); return c }
+const viaHttp = async (options) => { const handler = await createHandler(catalog, options), c = new Client({ name: "test", version: "1.0.0" }); await c.connect(new StreamableHTTPClientTransport(new URL("https://mcp.example/"), { fetch: (url, init) => handler(new Request(url, init), "1.2.3.4") })); return c }
+const say = (r) => r.content.map((c) => c.text).join("")
+
+for (const [how, open] of [["on this computer", viaStdio], ["over the web", viaHttp]]) test(`an agent can go from a question to a screen, ${how}`, async (t) => {
+  const c = await open(); t.after(() => c.close()); const ask = (name, args = {}) => c.callTool({ name, arguments: args })
+  const { tools } = await c.listTools(); assert.deepEqual(tools.map((t) => t.name).sort(), Object.keys(TOOLS).sort())
+  for (const t of tools) { assert.equal(t.annotations.readOnlyHint, true, t.name); for (const p of Object.keys(t.inputSchema.properties ?? {})) assert.doesNotMatch(p, /key|token|patient|url|path$|secret|code$/i, `${t.name} takes ${p}`) }
+  assert.match(say(await ask("search_items", { query: "show a blood test result" })).split("\n")[2], /`lab-results`/)
+  const item = say(await ask("view_item", { name: "lab-results" })); for (const part of ["Only a person can acknowledge", "```tsx", "onAcknowledge", "On a phone, use `lab-result`"]) assert.ok(item.includes(part), part)
+  assert.ok(say(await ask("view_source", { name: "lab-results" })).includes("personOnly")); const add = await ask("get_add_command", { names: ["lab-results", "allergies"], target: "web-base" }); assert.match(add.structuredContent.command, /lab-results-base\.json .*allergies-base\.json$/); assert.match(say(add), /not released/)
+  assert.match(say(await ask("safety_checklist", { names: ["lab-results"] })), /critical one needs a note/); assert.match(say(await ask("get_skill", { name: "check-your-work" })), /tired nurse/)
+  assert.match(say(await ask("get_add_command", { names: ["prescriptions"], target: "native" })), /On a phone, use medicines/); const lost = await ask("view_item", { name: "lab-result-viewer" }); assert.equal(lost.isError, true); assert.match(say(lost), /closest are lab-result/)
+})
+test("everyday and clinical words find the right thing", () => {
+  const want = { "modal": "dialog", "dropdown": "menu", "vaccine record": "immunizations", "blood pressure entry": "vitals-entry", "meds the patient takes": "reported-medicines", "book an appointment": "booking", "consent form": "consent", "badge for critical": "status", "dob": "date-picker", "pie": "donut-chart", "api key proxy": "data-server", "soap note": "note-editor", "worklist": "data-table", "child height": "growth-chart", "icd diagnosis": "problems", "autocomplete": "combobox", "loading": "skeleton" }
+  for (const [query, name] of Object.entries(want)) assert.ok(library.search_items({ query, limit: 3 }).data.items.some((i) => i.name === name), `${query}: ${library.search_items({ query, limit: 3 }).data.items.map((i) => i.name)}`)
+})
+test("every item can be viewed, read and added in every version it says it has, and names what exists", () => {
+  for (const i of catalog.items) {
+    assert.ok(!library.view_item({ name: i.name }).error, i.name)
+    for (const target of Object.keys(i.builds)) { const s = library.view_source({ name: i.name, target }); assert.ok(!s.error, `${i.name} ${target}: ${s.error}`); assert.ok(!library.get_add_command({ names: [i.name], target }).error); const installed = `${i.name}${target === "web" ? "" : target === "web-base" ? "-base" : "-native"}`; assert.ok(existsSync(`public/r/${i.builds[target].item}.json`), installed) }
+    if (i.example) for (const [, path] of i.example.matchAll(/from "@\/components\/opensal\/([^"]+)"/g)) assert.ok(["ts", "tsx"].some((e) => existsSync(`registry/${path.startsWith("shared/") ? "" : "web/"}${path}.${e}`)), `${i.name} imports ${path}`)
+  }
+})
+test("skills only name tools, items and parts that exist, and their code type-checks", () => {
+  const tools = new Set(Object.keys(TOOLS)), DIR = "docs/skill-samples"; rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR); let n = 0
+  for (const s of catalog.skills) {
+    assert.match(s.name, /^[a-z-]+$/); assert.ok(s.description.length < 300 && /^Use (when|before)/.test(s.description), s.name); const words = s.text.replace(/```[\s\S]*?```/g, "")
+    for (const [, w] of words.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)) assert.ok(tools.has(w), `${s.name} names the tool ${w}`)
+    for (const [, w] of words.matchAll(/`([a-z]+(?:-[a-z]+)+)`/g)) assert.ok(names.includes(w) || catalog.skills.some((x) => x.name === w) || /^(bg|text|border|rounded|web)-/.test(w), `${s.name} names ${w}`)
+    for (const [, kind, code] of s.text.matchAll(/```(tsx?)\n([\s\S]*?)```/g)) writeFileSync(`${DIR}/${s.name}-${n++}.${kind}`, code)
+  }
+  assert.ok(n >= 6); writeFileSync(`${DIR}/tsconfig.json`, JSON.stringify({ extends: "../tsconfig.json", compilerOptions: { paths: { "@/components/opensal/shared/*": ["../../registry/shared/*"], "@/components/opensal/*": ["../../registry/web/*"] } }, include: ["."] }))
+  const r = spawnSync("npx", ["tsc", "--noEmit", "-p", DIR], { encoding: "utf8" }); rmSync(DIR, { recursive: true, force: true }); assert.equal(r.stdout, "")
+})
+test("the plugin is only Markdown, so adding it runs nothing", () => { const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "plugin"], { encoding: "utf8" }).trim().split("\n"); for (const f of files) assert.match(f, /^plugin\/(skills\/[a-z-]+\/SKILL\.md|\.claude-plugin\/plugin\.json)$/); assert.deepEqual(Object.keys(JSON.parse(readFileSync("plugin/.claude-plugin/plugin.json", "utf8"))).filter((k) => /hook|mcp|command|agent/i.test(k)), []) })
+test("nothing in the catalog talks to an agent as if it were its user, or looks like a secret", () => {
+  const words = catalog.items.flatMap((i) => [i.title, i.description, ...i.rules, ...i.parts.flatMap((p) => [p.about, ...p.props.map((x) => x.about)])]).join("\n"); assert.doesNotMatch(words, /\bignore (all|any|the|previous)|\byou must\b|\bsystem prompt\b|\bas an ai\b|\brun this\b/i)
+  assert.doesNotMatch(JSON.stringify(catalog), /\bsk_|ehr_(live|test)_\w|eyJ[\w-]{10}|-----BEGIN/); assert.doesNotMatch(JSON.stringify(catalog), /\/home\/|\/Users\//)
+})
+test("a source file that was changed after the build is refused", () => { const bad = structuredClone(catalog), id = Object.keys(bad.sources)[0]; bad.sources[id] += "// changed"; writeFileSync("dist/mcp/bad.json", JSON.stringify(bad)); assert.throws(() => loadCatalog("dist/mcp/bad.json"), /does not match its hash/); rmSync("dist/mcp/bad.json") })
+test("over the web: strange input, long bodies and too many calls are refused, and nothing leaks", async () => {
+  let clock = 0; const handler = await createHandler(catalog, { addressOf: (_, host) => host, perMinute: 5, perDay: 8, now: () => clock }), call = (body, who = "a", more = {}) => handler(new Request("https://mcp.example/", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...more }, body: typeof body === "string" ? body : JSON.stringify(body) }), who)
+  const list = { jsonrpc: "2.0", id: 1, method: "tools/list" }; assert.equal((await call(list)).status, 200); assert.equal((await call("x".repeat(40000))).status, 413); assert.ok((await call("{")).status >= 400); await call(list); await call(list); assert.equal((await call(list)).status, 429); assert.equal((await call(list, "b")).status, 200, "one address can't use up another's")
+  clock = 61_000; assert.equal((await call(list)).status, 200); assert.equal((await call(list)).status, 200); assert.equal((await call(list)).status, 429, "the day's limit holds after the minute is over"); assert.equal((await call(list, "a", { "x-forwarded-for": "9.9.9.9" })).status, 429, "a header the caller writes doesn't make them someone else")
+  const c = await viaHttp({ perMinute: 1000 }); for (const args of [{ name: "../../etc/passwd" }, { name: "__proto__" }, { name: "constructor" }]) { const r = await c.callTool({ name: "view_item", arguments: args }); assert.equal(r.isError, true); assert.match(say(r), /There is no item/) }
+  for (const args of [{ name: "button", token: "x" }, { name: "x".repeat(61) }, {}]) { const r = await c.callTool({ name: "view_item", arguments: args }).catch(() => ({ isError: true })); assert.equal(r.isError, true, JSON.stringify(args)) }
+  const file = await c.callTool({ name: "view_source", arguments: { name: "button", file: "../../package.json" } }); assert.equal(file.isError, true); await c.close()
+})
+test("the plain files say the same as the server, and every link in them opens", () => {
+  const index = readFileSync("docs/public/llms.txt", "utf8"), links = [...index.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]); assert.equal(links.length, catalog.items.length + catalog.skills.length); for (const l of links) assert.ok(existsSync(`docs/public/${l}`), l)
+  for (const i of catalog.items) assert.equal(readFileSync(`docs/public/items/${i.name}.md`, "utf8"), library.view_item({ name: i.name }).text); const all = readFileSync("docs/public/llms-full.txt", "utf8"); for (const s of catalog.skills) assert.ok(all.includes(s.text.split("---\n")[2].trim()), s.name)
+})

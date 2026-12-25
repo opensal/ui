@@ -65,7 +65,21 @@ The components, the statuses, every chart and the clinical blocks also come as R
 
 They are styled with Tailwind CSS 4 classes. [`apps/expo-example`](./apps/expo-example) is a working Expo app.
 
-## Agents
+## Coding agents
+
+An MCP server lets Claude Code, Cursor, VS Code and Codex look up every item, its props, a working example and the safety rules it keeps. It runs on your own computer, only reads, and takes no keys or patient details.
+
+```bash
+# In a clone of this repository
+npm ci && npm run mcp:build
+
+# In your own project
+claude mcp add opensal-ui -- node /path/to/ui/mcp/stdio.mjs
+```
+
+`plugin/skills` has seven short playbooks, such as building a clinical form and connecting your backend. The docs site has the setup for each agent and lets you try the tools: run `npm run docs` and open Coding agents.
+
+## Agents in your app
 
 An agent does nothing until your app switches it on. Whatever an agent can read on the page goes to the model you connect, so make sure you are allowed to send it there first.
 
@@ -115,6 +129,8 @@ npm run check
 | `registry/web/lib` | Helpers and the agent bridge |
 | `registry/native` | React Native components |
 | `registry/shared` | Status shapes and chart maths used by the web and React Native |
+| `mcp/` | The MCP server for coding agents |
+| `plugin/skills` | Playbooks for coding agents |
 | `apps/expo-example` | An Expo app that uses the React Native components |
 | `scripts/` | Builds the tokens and the registry |
 | `demo/` | The page the tests run against |

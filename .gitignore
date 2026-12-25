@@ -6,3 +6,8 @@ public/r
 .DS_Store
 # Read from the code by `npm run docs:props`.
 docs/generated
+# Written from the catalog by `npm run mcp:build`.
+docs/public/items
+docs/public/skills
+docs/public/llms.txt
+docs/public/llms-full.txt

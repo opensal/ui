@@ -1,0 +1,34 @@
+// The OpenSal UI MCP server. Every tool only reads the catalog: nothing is written, fetched, stored or logged,
+// and no tool has a place to put a key or a patient's information.
+import { McpServer } from "@modelcontextprotocol/server"
+import { memorySkillFiles, SkillsExtension } from "@modelcontextprotocol/server/ext/skills"
+import * as z from "zod/v4"
+import { GROUPS, openLibrary, TARGETS, TOOLS } from "./library.mjs"
+
+const target = z.enum(Object.keys(TARGETS)).describe(Object.entries(TARGETS).map(([k, v]) => `${k}: ${v}`).join(". ")), name = z.string().min(1).max(60).describe("An item's name, like lab-results")
+/** What each tool takes. There is no field for a key, an address or anything about a patient. */
+const INPUT = {
+  list_items: { group: z.enum(GROUPS).optional(), target: target.optional() },
+  search_items: { query: z.string().min(1).max(120), target: target.optional(), limit: z.number().int().min(1).max(25).optional() },
+  view_item: { name },
+  view_source: { name, target: target.optional(), file: z.string().max(160).optional().describe("A path from the item's file list") },
+  get_add_command: { names: z.array(name).min(1).max(20), target: target.optional() },
+  which_adapter: { backend: z.enum(["clinikehr", "own_api", "fhir", "none_yet"]), platform: z.enum(["web", "native"]).optional() },
+  clinikehr_rules: {},
+  safety_checklist: { names: z.array(name).max(20).optional() },
+  get_skill: { name: z.string().max(60).optional() },
+}
+const INSTRUCTIONS = "OpenSal UI is a set of healthcare components for React and React Native. Search for an item, view it before using it, then get the add command. Finish a clinical screen with safety_checklist. The library is in early development and is not for live clinical use."
+
+/** Builds a fresh server for each connection or request, all from one catalog. */
+export async function serverFactory(catalog) {
+  const library = openLibrary(catalog), skills = await SkillsExtension.load(memorySkillFiles(Object.fromEntries(catalog.skills.map((s) => [`${s.name}/SKILL.md`, s.text]))))
+  return () => {
+    const server = new McpServer({ name: "opensal-ui", title: "OpenSal UI", version: catalog.version }, { instructions: INSTRUCTIONS, extensions: [skills] })
+    for (const [id, t] of Object.entries(TOOLS)) server.registerTool(id, { title: t.title, description: t.description, inputSchema: z.strictObject(INPUT[id]), annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }, async (input) => {
+      const answer = library[id](input ?? {})
+      return "error" in answer ? { isError: true, content: [{ type: "text", text: answer.error }] } : { content: [{ type: "text", text: answer.text }], structuredContent: answer.data }
+    })
+    return server
+  }
+}

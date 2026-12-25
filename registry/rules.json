@@ -1,0 +1,81 @@
+{
+  "allergies": [
+    "Severity is never chosen for the person.",
+    "A new allergy shows as pending until a clinician accepts it. Until then it can be withdrawn.",
+    "An empty list says to ask. It never says there are none."
+  ],
+  "problems": [
+    "Typed words are not a problem until one is picked from the list, so the code is kept."
+  ],
+  "reported-medicines": [
+    "A dose like .5 or 5.0 is refused, with the safe way to write it.",
+    "It records what someone takes. It can't order or change a prescription."
+  ],
+  "prescriptions": [
+    "Read only. There is no way to write a prescription."
+  ],
+  "booking": [
+    "A time that was just taken books nothing, and says so."
+  ],
+  "intake": [
+    "Every question needs an answer, and “Not sure” is always one."
+  ],
+  "note-editor": [
+    "AI text has to be read and marked by a person before the note can be sent.",
+    "There is no way to sign from here. A clinician signs in your own system."
+  ],
+  "vitals-entry": [
+    "A critical number has to be measured again before it saves, and only a person can say it was.",
+    "Empty means not measured, never zero.",
+    "The ranges come from your clinic. The kit has none."
+  ],
+  "lab-results": [
+    "Only a person can acknowledge a result, and a critical one needs a note first.",
+    "Only the lab or the clinic can call a result critical."
+  ],
+  "immunizations": [
+    "An expired vial can't be recorded as given.",
+    "The arm is asked for, never assumed."
+  ],
+  "goals": [
+    "A goal is only added once the patient says it is theirs."
+  ],
+  "care-plan": [
+    "A task nobody owns can't be ticked."
+  ],
+  "consent": [
+    "No answer is possible until the wording has been read to the end, and none is chosen in advance.",
+    "The wording comes from your clinic, with its version. The kit has none.",
+    "Withdrawing takes the same effort as agreeing."
+  ],
+  "status": [
+    "Always a shape and a word, never color alone.",
+    "Critical is the only solid fill."
+  ],
+  "save-status": [
+    "Every outcome has its own words, and none claims more than happened."
+  ],
+  "button": [
+    "`agentConfirm` shows a person your sentence before an agent's press goes through.",
+    "`personOnly` can't be pressed by an agent at all."
+  ],
+  "clinical-agent": [
+    "Off until your app switches it on.",
+    "Fills in unsaved fields. Asks a person before every press. Never signs, consents or acknowledges."
+  ],
+  "data": [
+    "Records stay in memory. Nothing is stored or logged.",
+    "It never shows one patient's records under another's name, even on a slow connection."
+  ],
+  "data-server": [
+    "The context only comes from your `authorize` function, never from the caller.",
+    "A refused patient looks exactly like one that doesn't exist."
+  ],
+  "data-clinikehr": [
+    "It holds an API key, so it refuses to run in a browser or a phone app.",
+    "A visit is only moved or cancelled for the patient it belongs to."
+  ],
+  "growth-chart": [
+    "The curves are the CDC's published 2000 values, for ages 2 to 20."
+  ]
+}

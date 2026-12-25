@@ -1,0 +1,45 @@
+// One file with everything a coding agent can ask about: items, props, examples, rules, sources and skills.
+// The MCP server, the docs site and the plain text files all read it, so they can't say different things.
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { GROUPS, openLibrary, TOOLS } from "../mcp/library.mjs"
+import { readProps } from "./build-props.mjs"
+
+const json = (f) => JSON.parse(readFileSync(f, "utf8")), CONFIG = json("registry.config.json"), ITEMS = json("registry/items.json"), NATIVE = json("registry/native-items.json"), RULES = json("registry/rules.json"), PHONE = json("registry/phone-names.json"), KEYWORDS = json("registry/keywords.json"), PARTS = readProps()
+const GROUP = (e) => (/^blocks\//.test(e) ? "Clinical blocks" : /^charts\//.test(e) ? "Charts" : /^clinical\//.test(e) ? "Clinical components" : /^(shared\/data|lib)\//.test(e) ? "Data and agents" : "Components")
+const sha = (t) => createHash("sha256").update(t).digest("hex"), sources = {}
+/** What one build of an item puts in a project. Each file is kept once, under its own hash. */
+function build(name) {
+  const file = `public/r/${name}.json`
+  if (!existsSync(file)) return undefined
+  const it = json(file)
+  return { item: name, dependencies: [...new Set([...it.dependencies, ...(it.devDependencies ?? [])])], files: it.files.map((f) => { const id = sha(f.content); sources[id] = f.content; return { path: f.target, sha256: id } }) }
+}
+const main = (it, entry) => `components/${CONFIG.name}/${[entry].flat()[0]}`
+const items = ITEMS.map((i) => {
+  const twin = NATIVE.find((n) => n.name === i.name), example = `docs/examples/${i.name}.tsx`, base = build(`${i.name}-base`)
+  return {
+    name: i.name, title: i.title, description: i.description, group: GROUP([i.entry].flat()[0]), keywords: KEYWORDS[i.name] ?? "", rules: RULES[i.name] ?? [], main: main(i, i.entry), parts: PARTS[i.name].parts, phone: PHONE[i.name] ?? null,
+    example: existsSync(example) ? readFileSync(example, "utf8") : null, builds: { web: build(i.name), ...(base && { "web-base": base }), ...(twin && { native: { ...build(`${i.name}-native`), main: main(twin, twin.entry) } }) },
+  }
+})
+// Some phone screens have no web item of the same name.
+for (const n of NATIVE.filter((n) => !ITEMS.some((i) => i.name === n.name))) items.push({ name: n.name, title: `${n.title} (React Native only)`, description: n.description, group: GROUP([n.entry].flat()[0]), keywords: KEYWORDS[n.name] ?? "", rules: [], phone: null, main: main(n, n.entry), parts: [], example: null, builds: { native: { ...build(`${n.name}-native`), main: main(n, n.entry) } } })
+
+for (const i of items) if (i.phone && !items.find((x) => x.name === i.phone)?.builds.native) throw new Error(`${i.name} points to ${i.phone}, which has no phone version`)
+const SKILLS = "plugin/skills", skills = existsSync(SKILLS) ? readdirSync(SKILLS).sort().map((name) => { const text = readFileSync(join(SKILLS, name, "SKILL.md"), "utf8"); return { name, description: /^description: (.+)$/m.exec(text)[1], text } }) : []
+const catalog = { name: "OpenSal UI", registry: { namespace: CONFIG.name, homepage: CONFIG.homepage, released: CONFIG.released }, items, skills, sources }
+const full = { version: sha(JSON.stringify(catalog)).slice(0, 12), ...catalog }, write = (file, text) => { mkdirSync(join(file, ".."), { recursive: true }); writeFileSync(file, text) }
+write("dist/mcp/catalog.json", JSON.stringify(full))
+write("docs/generated/catalog.json", JSON.stringify(full))
+
+// The same words as plain files, for an agent that reads the docs site instead of using the server.
+const library = openLibrary(full), PUBLIC = "docs/public"
+for (const d of ["items", "skills"]) rmSync(join(PUBLIC, d), { recursive: true, force: true })
+for (const i of items) write(`${PUBLIC}/items/${i.name}.md`, library.markdown(i))
+for (const s of skills) write(`${PUBLIC}/skills/${s.name}.md`, s.text)
+const intro = `# OpenSal UI\n\n> Healthcare components for React and React Native that people and AI agents can use safely. Early development: nothing is released, and it is not for live clinical use.\n`
+write(`${PUBLIC}/llms.txt`, [intro, `## Skills\n\n${skills.map((s) => `- [${s.name}](skills/${s.name}.md): ${s.description}`).join("\n")}\n`, ...GROUPS.map((g) => `## ${g}\n\n${items.filter((i) => i.group === g).map((i) => `- [${i.title}](items/${i.name}.md): ${i.description}`).join("\n")}\n`)].join("\n"))
+write(`${PUBLIC}/llms-full.txt`, [intro, library.safety_checklist().text, ...skills.map((s) => s.text.replace(/^---[\s\S]*?---\n/, "")), ...items.map(library.markdown)].join("\n\n"))
+console.log(`catalog: ${items.length} items, ${skills.length} skills, ${Object.keys(TOOLS).length} tools, ${Object.keys(sources).length} source files`)

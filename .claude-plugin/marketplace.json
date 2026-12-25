@@ -1,0 +1,14 @@
+{
+  "name": "opensal",
+  "owner": {
+    "name": "Bettar Platforms, Inc."
+  },
+  "description": "Skills for building with OpenSal UI.",
+  "plugins": [
+    {
+      "name": "opensal-ui",
+      "source": "./plugin",
+      "description": "Playbooks for building healthcare screens with OpenSal UI."
+    }
+  ]
+}

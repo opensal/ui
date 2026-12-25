@@ -1,7 +1,7 @@
 import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { Status } from "@/components/opensal/clinical/status"
-import { ArrowRightIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from "@/components/opensal/shared/icons"
+import { ArrowRightIcon, CheckIcon, CopyIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from "@/components/opensal/shared/icons"
 import { Alert } from "@/components/opensal/ui/alert"
 import { Button } from "@/components/opensal/ui/button"
 import { Command } from "@/components/opensal/ui/command"
@@ -15,6 +15,7 @@ import { cn } from "../registry/web/lib/utils"
 import { AgentDemo } from "./agent-demo"
 import { DOCS, example, GROUPS, RULES, type Doc } from "./content"
 import { GUIDES } from "./guides"
+import { loadLibrary } from "./library"
 import { Catch, Code, H1, H2, List, Words } from "./ui"
 import "./style.css"
 
@@ -63,13 +64,25 @@ function Props({ doc }: { doc: Doc }) {
     </section>
   ))}</>
 }
+/** The item's whole page as Markdown, for pasting into any coding agent. */
+function CopyForAgent({ name }: { name: string }) {
+  const [state, setState] = React.useState<"idle" | "done" | "failed">("idle")
+  React.useEffect(() => { if (state === "idle") return; const t = setTimeout(() => setState("idle"), 2500); return () => clearTimeout(t) }, [state])
+  const copy = async () => { try { const library = await loadLibrary(); await navigator.clipboard.writeText(library.markdown(library.find(name)!)); setState("done") } catch { setState("failed") } }
+  return <Button variant="outline" onClick={() => { void copy() }}><Icon icon={state === "done" ? CheckIcon : CopyIcon} /><span aria-live="polite">{state === "done" ? "Copied" : state === "failed" ? "Couldn’t copy" : "Copy for your agent"}</span></Button>
+}
+function OnThisPage({ route }: { route: string }) {
+  const [heads, setHeads] = React.useState<{ id: string; text: string }[]>([])
+  React.useEffect(() => { setHeads([...document.querySelectorAll<HTMLElement>("#main h2[id]")].map((h) => ({ id: h.id, text: h.textContent ?? "" }))) }, [route])
+  return heads.length < 3 ? null : <nav aria-label="On this page" className="sticky top-16 hidden h-fit w-44 shrink-0 py-12 xl:block"><h2 className="pb-1.5 text-sm/5 font-semibold text-muted-foreground">On this page</h2><ul>{heads.map((h) => <li key={h.id}><button type="button" className="min-h-8 text-left text-sm/5 text-muted-foreground hover:text-foreground" onClick={() => document.getElementById(h.id)?.scrollIntoView({ block: "start" })}>{h.text}</button></li>)}</ul></nav>
+}
 function Item({ doc, dark }: { doc: Doc; dark: boolean }) {
   const at = DOCS.indexOf(doc), near = [DOCS[at - 1], DOCS[at + 1]]
   return <>
-    <div className="flex flex-col gap-3"><span className="text-muted-foreground">{doc.group}</span><H1>{doc.title}</H1><p className="max-w-[60ch] text-lg/7 text-pretty text-muted-foreground"><Words>{doc.description}</Words></p></div>
+    <div className="flex flex-col gap-3"><span className="text-muted-foreground">{doc.group}</span><div className="flex flex-wrap items-center justify-between gap-3"><H1>{doc.title}</H1><CopyForAgent name={doc.name} /></div><p className="max-w-[60ch] text-lg/7 text-pretty text-muted-foreground"><Words>{doc.description}</Words></p></div>
     {example(doc.name) && <Demo doc={doc} dark={dark} />}
     {RULES[doc.name] && <><H2>What you can count on</H2><List items={RULES[doc.name]} /></>}
-    {doc.group === "Data and agents" && <p className="text-base/6">See <a className="font-semibold text-accent-foreground underline underline-offset-3" href={doc.name === "clinical-agent" ? "#agents" : "#your-data"}>{doc.name === "clinical-agent" ? "AI agents" : "Your data"}</a> for how to use it.</p>}
+    {doc.group === "Data and agents" && <p className="text-base/6">See <a className="font-semibold text-accent-foreground underline underline-offset-3" href={doc.name === "clinical-agent" ? "#agents" : "#your-data"}>{doc.name === "clinical-agent" ? "Agents in your app" : "Your data"}</a> for how to use it.</p>}
     <Props doc={doc} />
     <H2>Where it is</H2>
     <dl className="grid max-w-3xl gap-x-6 gap-y-2 text-base/6 sm:grid-cols-[160px_1fr]"><dt className="text-muted-foreground">Item</dt><dd className="font-mono text-sm/6">{doc.name}</dd><dt className="text-muted-foreground">React Native</dt><dd>{doc.native ? <code className="font-mono text-sm/6">{doc.native}-native</code> : "Not yet"}</dd><dt className="text-muted-foreground">Source</dt><dd><a className="font-mono text-sm/6 text-accent-foreground underline underline-offset-3" href={`${GITHUB}/blob/main/registry/${doc.file.startsWith("shared/") ? "" : "web/"}${doc.file}`}>{doc.file}</a></dd></dl>
@@ -87,6 +100,10 @@ function Home() {
         <Alert title="Early development.">Nothing is released yet. Please don’t use it in a live clinical system.</Alert>
       </section>
       <section className="flex flex-col gap-5"><div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Try to make it do the wrong thing</h2><p className="mt-2 max-w-[62ch] text-base/6.5 text-muted-foreground">These are the real components with a pretend agent. It may fill in a form. It has to ask you before it sends one. It can’t acknowledge a critical result, whoever tells it to.</p></div><AgentDemo /></section>
+      <section className="grid items-center gap-8 lg:grid-cols-2">
+        <div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Your coding agent can look it up</h2><p className="mt-2 max-w-[52ch] text-base/6.5 text-muted-foreground">Connect Claude Code, Cursor, VS Code or Codex, and it can find the right item, read its props and check its work against the safety rules.</p><Button variant="outline" className="mt-5" onClick={() => { location.hash = "#coding-agents" }}>Set up your agent<Icon icon={ArrowRightIcon} /></Button></div>
+        <Code plain wrap label="A prompt to try">Build a page for one patient with their latest lab results and allergies, using OpenSal UI. Use made-up data for now.</Code>
+      </section>
       <section className="grid items-center gap-8 lg:grid-cols-2">
         <div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Status you can read without color</h2><p className="mt-2 max-w-[52ch] text-base/6.5 text-muted-foreground">Each one has its own shape and word, in light and dark. Critical is the only solid one, so it is the first thing you see.</p></div>
         <div className="flex flex-wrap gap-2.5"><Status kind="critical" /><Status kind="high" /><Status kind="low" /><Status kind="normal" /><Status kind="pending" /><Status kind="draft" /><Status kind="stale">Stale, 3 h old</Status></div>
@@ -130,6 +147,7 @@ function Site() {
           <div className={cn("flex flex-col gap-6", route && "max-w-4xl")}>{page}</div>
           <footer className="mt-20 border-t border-border pt-5 text-muted-foreground">© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up.</footer>
         </main>
+        {guide && !menu ? <OnThisPage route={route} /> : null}
       </div>
       <Dialog open={search} onOpenChange={setSearch}><DialogContent className="top-[12vh] w-full max-w-lg translate-y-0 border-0 bg-transparent p-0 shadow-none"><DialogTitle className="sr-only">Search the docs</DialogTitle><Command placeholder="Search the docs" empty="Nothing by that name" groups={[{ label: "Guides", actions: GUIDES.map((g) => ({ value: `guide-${g.id}`, label: g.title, onSelect: () => { location.hash = `#${g.id}`; setSearch(false) } })) }, ...GROUPS.map((g) => ({ label: g, actions: DOCS.filter((d) => d.group === g).map((d) => ({ value: d.name, label: d.title, onSelect: () => { location.hash = `#${d.name}`; setSearch(false) } })) }))]} /></DialogContent></Dialog>
     </div>
