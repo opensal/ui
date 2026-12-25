@@ -42,5 +42,14 @@
   {"name": "data-table", "title": "Data table", "description": "Sort, filter, search, select and page through rows, with critical ones on top.", "entry": "ui/data-table.tsx"},
   {"name": "carousel", "title": "Carousel", "description": "A few cards, one at a time.", "entry": "ui/carousel.tsx"},
   {"name": "resizable", "title": "Resizable panels", "description": "Two panels with a handle to drag, or move with the arrow keys.", "entry": "ui/resizable.tsx"},
+  {"name": "line-chart", "title": "Line chart", "description": "One to four amounts over time, named at the end of each line.", "entry": "charts/line-chart.tsx"},
+  {"name": "area-chart", "title": "Area chart", "description": "One amount over time, with its peak and latest value.", "entry": "charts/area-chart.tsx"},
+  {"name": "bar-chart", "title": "Bar chart", "description": "Amounts side by side, with room for long names.", "entry": "charts/bar-chart.tsx"},
+  {"name": "donut-chart", "title": "Pie and donut", "description": "Two to four parts of a whole.", "entry": "charts/donut-chart.tsx"},
+  {"name": "sparkline", "title": "Sparkline", "description": "Small trends for tables and summaries, and a plot that shows gaps and old data plainly.", "entry": "charts/sparkline.tsx"},
+  {"name": "vitals-trend", "title": "Vitals trend", "description": "Several vital signs on one time line, each against its range.", "entry": "charts/vitals-trend.tsx"},
+  {"name": "blood-pressure", "title": "Blood pressure", "description": "Systolic and diastolic together, against a target.", "entry": "charts/blood-pressure.tsx"},
+  {"name": "medication-timeline", "title": "Medication timeline", "description": "Which medicine, what dose, and when.", "entry": "charts/medication-timeline.tsx"},
+  {"name": "growth-chart", "title": "Growth chart", "description": "Height for age against the CDC percentiles, for girls and boys from 2 to 20.", "entry": "charts/growth-chart.tsx"},
   {"name": "clinical-agent", "title": "Clinical agent", "description": "Agent bridge that fills forms, asks before saving and never signs.", "entry": "lib/clinical-agent.ts", "type": "registry:lib", "sdkOnly": true}
 ]

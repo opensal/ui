@@ -51,8 +51,8 @@ const STATES = {
   "Date picker, open": async (p) => { await spec(p, "Date picker").getByRole("button", { name: /^Next visit/ }).click(); return p.getByRole("dialog", { name: "Next visit" }) },
   "Data table, selected": async (p) => { await p.getByRole("checkbox", { name: "Select Ada Example" }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) },
   "Data table, empty": async (p) => { await p.getByLabel("Search patients").fill("zzz"); await p.evaluate(() => document.activeElement?.blur()) },
-  "Lab trend, readout": async (p) => { await spec(p, "Lab trend").getByRole("group").focus(); for (let i = 0; i < 4; i++) await p.keyboard.press("ArrowRight") },
-  "Lab trend, table": async (p) => { await spec(p, "Lab trend").getByRole("button", { name: "Show lab trend as a table" }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) },
+  ...Object.fromEntries(Object.entries({ "Lab trend": 4, "Vitals trend": 5, "Blood pressure": 8, Line: 12, Bar: 2, Area: 5, "Pie and donut": 1, "Growth chart": 8 }).map(([name, times]) => [`${name}, readout`, async (p) => { await spec(p, name).getByRole("group").focus(); for (let i = 0; i < times; i++) await p.keyboard.press("ArrowRight") }])),
+  ...Object.fromEntries(["Lab trend", "Line", "Medication timeline", "Growth chart"].map((name) => [`${name}, table`, async (p) => { await spec(p, name).getByRole("button", { name: /as a table$/ }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) }])),
 }
 const TITLES = new Set(["Form, label and text field", "Table, compact"])
 const base = (name) => (TITLES.has(name) ? name : name.split(", ")[0])

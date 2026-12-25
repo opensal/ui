@@ -2,6 +2,7 @@
 import { Wave1 } from "./wave1"
 import { Wave2 } from "./wave2"
 import { Wave3 } from "./wave3"
+import { Charts } from "./charts"
 import { Labs } from "./labs"
 
-export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, labs: Labs }
+export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, charts: Charts, labs: Labs }

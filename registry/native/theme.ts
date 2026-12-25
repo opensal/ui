@@ -40,10 +40,11 @@ export const theme = {
     tooltipForeground: "#FFFFFF",
     segment: "#FFFFFF",
     overlay: "rgba(22,28,44,0.55)",
-    chart1: "#2E6AFE",
+    chart1: "#2E6AFF",
     chart2: "#B8408F",
     chart3: "#4C9BD6",
     chart4: "#6A3D9A",
+    chartTint: "#B5CEFF",
   },
   dark: {
     background: "#151515",
@@ -89,6 +90,7 @@ export const theme = {
     chart2: "#E85FA8",
     chart3: "#4BA9D8",
     chart4: "#A070F0",
+    chartTint: "#2A52AE",
   },
   radius: {"control":9,"control-lg":11,"card":14,"chip":7,"check":6},
 } as const

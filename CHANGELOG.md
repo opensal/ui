@@ -6,7 +6,7 @@
 - Clinical status, and the basics: buttons, fields, checkboxes, radio groups, switches, sliders, selects, cards, avatars, alerts, progress, skeletons, separators and empty states.
 - Dialogs, sheets, popovers, tooltips, menus, comboboxes, a command palette, tabs, segmented controls, accordions, toasts, scroll areas, pagination, breadcrumbs and navigation.
 - Calendar, date, date-range and time pickers, tables, a data table, a carousel and resizable panels.
-- Lab trend: a chart with a readout and a table view.
+- Ten charts: lab trend, vitals trend, blood pressure, medication timeline, growth chart, line, area, bar, pie and donut, and sparkline. Each reads out by pointer or arrow keys, turns into a table, and shows missing data as missing.
 - React Native versions of Text, Button, Checkbox, Field, Card, Clinical status and Lab trend.
 - Tests that measure the components against the design.
 - Clinical agent: fills forms, asks before saving, never signs, consents or acknowledges a critical result.

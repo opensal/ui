@@ -158,3 +158,15 @@ both("Data table sorts, filters, searches and selects, and critical results stay
   await t.getByLabel("Search patients").fill("0103"); assert.deepEqual(await names(), ["Ben Placeholder"]); await t.getByLabel("Search patients").fill("zzz"); await t.getByText("No patients match").waitFor(); await t.getByRole("button", { name: "Clear search and filter" }).click(); await t.getByText("1 to 6 of 9").waitFor()
   await t.getByRole("checkbox", { name: "Select every one of these patients" }).click(); await t.getByText("6 selected").waitFor(); await t.getByRole("checkbox", { name: "Select Rowan Sample" }).click(); await t.getByText("5 selected").waitFor(); await t.getByRole("button", { name: "Clear", exact: true }).click(); await t.getByRole("heading", { name: "Data table" }).waitFor()
 })
+
+// Charts
+both("Every chart reads out each value by keyboard and by pointer, and turns into a table", "charts", async (p, spec) => {
+  for (const [title, count] of [["Vitals trend", 13], ["Blood pressure", 8], ["Medication timeline", 8], ["Growth chart", 8], ["Line", 12], ["Bar", 6], ["Area", 14], ["Pie and donut", 4]]) {
+    const c = spec(title), read = c.getByRole("status"), plot = c.getByRole("group"); await plot.focus(); const seen = new Set()
+    for (let i = 0; i < count; i++) { await p.keyboard.press("ArrowRight"); seen.add(await read.innerText()); const r = await read.boundingBox(), b = await c.boundingBox(); assert.ok(r.x >= b.x - 1 && r.x + r.width <= b.x + b.width + 1, `${title}: the readout stays on the card`) }
+    assert.equal(seen.size, count, title); await p.keyboard.press("ArrowRight"); assert.ok(seen.has(await read.innerText())); await p.keyboard.press("Escape"); assert.equal(await read.count(), 0)
+    await p.keyboard.press("End"); await read.waitFor(); await p.keyboard.press("Home"); assert.equal(await read.innerText(), [...seen][0]); await p.keyboard.press("Escape")
+    const area = c.locator("svg [fill=transparent]").first(), a = await area.boundingBox(); if (title !== "Pie and donut") { await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); assert.equal(await read.innerText(), [...seen][0], title); await p.mouse.move(0, 0) }
+    await c.getByRole("button", { name: /as a table$/ }).click(); assert.equal(await c.locator("tbody tr").count(), count, title); assert.ok(await c.getByRole("region").evaluate((e) => e.scrollWidth <= e.clientWidth + 1)); await c.getByRole("button", { name: /as a table$/ }).click()
+  }
+})

@@ -40,10 +40,11 @@
   --tooltip-foreground: #FFFFFF;
   --segment: #FFFFFF;
   --overlay: rgba(22,28,44,0.55);
-  --chart-1: #2E6AFE;
+  --chart-1: #2E6AFF;
   --chart-2: #B8408F;
   --chart-3: #4C9BD6;
   --chart-4: #6A3D9A;
+  --chart-tint: #B5CEFF;
   --radius: 9px;
   --radius-control-lg-size: 11px;
   --radius-card-size: 14px;
@@ -104,6 +105,7 @@
   --chart-2: #E85FA8;
   --chart-3: #4BA9D8;
   --chart-4: #A070F0;
+  --chart-tint: #2A52AE;
   --elevation-control: 0 1px 2px rgba(0,0,0,0.27);
   --elevation-primary: inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(10,12,18,0.24);
   --elevation-check: inset 0 1px 0 rgba(255,255,255,0.24);
@@ -158,6 +160,7 @@
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
+  --color-chart-tint: var(--chart-tint);
   --radius-control: var(--radius);
   --radius-control-lg: var(--radius-control-lg-size);
   --radius-card: var(--radius-card-size);
