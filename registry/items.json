@@ -70,5 +70,9 @@
   {"name": "goals", "title": "Goals", "description": "The patient's goals, in their words.", "entry": "blocks/goals.tsx"},
   {"name": "care-plan", "title": "Care plan", "description": "Tasks under each problem, each with one owner.", "entry": "blocks/care-plan.tsx"},
   {"name": "consent", "title": "Consent", "description": "Read to the end, then agree, refuse or withdraw.", "entry": "blocks/consent.tsx"},
-  {"name": "clinical-agent", "title": "Clinical agent", "description": "Agent bridge that fills forms, asks before saving and never signs.", "entry": "lib/clinical-agent.ts", "type": "registry:lib", "sdkOnly": true}
+  {"name": "clinical-agent", "title": "Clinical agent", "description": "Agent bridge that fills forms, asks before saving and never signs.", "entry": "lib/clinical-agent.ts", "type": "registry:lib", "sdkOnly": true},
+  {"name": "data", "title": "Data connection", "description": "The interface between the blocks and your backend, with React hooks that load, save and never mix up two patients.", "entry": ["shared/data/hooks.ts", "shared/data/adapter.ts"], "type": "registry:lib"},
+  {"name": "data-mock", "title": "Mock backend", "description": "Made-up patients in memory, for demos and tests.", "entry": ["shared/data/mock.ts"], "type": "registry:lib"},
+  {"name": "data-server", "title": "Server proxy", "description": "A request handler for your server and its client, so keys never reach a browser or phone.", "entry": ["shared/data/server.ts", "shared/data/http.ts"], "type": "registry:lib"},
+  {"name": "data-checks", "title": "Adapter checks", "description": "The rules every adapter has to keep, for any test runner.", "entry": ["shared/data/conformance.ts"], "type": "registry:lib"}
 ]

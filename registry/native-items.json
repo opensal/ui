@@ -53,5 +53,9 @@
   {"name": "immunizations", "title": "Immunizations", "description": "Vaccines given here, given elsewhere, or not given and why.", "entry": "blocks/immunizations.tsx"},
   {"name": "goals", "title": "Goals", "description": "The patient's own goals and how they are going.", "entry": "blocks/goals.tsx"},
   {"name": "care-plan", "title": "Care plan", "description": "Tasks under each problem, with one owner for each.", "entry": "blocks/care-plan.tsx"},
-  {"name": "consent", "title": "Consent", "description": "Read the clinic's wording to the end, then agree or not. Withdrawing is as easy.", "entry": "blocks/consent.tsx"}
+  {"name": "consent", "title": "Consent", "description": "Read the clinic's wording to the end, then agree or not. Withdrawing is as easy.", "entry": "blocks/consent.tsx"},
+  {"name": "data", "title": "Data connection", "description": "The interface between the blocks and your backend, with React hooks that load, save and never mix up two patients.", "entry": ["shared/data/hooks.ts", "shared/data/adapter.ts"]},
+  {"name": "data-mock", "title": "Mock backend", "description": "Made-up patients in memory, for demos and tests.", "entry": ["shared/data/mock.ts"]},
+  {"name": "data-server", "title": "Server proxy", "description": "A request handler for your server and its client, so keys never reach a browser or phone.", "entry": ["shared/data/server.ts", "shared/data/http.ts"]},
+  {"name": "data-checks", "title": "Adapter checks", "description": "The rules every adapter has to keep, for any test runner.", "entry": ["shared/data/conformance.ts"]}
 ]

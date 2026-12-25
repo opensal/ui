@@ -53,7 +53,7 @@ const NATIVE = "registry/native", PHONE = JSON.parse(readFileSync("registry/nati
 const PLATFORM = { "react-native": null, "react-native-svg": "react-native-svg" }
 const phone = JSON.parse(readFileSync("apps/expo-example/package.json", "utf8")).dependencies
 for (const it of PHONE) {
-  const files = new Map(), deps = new Set(), queue = [it.entry], at = (path) => (path.startsWith("shared/") ? join("registry", path) : join(NATIVE, path))
+  const files = new Map(), deps = new Set(), queue = [it.entry].flat(), at = (path) => (path.startsWith("shared/") ? join("registry", path) : join(NATIVE, path))
   while (queue.length) {
     const path = queue.pop()
     if (files.has(path)) continue

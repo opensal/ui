@@ -48,6 +48,16 @@ A block takes data and callbacks. It never picks a severity, an arm or a consent
 
 Both editions are built from the same files and pass the same browser tests. The Base UI edition never installs UI SDK.
 
+## Your data
+
+Blocks don't know where records live. `data` is the interface between them and your backend, with React hooks for the web and React Native. You write one plain object, an adapter, and declare what it can do. A form only appears where your backend can take it.
+
+- `data-mock` is a backend of made-up people, for demos and tests.
+- `data-server` is a request handler for your own server and its client, so keys never reach a browser or a phone. You decide who may see which patient, in one function.
+- `data-checks` are the rules every adapter has to keep. For example, sending the same save twice makes one record, and a refused patient looks the same as one that doesn't exist.
+
+There is no function to sign a note, write a prescription or delete from a chart.
+
 ## React Native
 
 The basics, the statuses, every chart and the clinical blocks also come as React Native components, with `-native` after the name. The blocks are whole screens, and they follow the same rules as the web because they run on the same code. There is no agent support on React Native yet.
