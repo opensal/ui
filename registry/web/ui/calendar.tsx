@@ -5,6 +5,7 @@ import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 
 import { addDays, addMonths, formatLong, formatMonth, monthDays, monthOf, today as todayHere, weekdayNames, type PlainDate } from "../../shared/dates"
 import { ChevronLeftIcon, ChevronRightIcon } from "../../shared/icons"
+import { usePill } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Button } from "./button"
 import { Icon } from "./icon"
@@ -32,7 +33,7 @@ const MOVE: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7
 /** One month of days. The arrow keys move by day and week, and it has a single tab stop. */
 function MonthGrid({ month, from, to, onPick, isDisabled, marks = {}, today = todayHere(), firstDay = 1, locale, onLeave, className }: MonthProps) {
   const days = monthDays(month, firstDay), real = days.filter((d) => d !== null), ranged = !!from && !!to && to > from
-  const [at, setAt] = React.useState<PlainDate | null>(null), grid = React.useRef<HTMLDivElement>(null)
+  const pill = usePill(), [at, setAt] = React.useState<PlainDate | null>(null), grid = React.useRef<HTMLDivElement>(null)
   const open = real.filter((d) => !isDisabled?.(d)), stop = at && open.includes(at) ? at : from && open.includes(from) ? from : open.includes(today) ? today : open[0]
   const key = (event: React.KeyboardEvent<HTMLElement>, day: PlainDate) => {
     const by = MOVE[event.key], leave = event.key === "PageUp" ? -1 : event.key === "PageDown" ? 1 : 0
@@ -66,11 +67,13 @@ function MonthGrid({ month, from, to, onPick, isDisabled, marks = {}, today = to
               className={cn(
                 mark && "after:absolute after:bottom-1.25 after:left-1/2 after:size-1.25 after:-translate-x-1/2 after:rounded-full after:bg-current",
                 "relative h-10 cursor-pointer rounded-control text-sm font-medium outline-offset-1 hover:bg-muted focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-transparent disabled:text-input",
+                pill && "mx-auto w-full max-w-10 rounded-full",
                 now && !on && "font-semibold text-accent-foreground inset-ring inset-ring-ring",
-                ranged && from && to && d > from && d < to && "rounded-none bg-accent",
+                ranged && from && to && d > from && d < to && "max-w-none rounded-none bg-accent",
                 on && "bg-primary font-semibold text-primary-foreground shadow-check hover:bg-primary",
-                ranged && d === from && "rounded-r-none",
-                ranged && d === to && "rounded-l-none"
+                on && pill && "shadow-none",
+                ranged && d === from && "max-w-none rounded-r-none",
+                ranged && d === to && "max-w-none rounded-l-none"
               )}
             >
               {Number(d.slice(8))}

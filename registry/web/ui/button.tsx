@@ -4,7 +4,9 @@ import * as React from "react"
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
+import { Icon } from "./icon"
 import { Spinner } from "./spinner"
 
 const buttonVariants = cva(
@@ -24,9 +26,27 @@ const buttonVariants = cva(
     defaultVariants: { variant: "default", size: "default" },
   }
 )
+const pillVariants = cva("rounded-full border-transparent bg-muted shadow-none hover:bg-border", {
+  variants: {
+    variant: {
+      default: "border-transparent bg-primary shadow-none hover:bg-primary-hover",
+      outline: "",
+      ghost: "bg-transparent hover:bg-muted",
+      destructive: "bg-destructive-surface hover:bg-destructive-surface",
+      link: "bg-transparent hover:bg-transparent",
+    },
+    size: { default: "px-4.5", sm: "px-3.5", lg: "rounded-full px-6", icon: "", link: "" },
+  },
+  defaultVariants: { variant: "default", size: "default" },
+})
+/** An icon looks further from a round end than words do, so its side gets less room. */
+const SNUG = { default: ["pl-3.5", "pr-3.5"], sm: ["pl-2.75", "pr-2.75"], lg: ["pl-5", "pr-5"], icon: ["", ""], link: ["", ""] }
+const isIcon = (child: React.ReactNode) => React.isValidElement(child) && child.type === Icon
 
 // Last, so it wins over every variant.
 const OFF = "disabled:cursor-not-allowed disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none data-disabled:cursor-not-allowed data-disabled:border-muted data-disabled:bg-muted data-disabled:text-muted-foreground data-disabled:shadow-none"
+// A flat grey pill is a button you can press, so one you can't is only an outline.
+const PILL_OFF = "disabled:border-border disabled:bg-transparent data-disabled:border-border data-disabled:bg-transparent"
 
 type ButtonProps = Omit<React.ComponentProps<"button">, "onClick"> &
   VariantProps<typeof buttonVariants> & {
@@ -35,13 +55,16 @@ type ButtonProps = Omit<React.ComponentProps<"button">, "onClick"> &
     agentConfirm?: string
     /** For signing, consent and acknowledging a critical result. An agent can never press it. */
     personOnly?: boolean
+    /** Leave it out to follow the ShapeProvider around it. */
+    shape?: Shape
   }
 
-function Button({ className, variant, size, onClick, agentConfirm, personOnly, children, ...props }: ButtonProps) {
+function Button({ className, variant, size, onClick, agentConfirm, personOnly, shape, children, ...props }: ButtonProps) {
+  const pill = usePill(shape), parts = pill ? React.Children.toArray(children) : [], snug = SNUG[size ?? "default"]
   return (
     <ButtonPrimitive
       {...props}
-      className={cn(buttonVariants({ variant, size }), OFF, className)}
+      className={cn(buttonVariants({ variant, size }), pill && pillVariants({ variant, size }), isIcon(parts[0]) && snug[0], isIcon(parts[parts.length - 1]) && snug[1], OFF, pill && PILL_OFF, className)}
       data-agent-confirm={personOnly ? "Only a person can do this" : agentConfirm}
       data-person-only={personOnly ? "" : undefined}
       onClick={(event: React.MouseEvent<HTMLElement>, details?: { source?: string }) => {

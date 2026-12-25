@@ -3,10 +3,11 @@
 import * as React from "react"
 
 import { SidebarLeftIcon, type IconShape } from "../../shared/icons"
+import { usePill } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Button } from "./button"
 import { Icon } from "./icon"
-import { menuItem } from "./menu-style"
+import { menuItem, pillItem } from "./menu-style"
 
 type NavLinkProps = React.ComponentProps<"a"> & {
   icon?: IconShape
@@ -19,12 +20,12 @@ type NavLinkProps = React.ComponentProps<"a"> & {
 const Collapsed = React.createContext(false)
 
 function NavLink({ icon, count, countLabel = "waiting", current, className, children, ...props }: NavLinkProps) {
-  const small = React.useContext(Collapsed)
+  const small = React.useContext(Collapsed), pill = usePill()
   return (
-    <a {...props} aria-current={current ? "page" : undefined} className={cn(menuItem, "cursor-pointer no-underline aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground", className)}>
+    <a {...props} aria-current={current ? "page" : undefined} className={cn(menuItem, "cursor-pointer no-underline aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground", pill && cn(pillItem, "min-h-11 gap-3 hover:bg-muted hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:hover:bg-accent aria-[current=page]:hover:text-accent-foreground", small && "mx-auto min-h-10 w-10 justify-center gap-0 px-0"), className)}>
       {icon && <Icon icon={icon} size={20} />}
       <span className={cn("flex-1", small && "sr-only")}>{children}</span>
-      {!!count && !small && <span className="text-[13px] tabular-nums">{count}<span className="sr-only"> {countLabel}</span></span>}
+      {!!count && !small && <span className={cn("text-[13px] tabular-nums", pill && "min-w-5 rounded-full bg-muted px-1.5 py-px text-center text-[13px]/4.5 font-semibold text-status-draft in-aria-[current=page]:bg-primary in-aria-[current=page]:text-primary-foreground")}>{count}<span className="sr-only"> {countLabel}</span></span>}
     </a>
   )
 }
@@ -32,7 +33,7 @@ function NavLink({ icon, count, countLabel = "waiting", current, className, chil
 /** The bar across the top: a logo, a few links, and actions on the right. */
 function NavBar({ logo, actions, className, children, "aria-label": label = "Main" }: { logo?: React.ReactNode; actions?: React.ReactNode; className?: string; children?: React.ReactNode; "aria-label"?: string }) {
   return (
-    <div className={cn("flex h-14 items-center gap-1 rounded-xl border border-border bg-popover pr-2 pl-3.5 text-sm", className)}>
+    <div className={cn("flex h-14 items-center gap-1 rounded-xl border border-border bg-popover pr-2 pl-3.5 text-sm", usePill() && "rounded-full pl-5", className)}>
       {logo}
       <nav aria-label={label} className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto pl-2 [scrollbar-width:none] *:w-auto *:shrink-0">{children}</nav>
       {actions}

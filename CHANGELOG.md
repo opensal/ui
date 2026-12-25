@@ -12,6 +12,8 @@
 - A data connection: the adapter interface, React hooks, a mock backend, a server proxy that keeps keys off the device, checks any adapter can run, and a ClinikEHR connection.
 - A docs site with a page for every item: a working example, its code, its props read from the source, and its phone screen. Run it with `npm run docs`.
 - An MCP server for coding agents with nine read-only tools, seven skills, and a Coding agents page where you can try them. Every item page can be copied for an agent, and the docs come as plain text too.
+- A pill shape: round ends and flat color for buttons, fields, switchers, navigation, tags, choices and statuses, on the web and in React Native. Set `ShapeProvider` once around an app, or `shape="pill"` on one component. Small rounded corners stay the default.
+- Tabs and links can show a count, toggles can show a tick, and a tag can have a remove button. React Native has a toggle.
 - Fixes from a trial where an agent built a patient page with only the MCP server: a failed save always says what failed, focus stays put when a button goes away, buttons are 44 pixels to a finger, lab results open on the critical one, and the theme colors the page in dark mode. The docs and the server show every shape and hook.
 - Blocks answer to the room they have, not to the width of the window.
 - Tests that measure the components against the design.

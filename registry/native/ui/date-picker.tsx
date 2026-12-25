@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native"
 
 import { ageOn, formatDate, monthNames, today as todayHere, type PlainDate } from "../../shared/dates"
 import { CalendarIcon } from "../../shared/icons"
+import { ShapeProvider, usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Calendar, type CalendarProps } from "./calendar"
 import { Sheet } from "./dialog"
@@ -11,20 +12,22 @@ import { Icon } from "./icon"
 import { Select } from "./select"
 import { Text } from "./text"
 
-type DatePickerProps = Omit<CalendarProps, "to" | "className"> & { label: string; description?: string; placeholder?: string; disabled?: boolean; className?: string; bottomInset?: number }
+type DatePickerProps = Omit<CalendarProps, "to" | "className"> & { label: string; description?: string; placeholder?: string; disabled?: boolean; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string; bottomInset?: number }
 
 /** For a date near today, like the next visit. For a date of birth, use DateOfBirth. */
-function DatePicker({ label, description, value, onValueChange, placeholder = "Choose a date", disabled, className, bottomInset, ...calendar }: DatePickerProps) {
-  const [open, setOpen] = React.useState(false), text = value ? formatDate(value) : placeholder
+function DatePicker({ label, description, value, onValueChange, placeholder = "Choose a date", disabled, shape, className, bottomInset, ...calendar }: DatePickerProps) {
+  const [open, setOpen] = React.useState(false), text = value ? formatDate(value) : placeholder, pill = usePill(shape)
   return (
+    <ShapeProvider shape={pill ? "pill" : "default"}>
     <View className={cn("gap-1.5", className)}>
       <Text aria-hidden className="font-semibold">{label}</Text>
-      <Pressable role="button" aria-label={`${label}, ${text}`} accessibilityHint={description} disabled={disabled} onPress={() => setOpen(true)} className={cn("h-12 flex-row items-center justify-between rounded-control border border-input bg-card px-3", open && "border-ring", disabled && "border-border bg-muted")}>
+      <Pressable role="button" aria-label={`${label}, ${text}`} accessibilityHint={description} disabled={disabled} onPress={() => setOpen(true)} className={cn("h-12 flex-row items-center justify-between rounded-control border border-input bg-card px-3", pill && "rounded-full px-4.5", open && "border-ring", disabled && "border-border bg-muted")}>
         <Text className={cn((!value || disabled) && "text-muted-foreground")}>{text}</Text><Icon icon={CalendarIcon} size={20} />
       </Pressable>
       {description && <Text aria-hidden className="text-sm/5 text-muted-foreground">{description}</Text>}
       <Sheet open={open} onOpenChange={setOpen} title={label} bottomInset={bottomInset}><Calendar {...calendar} value={value} onValueChange={(d) => { onValueChange?.(d); setOpen(false) }} /></Sheet>
     </View>
+    </ShapeProvider>
   )
 }
 

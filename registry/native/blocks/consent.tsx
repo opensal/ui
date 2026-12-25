@@ -2,6 +2,7 @@ import * as React from "react"
 import { Pressable, ScrollView, View } from "react-native"
 
 import { useConsent, type ConsentItem, type ConsentOptions, type ConsentWording } from "../../shared/blocks/care"
+import { usePill } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Alert } from "../ui/alert"
 import { Button } from "../ui/button"
@@ -24,11 +25,12 @@ function Wording({ wording, onRead }: { wording: ConsentWording; onRead: () => v
 
 /** Agreeing and withdrawing take the same effort. */
 function Consent({ wordingFor, onBack, top, bottom, ...options }: ConsentProps) {
+  const pill = usePill()
   const c = useConsent(options), item = c.item, wording = item && wordingFor(item)
   return (
     <Screen title={item?.name ?? "Your choices"} onBack={onBack} top={top} bottom={bottom} scroll={false} footer={item && wording && <>
       <Text accessibilityLiveRegion="polite" className="text-[15px]/5.5 text-muted-foreground">{c.question}</Text>
-      <View role="radiogroup" aria-label="Your answer" className="flex-row gap-2.5">{[true, false].map((yes) => { const on = c.agree === yes; return <Pressable key={String(yes)} role="radio" aria-checked={on} aria-label={yes ? "I agree" : "I do not agree"} accessibilityState={{ checked: on, disabled: !c.read }} disabled={!c.read} onPress={() => c.choose(yes)} className={cn("min-h-12.5 flex-1 items-center justify-center rounded-control-lg border border-border-strong bg-card px-2.5", on && "border-2 border-ring bg-accent", !c.read && "border-muted bg-muted")}><Text className={cn("text-base/5 font-semibold", !c.read && "text-muted-foreground")}>{yes ? "I agree" : "I do not agree"}</Text></Pressable> })}</View>
+      <View role="radiogroup" aria-label="Your answer" className="flex-row gap-2.5">{[true, false].map((yes) => { const on = c.agree === yes; return <Pressable key={String(yes)} role="radio" aria-checked={on} aria-label={yes ? "I agree" : "I do not agree"} accessibilityState={{ checked: on, disabled: !c.read }} disabled={!c.read} onPress={() => c.choose(yes)} className={cn("min-h-12.5 flex-1 items-center justify-center rounded-control-lg border border-border-strong bg-card px-2.5", pill && "rounded-full", on && "border-2 border-ring bg-accent", !c.read && "border-muted bg-muted")}><Text className={cn("text-base/5 font-semibold", !c.read && "text-muted-foreground")}>{yes ? "I agree" : "I do not agree"}</Text></Pressable> })}</View>
       {c.agree && <Field invalid={!!c.nameError} agentSecret><FieldLabel>Type your full name to sign</FieldLabel><Input autoComplete="off" autoCorrect={false} value={c.name} onChangeText={c.sign} /><FieldError>{c.nameError ?? ""}</FieldError></Field>}
       {c.error && <Alert variant="destructive" title="Not saved.">{c.error}</Alert>}
       <Button size="lg" personOnly disabled={!c.ready} onPress={() => c.save(wording)}>Save my answer</Button>

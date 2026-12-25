@@ -3,6 +3,7 @@ import { TextInput, View } from "react-native"
 
 import { AlertCircleIcon } from "../../shared/icons"
 import { useTheme } from "../lib/use-theme"
+import { usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Icon } from "./icon"
 import { Text } from "./text"
@@ -56,15 +57,15 @@ function FieldError({ className, children, ...props }: FieldTextProps) {
   )
 }
 
-function Input({ className, ...props }: React.ComponentProps<typeof TextInput>) {
-  const field = React.useContext(FieldContext), { mutedForeground } = useTheme()
+function Input({ className, shape, ...props }: React.ComponentProps<typeof TextInput> & { /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape }) {
+  const pill = usePill(shape), field = React.useContext(FieldContext), { mutedForeground } = useTheme()
   return (
     <TextInput
       accessibilityLabel={field?.label}
       accessibilityHint={field?.hint}
       placeholderTextColor={mutedForeground}
       {...props}
-      className={cn("h-12 w-full rounded-control border border-input bg-card px-3 py-0 font-sans text-base text-foreground focus:border-ring", field?.invalid && "border-destructive", props.editable === false && "border-border bg-muted text-status-draft", className)}
+      className={cn("h-12 w-full rounded-control border border-input bg-card px-3 py-0 font-sans text-base text-foreground focus:border-ring", pill && "rounded-full px-4.5", field?.invalid && "border-destructive", props.editable === false && "border-border bg-muted text-status-draft", className)}
     />
   )
 }

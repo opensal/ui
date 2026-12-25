@@ -9,5 +9,6 @@ import { Measure } from "./measure"
 import { Care } from "./care"
 import { Labs } from "./labs"
 import { Data } from "./data"
+import { Pill } from "./pill"
 
-export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, charts: Charts, record: RecordBoard, visit: Visit, measure: Measure, care: Care, labs: Labs, data: Data }
+export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, charts: Charts, record: RecordBoard, visit: Visit, measure: Measure, care: Care, labs: Labs, data: Data, pill: Pill }

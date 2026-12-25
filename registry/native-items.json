@@ -23,6 +23,7 @@
   {"name": "menu", "title": "Menu", "description": "Actions for one thing, in a sheet.", "entry": "ui/menu.tsx"},
   {"name": "tabs", "title": "Tabs", "description": "Related views in one place.", "entry": "ui/tabs.tsx"},
   {"name": "segmented", "title": "Segmented control", "description": "Two to four choices that change what is shown.", "entry": "ui/segmented.tsx"},
+  { "name": "toggle", "title": "Toggle", "description": "A small button that stays on or off, for parts of a screen or for answers that can all be true.", "entry": "ui/toggle.tsx" },
   {"name": "accordion", "title": "Accordion", "description": "Questions that open to their answers.", "entry": "ui/accordion.tsx"},
   {"name": "toast", "title": "Toast", "description": "A short message that goes away, with one action.", "entry": "ui/toast.tsx"},
   {"name": "tab-bar", "title": "Tab bar", "description": "The app's main places, at the bottom of the screen.", "entry": "ui/tab-bar.tsx"},

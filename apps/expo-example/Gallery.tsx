@@ -37,8 +37,12 @@ import { Tabs } from "./src/native/ui/tabs"
 import { Text } from "./src/native/ui/text"
 import { Textarea } from "./src/native/ui/textarea"
 import { TimePicker } from "./src/native/ui/time-picker"
+import { Toggle } from "./src/native/ui/toggle"
+import { Status } from "./src/native/clinical/status"
+import { Tag } from "./src/native/clinical/tag"
+import { ShapeProvider } from "./src/shared/shape"
 import { toast, Toaster } from "./src/native/ui/toast"
-import { AllergyIcon, CalendarIcon, EditIcon, HomeIcon, LabResultIcon, PrinterIcon, TrashIcon, UserIcon } from "./src/shared/icons"
+import { AllergyIcon, CalendarIcon, CapsuleIcon, ChevronRightIcon, MailIcon, PlusIcon, EditIcon, HomeIcon, LabResultIcon, PrinterIcon, TrashIcon, UserIcon } from "./src/shared/icons"
 
 const Part = ({ title, children }: { title: string; children: React.ReactNode }) => <Card className="gap-3 p-4"><CardTitle>{title}</CardTitle>{children}</Card>
 const SEVERITY = ["Mild", "Moderate", "Severe", "Unknown"].map((label) => ({ label, value: label.toLowerCase() }))
@@ -109,16 +113,49 @@ function Charts() {
   )
 }
 
-const SCREENS = { controls: Controls, overlays: Overlays, dates: Dates, charts: Charts }
+/** Every component that can be a pill. */
+function Pills() {
+  const [show, setShow] = React.useState("all"), [on, setOn] = React.useState<string[]>(["Unread", "Hives"]), [day, setDay] = React.useState<string | null>("2027-01-05"), [time, setTime] = React.useState<string | null>("10:30"), [people, setPeople] = React.useState(["Dr. Test"])
+  const flip = (n: string) => (now: boolean) => setOn((l) => (now ? [...l, n] : l.filter((x) => x !== n)))
+  return (
+    <>
+      <Part title="Button">
+        <View className="flex-row flex-wrap gap-2"><Button>Save note</Button><Button variant="outline">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button><Button variant="outline" disabled>Disabled</Button></View>
+        <View className="flex-row flex-wrap items-center gap-2"><Button variant="outline"><Icon icon={PlusIcon} />Add allergy</Button><Button variant="outline">Next<Icon icon={ChevronRightIcon} /></Button><Button variant="outline" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button></View>
+        <Button size="lg">Acknowledge result</Button>
+      </Part>
+      <Part title="Fields">
+        <Field><FieldLabel>Reaction</FieldLabel><Input placeholder="For example, hives" /></Field>
+        <Field><FieldLabel>Severity</FieldLabel><Select options={SEVERITY} defaultValue="moderate" /></Field>
+        <DatePicker label="Next visit" value={day} onValueChange={setDay} today="2026-12-24" />
+      </Part>
+      <Part title="Switchers">
+        <Segmented aria-label="Show" options={[{ value: "all", label: "All" }, { value: "out", label: "Outside range" }]} value={show} onValueChange={setShow} />
+        <Tabs aria-label="Chart section" defaultValue="results" tabs={[{ value: "overview", label: "Overview", content: null }, { value: "results", label: "Results", count: 3, content: null }, { value: "visits", label: "Visits", content: null }]} />
+        <View className="flex-row flex-wrap gap-2"><Toggle icon={MailIcon} pressed={on.includes("Unread")} onPressedChange={flip("Unread")}>Unread</Toggle><Toggle icon={UserIcon} pressed={on.includes("Mine")} onPressedChange={flip("Mine")}>Mine</Toggle></View>
+        <View className="flex-row flex-wrap gap-2">{["Hives", "Swelling", "Nausea"].map((n) => <Toggle key={n} tick pressed={on.includes(n)} onPressedChange={flip(n)}>{n}</Toggle>)}</View>
+      </Part>
+      <Part title="Tags and statuses">
+        <View className="flex-row flex-wrap gap-2"><Tag>New</Tag><Tag tone="neutral">Telehealth</Tag><Tag tone="outline">In person</Tag>{people.map((n) => <Tag key={n} tone="neutral" onRemove={() => setPeople([])}>{n}</Tag>)}</View>
+        <View className="flex-row flex-wrap gap-2">{(["critical", "high", "low", "normal", "pending", "draft"] as const).map((k) => <Status key={k} kind={k} />)}</View>
+      </Part>
+      <Part title="Times"><TimePicker slots={[{ time: "09:00" }, { time: "09:30", taken: true }, { time: "10:30" }]} value={time} onValueChange={setTime} note="30 minutes, Eastern Time" /></Part>
+      <Part title="Calendar"><Calendar value={day} onValueChange={setDay} today="2026-12-24" /></Part>
+    </>
+  )
+}
+
+const SCREENS = { controls: Controls, overlays: Overlays, dates: Dates, charts: Charts, pill: Pills }
 export function Gallery({ screen = "controls", top = 0, bottom = 0, offset = 0 }: { screen?: string; top?: number; bottom?: number; offset?: number }) {
   const [at, setAt] = React.useState(screen in SCREENS ? (screen as keyof typeof SCREENS) : "controls"), Screen = SCREENS[at], scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   React.useEffect(() => { if (screen in SCREENS) setAt(screen as keyof typeof SCREENS) }, [screen])
   React.useEffect(() => { if (offset) { const t = setTimeout(() => scroll.current?.scrollTo({ y: offset, animated: false }), 400); return () => clearTimeout(t) } }, [offset, at])
-  return (
+  const page = (
     <View testID="gallery" className="flex-1 bg-background">
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3.5 p-4" contentContainerStyle={{ paddingTop: top + 12 }}><Screen key={at} /></ScrollView>
-      <TabBar value={at} onValueChange={(v) => setAt(v as keyof typeof SCREENS)} bottomInset={bottom} items={[{ value: "controls", label: "Controls", icon: HomeIcon }, { value: "overlays", label: "Overlays", icon: UserIcon, count: 2 }, { value: "dates", label: "Dates", icon: CalendarIcon }, { value: "charts", label: "Charts", icon: LabResultIcon }]} />
+      <TabBar value={at} onValueChange={(v) => setAt(v as keyof typeof SCREENS)} bottomInset={bottom} items={[{ value: "controls", label: "Controls", icon: HomeIcon }, { value: "overlays", label: "Overlays", icon: UserIcon, count: 2 }, { value: "dates", label: "Dates", icon: CalendarIcon }, { value: "charts", label: "Charts", icon: LabResultIcon }, { value: "pill", label: "Pills", icon: CapsuleIcon }]} />
       <Toaster bottom={bottom + 76} />
     </View>
   )
+  return at === "pill" ? <ShapeProvider shape="pill">{page}</ShapeProvider> : page
 }

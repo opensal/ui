@@ -86,6 +86,13 @@ function Theming() {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{["background", "card", "muted", "primary", "accent", "destructive", "status-normal", "status-high", "status-low", "status-critical-surface", "status-pending", "border-strong"].map((c) => <div key={c} className="flex flex-col gap-2"><span className="h-16 rounded-card border border-border" style={{ background: `var(--${c})` }} /><code className="font-mono text-[13px]">{c}</code></div>)}</div>
     <H2>Dark mode</H2>
     <P>Add the `dark` class to the page's `html` element. Nothing else changes.</P>
+    <H2>Pill shape</H2>
+    <P>Buttons, fields, switchers, navigation, tags and statuses can have round ends and flat color. Set it once around your app, on the web or in React Native.</P>
+    <Code>{`import { ShapeProvider } from "@/components/opensal/shared/shape"\n\n<ShapeProvider shape="pill"><App /></ShapeProvider>`}</Code>
+    <P>Or give one component its own shape. That wins over the setting around it.</P>
+    <Code>{`<Button shape="pill">Save note</Button>`}</Code>
+    <List items={["Text areas, cards, dialogs and tables keep their corners, because a full pill doesn't suit tall shapes.", "Menus and lists that open get rounder corners, to follow the rows inside them.", "A status keeps its own shape and word. Only the ends change."]} />
+    <P>Try it on any example with the Shape switch.</P>
     <H2>Your brand</H2>
     <P>Change `primary`, `accent` and `ring` freely. Think twice before changing the status colors: they are tuned to stay apart for people who don't see red and green the same way, and critical should stay the loudest.</P>
   </>

@@ -276,3 +276,11 @@ for (const edition of ["sdk", "base"]) for (const width of [390, 820]) test(`${e
     if (board === "measure") assert.ok(await p.getByRole("row", { name: /Potassium/ }).getByText("Critical").filter({ visible: true }).count()); await p.close()
   }
 })
+
+both("Pills: one component keeps its own shape, toggles hold more than one answer, a tag goes away, and lists follow the field", "pill", async (p, spec) => {
+  const on = (n) => spec("Switchers").getByRole("button", { name: n, exact: true }), pressed = async (n) => (await on(n).getAttribute("aria-pressed")) === "true"
+  await on("Nausea").click(); assert.deepEqual([await pressed("Hives"), await pressed("Nausea"), await pressed("Swelling")], [true, true, false]); await on("Hives").focus(); await p.keyboard.press("Space"); assert.equal(await pressed("Hives"), false)
+  await spec("Tags").getByRole("button", { name: "Remove Dr. Test" }).click(); assert.equal(await spec("Tags").getByText("Dr. Test").count(), 0)
+  await spec("Fields").getByRole("combobox", { name: "Severity" }).click(); const row = p.getByRole("option", { name: "Severe" }); await row.waitFor(); assert.ok(await row.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.offsetHeight / 2)); await row.click()
+  await spec("Fields").getByRole("button", { name: /^Next visit/ }).click(); const day = p.getByRole("dialog", { name: "Next visit" }).getByRole("button", { name: /^Tuesday 5 January/ }), b = await day.boundingBox(); assert.ok(Math.abs(b.width - b.height) <= 1, `${b.width} by ${b.height}`)
+})

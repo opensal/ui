@@ -2,6 +2,7 @@ import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { Status } from "@/components/opensal/clinical/status"
 import { ArrowRightIcon, CheckIcon, CopyIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from "@/components/opensal/shared/icons"
+import { ShapeProvider, type Shape } from "@/components/opensal/shared/shape"
 import { Alert } from "@/components/opensal/ui/alert"
 import { Button } from "@/components/opensal/ui/button"
 import { Command } from "@/components/opensal/ui/command"
@@ -33,21 +34,22 @@ function Source({ name }: { name: string }) {
   React.useEffect(() => { let live = true; setCode(""); example(name)?.source().then((s) => { if (live) setCode(s) }); return () => { live = false } }, [name])
   return code ? <Code label={`${name} example`}>{code}</Code> : <Spinner />
 }
+const SHAPES: { value: Shape; label: string }[] = [{ value: "default", label: "Default" }, { value: "pill", label: "Pill" }]
 const WIDTHS = [{ value: "full", label: "Full" }, { value: "820", label: "Tablet" }, { value: "390", label: "Phone" }]
 
 function Demo({ doc, dark }: { doc: Doc; dark: boolean }) {
-  const [width, setWidth] = React.useState("full")
+  const [width, setWidth] = React.useState("full"), [shape, setShape] = React.useState<Shape>("default")
   return (
     <div className="flex flex-col gap-3">
       <Tabs key={doc.name} defaultValue="see">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList aria-label="Example"><TabsTab value="see">Example</TabsTab><TabsTab value="code">Code</TabsTab>{doc.phone && <TabsTab value="phone">On a phone</TabsTab>}</TabsList>
-          {doc.wide && <Segmented size="sm" className="max-md:hidden" aria-label="Width" options={WIDTHS} value={width} onValueChange={setWidth} />}
+          <div className="flex flex-wrap gap-3">{doc.pill && <Segmented size="sm" aria-label="Shape" options={SHAPES} value={shape} onValueChange={setShape} />}{doc.wide && <Segmented size="sm" className="max-md:hidden" aria-label="Width" options={WIDTHS} value={width} onValueChange={setWidth} />}</div>
         </div>
         <TabsPanel value="see" className="pt-3">
-          {width === "full" ? <div data-testid="example" className={cn("flex min-h-56 items-center justify-center rounded-card border border-border bg-background p-5 md:p-8", doc.wide && "[&>*]:w-full")}><Live name={doc.name} /></div>
+          {width === "full" ? <div data-testid="example" className={cn("flex min-h-56 items-center justify-center rounded-card border border-border bg-background p-5 md:p-8", doc.wide && "[&>*]:w-full")}><ShapeProvider shape={shape}><Live name={doc.name} /></ShapeProvider></div>
             // A real window of that width, so the example answers to it the way a device would.
-            : <div className="overflow-x-auto rounded-card border border-border bg-muted p-4"><iframe title={`${doc.title} at ${width} pixels`} src={`?${dark ? "dark" : "light"}#only-${doc.name}`} style={{ width: Number(width) }} className="mx-auto h-170 rounded-card border border-border bg-background" /></div>}
+            : <div className="overflow-x-auto rounded-card border border-border bg-muted p-4"><iframe title={`${doc.title} at ${width} pixels`} src={`?${dark ? "dark" : "light"}#only-${shape === "pill" ? "pill-" : ""}${doc.name}`} style={{ width: Number(width) }} className="mx-auto h-170 rounded-card border border-border bg-background" /></div>}
         </TabsPanel>
         <TabsPanel value="code" className="pt-3"><Source name={doc.name} /></TabsPanel>
         {doc.phone && <TabsPanel value="phone" className="pt-3"><div className="flex justify-center rounded-card border border-border bg-muted p-6"><img src={`phones/${doc.phone}-${dark ? "dark" : "light"}.webp`} width={390} height={844} alt={`${doc.title} on a phone, with made-up data`} className="h-auto w-full max-w-78 rounded-[28px] border border-border-strong shadow-floating" /></div></TabsPanel>}
@@ -126,8 +128,8 @@ function Site() {
   const doc = DOCS.find((d) => d.name === route), guide = GUIDES.find((g) => g.id === route), title = doc?.title ?? guide?.title
   React.useEffect(() => { document.title = title ? `${title} · OpenSal UI` : "OpenSal UI"; if (first.current) { first.current = false; return } scrollTo(0, 0); main.current?.querySelector("h1")?.focus({ preventScroll: true }) }, [route, title])
   const flip = () => { const next = !dark; setDark(next); document.documentElement.classList.toggle("dark", next); try { localStorage.setItem("theme", next ? "dark" : "light") } catch { /* It just won't be remembered. */ } }
-  const only = /^only-(.+)/.exec(route)?.[1]
-  if (only) return <main className="flex min-h-dvh justify-center p-4 text-sm [&>*]:w-full"><Live name={only} /></main>
+  const only = /^only-(pill-)?(.+)/.exec(route)
+  if (only) return <main className="flex min-h-dvh justify-center p-4 text-sm [&>*]:w-full"><ShapeProvider shape={only[1] ? "pill" : "default"}><Live name={only[2]} /></ShapeProvider></main>
   const page = guide ? <guide.Page /> : doc ? <Item doc={doc} dark={dark} /> : route ? <><H1>This page isn’t here</H1><p className="text-base/6">It may have been renamed. Try searching for it.</p></> : <Home />
   return (
     <div className="text-sm">

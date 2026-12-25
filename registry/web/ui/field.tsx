@@ -6,6 +6,7 @@ import { Input as InputPrimitive } from "@ui-sdk/react/input"
 import { Textarea as TextareaPrimitive } from "@ui-sdk/react/textarea"
 
 import { AlertCircleIcon } from "../../shared/icons"
+import { usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Icon } from "./icon"
 
@@ -37,12 +38,15 @@ function FieldError({ className, children, ...props }: Omit<React.ComponentProps
 
 const inputStyle = "w-full rounded-control border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground placeholder:opacity-100 focus-visible:border-ring focus-visible:outline-3 focus-visible:outline-accent aria-invalid:border-destructive disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground"
 
-function Input({ className, ...props }: React.ComponentProps<typeof InputPrimitive>) {
-  return <InputPrimitive {...props} className={cn(inputStyle, "h-10.5", className as string)} />
+/** The one-line field as a pill. A textarea keeps its corners. */
+const pillInput = "rounded-full px-4"
+
+function Input({ className, shape, ...props }: React.ComponentProps<typeof InputPrimitive> & { /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape }) {
+  return <InputPrimitive {...props} className={cn(inputStyle, "h-10.5", usePill(shape) && pillInput, className as string)} />
 }
 
 function Textarea({ className, ...props }: React.ComponentProps<typeof TextareaPrimitive>) {
   return <TextareaPrimitive {...props} className={cn(inputStyle, "block h-22 resize-y py-2.5", className as string)} />
 }
 
-export { Field, FieldDescription, FieldError, FieldLabel, Input, inputStyle, Textarea }
+export { Field, FieldDescription, FieldError, FieldLabel, Input, inputStyle, pillInput, Textarea }

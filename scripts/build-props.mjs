@@ -1,5 +1,5 @@
 // Reads every component's props out of its own types, for the docs. What the docs say can't drift from the code.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { relative, resolve } from "node:path"
 import ts from "typescript"
 
@@ -41,6 +41,8 @@ function signature(name, call, d) {
   return `${name}${all.slice(0, all.length - text.length)}{ ${gives.getProperties().map((p) => p.name).join(", ")} }`
 }
 const tidy = (d) => { const about = ts.getJSDocCommentsAndTags(d).map((c) => c.getText()).join("\n"); return `${about ? `${about}\n` : ""}${d.getText().replace(/^export /, "")}` }
+/** Whether anything in it changes with the pill shape. The built registry knows every file an item brings. */
+const hasPill = (name) => { const f = `public/r/${name}.json`; return existsSync(f) && readFileSync(f, "utf8").includes("/shared/shape.ts") }
 export function readProps() {
   const out = {}
   for (const [name, files] of web) {
@@ -63,7 +65,7 @@ export function readProps() {
         }
       }
     }
-    out[name] = { file: relative(resolve("registry/web"), files[0]).replace(/^\.\.\//, ""), parts, functions, types: [...types].map(([name, text]) => ({ name, text })), native: native.some((n) => n.name === name) }
+    out[name] = { file: relative(resolve("registry/web"), files[0]).replace(/^\.\.\//, ""), parts, functions, types: [...types].map(([name, text]) => ({ name, text })), native: native.some((n) => n.name === name), pill: hasPill(name) }
   }
   // The other data items share the shapes on the data page, so they only say their own.
   const shared = new Set(out.data.types.map((t) => t.name))

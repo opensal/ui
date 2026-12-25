@@ -48,6 +48,7 @@ const STATES = {
   "Dropdown menu, open": async (p) => { await open1("Dropdown menu")(p); const m = p.getByRole("menu"); await m.getByText("Edit draft").hover(); return m },
   "Context menu, open": async (p) => { await spec(p, "Context menu").getByText("Potassium").click({ button: "right" }); const m = p.getByRole("menu"); await m.getByText("See the trend").hover(); return m },
   "Combobox, open": async (p) => { const i = spec(p, "Combobox").getByRole("combobox"); await i.fill("Lisin"); await p.getByRole("option", { name: "Lisinopril 20 mg" }).hover(); return p.locator("[data-slot=combobox-content]") },
+  "Combobox, list": async (p) => { await spec(p, "Combobox").getByRole("combobox").click(); await p.getByRole("option", { name: "Lisinopril" }).hover(); return p.locator("[data-slot=combobox-content]") },
   "Toast, saved": async (p) => { await p.getByRole("button", { name: "Save draft" }).click(); return p.locator("[data-slot=toast]") },
   "Toast, offline": async (p) => { await p.getByRole("button", { name: "Go offline" }).click(); return p.locator("[data-slot=toast]") },
   "Date picker, open": async (p) => { await spec(p, "Date picker").getByRole("button", { name: /^Next visit/ }).click(); return p.getByRole("dialog", { name: "Next visit" }) },
@@ -99,7 +100,7 @@ for (const edition of ["sdk", "base"]) for (const [board, modes] of Object.entri
     const page = await browser.newPage({ viewport: { width: 1440, height: 1500 } })
     page.on("pageerror", (e) => console.error(String(e)))
     await page.goto(`${url}/${edition}/?board=${board}${mode === "dark" ? "&dark" : ""}`); await page.addStyleTag({ content: "*, ::backdrop { transition: none !important; animation-duration: 0s !important }" })
-    if (board === "wave1") await page.getByRole("button", { name: "Saving" }).click()
+    if (board === "wave1" || board === "pill") await page.getByRole("button", { name: "Saving" }).click()
     await page.mouse.move(0, 0); await page.evaluate(() => { document.activeElement?.blur(); return document.fonts.ready })
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${board}-${edition}-${mode}.png`, fullPage: true })
     return page

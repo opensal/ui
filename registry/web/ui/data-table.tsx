@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon } from "../../shared/icons"
 import { fold } from "../../shared/search"
+import { usePill } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Button } from "./button"
 import { Checkbox } from "./checkbox"
@@ -43,6 +44,7 @@ type DataTableProps<Row> = {
 }
 
 function DataTable<Row>({ title, noun, rows, columns, rowId, rowLabel, search, filters = [], pinned, note, actions, defaultSort, pageSize = 6, className }: DataTableProps<Row>) {
+  const pill = usePill()
   const [sort, setSort] = React.useState(defaultSort ?? null), [filter, setFilter] = React.useState("0"), [query, setQuery] = React.useState(""), [page, setPage] = React.useState(0), [selected, setSelected] = React.useState<string[]>([])
   const by = columns.find((c) => c.id === sort?.id)?.sortBy, way = sort?.direction === "descending" ? -1 : 1
   const found = rows
@@ -64,7 +66,7 @@ function DataTable<Row>({ title, noun, rows, columns, rowId, rowLabel, search, f
           <>
             <h2 className="flex-1 text-lg/6 font-semibold">{title}</h2>
             {filters.length > 0 && <Segmented aria-label="Filter" value={filter} onValueChange={(v) => { setFilter(v); setPage(0) }} options={filters.map((f, i) => ({ value: String(i), label: f.label, count: rows.filter(f.match).length }))} />}
-            {search && <div className="relative w-65"><Icon icon={SearchIcon} className="absolute top-3 left-3 text-muted-foreground" /><Input aria-label={search.label} placeholder={search.placeholder} value={query} onValueChange={(v) => { setQuery(v); setPage(0) }} className="pl-9.5" /></div>}
+            {search && <div className="relative w-65"><Icon icon={SearchIcon} className={cn("absolute top-3 left-3 text-muted-foreground", pill && "left-4")} /><Input aria-label={search.label} placeholder={search.placeholder} value={query} onValueChange={(v) => { setQuery(v); setPage(0) }} className={pill ? "pl-10.5" : "pl-9.5"} /></div>}
           </>
         )}
       </div>

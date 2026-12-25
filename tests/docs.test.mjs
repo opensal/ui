@@ -28,11 +28,11 @@ test("every item has a page with a working example, its props and its rules, and
   assert.deepEqual(errors, []); await p.close()
 })
 const TIGHT = ITEMS.filter((i) => /^(blocks|charts)\//.test([i.entry].flat()[0]) || ["data-table", "date-range-picker", "lab-trend"].includes(i.name)).map((i) => i.name)
-test("a component answers to the room it has, not to the window", async () => {
+for (const shape of ["", "pill-"]) test(`${shape ? "as pills, " : ""}a component answers to the room it has, not to the window`, async () => {
   const wrong = []
   const { p, errors } = await open("only-allergies", { viewport: { width: 1440, height: 1200 } })
   for (const name of TIGHT) {
-    await p.evaluate((n) => { location.hash = `#only-${n}` }, name); await p.waitForTimeout(150); await p.locator("main > *").first().waitFor()
+    await p.evaluate((n) => { location.hash = `#only-${n}` }, shape + name); await p.waitForTimeout(150); await p.locator("main > *").first().waitFor()
     for (const width of [340, 480, 620, 760, 900, 1040, 1180]) {
       const cut = await p.evaluate(async (w) => {
         const main = document.querySelector("main"); main.style.width = `${w + 32}px`; await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))
@@ -47,6 +47,11 @@ test("a component answers to the room it has, not to the window", async () => {
     }
   }
   assert.deepEqual(wrong, []); assert.deepEqual(errors, []); await p.close()
+})
+test("the shape switch turns an example into pills and back, and a fixed width keeps it", async () => {
+  const { p, errors } = await open("allergies"), b = p.getByTestId("example").getByRole("button", { name: "Add allergy" }), round = (l) => l.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.offsetHeight / 2)
+  assert.equal(await round(b), false); await p.getByRole("group", { name: "Shape" }).getByRole("button", { name: "Pill" }).click(); assert.equal(await round(b), true); await p.getByRole("button", { name: "Phone", exact: true }).click(); const inside = p.frameLocator("iframe").getByRole("button", { name: "Add allergy" }); await inside.waitFor(); assert.equal(await round(inside), true)
+  await p.getByRole("group", { name: "Shape" }).getByRole("button", { name: "Default" }).click(); await p.getByRole("button", { name: "Full", exact: true }).click(); assert.equal(await round(b), false); await p.evaluate(() => { location.hash = "#card" }); await p.getByRole("heading", { level: 1, name: "Card" }).waitFor(); assert.deepEqual(errors, []); await p.close()
 })
 test("the pretend agent fills in freely, asks before it sends, and is refused the acknowledgement", async () => {
   const { p, errors } = await open(""), ask = p.getByRole("alertdialog")

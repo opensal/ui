@@ -48,6 +48,18 @@ A block takes data and callbacks. It never picks a severity, an arm or a consent
 
 Both editions are built from the same files and pass the same browser tests. The Base UI edition never installs UI SDK.
 
+## Two shapes
+
+Controls have small rounded corners. Prefer pills? One setting changes the whole app, on the web or in React Native.
+
+```tsx
+import { ShapeProvider } from "@/components/opensal/shared/shape"
+
+<ShapeProvider shape="pill"><App /></ShapeProvider>
+```
+
+One component can also have its own: `<Button shape="pill">`.
+
 ## Your data
 
 Blocks don't know where records live. `data` is the interface between them and your backend, with React hooks for the web and React Native. You write one plain object, an adapter, and declare what it can do. A form only appears where your backend can take it.

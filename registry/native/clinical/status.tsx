@@ -4,6 +4,7 @@ import { Path, Svg } from "react-native-svg"
 
 import { STATUS, statusShapes, type StatusKind } from "../../shared/status"
 import { useTheme } from "../lib/use-theme"
+import { usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Text } from "../ui/text"
 
@@ -17,12 +18,12 @@ const STYLE: Record<StatusKind, { box: string; text: string; color: keyof Return
   stale: { box: "border-input", text: "text-status-stale", color: "statusStale" },
 }
 
-type StatusProps = Omit<React.ComponentProps<typeof View>, "children"> & { kind: StatusKind; children?: string }
+type StatusProps = Omit<React.ComponentProps<typeof View>, "children"> & { kind: StatusKind; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape; children?: string }
 
-function Status({ kind, className, children, ...props }: StatusProps) {
+function Status({ kind, shape, className, children, ...props }: StatusProps) {
   const style = STYLE[kind], theme = useTheme(), color = theme[style.color]
   return (
-    <View {...props} className={cn("min-h-6.5 flex-row items-center gap-1.5 self-start rounded-chip border border-transparent pr-2.25 pl-2", style.box, className)}>
+    <View {...props} className={cn("min-h-6.5 flex-row items-center gap-1.5 self-start rounded-chip border border-transparent pr-2.25 pl-2", usePill(shape) && "rounded-full pr-2.75 pl-2.25", style.box, className)}>
       <Svg width={14} height={14} viewBox="0 0 16 16" fill="none" strokeLinecap="round" strokeLinejoin="round">
         {statusShapes(kind).map(({ d, solid, line, cut }) => <Path key={d} d={d} fill={solid ? color : "none"} stroke={cut ? theme.statusCriticalSurface : line ? color : "none"} strokeWidth={line} />)}
       </Svg>
