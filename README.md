@@ -84,6 +84,8 @@ npm install
 npm run check
 ```
 
+`npm run registry && npm run check:install` also installs every item into a new app with the shadcn CLI. It needs internet access.
+
 ## Repository layout
 
 | Path | What |
