@@ -1,0 +1,13 @@
+# Third-party notices
+
+OpenSal UI uses these projects. Each keeps its own license.
+
+| Project | Used for | License |
+| --- | --- | --- |
+| [UI SDK](https://github.com/vercel-labs/ui) | Component behavior and the agent bridge | Apache-2.0 |
+| [Base UI](https://github.com/mui/base-ui) | Component behavior in the Base UI edition | MIT |
+| [class-variance-authority](https://github.com/joe-bell/cva) | Component variants | Apache-2.0 |
+| [clsx](https://github.com/lukeed/clsx) and [tailwind-merge](https://github.com/dcastil/tailwind-merge) | Joining class names | MIT |
+| [SN Pro](https://fonts.google.com/specimen/SN+Pro) and [Geist Mono](https://github.com/vercel/geist-font) | Recommended typefaces, not included here | OFL-1.1 |
+
+The registry format, token names and copy-the-source approach come from [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT). Building two editions by swapping UI SDK imports for Base UI adapters follows the approach of [Panelo UI](https://github.com/raycanvas-ai/paneloui) (MIT, © 2026 Raycanvas).

@@ -1,0 +1,44 @@
+name: Bug report
+description: Something doesn't work as it should.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: checkboxes
+    id: patient-data
+    attributes:
+      label: No real patient data
+      options:
+        - label: This report and its screenshots contain no real patient data.
+          required: true
+  - type: input
+    id: item
+    attributes:
+      label: Component
+      placeholder: button
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options: [UI SDK, Base UI, React Native, Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Safari on iPhone

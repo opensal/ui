@@ -1,0 +1,6 @@
+node_modules
+dist
+# Built by `npm run registry`. Committed once the registry has a permanent address.
+public/r
+.env*
+.DS_Store

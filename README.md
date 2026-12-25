@@ -1,0 +1,111 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/preview-dark.png">
+    <img alt="A critical potassium result with an Acknowledge button, and a form for recording an allergy" src="./.github/assets/preview-light.png" width="480">
+  </picture>
+</p>
+
+# OpenSal UI
+
+Open source by Bettar Platforms, Inc.
+
+**Healthcare components for React that people and AI agents can use safely.** Built on [UI SDK](https://ui-sdk.dev) and [Base UI](https://base-ui.com), styled with Tailwind CSS, and distributed the [shadcn](https://ui.shadcn.com) way: the source lands in your project and it is yours to change.
+
+*Sal*, from *salus*, Latin for health.
+
+> [!IMPORTANT]
+> **Early development.** Nothing is released yet, there is no package to install, and names and props will change. Please don't use it in a live clinical system.
+
+## Why another UI library
+
+Health software has rules that a general library doesn't know about.
+
+- **Status is never color alone.** Every clinical status has a shape and a word. Critical is the only solid fill.
+- **An agent can help, but a person decides.** Agents can fill in a form. They can't save without a yes, and they can't sign, consent or acknowledge a critical result.
+- **Readable by design.** The build stops if any listed text and background pair falls below its contrast minimum, in light or dark.
+- **Bring your own backend.** Components take data and callbacks. They never fetch or store patient data.
+
+## What's here now
+
+| Item | What it does |
+| --- | --- |
+| `theme` | Colors, radius and type for light and dark, with a React Native theme from the same source |
+| `button` | Can ask for a person's yes, or refuse agents entirely |
+| `checkbox` | With a visible focus ring |
+| `field` | Label, input and help text, with redaction for agents |
+| `status` | Normal, High, Low, Critical, Pending review, Draft and Stale |
+| `clinical-agent` | The agent bridge, with the clinical limits built in |
+
+## Two editions, one source
+
+| | UI SDK edition | Base UI edition |
+| --- | --- | --- |
+| Item name | `button` | `button-base` |
+| AI agents can operate it | Yes | No |
+| Foundation | [UI SDK](https://github.com/vercel-labs/ui), in beta | [Base UI](https://github.com/mui/base-ui), stable |
+| React | 19 | 19 tested |
+
+Both editions are built from the same files and pass the same browser tests. The Base UI edition never installs UI SDK.
+
+## Agents
+
+An agent does nothing until your app switches it on. Whatever an agent can read on the page goes to the model you connect, so make sure you are allowed to send it there first.
+
+```ts
+import { createClinicalAgent } from "@/components/opensal/lib/clinical-agent"
+
+createClinicalAgent({
+  // Show the sentence to the person and resolve with their answer.
+  confirm: (sentence, { signal }) => askThePerson(sentence, signal),
+})
+```
+
+```tsx
+<Button agentConfirm="Sends this allergy to the clinic for review">Send for review</Button>
+<Button personOnly>Acknowledge result</Button>
+<Field agentSecret>…</Field>
+```
+
+| An agent may | |
+| --- | --- |
+| Fill in fields that aren't saved yet | Yes |
+| Press a button | After a person says yes |
+| Press a `personOnly` button | Never, even if your app uses its own agent setup |
+| Read an `agentSecret` field | Never. It reads `[redacted]` |
+
+## Run it locally
+
+You need Node 22 or later, and Google Chrome for the tests.
+
+```bash
+git clone https://github.com/opensal/ui.git
+cd ui
+npm install
+npm run check
+```
+
+## Repository layout
+
+| Path | What |
+| --- | --- |
+| `tokens/` | One file of design tokens. The web and React Native themes are generated from it |
+| `registry/web/ui` | Components, written against UI SDK |
+| `registry/web/base-ui` | Small adapters that swap in Base UI for the second edition |
+| `registry/web/clinical` | Clinical parts, such as statuses |
+| `registry/web/lib` | Helpers and the agent bridge |
+| `registry/native` | React Native |
+| `scripts/` | Builds the tokens and the registry |
+| `demo/` | The page the tests run against |
+| `tests/` | Browser tests, run on both editions |
+
+## Contributing
+
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) first. **Never post real patient data**, in an issue, a screenshot or a test.
+
+Found a security problem? See [SECURITY.md](./SECURITY.md).
+
+## License
+
+[MIT](./LICENSE) © 2026 Bettar Platforms, Inc. The license covers the code, not the name: see [TRADEMARKS.md](./TRADEMARKS.md). Credits are in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+
+OpenSal UI is a set of interface components. It is not a medical device, it gives no medical advice, and it holds no certification.

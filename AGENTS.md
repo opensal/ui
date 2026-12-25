@@ -1,0 +1,11 @@
+# Rules for coding agents
+
+- Run `npm run check` before you finish. It must pass.
+- Components are written against `@ui-sdk/react` in `registry/web/ui`. Each part they use needs a Base UI adapter in `registry/web/base-ui`.
+- Use token classes such as `bg-card` and `text-status-high`. Never a raw color.
+- `registry/web/theme.css`, `registry/native/theme.ts` and `public/r` are generated. Change `tokens/tokens.json` or the scripts instead.
+- A status always has a shape and a word.
+- `personOnly` goes on anything that signs, records consent or acknowledges a result. `agentConfirm` goes on anything that saves or sends. Never weaken either to make a test pass.
+- Components take data and callbacks. They never fetch, store or log patient data.
+- People in demos and tests are plainly made up: Rowan Sample, DEMO-0042, Dr. Test.
+- Never claim a certification or that anything is compliant.

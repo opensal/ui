@@ -1,0 +1,17 @@
+name: Component request
+description: Suggest a component or an improvement.
+title: "[Request]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What does it need to do?
+      description: Describe the job and who does it. Use made-up examples only, never real patient data.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: What could go wrong?
+      description: For example, a value read the wrong way round, or something saved by mistake.

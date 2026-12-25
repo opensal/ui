@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "compilerOptions": { "paths": { "@ui-sdk/react/*": ["./registry/web/base-ui/*", "./node_modules/@ui-sdk/react/dist/*"] } } }
