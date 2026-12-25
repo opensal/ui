@@ -1,9 +1,10 @@
 import * as React from "react"
 import { TextInput, View } from "react-native"
-import { Circle, Path, Svg } from "react-native-svg"
 
+import { AlertCircleIcon } from "../../shared/icons"
 import { useTheme } from "../lib/use-theme"
 import { cn } from "../lib/utils"
+import { Icon } from "./icon"
 import { Text } from "./text"
 
 type FieldValue = { label?: string; hint?: string; invalid?: boolean; setLabel: (text?: string) => void; setHint: (text?: string) => void }
@@ -44,12 +45,12 @@ function FieldDescription({ className, children, ...props }: FieldTextProps) {
 
 /** Shows while its field is invalid, and is read out when it appears. */
 function FieldError({ className, children, ...props }: FieldTextProps) {
-  const field = React.useContext(FieldContext), set = field?.setHint, shown = !!field?.invalid, { destructive } = useTheme()
+  const field = React.useContext(FieldContext), set = field?.setHint, shown = !!field?.invalid
   React.useEffect(() => { if (!shown) return; set?.(children); return () => set?.(undefined) }, [set, children, shown])
   if (!shown) return null
   return (
-    <View role="alert" className="flex-row items-center gap-1.5">
-      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={destructive} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><Circle cx={12} cy={12} r={10} /><Path d="M12 8V12M12 15.75v.01" /></Svg>
+    <View role="alert" className="flex-row items-start gap-1.5">
+      <Icon icon={AlertCircleIcon} color="destructive" />
       <Text {...props} className={cn("shrink text-destructive", className)}>{children}</Text>
     </View>
   )
@@ -63,7 +64,7 @@ function Input({ className, ...props }: React.ComponentProps<typeof TextInput>) 
       accessibilityHint={field?.hint}
       placeholderTextColor={mutedForeground}
       {...props}
-      className={cn("h-12 w-full rounded-control border border-input bg-card px-3 py-0 font-sans text-base text-foreground focus:border-ring", field?.invalid && "border-destructive", props.editable === false && "border-border bg-muted text-muted-foreground", className)}
+      className={cn("h-12 w-full rounded-control border border-input bg-card px-3 py-0 font-sans text-base text-foreground focus:border-ring", field?.invalid && "border-destructive", props.editable === false && "border-border bg-muted text-status-draft", className)}
     />
   )
 }

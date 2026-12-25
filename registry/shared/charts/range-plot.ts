@@ -14,6 +14,14 @@ export function levelMark(level: Level, x: number, y: number, r: number): Mark {
   return { kind: "circle", x: cx, y: cy, r: r - 1, fill, stroke: "card" }
 }
 
+/** The shape of a trend beside its latest number, for a summary. No scale, because the number is next to it. */
+export function glanceScene({ values, range, level }: { values: number[]; range: { low: number; high: number }; level: Level }, width = 328, height = 100): Scene {
+  const low = Math.min(range.low, ...values), high = Math.max(range.high, ...values), y = (v: number) => round(height - 9.6 - ((v - low) / (high - low || 1)) * (height - 24.4)), right = width - 4, top = y(range.high), bottom = y(range.low), xs = values.map((_, i) => 14 + (i * (width - 28)) / Math.max(1, values.length - 1)), last = values.length - 1
+  const marks: Mark[] = [{ kind: "rect", x: 4, y: top, width: right - 4, height: bottom - top, fill: "status-normal-surface" }, { kind: "line", d: `M4 ${top}H${right}M4 ${bottom}H${right}${Array.from({ length: 21 }, (_, i) => `M${round(4 + (i * (right - 4)) / 20)} ${top}v-4`).join("")}`, stroke: "status-normal" }, { kind: "path", d: pathOf(xs.map((x, i) => [x, y(values[i])])), stroke: "foreground", width: 2.5, butt: true }]
+  if (last >= 0) marks.push(level === "critical" ? { kind: "path", d: `M${round(xs[last])} ${round(y(values[last]) - 9)}l9 9-9 9-9-9z`, fill: "destructive" } : levelMark(level, xs[last], y(values[last]), 6))
+  return { width, height, marks, readings: [], head: [], rows: [] }
+}
+
 /** A few earlier readings against a range that can be open at one end. */
 export function rangePlotScene({ points, range, levelOf = (v) => levelFor(v, range) }: RangePlotData, width: number, height: number): Scene | null {
   if (!points.length) return null

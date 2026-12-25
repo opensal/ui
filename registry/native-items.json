@@ -37,5 +37,21 @@
   {"name": "vitals-trend", "title": "Vitals trend", "description": "Several vital signs on one time line, each against its range.", "entry": "charts/vitals-trend.tsx"},
   {"name": "blood-pressure", "title": "Blood pressure", "description": "Systolic and diastolic together, against a target.", "entry": "charts/blood-pressure.tsx"},
   {"name": "medication-timeline", "title": "Medication timeline", "description": "Which medicine, what dose, and when.", "entry": "charts/medication-timeline.tsx"},
-  {"name": "growth-chart", "title": "Growth chart", "description": "Height for age against the CDC percentiles, for girls and boys from 2 to 20.", "entry": "charts/growth-chart.tsx"}
+  {"name": "growth-chart", "title": "Growth chart", "description": "Height for age against the CDC percentiles, for girls and boys from 2 to 20.", "entry": "charts/growth-chart.tsx"},
+  {"name": "screen", "title": "Screen", "description": "A title, a page that scrolls, and one main action that stays in view.", "entry": "ui/screen.tsx"},
+  {"name": "tag", "title": "Tag", "description": "A short label that is not a clinical status, like \"Written by AI\".", "entry": "clinical/tag.tsx"},
+  {"name": "patient-summary", "title": "Patient summary", "description": "One patient at a glance: a result to act on, allergies and the latest vitals.", "entry": "blocks/patient-summary.tsx"},
+  {"name": "work-list", "title": "Work list", "description": "What waits for someone, critical first.", "entry": "blocks/work-list.tsx"},
+  {"name": "lab-result", "title": "Lab result", "description": "One result, its range and its history. A critical one needs a note before it is acknowledged.", "entry": "blocks/lab-result.tsx"},
+  {"name": "allergies", "title": "Allergies", "description": "The allergy list, with a form that goes to a clinician to review.", "entry": "blocks/allergies.tsx"},
+  {"name": "problems", "title": "Problems", "description": "The problem list, with a search that keeps the code.", "entry": "blocks/problems.tsx"},
+  {"name": "medicines", "title": "Medicines", "description": "What was prescribed, and what the patient says they take.", "entry": "blocks/medicines.tsx"},
+  {"name": "booking", "title": "Booking", "description": "Free times by day, with taken ones on show.", "entry": "blocks/booking.tsx"},
+  {"name": "intake", "title": "Intake", "description": "Questions before a visit, one step to a screen, with a check at the end.", "entry": "blocks/intake.tsx"},
+  {"name": "note-editor", "title": "Note editor", "description": "A draft note that goes to a clinician to sign. AI text has to be checked first.", "entry": "blocks/note-editor.tsx"},
+  {"name": "vitals-entry", "title": "Vitals entry", "description": "Type vitals against the clinic's own ranges. A critical number is measured twice.", "entry": "blocks/vitals-entry.tsx"},
+  {"name": "immunizations", "title": "Immunizations", "description": "Vaccines given here, given elsewhere, or not given and why.", "entry": "blocks/immunizations.tsx"},
+  {"name": "goals", "title": "Goals", "description": "The patient's own goals and how they are going.", "entry": "blocks/goals.tsx"},
+  {"name": "care-plan", "title": "Care plan", "description": "Tasks under each problem, with one owner for each.", "entry": "blocks/care-plan.tsx"},
+  {"name": "consent", "title": "Consent", "description": "Read the clinic's wording to the end, then agree or not. Withdrawing is as easy.", "entry": "blocks/consent.tsx"}
 ]

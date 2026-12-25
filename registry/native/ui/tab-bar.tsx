@@ -11,7 +11,7 @@ type TabBarProps = { items: { value: string; label: string; icon: IconShape; /**
 /** The app's main places, at the bottom of the screen. */
 function TabBar({ items, value, onValueChange, bottomInset = 0, className }: TabBarProps) {
   return (
-    <View role="tablist" className={cn("flex-row border-t border-border bg-card px-2 pt-1", className)} style={{ paddingBottom: bottomInset }}>
+    <View role="tablist" className={cn("flex-row border-t border-border bg-card px-2 pt-1.5", className)} style={{ paddingBottom: Math.max(4, bottomInset - 8) }}>
       {items.map((t) => {
         const on = t.value === value
         return (

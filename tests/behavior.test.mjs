@@ -23,8 +23,8 @@ function both(name, board, use) {
 // Wave 1
 both("Select opens, picks by pointer and by keyboard", "wave1", async (p, spec) => {
   const s = spec("Select").getByRole("combobox")
-  await s.click(); assert.equal(await p.getByRole("option").count(), 4)
-  await p.getByRole("option", { name: "Severe" }).click(); assert.match(await s.innerText(), /Severe/); assert.equal(await p.getByRole("option").count(), 0)
+  await s.click(); await p.getByRole("option").nth(3).waitFor(); assert.equal(await p.getByRole("option").count(), 4)
+  await p.getByRole("option", { name: "Severe" }).click(); await p.getByRole("option").first().waitFor({ state: "detached" }); assert.match(await s.innerText(), /Severe/)
   await s.focus(); await p.keyboard.press("Enter"); await p.getByRole("option", { name: "Severe" }).waitFor(); await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter")
   assert.match(await s.innerText(), /Unknown/)
   await p.getByLabel("Severity").waitFor()

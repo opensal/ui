@@ -4,7 +4,7 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 for mode in no yes; do
   adb shell cmd uimode night $mode
   adb shell am force-stop com.opensal.example
-  adb shell am start -W -n com.opensal.example/.MainActivity
+  adb shell am start -W -a android.intent.action.VIEW -d "opensal://screen/result" com.opensal.example
   sleep 12
   adb exec-out screencap -p > shots/night-$mode.png
 done
@@ -16,7 +16,19 @@ adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 sleep 2
 adb exec-out screencap -p > shots/pressed.png
 adb shell uiautomator dump /sdcard/after.xml && adb pull /sdcard/after.xml shots/after.xml
-grep -q 'Acknowledged' shots/after.xml
+# A critical result asks what was done about it before anyone can acknowledge it.
+grep -q 'What did you do about it' shots/after.xml
+# Every clinical screen, in light and dark.
+for mode in no yes; do
+  adb shell cmd uimode night $mode
+  for screen in summary list allergy problems meds book intake note vitals goals consent vaccines care; do
+    adb shell am force-stop com.opensal.example
+    adb shell am start -W -a android.intent.action.VIEW -d "opensal://screen/$screen" com.opensal.example
+    sleep 5
+    adb exec-out screencap -p > "shots/screen-$screen-night-$mode.png"
+    adb shell pidof com.opensal.example
+  done
+done
 # The gallery: every other phone component, in light and dark.
 for mode in no yes; do
   adb shell cmd uimode night $mode

@@ -16,6 +16,8 @@ export interface VitalsOptions {
   ranges: VitalRanges
   metric?: boolean
   lastWeight?: number
+  /** Only these are on the screen, so only these are said to be missing. */
+  only?: VitalId[]
   defaultValues?: Partial<Record<VitalId, string>>
   /** `confirmed` lists the critical readings a person said they had measured twice. */
   onSave: (readings: VitalReading[], options: SaveOptions & { confirmed: VitalId[] }) => SaveResult | Promise<SaveResult>
@@ -39,7 +41,7 @@ export const levelIn = (v: number, r?: VitalRange): Level | undefined => (!r ? u
 const WORST: Level[] = ["critical", "high", "low", "normal"]
 type State = { empty?: boolean; error?: string; note?: string; level?: Level }
 
-export function useVitals({ ranges, metric = false, lastWeight, defaultValues = {}, onSave }: VitalsOptions) {
+export function useVitals({ ranges, metric = false, lastWeight, only, defaultValues = {}, onSave }: VitalsOptions) {
   const blank: Record<VitalId, string> = { systolic: "", diastolic: "", pulse: "", oxygen: "", temperature: "", breathing: "", weight: "" }
   const [text, setText] = React.useState({ ...blank, ...defaultValues }), [celsius, setCelsius] = React.useState(metric), [kilos, setKilos] = React.useState(metric), [asked, setAsked] = React.useState<"no" | "critical" | null>(null), [confirmed, setConfirmed] = React.useState(""), [done, setDone] = React.useState<string | null>(null), [failed, setFailed] = React.useState<string | null>(null)
   const key = React.useRef<string | null>(null), running = React.useRef(false), touch = () => { setAsked(null); setConfirmed(""); setDone(null); setFailed(null); key.current = null }
@@ -76,7 +78,7 @@ export function useVitals({ ranges, metric = false, lastWeight, defaultValues = 
     try { result = await onSave(readings, { idempotencyKey: (key.current ??= newKey()), confirmed: critical.flatMap((r) => r.fields.map((f) => f.id)) }) } catch { result = { error: "Check your connection and try again. Your numbers are still here." } }
     running.current = false
     if ("error" in result) return setFailed(result.error)
-    const not = ROWS.filter((r) => states[r.id].empty)
+    const not = ROWS.filter((r) => states[r.id].empty && (!only || r.fields.some((f) => only.includes(f.id))))
     setText(blank); touch(); setDone(`${result.outcome === "queued" ? "On this device only, until you are online:" : "Saved"} ${taken.length} ${taken.length === 1 ? "reading" : "readings"}.${not.length ? ` Not measured: ${lower(not).join(", ")}.` : ""}`)
   }
   const swap = (id: "temperature" | "weight", second: boolean) => {

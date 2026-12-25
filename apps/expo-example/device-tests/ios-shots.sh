@@ -16,7 +16,18 @@ for mode in light dark; do
   xcrun simctl terminate "$id" com.opensal.example || true
   xcrun simctl launch "$id" com.opensal.example
   sleep 15
+  xcrun simctl openurl "$id" "opensal://screen/result" && sleep 4
   xcrun simctl io "$id" screenshot shots/$mode.png
+done
+# Every clinical screen, in light and dark.
+for mode in light dark; do
+  xcrun simctl ui "$id" appearance $mode
+  for screen in summary list allergy problems meds book intake note vitals goals consent vaccines care; do
+    xcrun simctl terminate "$id" com.opensal.example || true
+    xcrun simctl launch "$id" com.opensal.example && sleep 3
+    xcrun simctl openurl "$id" "opensal://screen/$screen" && sleep 4
+    xcrun simctl io "$id" screenshot "shots/screen-$screen-$mode.png"
+  done
 done
 # The gallery: every other phone component, in light and dark.
 for mode in light dark; do

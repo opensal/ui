@@ -5,6 +5,12 @@ import { formatTime } from "../../shared/times"
 import { cn } from "../lib/utils"
 import { Text } from "./text"
 
+/** One time. A taken one stays on show, crossed out. */
+function SlotButton({ time, taken, selected, hour12 = true, onPress }: { time: string; taken?: boolean; selected: boolean; hour12?: boolean; onPress: () => void }) {
+  const text = formatTime(time, hour12)
+  return <Pressable role="button" aria-label={text + (taken ? ", taken" : "")} aria-selected={selected} accessibilityState={{ selected, disabled: taken }} disabled={taken} onPress={onPress} className={cn("h-11.5 items-center justify-center rounded-control border border-border-strong bg-card", taken && "border-muted bg-muted", selected && "border-primary-hover bg-primary")}><Text className={cn("text-base/5 font-medium", taken && "text-muted-foreground line-through", selected && "font-semibold text-primary-foreground")}>{text.replace(/ [AP]M$/, "")}</Text></Pressable>
+}
+
 type TimeSlot = { /** "14:30" */ time: string; taken?: boolean }
 type TimePickerProps = { slots: TimeSlot[]; value?: string | null; onValueChange?: (time: string) => void; /** Always say which time zone the times are in, and how long the visit is. */ note: string; hour12?: boolean; className?: string }
 
@@ -18,8 +24,8 @@ function TimePicker({ slots, value, onValueChange, note, hour12 = true, classNam
           <Text className="text-sm/5 text-muted-foreground">{p.name}</Text>
           <View className="-m-1 flex-row flex-wrap">
             {p.slots.map((s) => {
-              const on = s.time === value, text = formatTime(s.time, hour12)
-              return <View key={s.time} className="w-1/3 p-1"><Pressable role="button" aria-label={text + (s.taken ? ", taken" : "")} aria-selected={on} accessibilityState={{ selected: on, disabled: s.taken }} disabled={s.taken} onPress={() => onValueChange?.(s.time)} className={cn("h-11.5 items-center justify-center rounded-control border border-border-strong bg-card", s.taken && "border-muted bg-muted", on && "border-primary-hover bg-primary")}><Text className={cn("font-medium", s.taken && "text-muted-foreground line-through", on && "font-semibold text-primary-foreground")}>{text.replace(/ [AP]M$/, "")}</Text></Pressable></View>
+              const on = s.time === value
+              return <View key={s.time} className="w-1/3 p-1"><SlotButton time={s.time} taken={s.taken} selected={on} hour12={hour12} onPress={() => onValueChange?.(s.time)} /></View>
             })}
           </View>
         </View>
@@ -29,4 +35,4 @@ function TimePicker({ slots, value, onValueChange, note, hour12 = true, classNam
   )
 }
 
-export { TimePicker, type TimePickerProps, type TimeSlot }
+export { SlotButton, TimePicker, type TimePickerProps, type TimeSlot }

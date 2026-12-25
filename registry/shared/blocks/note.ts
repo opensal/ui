@@ -38,7 +38,7 @@ export function useNote({ sections, defaultText = {}, templates = [], defaultTem
   }
   const at = (t: NoteTemplate | undefined, id: string) => t?.text[id] ?? ""
   return {
-    text, template, saved, signer, sent, error, suggestion: suggestion && !used.includes(suggestion.id) ? suggestion : null, isUnchecked: (id: string) => !sent && unchecked.includes(id),
+    text, template, saved, signer, sent, error, suggestion: suggestion && !sent && !used.includes(suggestion.id) ? suggestion : null, isUnchecked: (id: string) => !sent && unchecked.includes(id),
     write: (id: string, value: string) => { change({ ...text, [id]: value }); if (!value.trim()) setUnchecked((u) => u.filter((x) => x !== id)) },
     /** A template only fills sections nobody has written in. */
     pickTemplate: (id: string) => { const to = templates.find((t) => t.id === id), untouched = (s: string) => { const now = (text[s] ?? "").trim(); return !now || templates.some((t) => at(t, s).trim() === now) }; setTemplate(id); change(Object.fromEntries(sections.map((s) => [s.id, untouched(s.id) ? at(to, s.id) : (text[s.id] ?? "")]))) },

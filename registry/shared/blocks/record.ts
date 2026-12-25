@@ -21,7 +21,7 @@ export function useProblemEntry(items: Problem[], onAdd: Add<NewProblem>, defaul
     defaultOpen, empty: { problem: null as Coded | null, typed: "", since: "" }, nameOf: (d) => d.problem?.text ?? "",
     check: (d): Issues<{ problem: 1; since: 1 }> => ({
       problem: d.problem ? (items.some((i) => sameName(i.problem.text, d.problem?.text ?? "")) ? { text: "Already on this list", now: true } : undefined) : { text: d.typed.trim() ? "Pick one from the list, so its code is kept" : "Search, then pick a problem" },
-      since: d.since.trim() && !/^(19|20)\d{2}$/.test(d.since.trim()) ? { text: "Write the year, like 2019" } : undefined,
+      since: !d.since.trim() ? undefined : !/^(19|20)\d{2}$/.test(d.since.trim()) ? { text: "Write the year, like 2019" } : Number(d.since) > new Date().getFullYear() ? { text: "That year is still to come" } : undefined,
     }),
     save: (d, options) => onAdd({ problem: d.problem as Coded, since: text(d.since) }, options),
   })

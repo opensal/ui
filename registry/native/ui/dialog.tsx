@@ -46,13 +46,14 @@ function Dialog({ open, onOpenChange, title, description, children, footer }: Ov
 function Sheet({ open, onOpenChange, title, children, footer, bottomInset = 0 }: OverlayProps) {
   return (
     <Overlay open={open} onOpenChange={onOpenChange} place="justify-end">
-      <View role="dialog" aria-modal aria-label={title} accessibilityViewIsModal className="max-h-[92%] rounded-t-card border border-b-0 border-border bg-popover shadow-floating">
-        <View className="flex-row items-center justify-between border-b border-border py-2.5 pr-2 pl-4.5">
-          <Text role="heading" className="shrink font-semibold">{title}</Text>
-          <Button variant="ghost" size="icon" aria-label="Close" onPress={() => onOpenChange(false)}><Icon icon={CloseIcon} size={20} /></Button>
+      <View role="dialog" aria-modal aria-label={title} accessibilityViewIsModal className="max-h-[92%] rounded-t-[22px] bg-popover">
+        <View aria-hidden className="mt-2 h-1.25 w-9 self-center rounded-[3px] bg-border-strong" />
+        <View className="flex-row items-center justify-between py-2 pr-2 pl-5">
+          <Text role="heading" className="shrink text-xl/6.5 font-semibold">{title}</Text>
+          <Button variant="ghost" size="icon" aria-label="Close" onPress={() => onOpenChange(false)}><Icon icon={CloseIcon} size={22} /></Button>
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" className="shrink" contentContainerClassName="gap-3.5 px-4.5 py-4" contentContainerStyle={footer ? undefined : { paddingBottom: 16 + bottomInset }}>{children}</ScrollView>
-        {footer && <View className="gap-2 border-t border-border px-4.5 pt-3" style={{ paddingBottom: 12 + bottomInset }}>{footer}</View>}
+        <ScrollView keyboardShouldPersistTaps="handled" className="shrink" contentContainerClassName="gap-4.5 px-5 pt-2 pb-5" contentContainerStyle={footer ? undefined : { paddingBottom: 20 + bottomInset }}>{children}</ScrollView>
+        {footer && <View className="gap-2.5 border-t border-border px-5 pt-3" style={{ paddingBottom: Math.max(12, bottomInset - 2) }}>{footer}</View>}
       </View>
     </Overlay>
   )

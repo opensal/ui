@@ -28,11 +28,11 @@ function Calendar({ value, onValueChange, to, defaultMonth, min, max, isDisabled
   const [month, setMonth] = React.useState(defaultMonth ?? monthOf(value ?? today)), days = monthDays(month, firstDay), ranged = !!value && !!to && to > value
   const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, i) => Array.from({ length: 7 }, (_, d) => days[i * 7 + d] ?? null))
   return (
-    <View className={cn("gap-1", className)}>
+    <View className={className}>
       <View className="flex-row items-center justify-between">
-        <Button variant="ghost" size="icon" aria-label="Previous month" disabled={!!min && month <= monthOf(min)} onPress={() => setMonth(addMonths(month, -1))}><Icon icon={ChevronLeftIcon} size={20} /></Button>
+        <Button variant="ghost" size="icon" className="size-10" hitSlop={2} aria-label="Previous month" disabled={!!min && month <= monthOf(min)} onPress={() => setMonth(addMonths(month, -1))}><Icon icon={ChevronLeftIcon} /></Button>
         <Text accessibilityLiveRegion="polite" className="font-semibold">{formatMonth(month)}</Text>
-        <Button variant="ghost" size="icon" aria-label="Next month" disabled={!!max && month >= monthOf(max)} onPress={() => setMonth(addMonths(month, 1))}><Icon icon={ChevronRightIcon} size={20} /></Button>
+        <Button variant="ghost" size="icon" className="size-10" hitSlop={2} aria-label="Next month" disabled={!!max && month >= monthOf(max)} onPress={() => setMonth(addMonths(month, 1))}><Icon icon={ChevronRightIcon} /></Button>
       </View>
       <View aria-hidden className="flex-row">{weekdayNames(firstDay).map((w) => <Text key={w.long} className="flex-1 text-center text-[13px]/7 text-muted-foreground">{w.short}</Text>)}</View>
       <View className="gap-0.5">
