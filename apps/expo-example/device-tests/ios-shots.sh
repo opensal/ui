@@ -1,0 +1,20 @@
+set -eux
+mkdir -p shots
+workspace=$(ls -d ios/*.xcworkspace); scheme=$(basename "$workspace" .xcworkspace)
+xcrun simctl list devices available | grep iPhone
+# The design's phone boards are 390 by 844 points, the size of an iPhone 16e.
+line=$(xcrun simctl list devices available | grep -E "iPhone (16e|17e|15|14) \(" | head -1 || true)
+[ -n "$line" ] || line=$(xcrun simctl list devices available | grep -E "iPhone" | head -1)
+id=$(echo "$line" | grep -oE '[0-9A-F-]{36}')
+echo "$line" > shots/device.txt
+xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator -destination "id=$id" -derivedDataPath build -quiet CODE_SIGNING_ALLOWED=NO
+xcrun simctl boot "$id" || true
+xcrun simctl bootstatus "$id" -b
+xcrun simctl install "$id" "$(ls -d build/Build/Products/Release-iphonesimulator/*.app)"
+for mode in light dark; do
+  xcrun simctl ui "$id" appearance $mode
+  xcrun simctl terminate "$id" com.opensal.example || true
+  xcrun simctl launch "$id" com.opensal.example
+  sleep 15
+  xcrun simctl io "$id" screenshot shots/$mode.png
+done

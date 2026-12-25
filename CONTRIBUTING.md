@@ -23,6 +23,7 @@ npm run check
 - Write components against UI SDK in `registry/web/ui`. If you use a new part, add its Base UI adapter in `registry/web/base-ui`.
 - Use the tokens. No raw colors in a component.
 - Colors live in `tokens/tokens.json`. Never edit a generated theme file.
+- Match the design. `tests/design.test.mjs` measures the components against it, box by box. If the design itself should change, say so in an issue first, and don't edit the measurements to make a test pass.
 - Give every status a shape and a word, never color alone.
 - Buttons that sign, record consent or acknowledge a result take `personOnly`. Buttons that save or send take `agentConfirm`, with a sentence that says what happens.
 - A missing value shows as missing, never as zero.

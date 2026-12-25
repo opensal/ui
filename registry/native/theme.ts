@@ -19,6 +19,7 @@ export const theme = {
     destructive: "#B3141E",
     destructiveSurface: "#FDECEC",
     border: "#DCDFE6",
+    borderStrong: "#CDD1DB",
     input: "#81889A",
     ring: "#1F5BEB",
     statusNormal: "#1F6B45",
@@ -59,6 +60,7 @@ export const theme = {
     destructive: "#FFB5B9",
     destructiveSurface: "#4E252C",
     border: "#383838",
+    borderStrong: "#4C4C4B",
     input: "#918F88",
     ring: "#9DBEFF",
     statusNormal: "#95E5B5",
@@ -80,5 +82,5 @@ export const theme = {
     chart3: "#4BA9D8",
     chart4: "#A070F0",
   },
-  radius: {"control":9,"card":14,"chip":7},
+  radius: {"control":9,"control-lg":11,"card":14,"chip":7,"check":6},
 } as const

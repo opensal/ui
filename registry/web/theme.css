@@ -19,6 +19,7 @@
   --destructive: #B3141E;
   --destructive-surface: #FDECEC;
   --border: #DCDFE6;
+  --border-strong: #CDD1DB;
   --input: #81889A;
   --ring: #1F5BEB;
   --status-normal: #1F6B45;
@@ -40,8 +41,15 @@
   --chart-3: #4C9BD6;
   --chart-4: #6A3D9A;
   --radius: 9px;
+  --radius-control-lg-size: 11px;
   --radius-card-size: 14px;
   --radius-chip-size: 7px;
+  --radius-check-size: 6px;
+  --elevation-control: 0 1px 2px rgba(10,12,18,0.07);
+  --elevation-primary: inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(10,12,18,0.24);
+  --elevation-check: inset 0 1px 0 rgba(255,255,255,0.24);
+  --elevation-card: 0 1px 1px rgba(10,12,18,0.03), 0 4px 12px -4px rgba(10,12,18,0.07);
+  --elevation-popover: 0 2px 4px rgba(10,12,18,0.06), 0 10px 22px -6px rgba(10,12,18,0.22);
 }
 .dark {
   color-scheme: dark;
@@ -63,6 +71,7 @@
   --destructive: #FFB5B9;
   --destructive-surface: #4E252C;
   --border: #383838;
+  --border-strong: #4C4C4B;
   --input: #918F88;
   --ring: #9DBEFF;
   --status-normal: #95E5B5;
@@ -83,6 +92,11 @@
   --chart-2: #E85FA8;
   --chart-3: #4BA9D8;
   --chart-4: #A070F0;
+  --elevation-control: 0 1px 2px rgba(0,0,0,0.27);
+  --elevation-primary: inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(10,12,18,0.24);
+  --elevation-check: inset 0 1px 0 rgba(255,255,255,0.24);
+  --elevation-card: 0 1px 1px rgba(0,0,0,0.23), 0 4px 12px -4px rgba(0,0,0,0.27);
+  --elevation-popover: 0 2px 4px rgba(0,0,0,0.26), 0 10px 22px -6px rgba(10,12,18,0.22);
 }
 @theme inline {
   --color-background: var(--background);
@@ -103,6 +117,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-surface: var(--destructive-surface);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-status-normal: var(--status-normal);
@@ -124,8 +139,15 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --radius-control: var(--radius);
+  --radius-control-lg: var(--radius-control-lg-size);
   --radius-card: var(--radius-card-size);
   --radius-chip: var(--radius-chip-size);
+  --radius-check: var(--radius-check-size);
+  --shadow-control: var(--elevation-control);
+  --shadow-primary: var(--elevation-primary);
+  --shadow-check: var(--elevation-check);
+  --shadow-card: var(--elevation-card);
+  --shadow-popover: var(--elevation-popover);
   --font-sans: 'SN Pro', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 }

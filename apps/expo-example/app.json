@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "OpenSal UI",
+    "slug": "opensal-example",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.opensal.example"
+    },
+    "android": {
+      "package": "com.opensal.example"
+    },
+    "plugins": [
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "SN Pro",
+                "fontDefinitions": [
+                  {
+                    "path": "./node_modules/@expo-google-fonts/sn-pro/400Regular/SNPro_400Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./node_modules/@expo-google-fonts/sn-pro/500Medium/SNPro_500Medium.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./node_modules/@expo-google-fonts/sn-pro/600SemiBold/SNPro_600SemiBold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./node_modules/@expo-google-fonts/sn-pro/700Bold/SNPro_700Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Geist Mono",
+                "fontDefinitions": [
+                  {
+                    "path": "./node_modules/@expo-google-fonts/geist-mono/400Regular/GeistMono_400Regular.ttf",
+                    "weight": 400
+                  }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "./node_modules/@expo-google-fonts/sn-pro/400Regular/SNPro_400Regular.ttf",
+              "./node_modules/@expo-google-fonts/sn-pro/500Medium/SNPro_500Medium.ttf",
+              "./node_modules/@expo-google-fonts/sn-pro/600SemiBold/SNPro_600SemiBold.ttf",
+              "./node_modules/@expo-google-fonts/sn-pro/700Bold/SNPro_700Bold.ttf",
+              "./node_modules/@expo-google-fonts/geist-mono/400Regular/GeistMono_400Regular.ttf"
+            ]
+          }
+        }
+      ],
+      "expo-system-ui"
+    ]
+  }
+}

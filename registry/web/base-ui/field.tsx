@@ -12,4 +12,9 @@ function FieldDescription(props: BaseField.Description.Props) {
   return <BaseField.Description data-slot="field-description" {...props} />
 }
 
-export { Field, FieldDescription, FieldLabel }
+/** Without `match`, it follows the field's own `invalid`, as it does on UI SDK. */
+function FieldError({ match, ...props }: BaseField.Error.Props) {
+  return <BaseField.Error data-slot="field-error" match={match ?? true} {...props} />
+}
+
+export { Field, FieldDescription, FieldError, FieldLabel }

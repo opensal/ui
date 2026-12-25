@@ -1,0 +1,1373 @@
+{
+ "light": [
+  {
+   "kind": "box",
+   "at": [
+    0,
+    0,
+    390,
+    844
+   ],
+   "fill": "rgb(245, 246, 248)",
+   "lines": "0 | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    25,
+    62,
+    6,
+    12
+   ],
+   "fill": "none",
+   "stroke": "rgb(31, 91, 235)",
+   "width": "1.5px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Rowan Sample,",
+   "at": [
+    54,
+    59,
+    100.2,
+    18
+   ],
+   "font": "SN Pro",
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "text",
+   "text": "DEMO-0042",
+   "at": [
+    154.2,
+    59,
+    75.6,
+    18
+   ],
+   "font": "Geist Mono",
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "text",
+   "text": "Potassium",
+   "at": [
+    16,
+    104,
+    84,
+    24
+   ],
+   "font": "SN Pro",
+   "size": "18px",
+   "weight": "600",
+   "color": "rgb(21, 23, 31)"
+  },
+  {
+   "kind": "text",
+   "text": "6.2",
+   "at": [
+    16,
+    127,
+    66.5,
+    62
+   ],
+   "font": "SN Pro",
+   "size": "48px",
+   "weight": "600",
+   "color": "rgb(179, 20, 30)"
+  },
+  {
+   "kind": "text",
+   "text": "mmol/L",
+   "at": [
+    86.7,
+    158,
+    53.7,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    293.8,
+    150,
+    80.3,
+    26
+   ],
+   "fill": "rgb(179, 20, 31)",
+   "lines": "0 | 0 | 0 | 0",
+   "radius": "7px",
+   "shadow": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    304.1,
+    157.3,
+    11.4,
+    11.4
+   ],
+   "fill": "rgb(255, 255, 255)",
+   "stroke": "rgb(255, 255, 255)",
+   "width": "1.5px",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    309.8,
+    160.4,
+    0,
+    5.2
+   ],
+   "fill": "none",
+   "stroke": "rgb(179, 20, 31)",
+   "width": "2px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Critical",
+   "at": [
+    322.8,
+    154,
+    41.3,
+    17
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "600",
+   "color": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    16,
+    198,
+    358,
+    232.9
+   ],
+   "fill": "rgb(255, 255, 255)",
+   "lines": "1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230)",
+   "radius": "14px",
+   "shadow": "rgba(10, 12, 18, 0.03) 0px 1px 1px 0px, rgba(10, 12, 18, 0.07) 0px 4px 12px -4px"
+  },
+  {
+   "kind": "text",
+   "text": "Rising since August. Range 3.5 to 5.1 mmol/L",
+   "at": [
+    31,
+    214,
+    278.6,
+    18
+   ],
+   "font": "SN Pro",
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    60.8,
+    313.8,
+    283.3,
+    59.6
+   ],
+   "fill": "rgb(230, 243, 235)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    60.8,
+    308.2,
+    283.3,
+    65.2
+   ],
+   "fill": "none",
+   "stroke": "rgb(31, 107, 69)",
+   "width": "1px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "5.1",
+   "at": [
+    31,
+    305.5,
+    17.4,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "text",
+   "text": "3.5",
+   "at": [
+    31,
+    365.2,
+    17,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "text",
+   "text": "Reference range",
+   "at": [
+    66.4,
+    355.9,
+    88.6,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(31, 107, 69)"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    70.1,
+    272.8,
+    253.5,
+    67.1
+   ],
+   "fill": "none",
+   "stroke": "rgb(21, 23, 31)",
+   "width": "2.5px",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    65.9,
+    335.7,
+    8.4,
+    8.4
+   ],
+   "fill": "rgb(21, 23, 31)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    129.3,
+    328.3,
+    8.4,
+    8.4
+   ],
+   "fill": "rgb(21, 23, 31)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    192.7,
+    317.1,
+    8.4,
+    8.4
+   ],
+   "fill": "rgb(21, 23, 31)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    312.4,
+    261.6,
+    22.4,
+    22.4
+   ],
+   "fill": "rgb(179, 20, 30)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Aug",
+   "at": [
+    59.1,
+    398.7,
+    22,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "text",
+   "text": "Sep",
+   "at": [
+    123,
+    398.7,
+    21,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "text",
+   "text": "Oct",
+   "at": [
+    187.2,
+    398.7,
+    19.3,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "text",
+   "text": "Nov",
+   "at": [
+    249.2,
+    398.7,
+    22,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "text",
+   "text": "Today",
+   "at": [
+    307.4,
+    398.7,
+    32.4,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    16,
+    444.9,
+    358,
+    187
+   ],
+   "fill": "rgb(255, 255, 255)",
+   "lines": "1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230)",
+   "radius": "14px",
+   "shadow": "rgba(10, 12, 18, 0.03) 0px 1px 1px 0px, rgba(10, 12, 18, 0.07) 0px 4px 12px -4px"
+  },
+  {
+   "kind": "text",
+   "text": "Earlier results",
+   "at": [
+    33,
+    457.9,
+    98,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(21, 23, 31)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    33,
+    487.9,
+    324,
+    47
+   ],
+   "fill": "none",
+   "lines": "1px solid rgb(220, 223, 230) | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "text",
+   "text": "26 Nov",
+   "at": [
+    33,
+    500.9,
+    52,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "400",
+   "color": "rgb(21, 23, 31)"
+  },
+  {
+   "kind": "text",
+   "text": "5.3",
+   "at": [
+    230.1,
+    500.9,
+    22.9,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(21, 23, 31)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    290.6,
+    498.9,
+    66.4,
+    26
+   ],
+   "fill": "rgb(253, 238, 223)",
+   "lines": "0 | 0 | 0 | 0",
+   "radius": "7px",
+   "shadow": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    301.5,
+    507.5,
+    10.2,
+    8.6
+   ],
+   "fill": "none",
+   "stroke": "rgb(154, 67, 0)",
+   "width": "1.5px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "High",
+   "at": [
+    319.6,
+    502.9,
+    27.4,
+    17
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "600",
+   "color": "rgb(154, 67, 0)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    33,
+    534.9,
+    324,
+    47
+   ],
+   "fill": "none",
+   "lines": "1px solid rgb(220, 223, 230) | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "text",
+   "text": "22 Oct",
+   "at": [
+    33,
+    547.9,
+    48.1,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "400",
+   "color": "rgb(21, 23, 31)"
+  },
+  {
+   "kind": "text",
+   "text": "4.9",
+   "at": [
+    230,
+    547.9,
+    23,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(21, 23, 31)"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    295,
+    556,
+    8.8,
+    6.2
+   ],
+   "fill": "none",
+   "stroke": "rgb(31, 107, 69)",
+   "width": "2px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Normal",
+   "at": [
+    312.4,
+    549.9,
+    43.6,
+    17
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "600",
+   "color": "rgb(31, 107, 69)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    33,
+    581.9,
+    324,
+    47
+   ],
+   "fill": "none",
+   "lines": "1px solid rgb(220, 223, 230) | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "text",
+   "text": "24 Sep",
+   "at": [
+    33,
+    594.9,
+    50.4,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "400",
+   "color": "rgb(21, 23, 31)"
+  },
+  {
+   "kind": "text",
+   "text": "4.6",
+   "at": [
+    229.8,
+    594.9,
+    23.2,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(21, 23, 31)"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    295,
+    603,
+    8.8,
+    6.2
+   ],
+   "fill": "none",
+   "stroke": "rgb(31, 107, 69)",
+   "width": "2px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Normal",
+   "at": [
+    312.4,
+    596.9,
+    43.6,
+    17
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "600",
+   "color": "rgb(31, 107, 69)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    0,
+    723,
+    390,
+    121
+   ],
+   "fill": "rgb(255, 255, 255)",
+   "lines": "1px solid rgb(220, 223, 230) | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "box",
+   "at": [
+    16,
+    736,
+    358,
+    50
+   ],
+   "fill": "rgb(46, 106, 255)",
+   "lines": "1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238)",
+   "radius": "11px",
+   "shadow": "rgba(255, 255, 255, 0.24) 0px 1px 0px 0px inset, rgba(10, 12, 18, 0.24) 0px 1px 2px 0px"
+  },
+  {
+   "kind": "text",
+   "text": "Acknowledge result",
+   "at": [
+    123,
+    750,
+    144,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "text",
+   "text": "Your name and the time are added to the chart.",
+   "at": [
+    49,
+    795,
+    291.9,
+    18
+   ],
+   "font": "SN Pro",
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(86, 93, 110)"
+  }
+ ],
+ "dark": [
+  {
+   "kind": "box",
+   "at": [
+    0,
+    0,
+    390,
+    844
+   ],
+   "fill": "rgb(21, 21, 21)",
+   "lines": "0 | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    25,
+    62,
+    6,
+    12
+   ],
+   "fill": "none",
+   "stroke": "rgb(157, 190, 255)",
+   "width": "1.5px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Rowan Sample,",
+   "at": [
+    54,
+    59,
+    100.2,
+    18
+   ],
+   "font": "SN Pro",
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "text",
+   "text": "DEMO-0042",
+   "at": [
+    154.2,
+    59,
+    75.6,
+    18
+   ],
+   "font": "Geist Mono",
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "text",
+   "text": "Potassium",
+   "at": [
+    16,
+    104,
+    84,
+    24
+   ],
+   "font": "SN Pro",
+   "size": "18px",
+   "weight": "600",
+   "color": "rgb(240, 239, 236)"
+  },
+  {
+   "kind": "text",
+   "text": "6.2",
+   "at": [
+    16,
+    127,
+    66.5,
+    62
+   ],
+   "font": "SN Pro",
+   "size": "48px",
+   "weight": "600",
+   "color": "rgb(255, 181, 185)"
+  },
+  {
+   "kind": "text",
+   "text": "mmol/L",
+   "at": [
+    86.7,
+    158,
+    53.7,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    293.8,
+    150,
+    80.3,
+    26
+   ],
+   "fill": "rgb(217, 47, 65)",
+   "lines": "0 | 0 | 0 | 0",
+   "radius": "7px",
+   "shadow": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    304.1,
+    157.3,
+    11.4,
+    11.4
+   ],
+   "fill": "rgb(255, 255, 255)",
+   "stroke": "rgb(255, 255, 255)",
+   "width": "1.5px",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    309.8,
+    160.4,
+    0,
+    5.2
+   ],
+   "fill": "none",
+   "stroke": "rgb(217, 47, 65)",
+   "width": "2px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Critical",
+   "at": [
+    322.8,
+    154,
+    41.3,
+    17
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "600",
+   "color": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    16,
+    198,
+    358,
+    232.9
+   ],
+   "fill": "rgb(33, 33, 33)",
+   "lines": "1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56)",
+   "radius": "14px",
+   "shadow": "rgba(0, 0, 0, 0.23) 0px 1px 1px 0px, rgba(0, 0, 0, 0.27) 0px 4px 12px -4px"
+  },
+  {
+   "kind": "text",
+   "text": "Rising since August. Range 3.5 to 5.1 mmol/L",
+   "at": [
+    31,
+    214,
+    278.6,
+    18
+   ],
+   "font": "SN Pro",
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    60.8,
+    313.8,
+    283.3,
+    59.6
+   ],
+   "fill": "rgb(33, 66, 52)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    60.8,
+    308.2,
+    283.3,
+    65.2
+   ],
+   "fill": "none",
+   "stroke": "rgb(149, 229, 181)",
+   "width": "1px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "5.1",
+   "at": [
+    31,
+    305.5,
+    17.4,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "text",
+   "text": "3.5",
+   "at": [
+    31,
+    365.2,
+    17,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "text",
+   "text": "Reference range",
+   "at": [
+    66.4,
+    355.9,
+    88.6,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(149, 229, 181)"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    70.1,
+    272.8,
+    253.5,
+    67.1
+   ],
+   "fill": "none",
+   "stroke": "rgb(240, 239, 236)",
+   "width": "2.5px",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    65.9,
+    335.7,
+    8.4,
+    8.4
+   ],
+   "fill": "rgb(240, 239, 236)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    129.3,
+    328.3,
+    8.4,
+    8.4
+   ],
+   "fill": "rgb(240, 239, 236)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    192.7,
+    317.1,
+    8.4,
+    8.4
+   ],
+   "fill": "rgb(240, 239, 236)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    251.8,
+    297,
+    16.8,
+    14
+   ],
+   "fill": "rgb(255, 199, 150)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    312.4,
+    261.6,
+    22.4,
+    22.4
+   ],
+   "fill": "rgb(255, 181, 185)",
+   "stroke": "none",
+   "width": "0",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Aug",
+   "at": [
+    59.1,
+    398.7,
+    22,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "text",
+   "text": "Sep",
+   "at": [
+    123,
+    398.7,
+    21,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "text",
+   "text": "Oct",
+   "at": [
+    187.2,
+    398.7,
+    19.3,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "text",
+   "text": "Nov",
+   "at": [
+    249.2,
+    398.7,
+    22,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "text",
+   "text": "Today",
+   "at": [
+    307.4,
+    398.7,
+    32.4,
+    16
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    16,
+    444.9,
+    358,
+    187
+   ],
+   "fill": "rgb(33, 33, 33)",
+   "lines": "1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56)",
+   "radius": "14px",
+   "shadow": "rgba(0, 0, 0, 0.23) 0px 1px 1px 0px, rgba(0, 0, 0, 0.27) 0px 4px 12px -4px"
+  },
+  {
+   "kind": "text",
+   "text": "Earlier results",
+   "at": [
+    33,
+    457.9,
+    98,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(240, 239, 236)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    33,
+    487.9,
+    324,
+    47
+   ],
+   "fill": "none",
+   "lines": "1px solid rgb(56, 56, 56) | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "text",
+   "text": "26 Nov",
+   "at": [
+    33,
+    500.9,
+    52,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "400",
+   "color": "rgb(240, 239, 236)"
+  },
+  {
+   "kind": "text",
+   "text": "5.3",
+   "at": [
+    230.1,
+    500.9,
+    22.9,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(240, 239, 236)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    290.6,
+    498.9,
+    66.4,
+    26
+   ],
+   "fill": "rgb(79, 50, 30)",
+   "lines": "0 | 0 | 0 | 0",
+   "radius": "7px",
+   "shadow": "none"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    301.5,
+    507.5,
+    10.2,
+    8.6
+   ],
+   "fill": "rgb(255, 199, 150)",
+   "stroke": "rgb(255, 199, 150)",
+   "width": "1.5px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "High",
+   "at": [
+    319.6,
+    502.9,
+    27.4,
+    17
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "600",
+   "color": "rgb(255, 199, 150)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    33,
+    534.9,
+    324,
+    47
+   ],
+   "fill": "none",
+   "lines": "1px solid rgb(56, 56, 56) | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "text",
+   "text": "22 Oct",
+   "at": [
+    33,
+    547.9,
+    48.1,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "400",
+   "color": "rgb(240, 239, 236)"
+  },
+  {
+   "kind": "text",
+   "text": "4.9",
+   "at": [
+    230,
+    547.9,
+    23,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(240, 239, 236)"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    295,
+    556,
+    8.8,
+    6.2
+   ],
+   "fill": "none",
+   "stroke": "rgb(149, 229, 181)",
+   "width": "2px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Normal",
+   "at": [
+    312.4,
+    549.9,
+    43.6,
+    17
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "600",
+   "color": "rgb(149, 229, 181)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    33,
+    581.9,
+    324,
+    47
+   ],
+   "fill": "none",
+   "lines": "1px solid rgb(56, 56, 56) | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "text",
+   "text": "24 Sep",
+   "at": [
+    33,
+    594.9,
+    50.4,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "400",
+   "color": "rgb(240, 239, 236)"
+  },
+  {
+   "kind": "text",
+   "text": "4.6",
+   "at": [
+    229.8,
+    594.9,
+    23.2,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(240, 239, 236)"
+  },
+  {
+   "kind": "shape",
+   "at": [
+    295,
+    603,
+    8.8,
+    6.2
+   ],
+   "fill": "none",
+   "stroke": "rgb(149, 229, 181)",
+   "width": "2px",
+   "dash": "none"
+  },
+  {
+   "kind": "text",
+   "text": "Normal",
+   "at": [
+    312.4,
+    596.9,
+    43.6,
+    17
+   ],
+   "font": "SN Pro",
+   "size": "13px",
+   "weight": "600",
+   "color": "rgb(149, 229, 181)"
+  },
+  {
+   "kind": "box",
+   "at": [
+    0,
+    723,
+    390,
+    121
+   ],
+   "fill": "rgb(33, 33, 33)",
+   "lines": "1px solid rgb(56, 56, 56) | 0 | 0 | 0",
+   "radius": "0px",
+   "shadow": "none"
+  },
+  {
+   "kind": "box",
+   "at": [
+    16,
+    736,
+    358,
+    50
+   ],
+   "fill": "rgb(46, 106, 255)",
+   "lines": "1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238)",
+   "radius": "11px",
+   "shadow": "rgba(255, 255, 255, 0.24) 0px 1px 0px 0px inset, rgba(10, 12, 18, 0.24) 0px 1px 2px 0px"
+  },
+  {
+   "kind": "text",
+   "text": "Acknowledge result",
+   "at": [
+    123,
+    750,
+    144,
+    21
+   ],
+   "font": "SN Pro",
+   "size": "16px",
+   "weight": "600",
+   "color": "rgb(255, 255, 255)"
+  },
+  {
+   "kind": "text",
+   "text": "Your name and the time are added to the chart.",
+   "at": [
+    49,
+    795,
+    291.9,
+    18
+   ],
+   "font": "SN Pro",
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(195, 194, 183)"
+  }
+ ]
+}

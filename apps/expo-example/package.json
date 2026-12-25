@@ -1,0 +1,44 @@
+{
+  "main": "index.ts",
+  "scripts": {
+    "sync": "node sync.mjs",
+    "start": "npm run sync && expo start",
+    "android": "npm run sync && expo run:android",
+    "ios": "npm run sync && expo run:ios",
+    "web": "npm run sync && expo start --web",
+    "typecheck": "npm run sync && tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo-google-fonts/geist-mono": "0.4.3",
+    "@expo-google-fonts/sn-pro": "0.4.0",
+    "@rn-primitives/checkbox": "1.5.2",
+    "@rn-primitives/label": "1.5.2",
+    "@rn-primitives/slot": "1.5.2",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "d3-scale": "4.0.3",
+    "d3-shape": "3.2.1",
+    "expo": "~58.1.5",
+    "expo-font": "58.0.12",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "0.21.4",
+    "tailwind-merge": "3.7.3",
+    "tailwindcss": "4.3.5",
+    "uniwind": "1.14.1"
+  },
+  "devDependencies": {
+    "@expo/metro-runtime": "~58.0.19",
+    "@types/d3-scale": "*",
+    "@types/d3-shape": "*",
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "name": "opensal-expo-example",
+  "private": true
+}

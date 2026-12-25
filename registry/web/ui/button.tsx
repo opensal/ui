@@ -5,22 +5,26 @@ import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "../lib/utils"
+import { Spinner } from "./spinner"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-control border text-sm font-semibold whitespace-nowrap outline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-muted disabled:bg-muted disabled:text-muted-foreground data-disabled:cursor-not-allowed data-disabled:border-muted data-disabled:bg-muted data-disabled:text-muted-foreground data-pending:cursor-progress [&_svg]:shrink-0",
+  "group/button inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-strong bg-card text-sm font-semibold whitespace-nowrap text-foreground shadow-control outline-offset-2 transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-ring data-pending:cursor-progress [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "border-primary-hover bg-primary text-primary-foreground hover:bg-primary-hover",
-        outline: "border-border bg-card text-foreground hover:bg-background",
-        ghost: "border-transparent bg-transparent text-foreground hover:bg-muted",
-        destructive: "border-border bg-card text-destructive hover:bg-destructive-surface",
+        default: "border-primary-hover bg-primary text-primary-foreground shadow-primary hover:bg-primary-hover",
+        outline: "",
+        ghost: "border-transparent bg-transparent shadow-none",
+        destructive: "text-destructive hover:bg-destructive-surface",
       },
-      size: { default: "h-10 px-3.5", lg: "h-12 px-5 text-base", icon: "size-10" },
+      size: { default: "h-10 px-3.5", sm: "h-8.5 px-3", lg: "h-12.5 rounded-control-lg px-3.5 text-base/5", icon: "size-10" },
     },
     defaultVariants: { variant: "default", size: "default" },
   }
 )
+
+// Last, so it wins over every variant.
+const OFF = "disabled:cursor-not-allowed disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none data-disabled:cursor-not-allowed data-disabled:border-muted data-disabled:bg-muted data-disabled:text-muted-foreground data-disabled:shadow-none"
 
 type ButtonProps = Omit<React.ComponentProps<"button">, "onClick"> &
   VariantProps<typeof buttonVariants> & {
@@ -31,11 +35,11 @@ type ButtonProps = Omit<React.ComponentProps<"button">, "onClick"> &
     personOnly?: boolean
   }
 
-function Button({ className, variant, size, onClick, agentConfirm, personOnly, ...props }: ButtonProps) {
+function Button({ className, variant, size, onClick, agentConfirm, personOnly, children, ...props }: ButtonProps) {
   return (
     <ButtonPrimitive
       {...props}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(buttonVariants({ variant, size }), OFF, className)}
       data-agent-confirm={personOnly ? "Only a person can do this" : agentConfirm}
       data-person-only={personOnly ? "" : undefined}
       onClick={(event: React.MouseEvent<HTMLElement>, details?: { source?: string }) => {
@@ -43,7 +47,11 @@ function Button({ className, variant, size, onClick, agentConfirm, personOnly, .
         if (personOnly && details?.source === "agent") return
         return onClick?.(event as React.MouseEvent<HTMLButtonElement>)
       }}
-    />
+    >
+      {/* Shows while a promise returned from onClick is still running. */}
+      <Spinner className="hidden size-4.5 group-aria-busy/button:block" />
+      {children}
+    </ButtonPrimitive>
   )
 }
 

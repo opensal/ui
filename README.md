@@ -29,10 +29,12 @@ Health software has rules that a general library doesn't know about.
 
 | Item | What it does |
 | --- | --- |
-| `theme` | Colors, radius and type for light and dark, with a React Native theme from the same source |
+| `theme` | Colors, corners, shadows and type for light and dark, with a React Native theme from the same source |
 | `button` | Can ask for a person's yes, or refuse agents entirely |
 | `checkbox` | With a visible focus ring |
-| `field` | Label, input and help text, with redaction for agents |
+| `field` | Label, input, help text and error, with redaction for agents |
+| `card`, `spinner` | A surface with a title, and a loading mark that respects reduced motion |
+| `lab-trend` | Results over time against the reference range, read out by pointer or arrow keys, with a table view |
 | `status` | Normal, High, Low, Critical, Pending review, Draft and Stale |
 | `clinical-agent` | The agent bridge, with the clinical limits built in |
 
@@ -46,6 +48,12 @@ Health software has rules that a general library doesn't know about.
 | React | 19 | 19 tested |
 
 Both editions are built from the same files and pass the same browser tests. The Base UI edition never installs UI SDK.
+
+## React Native
+
+`text`, `button`, `checkbox`, `field`, `card`, `status` and `lab-trend` also come as React Native components, with `-native` after the name. They share tokens, names, status shapes and chart maths with the web, and the same props where a phone allows it. There is no agent support on React Native yet.
+
+They are styled with Tailwind CSS 4 classes. [`apps/expo-example`](./apps/expo-example) is a working Expo app.
 
 ## Agents
 
@@ -95,10 +103,13 @@ npm run check
 | `registry/web/base-ui` | Small adapters that swap in Base UI for the second edition |
 | `registry/web/clinical` | Clinical parts, such as statuses |
 | `registry/web/lib` | Helpers and the agent bridge |
-| `registry/native` | React Native |
+| `registry/native` | React Native components |
+| `registry/shared` | Status shapes and chart maths used by the web and React Native |
+| `apps/expo-example` | An Expo app that uses the React Native components |
 | `scripts/` | Builds the tokens and the registry |
 | `demo/` | The page the tests run against |
 | `tests/` | Browser tests, run on both editions |
+| `tests/design/` | Measurements of the design, which the components have to match |
 
 ## Contributing
 

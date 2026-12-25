@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "uniwind";
+@import "./src/native/theme.css";
+/* The copied components are ignored by git, and Tailwind skips ignored folders unless told. */
+@source "./src";

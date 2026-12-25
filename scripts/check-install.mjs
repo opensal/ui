@@ -1,9 +1,9 @@
-// Installs every registry item into a new, empty Vite app with the shadcn CLI, for both editions,
-// then checks types, builds it, and opens it in Chrome. Needs network access to ui.shadcn.com.
+// Installs every web item into a new, empty Vite app with the shadcn CLI, for both editions, then checks types, builds it,
+// and opens it in Chrome. Installs every React Native item into a new Expo app, then checks types and bundles it for both phones. Needs network access to ui.shadcn.com.
 //   npm run registry && npm run check:install
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { extname, join } from "node:path"
@@ -37,6 +37,7 @@ import { Button } from "@/components/${NS}/ui/button"
 import { Checkbox } from "@/components/${NS}/ui/checkbox"
 import { Field, FieldLabel, Input } from "@/components/${NS}/ui/field"
 import { Status } from "@/components/${NS}/clinical/status"
+import { LabTrend } from "@/components/${NS}/charts/lab-trend"
 /*AGENT*/
 import "./index.css"
 
@@ -46,6 +47,7 @@ createRoot(document.getElementById("root")!).render(
     <Field name="substance"><FieldLabel>Allergic to</FieldLabel><Input /></Field>
     <Checkbox aria-label="Told to me by the patient" />
     <Button personOnly>Acknowledge result</Button>
+    <LabTrend title="Lab trend" summary="One result" name="HbA1c" unit="%" range={{ low: 4, high: 5.6 }} points={[{ at: "2026-12-01", value: 7.8 }]} />
   </main>,
 )
 `
@@ -62,8 +64,8 @@ async function check(edition, browser) {
   await run(app, "npm", "install", "--no-audit", "--no-fund")
 
   // The base edition uses the -base item where there is one, and the shared item otherwise.
-  const names = items.map((i) => i.name), base = names.filter((n) => n.endsWith("-base"))
-  const wanted = edition === "sdk" ? names.filter((n) => !n.endsWith("-base")) : [...base, "theme", "status"]
+  const names = items.map((i) => i.name).filter((n) => !n.endsWith("-native")), base = names.filter((n) => n.endsWith("-base"))
+  const wanted = edition === "sdk" ? names.filter((n) => !n.endsWith("-base")) : [...base, ...names.filter((n) => !n.endsWith("-base") && !base.includes(`${n}-base`) && n !== "clinical-agent")]
   await run(app, "npx", "--yes", SHADCN, "add", ...wanted.map((n) => `${HOME}/r/${n}.json`), "--yes", "--overwrite")
 
   for (const name of wanted) for (const file of JSON.parse(readFileSync(`public/r/${name}.json`, "utf8")).files ?? [])
@@ -92,6 +94,28 @@ async function check(edition, browser) {
   console.log(`${edition}: ${wanted.length} items installed, typed, built and shown correctly in light and dark`)
 }
 
+async function checkPhone() {
+  const app = mkdtempSync(join(tmpdir(), `${NS}-phone-`)), here = "apps/expo-example", KEEP = ["assets", "index.ts", "App.tsx", "PotassiumScreen.tsx", "metro.config.js", "global.css", "styling-env.d.ts", "tsconfig.json", "app.json", "package.json", "package-lock.json"]
+  for (const file of KEEP) cpSync(join(here, file), join(app, file), { recursive: true })
+  for (const file of ["PotassiumScreen.tsx", "global.css"]) writeFileSync(join(app, file), readFileSync(join(app, file), "utf8").replaceAll("./src/native/", `./components/${NS}/`))
+  const wanted = items.map((i) => i.name).filter((n) => n.endsWith("-native")), files = wanted.flatMap((n) => JSON.parse(readFileSync(`public/r/${n}.json`, "utf8")).files)
+  const json = JSON.parse(readFileSync(join(app, "package.json"), "utf8"))
+  // Leave what a new Expo app with Uniwind has. The items have to bring the rest.
+  for (const list of [json.dependencies, json.devDependencies]) for (const name of Object.keys(list)) if (/^(@rn-primitives|@types\/d3|d3-|clsx|tailwind-merge|class-variance|react-native-svg)/.test(name)) delete list[name]
+  writeFileSync(join(app, "package.json"), JSON.stringify(json, null, 2)); rmSync(join(app, "package-lock.json"))
+  writeFileSync(join(app, "tsconfig.json"), JSON.stringify({ extends: "expo/tsconfig.base", compilerOptions: { strict: true, paths: { "@/*": ["./*"] } } }))
+  writeFileSync(join(app, "components.json"), JSON.stringify({ $schema: "https://ui.shadcn.com/schema.json", style: "new-york", rsc: false, tsx: true, tailwind: { config: "", css: "global.css", baseColor: "neutral", cssVariables: true }, aliases: { components: "@/components", utils: "@/lib/utils", ui: "@/components/ui", lib: "@/lib", hooks: "@/hooks" } }))
+  await run(app, "npm", "install", "--no-audit", "--no-fund")
+  await run(app, "npx", "--yes", SHADCN, "add", ...wanted.map((n) => `${HOME}/r/${n}.json`), "--yes", "--overwrite")
+  // The CLI drops the comments above the first statement. Nothing else may change.
+  const body = (text) => text.replace(/^(\s*\/\/[^\n]*\n|\s*\/\*[\s\S]*?\*\/)+/, "").trim()
+  for (const file of files) assert.ok(body(readFileSync(join(app, file.target), "utf8")) === body(file.content), `${file.target} changed on the way in`)
+  await run(app, "npx", "tsc", "--noEmit")
+  for (const platform of ["android", "ios"]) await run(app, "npx", "expo", "export", "--platform", platform, "--output-dir", `out-${platform}`)
+  rmSync(app, { recursive: true, force: true })
+  console.log(`phone: ${wanted.length} items installed, typed, and bundled for Android and iPhone`)
+}
+
 const registry = await serve("public", Number(new URL(HOME).port))
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
-try { for (const edition of ["sdk", "base"]) await check(edition, browser) } finally { await browser.close(); registry.close() }
+try { for (const edition of ["sdk", "base"]) await check(edition, browser); await checkPhone() } finally { await browser.close(); registry.close() }

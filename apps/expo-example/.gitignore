@@ -1,0 +1,10 @@
+node_modules
+.expo
+android
+ios
+src
+uniwind-types.d.ts
+expo-env.d.ts
+dist-web
+shots
+build

@@ -8,23 +8,25 @@ const bad = []
 for (const [fg, bg, min] of t.contrast) ["light", "dark"].forEach((mode, i) => { const r = ratio(t.color[fg][i], t.color[bg][i]); if (r < min) bad.push(`${mode}: ${fg} on ${bg} is ${r.toFixed(2)}, needs ${min}`) })
 if (bad.length) { console.error("Contrast failed\n" + bad.join("\n")); process.exit(1) }
 const names = Object.keys(t.color), vars = (i) => names.map((n) => `  --${n}: ${t.color[n][i]};`).join("\n")
+const shadows = Object.keys(t.shadow), depth = (i, pad = "  ") => shadows.map((n) => `${pad}--elevation-${n}: ${t.shadow[n][i]};`).join("\n"), sizes = Object.keys(t.radius).filter((n) => n !== "control")
 writeFileSync("registry/web/theme.css", `/* Generated from tokens/tokens.json. Do not edit. */
 :root {
   color-scheme: light;
 ${vars(0)}
   --radius: ${t.radius.control}px;
-  --radius-card-size: ${t.radius.card}px;
-  --radius-chip-size: ${t.radius.chip}px;
+${sizes.map((n) => `  --radius-${n}-size: ${t.radius[n]}px;`).join("\n")}
+${depth(0)}
 }
 .dark {
   color-scheme: dark;
 ${vars(1)}
+${depth(1)}
 }
 @theme inline {
 ${names.map((n) => `  --color-${n}: var(--${n});`).join("\n")}
   --radius-control: var(--radius);
-  --radius-card: var(--radius-card-size);
-  --radius-chip: var(--radius-chip-size);
+${sizes.map((n) => `  --radius-${n}: var(--radius-${n}-size);`).join("\n")}
+${shadows.map((n) => `  --shadow-${n}: var(--elevation-${n});`).join("\n")}
   --font-sans: ${t.font.sans};
   --font-mono: ${t.font.mono};
 }
@@ -40,5 +42,29 @@ ${obj(1)}
   },
   radius: ${JSON.stringify(t.radius)},
 } as const
+`)
+const nativeVars = (i) => names.map((n) => `      --color-${n}: ${t.color[n][i]};`).join("\n"), family = (s) => /'([^']+)'/.exec(s)[1]
+writeFileSync("registry/native/theme.css", `/* Generated from tokens/tokens.json. Do not edit. */
+@layer theme {
+  :root {
+    @variant light {
+${nativeVars(0)}
+${depth(0, "      ")}
+    }
+    @variant dark {
+${nativeVars(1)}
+${depth(1, "      ")}
+    }
+  }
+}
+@theme inline static {
+${Object.keys(t.radius).map((n) => `  --radius-${n}: ${t.radius[n]}px;`).join("\n")}
+${shadows.map((n) => `  --shadow-${n}: var(--elevation-${n});`).join("\n")}
+  --font-sans: "${family(t.font.sans)}";
+  --font-mono: "${family(t.font.mono)}";
+}
+@theme static {
+${names.map((n) => `  --color-${n}: ${t.color[n][0]};`).join("\n")}
+}
 `)
 console.log(`${names.length} colors, ${t.contrast.length * 2} contrast checks passed`)

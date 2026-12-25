@@ -4,6 +4,7 @@ import { Button } from "../registry/web/ui/button"
 import { Checkbox } from "../registry/web/ui/checkbox"
 import { Field, FieldDescription, FieldLabel, Input } from "../registry/web/ui/field"
 import { Status } from "../registry/web/clinical/status"
+import { Boards } from "./boards"
 import "./style.css"
 
 const q = new URLSearchParams(location.search)
@@ -46,6 +47,6 @@ async function start() {
     const { createAgent } = await import("@ui-sdk/react/agent")
     w.agent = createAgent({ allow: () => true })
   }
-  createRoot(document.getElementById("root")!).render(<Demo />)
+  createRoot(document.getElementById("root")!).render(q.has("boards") ? <Boards /> : <Demo />)
 }
 start()
