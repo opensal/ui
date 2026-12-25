@@ -18,7 +18,7 @@ import { GUIDES } from "./guides"
 import { Catch, Code, H1, H2, List, Words } from "./ui"
 import "./style.css"
 
-const GITHUB = "https://github.com/opensal/ui", routeNow = () => location.hash.replace(/^#\/?/, "").split("?")[0], Mark = () => <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden="true" className="shrink-0"><rect width="36" height="36" rx="9" className="fill-primary" /><path d="M7 21l6-3 5 2 5-9 6 4" fill="none" className="stroke-primary-foreground" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const GITHUB = "https://github.com/opensal/ui", routeNow = () => location.hash.slice(1), Mark = () => <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden="true" className="shrink-0"><rect width="36" height="36" rx="9" className="fill-primary" /><path d="M7 21l6-3 5 2 5-9 6 4" fill="none" className="stroke-primary-foreground" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" /></svg>
 const examples = new Map<string, React.LazyExoticComponent<React.ComponentType>>()
 function Live({ name }: { name: string }) {
   const found = example(name)
@@ -46,7 +46,7 @@ function Demo({ doc, dark }: { doc: Doc; dark: boolean }) {
         <TabsPanel value="see" className="pt-3">
           {width === "full" ? <div data-testid="example" className={cn("flex min-h-56 items-center justify-center rounded-card border border-border bg-background p-5 md:p-8", doc.wide && "[&>*]:w-full")}><Live name={doc.name} /></div>
             // A real window of that width, so the example answers to it the way a device would.
-            : <div className="overflow-x-auto rounded-card border border-border bg-muted p-4"><iframe title={`${doc.title} at ${width} pixels`} src={`?${dark ? "dark" : "light"}#/only/${doc.name}`} style={{ width: Number(width) }} className="mx-auto h-170 rounded-card border border-border bg-background" /></div>}
+            : <div className="overflow-x-auto rounded-card border border-border bg-muted p-4"><iframe title={`${doc.title} at ${width} pixels`} src={`?${dark ? "dark" : "light"}#only-${doc.name}`} style={{ width: Number(width) }} className="mx-auto h-170 rounded-card border border-border bg-background" /></div>}
         </TabsPanel>
         <TabsPanel value="code" className="pt-3"><Source name={doc.name} /></TabsPanel>
         {doc.phone && <TabsPanel value="phone" className="pt-3"><div className="flex justify-center rounded-card border border-border bg-muted p-6"><img src={`phones/${doc.phone}-${dark ? "dark" : "light"}.webp`} width={390} height={844} alt={`${doc.title} on a phone, with made-up data`} className="h-auto w-full max-w-78 rounded-[28px] border border-border-strong shadow-floating" /></div></TabsPanel>}
@@ -69,11 +69,11 @@ function Item({ doc, dark }: { doc: Doc; dark: boolean }) {
     <div className="flex flex-col gap-3"><span className="text-muted-foreground">{doc.group}</span><H1>{doc.title}</H1><p className="max-w-[60ch] text-lg/7 text-pretty text-muted-foreground"><Words>{doc.description}</Words></p></div>
     {example(doc.name) && <Demo doc={doc} dark={dark} />}
     {RULES[doc.name] && <><H2>What you can count on</H2><List items={RULES[doc.name]} /></>}
-    {doc.group === "Data and agents" && <p className="text-base/6">See <a className="font-semibold text-accent-foreground underline underline-offset-3" href={doc.name === "clinical-agent" ? "#/agents" : "#/your-data"}>{doc.name === "clinical-agent" ? "AI agents" : "Your data"}</a> for how to use it.</p>}
+    {doc.group === "Data and agents" && <p className="text-base/6">See <a className="font-semibold text-accent-foreground underline underline-offset-3" href={doc.name === "clinical-agent" ? "#agents" : "#your-data"}>{doc.name === "clinical-agent" ? "AI agents" : "Your data"}</a> for how to use it.</p>}
     <Props doc={doc} />
     <H2>Where it is</H2>
     <dl className="grid max-w-3xl gap-x-6 gap-y-2 text-base/6 sm:grid-cols-[160px_1fr]"><dt className="text-muted-foreground">Item</dt><dd className="font-mono text-sm/6">{doc.name}</dd><dt className="text-muted-foreground">React Native</dt><dd>{doc.native ? <code className="font-mono text-sm/6">{doc.native}-native</code> : "Not yet"}</dd><dt className="text-muted-foreground">Source</dt><dd><a className="font-mono text-sm/6 text-accent-foreground underline underline-offset-3" href={`${GITHUB}/blob/main/registry/${doc.file.startsWith("shared/") ? "" : "web/"}${doc.file}`}>{doc.file}</a></dd></dl>
-    <nav aria-label="Next and previous" className="mt-4 flex justify-between gap-4 border-t border-border pt-5">{near.map((d, i) => d ? <a key={d.name} href={`#/${d.name}`} className={cn("min-h-11 font-semibold text-accent-foreground hover:underline", i && "ml-auto text-right")}><span className="block font-normal text-muted-foreground">{i ? "Next" : "Before"}</span>{d.title}</a> : null)}</nav>
+    <nav aria-label="Next and previous" className="mt-4 flex justify-between gap-4 border-t border-border pt-5">{near.map((d, i) => d ? <a key={d.name} href={`#${d.name}`} className={cn("min-h-11 font-semibold text-accent-foreground hover:underline", i && "ml-auto text-right")}><span className="block font-normal text-muted-foreground">{i ? "Next" : "Before"}</span>{d.title}</a> : null)}</nav>
   </>
 }
 function Home() {
@@ -83,7 +83,7 @@ function Home() {
       <section className="flex flex-col gap-6 pt-6 md:pt-12">
         <h1 tabIndex={-1} className="max-w-[17ch] text-5xl/13 font-semibold tracking-[-1.6px] text-balance outline-none md:text-6xl/16 md:tracking-[-2.2px]">An agent can help. A person decides.</h1>
         <p className="max-w-[58ch] text-xl/8 text-pretty text-muted-foreground">Open source healthcare components for React and React Native, built so people and AI agents can both use them safely.</p>
-        <div className="flex flex-wrap gap-3"><Button size="lg" onClick={() => { location.hash = "#/start" }}>Start here<Icon icon={ArrowRightIcon} /></Button><Button size="lg" variant="outline" onClick={() => { location.hash = "#/lab-results" }}>See a lab result</Button></div>
+        <div className="flex flex-wrap gap-3"><Button size="lg" onClick={() => { location.hash = "#start" }}>Start here<Icon icon={ArrowRightIcon} /></Button><Button size="lg" variant="outline" onClick={() => { location.hash = "#lab-results" }}>See a lab result</Button></div>
         <Alert title="Early development.">Nothing is released yet. Please don’t use it in a live clinical system.</Alert>
       </section>
       <section className="flex flex-col gap-5"><div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Try to make it do the wrong thing</h2><p className="mt-2 max-w-[62ch] text-base/6.5 text-muted-foreground">These are the real components with a pretend agent. It may fill in a form. It has to ask you before it sends one. It can’t acknowledge a critical result, whoever tells it to.</p></div><AgentDemo /></section>
@@ -92,13 +92,13 @@ function Home() {
         <div className="flex flex-wrap gap-2.5"><Status kind="critical" /><Status kind="high" /><Status kind="low" /><Status kind="normal" /><Status kind="pending" /><Status kind="draft" /><Status kind="stale">Stale, 3 h old</Status></div>
       </section>
       <section className="flex flex-col gap-6"><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">{DOCS.length} items, web and phone</h2>
-        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">{GROUPS.map((g) => <div key={g} className="flex flex-col gap-2 border-t border-border pt-4"><h3 className="text-lg/6 font-semibold">{g}</h3><p className="text-base/7">{count(g).map((d, i) => <React.Fragment key={d.name}>{i > 0 && ", "}<a href={`#/${d.name}`} className="text-accent-foreground hover:underline">{d.title.toLowerCase().replace(/clinikehr/, "ClinikEHR").replace(/^cdc/, "CDC")}</a></React.Fragment>)}</p></div>)}</div>
+        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">{GROUPS.map((g) => <div key={g} className="flex flex-col gap-2 border-t border-border pt-4"><h3 className="text-lg/6 font-semibold">{g}</h3><p className="text-base/7">{count(g).map((d, i) => <React.Fragment key={d.name}>{i > 0 && ", "}<a href={`#${d.name}`} className="text-accent-foreground hover:underline">{d.title.toLowerCase().replace(/clinikehr/, "ClinikEHR").replace(/^cdc/, "CDC")}</a></React.Fragment>)}</p></div>)}</div>
       </section>
     </div>
   )
 }
 function Nav({ route, onGo }: { route: string; onGo?: () => void }) {
-  const link = (id: string, title: string) => <li key={id}><a href={`#/${id}`} onClick={onGo} aria-current={route === id ? "page" : undefined} className="flex min-h-9 items-center rounded-control px-3 text-[15px]/5 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground max-lg:min-h-11">{title}</a></li>
+  const link = (id: string, title: string) => <li key={id}><a href={`#${id}`} onClick={onGo} aria-current={route === id ? "page" : undefined} className="flex min-h-9 items-center rounded-control px-3 text-[15px]/5 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground max-lg:min-h-11">{title}</a></li>
   return <nav aria-label="Pages" className="flex flex-col gap-6"><ul>{GUIDES.map((g) => link(g.id, g.title))}</ul>{GROUPS.map((g) => <div key={g}><h2 className="px-3 pb-1.5 text-sm/5 font-semibold text-muted-foreground">{g}</h2><ul>{DOCS.filter((d) => d.group === g).map((d) => link(d.name, d.title))}</ul></div>)}</nav>
 }
 function Site() {
@@ -107,7 +107,7 @@ function Site() {
   const doc = DOCS.find((d) => d.name === route), guide = GUIDES.find((g) => g.id === route), title = doc?.title ?? guide?.title
   React.useEffect(() => { document.title = title ? `${title} · OpenSal UI` : "OpenSal UI"; if (first.current) { first.current = false; return } scrollTo(0, 0); main.current?.querySelector("h1")?.focus({ preventScroll: true }) }, [route, title])
   const flip = () => { const next = !dark; setDark(next); document.documentElement.classList.toggle("dark", next); try { localStorage.setItem("theme", next ? "dark" : "light") } catch { /* It just won't be remembered. */ } }
-  const only = /^only\/(.+)/.exec(route)?.[1]
+  const only = /^only-(.+)/.exec(route)?.[1]
   if (only) return <main className="flex min-h-dvh justify-center p-4 text-sm [&>*]:w-full"><Live name={only} /></main>
   const page = guide ? <guide.Page /> : doc ? <Item doc={doc} dark={dark} /> : route ? <><H1>This page isn’t here</H1><p className="text-base/6">It may have been renamed. Try searching for it.</p></> : <Home />
   return (
@@ -116,7 +116,7 @@ function Site() {
       <header className="sticky top-0 z-30 border-b border-border bg-background">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-4 md:px-8">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Pages" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon icon={MenuIcon} /></Button>
-          <a href="#/" className="flex min-h-11 items-center gap-2.5 text-lg/6 font-semibold tracking-[-0.3px]"><Mark />OpenSal UI</a>
+          <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg/6 font-semibold tracking-[-0.3px]"><Mark />OpenSal UI</a>
           <Button variant="outline" className="ml-auto text-muted-foreground max-sm:hidden" onClick={() => setSearch(true)}><Icon icon={SearchIcon} />Search<Kbd className="ml-4">⌘K</Kbd></Button>
           <Button variant="ghost" size="icon" className="max-sm:ml-auto sm:hidden" aria-label="Search" onClick={() => setSearch(true)}><Icon icon={SearchIcon} /></Button>
           <Button variant="ghost" size="icon" aria-label={dark ? "Use light colors" : "Use dark colors"} onClick={flip}><Icon icon={dark ? SunIcon : MoonIcon} /></Button>
@@ -131,7 +131,7 @@ function Site() {
           <footer className="mt-20 border-t border-border pt-5 text-muted-foreground">© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up.</footer>
         </main>
       </div>
-      <Dialog open={search} onOpenChange={setSearch}><DialogContent className="top-[12vh] w-full max-w-lg translate-y-0 border-0 bg-transparent p-0 shadow-none"><DialogTitle className="sr-only">Search the docs</DialogTitle><Command placeholder="Search the docs" empty="Nothing by that name" groups={[{ label: "Guides", actions: GUIDES.map((g) => ({ value: `guide-${g.id}`, label: g.title, onSelect: () => { location.hash = `#/${g.id}`; setSearch(false) } })) }, ...GROUPS.map((g) => ({ label: g, actions: DOCS.filter((d) => d.group === g).map((d) => ({ value: d.name, label: d.title, onSelect: () => { location.hash = `#/${d.name}`; setSearch(false) } })) }))]} /></DialogContent></Dialog>
+      <Dialog open={search} onOpenChange={setSearch}><DialogContent className="top-[12vh] w-full max-w-lg translate-y-0 border-0 bg-transparent p-0 shadow-none"><DialogTitle className="sr-only">Search the docs</DialogTitle><Command placeholder="Search the docs" empty="Nothing by that name" groups={[{ label: "Guides", actions: GUIDES.map((g) => ({ value: `guide-${g.id}`, label: g.title, onSelect: () => { location.hash = `#${g.id}`; setSearch(false) } })) }, ...GROUPS.map((g) => ({ label: g, actions: DOCS.filter((d) => d.group === g).map((d) => ({ value: d.name, label: d.title, onSelect: () => { location.hash = `#${d.name}`; setSearch(false) } })) }))]} /></DialogContent></Dialog>
     </div>
   )
 }

@@ -15,24 +15,24 @@ before(async () => {
   browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
 })
 after(async () => { await browser?.close(); server?.close() })
-const open = async (route, options) => { const p = await browser.newPage({ viewport: { width: 1440, height: 1000 }, ...options }), errors = []; p.on("pageerror", (e) => errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) }); p.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`) }); await p.goto(`${url}#/${route}`); return { p, errors } }
+const open = async (route, options) => { const p = await browser.newPage({ viewport: { width: 1440, height: 1000 }, ...options }), errors = []; p.on("pageerror", (e) => errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) }); p.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`) }); await p.goto(`${url}#${route}`); return { p, errors } }
 
 test("every item has a page with a working example, its props and its rules, and every link inside the site goes somewhere", async () => {
   const { p, errors } = await open(""), routes = new Set(["", ...GUIDES, ...ITEMS.map((i) => i.name)])
   for (const route of routes) {
-    await p.evaluate((r) => { location.hash = `#/${r}` }, route); await p.waitForFunction((r) => (r ? document.title !== "OpenSal UI" : document.title === "OpenSal UI"), route); await p.getByRole("heading", { level: 1 }).waitFor()
+    await p.evaluate((r) => { location.hash = `#${r}` }, route); await p.waitForFunction((r) => (r ? document.title !== "OpenSal UI" : document.title === "OpenSal UI"), route); await p.getByRole("heading", { level: 1 }).waitFor()
     assert.equal(await p.getByRole("heading", { level: 1 }).count(), 1, route); assert.ok(!(await p.locator("main").innerText()).includes("isn’t here"), route); assert.ok(!(await p.locator("main").innerText()).includes("\\`"), `${route} shows a stray backslash`)
     if (ITEMS.some((i) => i.name === route) && !NO_PICTURE.has(route)) { const shown = p.getByTestId("example"); await shown.locator(":scope > *").first().waitFor(); assert.equal(await p.getByText("This example could not be shown.").count(), 0, route); assert.ok((await shown.locator(":scope > *").first().boundingBox())?.height > 0, `${route} shows nothing`) }
-    const links = await p.locator('main a[href^="#/"]').evaluateAll((a) => a.map((x) => x.getAttribute("href").slice(2))); for (const l of links) assert.ok(routes.has(l), `${route} links to ${l}`)
+    const links = await p.locator('main a[href^="#"]').evaluateAll((a) => a.map((x) => x.getAttribute("href").slice(1))); for (const l of links) assert.ok(routes.has(l), `${route} links to ${l}`)
   }
   assert.deepEqual(errors, []); await p.close()
 })
 const TIGHT = ITEMS.filter((i) => /^(blocks|charts)\//.test([i.entry].flat()[0]) || ["data-table", "date-range-picker", "lab-trend"].includes(i.name)).map((i) => i.name)
 test("a component answers to the room it has, not to the window", async () => {
   const wrong = []
-  const { p, errors } = await open("only/allergies", { viewport: { width: 1440, height: 1200 } })
+  const { p, errors } = await open("only-allergies", { viewport: { width: 1440, height: 1200 } })
   for (const name of TIGHT) {
-    await p.evaluate((n) => { location.hash = `#/only/${n}` }, name); await p.waitForTimeout(150); await p.locator("main > *").first().waitFor()
+    await p.evaluate((n) => { location.hash = `#only-${n}` }, name); await p.waitForTimeout(150); await p.locator("main > *").first().waitFor()
     for (const width of [340, 480, 620, 760, 900, 1040, 1180]) {
       const cut = await p.evaluate(async (w) => {
         const main = document.querySelector("main"); main.style.width = `${w + 32}px`; await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))
@@ -58,6 +58,6 @@ test("the pretend agent fills in freely, asks before it sends, and is refused th
 test("search opens from the keyboard and goes to a page", async () => { const { p } = await open(""); await p.getByRole("heading", { level: 1 }).waitFor(); await p.keyboard.press("Control+k"); await p.getByPlaceholder("Search the docs").fill("consent"); await p.keyboard.press("Enter"); await p.getByRole("heading", { level: 1, name: "Consent" }).waitFor(); await p.close() })
 test("on a phone nothing scrolls sideways, and the menu opens every page", async () => {
   const { p } = await open("", { viewport: { width: 390, height: 844 } })
-  for (const route of ["", ...GUIDES, "lab-results", "button", "data-clinikehr", "vitals-trend"]) { await p.evaluate((r) => { location.hash = `#/${r}` }, route); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => document.scrollingElement.scrollWidth), 390, route) }
+  for (const route of ["", ...GUIDES, "lab-results", "button", "data-clinikehr", "vitals-trend"]) { await p.evaluate((r) => { location.hash = `#${r}` }, route); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => document.scrollingElement.scrollWidth), 390, route) }
   await p.getByRole("button", { name: "Pages" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Booking" }).click(); await p.getByRole("heading", { level: 1, name: "Booking" }).waitFor(); await p.close()
 })
