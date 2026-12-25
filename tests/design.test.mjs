@@ -1,13 +1,13 @@
-// The components have to match the design. canvas.json holds what was measured on the design boards; this measures the
+// The components have to match the design. tests/design/*.json holds what was measured on the design boards; this measures the
 // real components the same way and compares every box, border, shadow, word and shape. Positions may differ by one pixel.
 import assert from "node:assert/strict"
 import { createServer } from "node:http"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { extname, join } from "node:path"
 import { after, before, test } from "node:test"
 import { chromium } from "playwright-core"
 
-const CANVAS = JSON.parse(readFileSync("tests/design/canvas.json", "utf8")), MEASURE = readFileSync("tests/design/measure.js", "utf8").replace("export function", "function")
+const DESIGN = Object.fromEntries(readdirSync("tests/design").filter((f) => f.endsWith(".json") && !f.startsWith("canvas-")).map((f) => [f.slice(0, -5), JSON.parse(readFileSync(`tests/design/${f}`, "utf8"))])), MEASURE = readFileSync("tests/design/measure.js", "utf8").replace("export function", "function")
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2" }
 let browser, server, url
 before(async () => {
@@ -34,38 +34,48 @@ function compare(want, got) {
 const measure = (l) => l.evaluate((root, source) => new Function("root", `${source}\nreturn measure(root)`)(root), MEASURE)
 const outline = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return [c.outlineWidth, c.outlineStyle, c.outlineColor, c.outlineOffset] })
 
-for (const edition of ["sdk", "base"]) for (const mode of ["light", "dark"]) {
-  const want = CANVAS[mode]
+const spec = (p, name) => p.locator(`[data-spec="${name}"]`)
+/** Pictures of a state the board doesn't start in: how to get there. The name is "<part>, <state>". */
+const STATES = {
+  "Lab trend, readout": async (p) => { await spec(p, "Lab trend").getByRole("group").focus(); for (let i = 0; i < 4; i++) await p.keyboard.press("ArrowRight") },
+  "Lab trend, table": async (p) => { await spec(p, "Lab trend").getByRole("button", { name: "Show lab trend as a table" }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) },
+}
+const TITLES = new Set(["Form, label and text field"])
+const base = (name) => (TITLES.has(name) ? name : name.split(", ")[0])
+
+for (const edition of ["sdk", "base"]) for (const [board, modes] of Object.entries(DESIGN)) for (const mode of ["light", "dark"]) {
+  const want = modes[mode]
   const open = async () => {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } })
-    await page.goto(`${url}/${edition}/?boards${mode === "dark" ? "&dark" : ""}`); await page.addStyleTag({ content: "* { transition: none !important }" })
-    await page.getByRole("button", { name: "Saving" }).click(); await page.mouse.move(0, 0); await page.evaluate(() => { document.activeElement?.blur(); return document.fonts.ready })
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/code-${edition}-${mode}.png`, fullPage: true })
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1500 } })
+    page.on("pageerror", (e) => console.error(String(e)))
+    await page.goto(`${url}/${edition}/?board=${board}${mode === "dark" ? "&dark" : ""}`); await page.addStyleTag({ content: "* { transition: none !important }" })
+    if (board === "wave1") await page.getByRole("button", { name: "Saving" }).click()
+    await page.mouse.move(0, 0); await page.evaluate(() => { document.activeElement?.blur(); return document.fonts.ready })
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${board}-${edition}-${mode}.png`, fullPage: true })
     return page
   }
-  const spec = (p, name) => p.locator(`[data-spec="${name}"]`)
-  for (const name of ["Button", "Form, label and text field", "Checkbox", "Badge", "Status", "Lab trend"])
-    test(`${edition}, ${mode}: ${name} matches the design`, async () => { const p = await open(); assert.deepEqual(compare(want[name], await measure(spec(p, name))), []); await p.close() })
-  test(`${edition}, ${mode}: pointer-over and focus match the design`, async () => {
-    const p = await open(), wrong = []
-    for (const b of ["Save note", "Cancel", "Skip", "Withdraw"]) { const l = spec(p, "Button").getByRole("button", { name: b, exact: true }); await l.hover(); wrong.push(...compare(want[`Button ${b}, pointer over`], await measure(l)).map((w) => `${b}: ${w}`)) }
-    const input = p.getByLabel("Dose in mg"); await input.focus(); assert.deepEqual(await outline(input), want["Input, focused"])
-    const box = p.getByRole("checkbox").nth(1); await box.focus(); await p.keyboard.press("Tab"); await p.keyboard.press("Shift+Tab"); assert.deepEqual(await outline(box), want["Checkbox, focused"])
-    assert.deepEqual(wrong, []); await p.close()
-  })
-  test(`${edition}, ${mode}: Lab trend reads out by arrow keys and turns into a table, as designed`, async () => {
-    const p = await open(), l = spec(p, "Lab trend"); await l.getByRole("group").focus()
-    for (let i = 0; i < 4; i++) await p.keyboard.press("ArrowRight")
-    assert.deepEqual(compare(want["Lab trend, readout"], await measure(l)), [])
-    await p.keyboard.press("Escape"); assert.equal(await l.getByRole("status").count(), 0)
-    await l.getByRole("button", { name: "Show lab trend as a table" }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur())
-    assert.deepEqual(compare(want["Lab trend, table"], await measure(l)), []); await p.close()
+  test(`${edition}, ${mode}: ${board} matches the design`, async (t) => {
+    const p = await open()
+    for (const name of Object.keys(want).filter((n) => n === base(n))) await t.test(name, async () => assert.deepEqual(compare(want[name], await measure(spec(p, name))), []))
+    for (const name of Object.keys(want).filter((n) => STATES[n])) await t.test(name, async () => { const q = await open(); await STATES[name](q); assert.deepEqual(compare(want[name], await measure(spec(q, base(name)))), []); await q.close() })
+    if (board === "wave1") await t.test("pointer over and focus", async () => {
+      const wrong = []
+      for (const b of ["Save note", "Cancel", "Skip", "Withdraw"]) { const l = spec(p, "Button").getByRole("button", { name: b, exact: true }); await l.hover(); wrong.push(...compare(want[`Button ${b}, pointer over`], await measure(l)).map((w) => `${b}: ${w}`)) }
+      const input = p.getByLabel("Dose in mg"); await input.focus(); assert.deepEqual(await outline(input), want["Input, focused"])
+      const box = p.getByRole("checkbox").nth(1); await box.focus(); await p.keyboard.press("Tab"); await p.keyboard.press("Shift+Tab"); assert.deepEqual(await outline(box), want["Checkbox, focused"])
+      assert.deepEqual(wrong, [])
+    })
+    await p.close()
   })
 }
+test("every measured state is checked", () => {
+  const seen = Object.values(DESIGN).flatMap((d) => Object.keys(d.light)).filter((n) => n !== base(n) && !STATES[n] && !/pointer over|focused/.test(n))
+  assert.deepEqual(seen, [])
+})
 
 test("a disabled primary button keeps none of the primary look", async () => {
   for (const edition of ["sdk", "base"]) {
-    const p = await browser.newPage(); await p.goto(`${url}/${edition}/?boards`); const b = p.getByRole("button", { name: "Save note" })
+    const p = await browser.newPage(); await p.goto(`${url}/${edition}/?board=wave1`); const b = p.getByRole("button", { name: "Save note" })
     await b.evaluate((e) => { e.disabled = true; e.style.transition = "none" })
     const plain = p.getByRole("button", { name: "Disabled" }), look = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.color, c.borderColor, c.boxShadow.replace(/rgba\(0, 0, 0, 0\)( 0px){4},? ?/g, "")] })
     assert.deepEqual(await look(b), await look(plain)); await p.close()

@@ -1,0 +1,47 @@
+"use client"
+
+import * as React from "react"
+import { Select as SelectPrimitive, SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectTrigger, SelectValue } from "@ui-sdk/react/select"
+
+import { CheckIcon, ChevronDownIcon } from "../../shared/icons"
+import { cn } from "../lib/utils"
+import { inputStyle } from "./field"
+import { Icon } from "./icon"
+import { floating, menuItem } from "./menu-style"
+
+type SelectOption = { value: string; label: string; disabled?: boolean }
+type SelectProps = {
+  options: SelectOption[]
+  value?: string | null
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  placeholder?: string
+  name?: string
+  required?: boolean
+  disabled?: boolean
+  className?: string
+  id?: string
+  "aria-label"?: string
+}
+
+/** Put it in a Field with a FieldLabel, or give it an aria-label. */
+function Select({ options, value, defaultValue, onValueChange, placeholder = "Choose one", name, required, disabled, className, ...trigger }: SelectProps) {
+  return (
+    <SelectPrimitive items={options} value={value} defaultValue={defaultValue} onValueChange={(next: string | null) => { if (next !== null) onValueChange?.(next) }} name={name} required={required} disabled={disabled}>
+      <SelectTrigger {...trigger} className={cn(inputStyle, "group/select flex h-10.5 cursor-pointer items-center justify-between gap-2 text-left aria-expanded:border-ring", className)}>
+        <SelectValue placeholder={placeholder} className="min-w-0 truncate data-placeholder:text-muted-foreground" />
+        <Icon icon={ChevronDownIcon} className="group-disabled/select:text-muted-foreground" />
+      </SelectTrigger>
+      <SelectContent sideOffset={6} className={cn(floating, "z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto p-1.5 outline-none")}>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value} label={o.label} disabled={o.disabled} className={cn(menuItem, "cursor-pointer")}>
+            <SelectItemText className="flex-1">{o.label}</SelectItemText>
+            <SelectItemIndicator><Icon icon={CheckIcon} /></SelectItemIndicator>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </SelectPrimitive>
+  )
+}
+
+export { Select, type SelectOption, type SelectProps }

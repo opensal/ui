@@ -9,23 +9,14 @@ import { basename, dirname, join, normalize } from "node:path"
 const { name: NS, homepage: HOME } = JSON.parse(readFileSync("registry.config.json", "utf8"))
 const pkg = JSON.parse(readFileSync("package.json", "utf8")), VERSION = { ...pkg.dependencies, ...pkg.devDependencies }
 const WEB = "registry/web", OUT = "public/r"
-const ITEMS = [
-  { name: "button", title: "Button", description: "A button that can require a person's yes, or refuse agents entirely.", entry: "ui/button.tsx", type: "registry:ui" },
-  { name: "checkbox", title: "Checkbox", description: "A checkbox with a visible focus ring.", entry: "ui/checkbox.tsx", type: "registry:ui" },
-  { name: "field", title: "Field", description: "A labelled text field with help text, and redaction for agents.", entry: "ui/field.tsx", type: "registry:ui" },
-  { name: "card", title: "Card", description: "A surface with a title, for one topic.", entry: "ui/card.tsx", type: "registry:ui", shared: true },
-  { name: "spinner", title: "Spinner", description: "Shows that something is loading. Still when a person prefers less motion.", entry: "ui/spinner.tsx", type: "registry:ui", shared: true },
-  { name: "lab-trend", title: "Lab trend", description: "Results over time against the reference range, with a readout and a table.", entry: "charts/lab-trend.tsx", type: "registry:ui" },
-  { name: "status", title: "Clinical status", description: "Seven statuses that always carry a shape and a word.", entry: "clinical/status.tsx", type: "registry:ui", shared: true },
-  { name: "clinical-agent", title: "Clinical agent", description: "Agent bridge that fills forms, asks before saving and never signs.", entry: "lib/clinical-agent.ts", type: "registry:lib", sdkOnly: true },
-]
+const ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8"))
 const IMPORT = /from "([^"]+)"/g
 // Files in registry/shared serve the web and React Native. They install next to the other folders.
 const locate = (path) => (path.startsWith("shared/") ? join("registry", path) : join(WEB, path))
 const swap = (src, edition) => edition === "base" ? src.replace(/"@ui-sdk\/react\/([a-z-]+)"/g, (whole, part) => existsSync(join(WEB, "base-ui", `${part}.tsx`)) ? `"../base-ui/${part}"` : whole) : src
 
 function collect(entry, edition) {
-  const files = new Map(), deps = new Set(), queue = [entry]
+  const files = new Map(), deps = new Set(), queue = [entry].flat()
   while (queue.length) {
     const path = queue.pop()
     if (files.has(path)) continue
@@ -44,12 +35,13 @@ const index = [], write = (item) => { writeFileSync(join(OUT, `${item.name}.json
 const css = readFileSync(join(WEB, "theme.css"), "utf8"), block = (sel) => Object.fromEntries([...css.split(sel + " {")[1].split("}")[0].matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]))
 write({ $schema: "https://ui.shadcn.com/schema/registry-item.json", name: "theme", type: "registry:theme", title: "Theme", description: "Colors, radius and type for light and dark.", cssVars: { theme: block("@theme inline"), light: block(":root"), dark: block(".dark") } })
 for (const edition of ["sdk", "base"]) for (const it of ITEMS) {
-  if (edition === "base" && (it.sdkOnly || it.shared)) continue
+  // An item that never touches UI SDK is the same in both editions, so it is listed once.
+  if (edition === "base" && (it.sdkOnly || !collect(it.entry, "sdk").deps.has("@ui-sdk/react"))) continue
   const { files, deps } = collect(it.entry, edition)
   if (edition === "base" && [...deps].some((d) => d.startsWith("@ui-sdk/"))) throw new Error(`${it.name}-base would still install UI SDK`)
   write({
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
-    name: edition === "base" ? `${it.name}-base` : it.name, type: it.type,
+    name: edition === "base" ? `${it.name}-base` : it.name, type: it.type ?? "registry:ui",
     title: edition === "base" ? `${it.title} (Base UI)` : it.title, description: it.description,
     dependencies: [...deps].sort().map((d) => `${d}@${VERSION[d]}`), ...([...deps].some((d) => VERSION[`@types/${d}`]) && { devDependencies: [...deps].sort().filter((d) => VERSION[`@types/${d}`]).map((d) => `@types/${d}@${VERSION[`@types/${d}`]}`) }), registryDependencies: [`${HOME}/r/theme.json`],
     files: [...files].sort().map(([path, content]) => ({ path: locate(path), type: /^(lib|shared)\//.test(path) ? "registry:lib" : "registry:ui", target: `components/${NS}/${path}`, content })),

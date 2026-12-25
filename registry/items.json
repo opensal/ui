@@ -1,0 +1,22 @@
+[
+  {"name": "button", "title": "Button", "description": "A button that can require a person's yes, or refuse agents entirely.", "entry": "ui/button.tsx"},
+  {"name": "field", "title": "Field", "description": "A labelled text field or text area, with help text, an error, and redaction for agents.", "entry": "ui/field.tsx"},
+  {"name": "checkbox", "title": "Checkbox", "description": "A checkbox with a visible focus ring.", "entry": "ui/checkbox.tsx"},
+  {"name": "radio-group", "title": "Radio group", "description": "One choice from a few, moved with the arrow keys.", "entry": "ui/radio-group.tsx"},
+  {"name": "switch", "title": "Switch", "description": "A setting that takes effect at once.", "entry": "ui/switch.tsx"},
+  {"name": "option", "title": "Option", "description": "A checkbox, radio or switch with its words, pressable anywhere on the row.", "entry": "ui/option.tsx"},
+  {"name": "slider", "title": "Slider", "description": "A number along a scale, with optional marks.", "entry": "ui/slider.tsx"},
+  {"name": "select", "title": "Select", "description": "One choice from a list that opens.", "entry": "ui/select.tsx"},
+  {"name": "card", "title": "Card", "description": "A surface with a title, for one topic.", "entry": "ui/card.tsx"},
+  {"name": "avatar", "title": "Avatar", "description": "A person's photo or initials.", "entry": "ui/avatar.tsx"},
+  {"name": "separator", "title": "Separator", "description": "A line between two things.", "entry": "ui/separator.tsx"},
+  {"name": "skeleton", "title": "Skeleton", "description": "The shape of something still loading.", "entry": "ui/skeleton.tsx"},
+  {"name": "alert", "title": "Alert", "description": "Information or a problem, with an icon and words.", "entry": "ui/alert.tsx"},
+  {"name": "progress", "title": "Progress", "description": "How far something has got, in words and as a bar.", "entry": "ui/progress.tsx"},
+  {"name": "spinner", "title": "Spinner", "description": "Shows that something is loading. Still when a person prefers less motion.", "entry": "ui/spinner.tsx"},
+  {"name": "empty-state", "title": "Empty state", "description": "What to say when there is nothing, and what that does not mean.", "entry": "ui/empty-state.tsx"},
+  {"name": "icon", "title": "Icon", "description": "Hugeicons outlines and 21 clinical icons.", "entry": "ui/icon.tsx"},
+  {"name": "status", "title": "Clinical status", "description": "Seven statuses that always carry a shape and a word.", "entry": "clinical/status.tsx"},
+  {"name": "lab-trend", "title": "Lab trend", "description": "Results over time against the reference range, with a readout and a table.", "entry": "charts/lab-trend.tsx"},
+  {"name": "clinical-agent", "title": "Clinical agent", "description": "Agent bridge that fills forms, asks before saving and never signs.", "entry": "lib/clinical-agent.ts", "type": "registry:lib", "sdkOnly": true}
+]
