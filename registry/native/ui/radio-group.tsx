@@ -19,7 +19,7 @@ function Radio({ value, disabled, className, children }: { value: string; disabl
   const group = React.useContext(RadioContext), on = group?.value === value, off = disabled || group?.disabled
   return (
     <Pressable role="radio" aria-checked={on} aria-label={children} disabled={off} accessibilityState={{ checked: on, disabled: off }} onPress={() => group?.choose(value)} className={cn("min-h-11 flex-row items-center gap-3", className)}>
-      <View className={cn("size-6.5 items-center justify-center rounded-full border border-input bg-card", on && "border-primary-hover bg-primary shadow-check", off && "border-border bg-muted")}>{on && <View className={cn("size-2.5 rounded-full bg-primary-foreground", off && "bg-muted-foreground")} />}</View>
+      <View className={cn("size-6.5 items-center justify-center rounded-full border border-input bg-card", on && "border-primary bg-primary", off && "border-border bg-muted")}>{on && <View className={cn("size-2.5 rounded-full bg-primary-foreground", off && "bg-muted-foreground")} />}</View>
       <Text className={cn("shrink", off && "text-muted-foreground")}>{children}</Text>
     </Pressable>
   )

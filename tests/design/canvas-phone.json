@@ -160,7 +160,7 @@
    "fill": "rgb(255, 255, 255)",
    "lines": "1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230)",
    "radius": "14px",
-   "shadow": "rgba(10, 12, 18, 0.03) 0px 1px 1px 0px, rgba(10, 12, 18, 0.07) 0px 4px 12px -4px"
+   "shadow": "none"
   },
   {
    "kind": "text",
@@ -390,7 +390,7 @@
    "fill": "rgb(255, 255, 255)",
    "lines": "1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230)",
    "radius": "14px",
-   "shadow": "rgba(10, 12, 18, 0.03) 0px 1px 1px 0px, rgba(10, 12, 18, 0.07) 0px 4px 12px -4px"
+   "shadow": "none"
   },
   {
    "kind": "text",
@@ -645,9 +645,9 @@
     50
    ],
    "fill": "rgb(46, 106, 255)",
-   "lines": "1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238)",
+   "lines": "0 | 0 | 0 | 0",
    "radius": "11px",
-   "shadow": "rgba(255, 255, 255, 0.24) 0px 1px 0px 0px inset, rgba(10, 12, 18, 0.24) 0px 1px 2px 0px"
+   "shadow": "none"
   },
   {
    "kind": "text",
@@ -839,7 +839,7 @@
    "fill": "rgb(33, 33, 33)",
    "lines": "1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56)",
    "radius": "14px",
-   "shadow": "rgba(0, 0, 0, 0.23) 0px 1px 1px 0px, rgba(0, 0, 0, 0.27) 0px 4px 12px -4px"
+   "shadow": "none"
   },
   {
    "kind": "text",
@@ -1082,7 +1082,7 @@
    "fill": "rgb(33, 33, 33)",
    "lines": "1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56)",
    "radius": "14px",
-   "shadow": "rgba(0, 0, 0, 0.23) 0px 1px 1px 0px, rgba(0, 0, 0, 0.27) 0px 4px 12px -4px"
+   "shadow": "none"
   },
   {
    "kind": "text",
@@ -1337,9 +1337,9 @@
     50
    ],
    "fill": "rgb(46, 106, 255)",
-   "lines": "1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238) | 1px solid rgb(36, 96, 238)",
+   "lines": "0 | 0 | 0 | 0",
    "radius": "11px",
-   "shadow": "rgba(255, 255, 255, 0.24) 0px 1px 0px 0px inset, rgba(10, 12, 18, 0.24) 0px 1px 2px 0px"
+   "shadow": "none"
   },
   {
    "kind": "text",

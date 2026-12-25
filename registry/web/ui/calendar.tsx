@@ -70,8 +70,7 @@ function MonthGrid({ month, from, to, onPick, isDisabled, marks = {}, today = to
                 pill && "mx-auto w-full max-w-10 rounded-full",
                 now && !on && "font-semibold text-accent-foreground inset-ring inset-ring-ring",
                 ranged && from && to && d > from && d < to && "max-w-none rounded-none bg-accent",
-                on && "bg-primary font-semibold text-primary-foreground shadow-check hover:bg-primary",
-                on && pill && "shadow-none",
+                on && "bg-primary font-semibold text-primary-foreground hover:bg-primary",
                 ranged && d === from && "max-w-none rounded-r-none",
                 ranged && d === to && "max-w-none rounded-l-none"
               )}

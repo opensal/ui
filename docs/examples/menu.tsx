@@ -6,7 +6,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/compo
 export default function Example() {
   return (
     <Menu>
-      <MenuTrigger render={<Button variant="outline" />}>Note actions<Icon icon={ChevronDownIcon} /></MenuTrigger>
+      <MenuTrigger render={<Button variant="secondary" />}>Note actions<Icon icon={ChevronDownIcon} /></MenuTrigger>
       <MenuContent aria-label="Note actions" className="w-60">
         <MenuItem icon={EditIcon} shortcut="E">Edit draft</MenuItem>
         <MenuItem icon={CopyIcon}>Copy to new note</MenuItem>

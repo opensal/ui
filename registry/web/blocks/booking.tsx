@@ -45,7 +45,7 @@ function Booking({ services, clinicians = [], loadSlots, onBook, onCancel, defau
           <div role="status" className="flex flex-wrap items-center gap-4.5 rounded-xl bg-background p-6">
             <DoneMark />
             <span className="min-w-45 flex-1"><b className="text-lg/6 font-semibold">{b.title}</b><br /><span className="text-muted-foreground">{b.detail}</span></span>
-            {b.step === "booked" ? <div className="flex gap-4.5"><Button variant="outline" onClick={b.change}>Change</Button>{onCancel && <Button variant="destructive" onClick={b.askCancel}>Cancel visit</Button>}</div> : <div className="flex flex-wrap items-center gap-4.5"><span>Cancel this visit?</span><Button variant="outline" onClick={b.keepOld}>Keep it</Button><Button variant="destructive" agentConfirm={`Cancels the visit on ${b.title}`} onClick={b.cancel}>Yes, cancel</Button></div>}
+            {b.step === "booked" ? <div className="flex gap-4.5"><Button variant="secondary" onClick={b.change}>Change</Button>{onCancel && <Button variant="destructive" onClick={b.askCancel}>Cancel visit</Button>}</div> : <div className="flex flex-wrap items-center gap-4.5"><span>Cancel this visit?</span><Button variant="secondary" onClick={b.keepOld}>Keep it</Button><Button variant="destructive" agentConfirm={`Cancels the visit on ${b.title}`} onClick={b.cancel}>Yes, cancel</Button></div>}
           </div>
           {b.error && <Alert variant="destructive" title="The visit is still booked." className="py-3">{b.error}</Alert>}
         </>

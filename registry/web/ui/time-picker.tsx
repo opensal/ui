@@ -10,7 +10,7 @@ import { cn } from "../lib/utils"
 /** One time. A taken one stays on show, crossed out. */
 function SlotButton({ time, taken, selected, hour12 = true, shape, onClick }: { time: string; taken?: boolean; selected: boolean; hour12?: boolean; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape; onClick: () => void }) {
   return (
-    <ButtonPrimitive aria-label={formatTime(time, hour12) + (taken ? ", taken" : "")} aria-pressed={selected} disabled={taken} onClick={onClick} className={cn("h-11 cursor-pointer rounded-control border border-border-strong bg-card text-sm font-medium outline-offset-1 hover:border-ring focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:line-through aria-pressed:border-primary-hover aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground", usePill(shape) && "rounded-full aria-pressed:border-primary")}>
+    <ButtonPrimitive aria-label={formatTime(time, hour12) + (taken ? ", taken" : "")} aria-pressed={selected} disabled={taken} onClick={onClick} className={cn("h-11 cursor-pointer rounded-control border border-border-strong bg-card text-sm font-medium outline-offset-1 hover:border-ring focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:line-through aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground", usePill(shape) && "rounded-full aria-pressed:border-primary")}>
       {formatTime(time, hour12).replace(/ [AP]M$/, "")}
     </ButtonPrimitive>
   )

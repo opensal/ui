@@ -73,7 +73,7 @@ function CopyForAgent({ name }: { name: string }) {
   const [state, setState] = React.useState<"idle" | "done" | "failed">("idle")
   React.useEffect(() => { if (state === "idle") return; const t = setTimeout(() => setState("idle"), 2500); return () => clearTimeout(t) }, [state])
   const copy = async () => { try { const library = await loadLibrary(); await navigator.clipboard.writeText(library.markdown(library.find(name)!)); setState("done") } catch { setState("failed") } }
-  return <Button variant="outline" onClick={() => { void copy() }}><Icon icon={state === "done" ? CheckIcon : CopyIcon} /><span aria-live="polite">{state === "done" ? "Copied" : state === "failed" ? "Couldn’t copy" : "Copy for your agent"}</span></Button>
+  return <Button variant="secondary" onClick={() => { void copy() }}><Icon icon={state === "done" ? CheckIcon : CopyIcon} /><span aria-live="polite">{state === "done" ? "Copied" : state === "failed" ? "Couldn’t copy" : "Copy for your agent"}</span></Button>
 }
 function OnThisPage({ route }: { route: string }) {
   const [heads, setHeads] = React.useState<{ id: string; text: string }[]>([])
@@ -100,12 +100,12 @@ function Home() {
       <section className="flex flex-col gap-6 pt-6 md:pt-12">
         <h1 tabIndex={-1} className="max-w-[17ch] text-5xl/13 font-semibold tracking-[-1.6px] text-balance outline-none md:text-6xl/16 md:tracking-[-2.2px]">An agent can help. A person decides.</h1>
         <p className="max-w-[58ch] text-xl/8 text-pretty text-muted-foreground">Open source healthcare components for React and React Native, built so people and AI agents can both use them safely.</p>
-        <div className="flex flex-wrap gap-3"><Button size="lg" onClick={() => { location.hash = "#start" }}>Start here<Icon icon={ArrowRightIcon} /></Button><Button size="lg" variant="outline" onClick={() => { location.hash = "#lab-results" }}>See a lab result</Button></div>
+        <div className="flex flex-wrap gap-3"><Button size="lg" onClick={() => { location.hash = "#start" }}>Start here<Icon icon={ArrowRightIcon} /></Button><Button size="lg" variant="secondary" onClick={() => { location.hash = "#lab-results" }}>See a lab result</Button></div>
         <Alert title="Early development.">Nothing is released yet. Please don’t use it in a live clinical system.</Alert>
       </section>
       <section className="flex flex-col gap-5"><div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Try to make it do the wrong thing</h2><p className="mt-2 max-w-[62ch] text-base/6.5 text-muted-foreground">These are the real components with a pretend agent. It may fill in a form. It has to ask you before it sends one. It can’t acknowledge a critical result, whoever tells it to.</p></div><AgentDemo /></section>
       <section className="grid items-center gap-8 lg:grid-cols-2">
-        <div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Your coding agent can look it up</h2><p className="mt-2 max-w-[52ch] text-base/6.5 text-muted-foreground">Connect Claude Code, Cursor, VS Code or Codex, and it can find the right item, read its props and check its work against the safety rules.</p><Button variant="outline" className="mt-5" onClick={() => { location.hash = "#coding-agents" }}>Set up your agent<Icon icon={ArrowRightIcon} /></Button></div>
+        <div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Your coding agent can look it up</h2><p className="mt-2 max-w-[52ch] text-base/6.5 text-muted-foreground">Connect Claude Code, Cursor, VS Code or Codex, and it can find the right item, read its props and check its work against the safety rules.</p><Button variant="secondary" className="mt-5" onClick={() => { location.hash = "#coding-agents" }}>Set up your agent<Icon icon={ArrowRightIcon} /></Button></div>
         <Code plain wrap label="A prompt to try">Build a page for one patient with their latest lab results and allergies, using OpenSal UI. Use made-up data for now.</Code>
       </section>
       <section className="grid items-center gap-8 lg:grid-cols-2">
@@ -138,7 +138,7 @@ function Site() {
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-4 md:px-8">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Pages" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon icon={MenuIcon} /></Button>
           <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg/6 font-semibold tracking-[-0.3px]"><Mark />OpenSal UI</a>
-          <Button variant="outline" className="ml-auto text-muted-foreground max-sm:hidden" onClick={() => setSearch(true)}><Icon icon={SearchIcon} />Search<Kbd className="ml-4">⌘K</Kbd></Button>
+          <Button variant="secondary" className="ml-auto text-muted-foreground max-sm:hidden" onClick={() => setSearch(true)}><Icon icon={SearchIcon} />Search<Kbd className="ml-4">⌘K</Kbd></Button>
           <Button variant="ghost" size="icon" className="max-sm:ml-auto sm:hidden" aria-label="Search" onClick={() => setSearch(true)}><Icon icon={SearchIcon} /></Button>
           <Button variant="ghost" size="icon" aria-label={dark ? "Use light colors" : "Use dark colors"} onClick={flip}><Icon icon={dark ? SunIcon : MoonIcon} /></Button>
           <a href={GITHUB} className="flex min-h-11 items-center px-2 font-semibold hover:underline max-sm:hidden">GitHub</a>

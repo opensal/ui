@@ -12,7 +12,7 @@ function Checkbox({ className, checked, ...props }: React.ComponentProps<typeof 
       hitSlop={TOUCH}
       {...props}
       checked={checked}
-      className={cn("size-6.5 shrink-0 items-center justify-center rounded-chip border border-input bg-card", checked && "border-primary-hover bg-primary shadow-check", props.disabled && "border-border bg-muted", className)}
+      className={cn("size-6.5 shrink-0 items-center justify-center rounded-chip border border-input bg-card", checked && "border-primary bg-primary", props.disabled && "border-border bg-muted", className)}
     >
       <CheckboxPrimitive.Indicator className="h-1.75 w-3 -translate-y-px -rotate-45 border-b-2 border-l-2 border-primary-foreground" />
     </CheckboxPrimitive.Root>

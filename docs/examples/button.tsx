@@ -6,10 +6,10 @@ export default function Example() {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <Button>Save note</Button>
-      <Button variant="outline"><Icon icon={PlusIcon} />Add allergy</Button>
+      <Button variant="secondary"><Icon icon={PlusIcon} />Add allergy</Button>
       <Button variant="ghost">Skip</Button>
       <Button variant="destructive">Withdraw</Button>
-      <Button variant="outline" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button>
+      <Button variant="secondary" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button>
     </div>
   )
 }

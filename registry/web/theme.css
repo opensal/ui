@@ -50,15 +50,8 @@
   --radius-card-size: 14px;
   --radius-chip-size: 7px;
   --radius-check-size: 6px;
-  --elevation-control: 0 1px 2px rgba(10,12,18,0.07);
-  --elevation-primary: inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(10,12,18,0.24);
-  --elevation-check: inset 0 1px 0 rgba(255,255,255,0.24);
-  --elevation-card: 0 1px 1px rgba(10,12,18,0.03), 0 4px 12px -4px rgba(10,12,18,0.07);
-  --elevation-thumb: 0 1px 2px rgba(10,12,18,0.24);
-  --elevation-knob: 0 0 0 1px #2E6AFF, 0 2px 4px rgba(10,12,18,0.24);
-  --elevation-segment: 0 1px 2px rgba(10,12,18,0.16);
-  --elevation-floating: 0 2px 4px rgba(10,12,18,0.06), 0 12px 28px -6px rgba(10,12,18,0.22);
-  --elevation-popover: 0 2px 4px rgba(10,12,18,0.06), 0 10px 22px -6px rgba(10,12,18,0.22);
+  --elevation-knob: 0 0 0 1px #2E6AFF;
+  --elevation-floating: 0 8px 24px -8px rgba(10,12,18,0.16);
 }
 .dark {
   color-scheme: dark;
@@ -106,15 +99,8 @@
   --chart-3: #4BA9D8;
   --chart-4: #A070F0;
   --chart-tint: #2A52AE;
-  --elevation-control: 0 1px 2px rgba(0,0,0,0.27);
-  --elevation-primary: inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(10,12,18,0.24);
-  --elevation-check: inset 0 1px 0 rgba(255,255,255,0.24);
-  --elevation-card: 0 1px 1px rgba(0,0,0,0.23), 0 4px 12px -4px rgba(0,0,0,0.27);
-  --elevation-thumb: 0 1px 2px rgba(10,12,18,0.24);
-  --elevation-knob: 0 0 0 1px #2E6AFF, 0 2px 4px rgba(10,12,18,0.24);
-  --elevation-segment: 0 1px 2px rgba(10,12,18,0.16);
-  --elevation-floating: 0 2px 4px rgba(0,0,0,0.26), 0 12px 28px -6px rgba(10,12,18,0.22);
-  --elevation-popover: 0 2px 4px rgba(0,0,0,0.26), 0 10px 22px -6px rgba(10,12,18,0.22);
+  --elevation-knob: 0 0 0 1px #2E6AFF;
+  --elevation-floating: 0 8px 24px -8px rgba(0,0,0,0.5);
 }
 @theme inline {
   --color-background: var(--background);
@@ -166,15 +152,8 @@
   --radius-card: var(--radius-card-size);
   --radius-chip: var(--radius-chip-size);
   --radius-check: var(--radius-check-size);
-  --shadow-control: var(--elevation-control);
-  --shadow-primary: var(--elevation-primary);
-  --shadow-check: var(--elevation-check);
-  --shadow-card: var(--elevation-card);
-  --shadow-thumb: var(--elevation-thumb);
   --shadow-knob: var(--elevation-knob);
-  --shadow-segment: var(--elevation-segment);
   --shadow-floating: var(--elevation-floating);
-  --shadow-popover: var(--elevation-popover);
   --font-sans: 'SN Pro', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 }

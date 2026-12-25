@@ -63,7 +63,7 @@ export function Wave3() {
         <DataTable<Row> title="Data table" noun="patients" rows={ROWS} rowId={(r) => r.id} rowLabel={(r) => r.name} pinned={(r) => r.kind === "critical"} note="Critical results stay on top, however you sort" defaultSort={{ id: "since", direction: "descending" }}
           search={{ label: "Search patients", placeholder: "Name or record number", text: (r) => `${r.name} ${r.id}` }}
           filters={[{ label: "All", match: () => true }, { label: "Results", match: (r) => ["critical", "high", "low", "normal"].includes(r.kind) }, { label: "Pending", match: (r) => r.kind === "pending" }, { label: "Drafts", match: (r) => r.kind === "draft" }]}
-          actions={() => <><Button variant="outline"><Icon icon={UserIcon} />Assign</Button><Button variant="outline"><Icon icon={PrinterIcon} />Print</Button></>}
+          actions={() => <><Button variant="secondary"><Icon icon={UserIcon} />Assign</Button><Button variant="secondary"><Icon icon={PrinterIcon} />Print</Button></>}
           columns={[
             { id: "name", header: "Patient", width: "25%", rowHeader: true, sortBy: (r) => r.name, cell: (r) => <span className="flex items-center gap-3"><Avatar aria-hidden="true" size="sm" name={r.name} /><span><b className="font-semibold">{r.name}</b><br /><span className="font-mono text-[13px]/4.5 text-muted-foreground">{r.id}</span></span></span> },
             { id: "why", header: "Waiting for", width: "27%", cell: (r) => r.why }, { id: "status", header: "Status", width: "16%", cell: (r) => <Status kind={r.kind} /> },

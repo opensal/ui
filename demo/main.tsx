@@ -25,7 +25,7 @@ function Demo() {
         <Field name="substance"><FieldLabel>Allergic to</FieldLabel><Input placeholder="Medicine, food or other" /><FieldDescription>A clinician reviews this before it joins the record.</FieldDescription></Field>
         <Field name="record" agentSecret><FieldLabel>Record number</FieldLabel><Input className="font-mono" defaultValue="DEMO-0042" /></Field>
         <label className="flex items-center gap-2.5 text-sm"><Checkbox aria-label="Told to me by the patient" />Told to me by the patient</label>
-        <div className="flex gap-2"><Button agentConfirm="Sends this allergy to the clinic for review" onClick={() => add("sent")}>Send for review</Button><Button variant="outline" onClick={() => add("cancelled")}>Cancel</Button></div>
+        <div className="flex gap-2"><Button agentConfirm="Sends this allergy to the clinic for review" onClick={() => add("sent")}>Send for review</Button><Button variant="secondary" onClick={() => add("cancelled")}>Cancel</Button></div>
       </section>
       <div className="flex flex-wrap gap-2">{(["normal", "high", "low", "draft", "stale"] as const).map((k) => <Status key={k} kind={k} />)}</div>
       <output data-testid="log" className="text-sm text-muted-foreground">{__EDITION__}: {log.join(",") || "nothing saved"}</output>

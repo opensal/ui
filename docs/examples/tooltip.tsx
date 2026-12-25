@@ -6,7 +6,7 @@ import { Tooltip } from "@/components/opensal/ui/tooltip"
 export default function Example() {
   return (
     <Tooltip content="Print chart">
-      <Button variant="outline" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button>
+      <Button variant="secondary" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button>
     </Tooltip>
   )
 }

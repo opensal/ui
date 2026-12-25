@@ -51,7 +51,7 @@ function Controls() {
   const [pain, setPain] = React.useState(4), [agreed, setAgreed] = React.useState(false)
   return (
     <>
-      <Part title="Button"><View className="flex-row flex-wrap gap-2"><Button>Save note</Button><Button variant="outline">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button><Button disabled>Saving</Button><Button variant="outline" size="sm">Table</Button></View></Part>
+      <Part title="Button"><View className="flex-row flex-wrap gap-2"><Button>Save note</Button><Button variant="secondary">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button><Button disabled>Saving</Button><Button variant="secondary" size="sm">Table</Button></View></Part>
       <Part title="Fields">
         <Field><FieldLabel>Dose</FieldLabel><Input placeholder="500 mg" /><FieldDescription>As written on the box</FieldDescription></Field>
         <Field invalid><FieldLabel>Reaction</FieldLabel><Textarea defaultValue="Hives" /><FieldError>Say when it happened</FieldError></Field>
@@ -68,7 +68,7 @@ function Controls() {
       <Part title="Waiting"><View className="flex-row items-center gap-3"><Spinner /><Text>Loading results</Text></View><Skeleton className="w-3/4" /><Skeleton tone="soft" /><Progress label="Uploading referral letter" value={64} /></Part>
       <Alert title="Sent for review.">A clinician at the clinic decides whether this allergy joins the record.</Alert>
       <Alert variant="destructive" title="Not saved.">Check your connection and try again.</Alert>
-      <EmptyState icon={AllergyIcon} title="No allergies recorded" description="This does not mean there are none. Ask, then record the answer."><Button variant="outline">Record an allergy</Button></EmptyState>
+      <EmptyState icon={AllergyIcon} title="No allergies recorded" description="This does not mean there are none. Ask, then record the answer."><Button variant="secondary">Record an allergy</Button></EmptyState>
     </>
   )
 }
@@ -76,7 +76,7 @@ function Overlays() {
   const [open, setOpen] = React.useState<string | null>(null), set = (name: string) => (on: boolean) => setOpen(on ? name : null), [log, setLog] = React.useState("nothing yet")
   return (
     <>
-      <Part title="Over the page"><View className="flex-row flex-wrap gap-2">{["Dialog", "Sheet", "Menu"].map((n) => <Button key={n} variant="outline" onPress={() => setOpen(n)}>{`Open ${n.toLowerCase()}`}</Button>)}<Button variant="outline" onPress={() => toast.success("Draft saved", { description: "A clinician still has to sign it", action: { label: "Undo", onAction: () => setLog("undo") } })}>Save draft</Button></View><Text testID="log" className="text-muted-foreground">{log}</Text></Part>
+      <Part title="Over the page"><View className="flex-row flex-wrap gap-2">{["Dialog", "Sheet", "Menu"].map((n) => <Button key={n} variant="secondary" onPress={() => setOpen(n)}>{`Open ${n.toLowerCase()}`}</Button>)}<Button variant="secondary" onPress={() => toast.success("Draft saved", { description: "A clinician still has to sign it", action: { label: "Undo", onAction: () => setLog("undo") } })}>Save draft</Button></View><Text testID="log" className="text-muted-foreground">{log}</Text></Part>
       <Dialog open={open === "Dialog"} onOpenChange={set("Dialog")} title="Leave without saving?" description="Your changes to this note will be lost." footer={<><Button variant="destructive" onPress={() => { setOpen(null); setLog("left") }}>Leave</Button><Button onPress={() => setOpen(null)}>Keep writing</Button></>} />
       <Sheet open={open === "Sheet"} onOpenChange={set("Sheet")} title="Record allergy" bottomInset={20} footer={<Button size="lg" onPress={() => { setOpen(null); setLog("sent") }}>Send for review</Button>}><Field><FieldLabel>Allergic to</FieldLabel><Input /></Field><Field><FieldLabel>Reaction</FieldLabel><Textarea /></Field></Sheet>
       <Menu open={open === "Menu"} onOpenChange={set("Menu")} title="Visit note, 24 Dec" bottomInset={20} actions={[{ label: "Edit draft", icon: EditIcon, onSelect: () => setLog("edit") }, { label: "Print", icon: PrinterIcon, disabled: true, onSelect: () => setLog("print") }, { label: "Discard draft", icon: TrashIcon, destructive: true, onSelect: () => setLog("discard") }]} />
@@ -120,8 +120,8 @@ function Pills() {
   return (
     <>
       <Part title="Button">
-        <View className="flex-row flex-wrap gap-2"><Button>Save note</Button><Button variant="outline">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button><Button variant="outline" disabled>Disabled</Button></View>
-        <View className="flex-row flex-wrap items-center gap-2"><Button variant="outline"><Icon icon={PlusIcon} />Add allergy</Button><Button variant="outline">Next<Icon icon={ChevronRightIcon} /></Button><Button variant="outline" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button></View>
+        <View className="flex-row flex-wrap gap-2"><Button>Save note</Button><Button variant="secondary">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button><Button variant="secondary" disabled>Disabled</Button></View>
+        <View className="flex-row flex-wrap items-center gap-2"><Button variant="secondary"><Icon icon={PlusIcon} />Add allergy</Button><Button variant="secondary">Next<Icon icon={ChevronRightIcon} /></Button><Button variant="secondary" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button></View>
         <Button size="lg">Acknowledge result</Button>
       </Part>
       <Part title="Fields">

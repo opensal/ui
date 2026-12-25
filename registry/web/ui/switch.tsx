@@ -9,9 +9,9 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
   return (
     <SwitchPrimitive
       {...props}
-      className={cn("group/switch flex h-6.5 w-11 shrink-0 cursor-pointer items-center rounded-full border border-input bg-input px-0.5 outline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring aria-checked:border-primary-hover aria-checked:bg-primary aria-checked:shadow-check disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none", className as string)}
+      className={cn("group/switch flex h-6.5 w-11 shrink-0 cursor-pointer items-center rounded-full border border-input bg-input px-0.5 outline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring aria-checked:border-primary aria-checked:bg-primary disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none", className as string)}
     >
-      <SwitchThumb className="block size-5 rounded-full bg-primary-foreground shadow-thumb transition-transform group-aria-checked/switch:translate-x-4.5 motion-reduce:transition-none" />
+      <SwitchThumb className="block size-5 rounded-full bg-primary-foreground transition-transform group-aria-checked/switch:translate-x-4.5 motion-reduce:transition-none" />
     </SwitchPrimitive>
   )
 }

@@ -60,7 +60,7 @@ function DataTable<Row>({ title, noun, rows, columns, rowId, rowLabel, search, f
   const chosen = rows.filter((r) => selected.includes(rowId(r))), all = shown.length > 0 && shown.every((r) => selected.includes(rowId(r))), clear = () => setSelected([])
   const flip = (ids: string[], on: boolean) => setSelected((s) => (on ? [...new Set([...s, ...ids])] : s.filter((id) => !ids.includes(id))))
   return (
-    <section aria-label={title} className={cn("@container min-w-0 overflow-hidden rounded-card border border-border bg-card text-sm shadow-card", className)}>
+    <section aria-label={title} className={cn("@container min-w-0 overflow-hidden rounded-card border border-border bg-card text-sm", className)}>
       <div className="flex min-h-17.5 flex-wrap items-center justify-between gap-4 py-3.5 pr-4 pl-5">
         {chosen.length ? <><b aria-live="polite" className="flex-1 text-lg/6 font-semibold">{chosen.length} selected</b>{actions?.(chosen, clear)}<Button variant="ghost" onClick={clear}>Clear</Button></> : (
           <>
@@ -100,12 +100,12 @@ function DataTable<Row>({ title, noun, rows, columns, rowId, rowLabel, search, f
           })}
         </tbody>
       </Table>
-      {!found.length && <div className="flex flex-col items-center gap-3 border-t border-border px-5 py-11"><b className="text-base/5 font-semibold">No {noun} match</b><Button variant="outline" onClick={() => { setQuery(""); setFilter("0"); setPage(0) }}>Clear search and filter</Button></div>}
+      {!found.length && <div className="flex flex-col items-center gap-3 border-t border-border px-5 py-11"><b className="text-base/5 font-semibold">No {noun} match</b><Button variant="secondary" onClick={() => { setQuery(""); setFilter("0"); setPage(0) }}>Clear search and filter</Button></div>}
       <div className="flex flex-wrap items-center gap-4 border-t border-border py-3 pr-4 pl-5">
         <span className="flex-1 text-muted-foreground">{note}</span>
         <span aria-live="polite" className="text-muted-foreground">{found.length ? `${at * pageSize + 1} to ${at * pageSize + shown.length} of ${found.length}` : `0 ${noun}`}</span>
-        <Button variant="outline" size="icon" aria-label="Previous page" disabled={at === 0} onClick={() => setPage(at - 1)}><Icon icon={ChevronLeftIcon} /></Button>
-        <Button variant="outline" size="icon" aria-label="Next page" disabled={at >= last} onClick={() => setPage(at + 1)}><Icon icon={ChevronRightIcon} /></Button>
+        <Button variant="secondary" size="icon" aria-label="Previous page" disabled={at === 0} onClick={() => setPage(at - 1)}><Icon icon={ChevronLeftIcon} /></Button>
+        <Button variant="secondary" size="icon" aria-label="Next page" disabled={at >= last} onClick={() => setPage(at + 1)}><Icon icon={ChevronRightIcon} /></Button>
       </div>
     </section>
   )

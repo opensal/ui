@@ -82,12 +82,12 @@ function Phones() {
 function Theming() {
   return <>
     <H1>Theming</H1>
-    <P>Colors, corners, shadows and type come from one file of tokens, for the web and for phones. Change a value there and both follow. The build stops if a listed text and background pair falls below its contrast minimum.</P>
+    <P>Everything is flat: solid fills and thin lines, with one soft shadow for what floats over the page. Colors, corners and type come from one file of tokens, for the web and for phones. Change a value there and both follow. The build stops if a listed text and background pair falls below its contrast minimum.</P>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{["background", "card", "muted", "primary", "accent", "destructive", "status-normal", "status-high", "status-low", "status-critical-surface", "status-pending", "border-strong"].map((c) => <div key={c} className="flex flex-col gap-2"><span className="h-16 rounded-card border border-border" style={{ background: `var(--${c})` }} /><code className="font-mono text-[13px]">{c}</code></div>)}</div>
     <H2>Dark mode</H2>
     <P>Add the `dark` class to the page's `html` element. Nothing else changes.</P>
     <H2>Pill shape</H2>
-    <P>Buttons, fields, switchers, navigation, tags and statuses can have round ends and flat color. Set it once around your app, on the web or in React Native.</P>
+    <P>Buttons, fields, switchers, navigation, tags and statuses can have round ends. Set it once around your app, on the web or in React Native.</P>
     <Code>{`import { ShapeProvider } from "@/components/opensal/shared/shape"\n\n<ShapeProvider shape="pill"><App /></ShapeProvider>`}</Code>
     <P>Or give one component its own shape. That wins over the setting around it.</P>
     <Code>{`<Button shape="pill">Save note</Button>`}</Code>

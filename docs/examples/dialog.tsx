@@ -4,7 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 export default function Example() {
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" />}>Close note</DialogTrigger>
+      <DialogTrigger render={<Button variant="secondary" />}>Close note</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Leave without saving?</DialogTitle>

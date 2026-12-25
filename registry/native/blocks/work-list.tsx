@@ -21,7 +21,7 @@ function WorkList({ items, onOpen, title = "Waiting for you", bar, today = today
       <Segmented aria-label="Filter" className="rounded-xl" options={FILTERS} value={filter} onValueChange={setFilter} />
       <View className="gap-2.5">
         {shown.map((i) => (
-          <Pressable key={i.id} role="button" aria-label={`${i.name}, ${i.reason}, ${i.status}`} onPress={() => onOpen(i)} className="gap-2.5 rounded-card border border-border bg-card p-3.5 shadow-card active:bg-background">
+          <Pressable key={i.id} role="button" aria-label={`${i.name}, ${i.reason}, ${i.status}`} onPress={() => onOpen(i)} className="gap-2.5 rounded-card border border-border bg-card p-3.5 active:bg-background">
             <View className="flex-row items-center justify-between gap-2"><Text className="shrink font-semibold">{i.name}</Text><Status kind={i.status} className="self-center" /></View>
             <View className="flex-row justify-between gap-2"><Text className="shrink text-sm/5 text-muted-foreground">{i.reason}</Text><Text className="text-sm/5 text-muted-foreground">{i.date === today ? "Today" : formatDate(i.date).slice(0, -5)}</Text></View>
           </Pressable>

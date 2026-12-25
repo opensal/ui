@@ -50,7 +50,7 @@ function AddForm<D extends object>({ entry, label, submitLabel = "Send for revie
           {entry.error && <Alert variant="destructive" title="Not saved." className="py-3">{entry.error}</Alert>}
           <div className="flex gap-2"><Button agentConfirm={agentConfirm} onClick={entry.submit}>{submitLabel}</Button><Button variant="ghost" onClick={entry.cancel}>Cancel</Button></div>
         </div>
-      ) : <div><Button variant="outline" data-focus-next="" onClick={entry.start}><Icon icon={PlusIcon} />{label}</Button></div>}
+      ) : <div><Button variant="secondary" data-focus-next="" onClick={entry.start}><Icon icon={PlusIcon} />{label}</Button></div>}
       <div role="status" className={cn(!said && "hidden")}>{said && <Alert role="presentation" title={said.title} className="py-3">{said.text}</Alert>}</div>
     </>
   )

@@ -25,7 +25,7 @@ function Immunizations({ records, vaccines = [], onAdd, today = todayHere(), tit
   const e = useVaccineEntry({ records, vaccines, today, onAdd: onAdd ?? (() => ({ error: "" })) }), { draft: d, set, problem } = e
   return (
     <>
-      <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && <Button variant="outline" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Record a vaccine</Button>}>
+      <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && <Button variant="secondary" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Record a vaccine</Button>}>
         <RowCard empty="None recorded. Ask, because this does not mean none were given.">{records.map((r) => <View key={r.id} className="flex-row items-start gap-3 border-t border-border py-3"><View className="min-w-0 flex-1"><Text className="font-semibold">{r.vaccine.text}</Text><Text className="text-sm/5 text-muted-foreground">{[vaccineDate(r.date), vaccineCode(r.vaccine)].filter(Boolean).join(", ")}</Text><Text className="text-sm/5 text-muted-foreground">{r.lot && <>Lot <Text className="font-mono text-sm/5 text-muted-foreground">{r.lot}</Text></>}{vaccineDetail(r)}</Text></View>{r.status === "given" ? <Status kind="normal">Given</Status> : r.status === "pending" ? <Status kind="pending" /> : <Tag tone="outline" icon={CloseIcon}>Not given</Tag>}</View>)}</RowCard>
         <Said entry={e} />
       </Screen>

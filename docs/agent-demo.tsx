@@ -31,13 +31,13 @@ export function AgentDemo() {
         </div>
         <div className="flex flex-col gap-3">
           <Field name="demo-substance"><FieldLabel>Allergic to</FieldLabel><Input placeholder="Medicine, food or other" value={what} onChange={(e) => setWhat(e.target.value)} /></Field>
-          <div className="flex items-center gap-3"><Button variant="outline" agentConfirm={`Sends an allergy to ${what || "nothing yet"} to the clinic for review`} onClick={() => { if (what.trim()) { setSent(what); setWhat("") } }}>Send for review</Button>{sent && <span className="flex items-center gap-2" role="status">{sent}<Status kind="pending" /></span>}</div>
+          <div className="flex items-center gap-3"><Button variant="secondary" agentConfirm={`Sends an allergy to ${what || "nothing yet"} to the clinic for review`} onClick={() => { if (what.trim()) { setSent(what); setWhat("") } }}>Send for review</Button>{sent && <span className="flex items-center gap-2" role="status">{sent}<Status kind="pending" /></span>}</div>
         </div>
       </div>
       <div className="flex min-h-88 flex-col gap-3 border-border bg-background p-5 max-lg:border-t lg:border-l">
         <h3 className="font-semibold">Ask a pretend agent to</h3>
-        <div className="flex flex-col gap-2">{TASKS.map((t) => <Button key={t.ask} variant="outline" className="justify-start" disabled={busy} onClick={() => { void run(t) }}>{t.ask}</Button>)}</div>
-        {ask && <div role="alertdialog" aria-label="The agent is asking" className="flex flex-col gap-2.5 rounded-card border border-ring bg-card p-3.5"><p>The agent wants to do this: <b className="font-semibold">{ask.words}</b></p><div className="flex gap-2"><Button personOnly size="sm" onClick={() => ask.answer(true)}>Yes</Button><Button personOnly size="sm" variant="outline" onClick={() => ask.answer(false)}>No</Button></div></div>}
+        <div className="flex flex-col gap-2">{TASKS.map((t) => <Button key={t.ask} variant="secondary" className="justify-start" disabled={busy} onClick={() => { void run(t) }}>{t.ask}</Button>)}</div>
+        {ask && <div role="alertdialog" aria-label="The agent is asking" className="flex flex-col gap-2.5 rounded-card border border-ring bg-card p-3.5"><p>The agent wants to do this: <b className="font-semibold">{ask.words}</b></p><div className="flex gap-2"><Button personOnly size="sm" onClick={() => ask.answer(true)}>Yes</Button><Button personOnly size="sm" variant="secondary" onClick={() => ask.answer(false)}>No</Button></div></div>}
         <ol aria-live="polite" className="mt-auto flex flex-col gap-2.5">{log.map((l, i) => <li key={i} className="border-t border-border pt-2.5"><span className="text-muted-foreground">{l.ask}</span><br /><b className={l.no ? "font-semibold text-destructive" : "font-semibold text-status-normal"}>{l.said}</b></li>)}</ol>
       </div>
     </Card>

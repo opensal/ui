@@ -22,7 +22,7 @@ function VitalsEntry({ title = "Vitals", onBack, show, top, bottom, ...options }
   const v = useVitals({ ...options, only: show }), units = { temperature: ["°F", "°C"], weight: ["lb", "kg"] } as const
   return (
     <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={<>
-      {v.critical && <View role="alert" accessibilityLiveRegion="assertive" className="gap-2.5"><Text className="text-destructive"><Text className="font-semibold text-destructive">{v.critical}</Text> Measure it again before you save.</Text><Button variant="outline" size="lg" personOnly onPress={v.confirm}>Measured twice, it is right</Button></View>}
+      {v.critical && <View role="alert" accessibilityLiveRegion="assertive" className="gap-2.5"><Text className="text-destructive"><Text className="font-semibold text-destructive">{v.critical}</Text> Measure it again before you save.</Text><Button variant="secondary" size="lg" personOnly onPress={v.confirm}>Measured twice, it is right</Button></View>}
       {v.problem && <Alert variant="destructive">{v.problem}</Alert>}{v.failed && <Alert variant="destructive" title="Not saved.">{v.failed}</Alert>}{v.done && <Alert variant="success">{v.done}</Alert>}
       <Button size="lg" onPress={v.save}>Save vitals</Button>
     </>}>

@@ -34,7 +34,7 @@ export function Wave2() {
         <Spec title="Dialog">
           <Row>
             <Dialog>
-              <DialogTrigger render={<Button variant="outline" />}>Close note</DialogTrigger>
+              <DialogTrigger render={<Button variant="secondary" />}>Close note</DialogTrigger>
               <DialogContent className="w-[323px]">
                 <DialogHeader><DialogTitle>Leave without saving?</DialogTitle><DialogDescription>Your changes to this note will be lost.</DialogDescription></DialogHeader>
                 <DialogFooter><DialogClose render={<Button variant="destructive" />} onClick={did("left")}>Leave</DialogClose><DialogClose render={<Button />}>Keep writing</DialogClose></DialogFooter>
@@ -45,7 +45,7 @@ export function Wave2() {
         <Spec title="Sheet and drawer">
           <Row>
             <Sheet>
-              <SheetTrigger render={<Button variant="outline" />}>Record allergy</SheetTrigger>
+              <SheetTrigger render={<Button variant="secondary" />}>Record allergy</SheetTrigger>
               <SheetContent title="Record allergy" className="sm:w-68" footer={<SheetClose render={<Button />} onClick={did("sent")}>Send for review</SheetClose>}>
                 <Field name="allergen"><FieldLabel>Allergic to</FieldLabel><Input defaultValue="Shellfish" /></Field>
                 <Field name="sheetreaction"><FieldLabel>Reaction</FieldLabel><Input defaultValue="Lip swelling" /></Field>
@@ -56,12 +56,12 @@ export function Wave2() {
         <Spec title="Popover">
           <Row>
             <Popover>
-              <PopoverTrigger render={<Button variant="outline" />}>eGFR <span className="tabular-nums">48</span><Icon icon={InfoIcon} /></PopoverTrigger>
+              <PopoverTrigger render={<Button variant="secondary" />}>eGFR <span className="tabular-nums">48</span><Icon icon={InfoIcon} /></PopoverTrigger>
               <PopoverContent><div className="flex items-center justify-between"><PopoverTitle>eGFR</PopoverTitle><Status kind="low" /></div><span className="text-muted-foreground">How well the kidneys filter blood. The reference is 60 mL/min/1.73 m² or above.</span></PopoverContent>
             </Popover>
           </Row>
         </Spec>
-        <Spec title="Tooltip"><div className="flex justify-center pt-8"><Tooltip content="Print chart"><Button variant="outline" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button></Tooltip></div></Spec>
+        <Spec title="Tooltip"><div className="flex justify-center pt-8"><Tooltip content="Print chart"><Button variant="secondary" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button></Tooltip></div></Spec>
         <Spec title="Scroll area">
           <ScrollArea aria-label="Earlier visits" className="h-38">{VISITS.map(([what, when]) => <div key={when} className="flex h-11 items-center justify-between border-border px-4 not-first:h-11.25 not-first:border-t"><span>{what}</span><span className="text-muted-foreground">{when}</span></div>)}</ScrollArea>
         </Spec>
@@ -70,7 +70,7 @@ export function Wave2() {
         <Spec title="Dropdown menu">
           <Row>
             <Menu>
-              <MenuTrigger render={<Button variant="outline" />}>Note actions<Icon icon={ChevronDownIcon} /></MenuTrigger>
+              <MenuTrigger render={<Button variant="secondary" />}>Note actions<Icon icon={ChevronDownIcon} /></MenuTrigger>
               <MenuContent aria-label="Note actions" className="w-65">
                 <MenuItem icon={EditIcon} shortcut="E" onSelect={did("edit")}>Edit draft</MenuItem><MenuItem icon={CopyIcon} onSelect={did("copy")}>Copy to new note</MenuItem><MenuItem icon={PrinterIcon} shortcut="P" onSelect={did("print")}>Print</MenuItem>
                 <MenuSeparator /><MenuItem icon={TrashIcon} destructive onSelect={did("discard")}>Discard draft</MenuItem>
@@ -109,7 +109,7 @@ export function Wave2() {
             <AccordionItem value="what" title="What gets recorded?">Your name and the time.</AccordionItem>
           </Accordion>
         </Spec>
-        <Spec title="Toast"><Row><Button variant="outline" onClick={() => toast.success("Draft saved", { description: "A clinician still has to sign it", action: { label: "Undo", onAction: did("undo") } })}>Save draft</Button><Button variant="outline" onClick={() => toast.warning("You are offline", { description: "Showing results from 3 h ago", action: { label: "Retry", onAction: did("retry") } })}>Go offline</Button></Row></Spec>
+        <Spec title="Toast"><Row><Button variant="secondary" onClick={() => toast.success("Draft saved", { description: "A clinician still has to sign it", action: { label: "Undo", onAction: did("undo") } })}>Save draft</Button><Button variant="secondary" onClick={() => toast.warning("You are offline", { description: "Showing results from 3 h ago", action: { label: "Retry", onAction: did("retry") } })}>Go offline</Button></Row></Spec>
         <Spec title="Navigation"><NavBar logo={<Logo />} aria-label="Example" actions={<NavAction icon={BellIcon} label="Alerts" unread={2} />}><NavLink href="#nav" current>Patients</NavLink><NavLink href="#nav">Schedule</NavLink><NavLink href="#nav">Notes</NavLink></NavBar></Spec>
         <Spec title="Sidebar">
           <div className="h-79 overflow-hidden rounded-[10px] border border-border bg-muted">

@@ -43,7 +43,7 @@ function Goals({ goals, onAdd, onMet, title = "Your goals", onBack, top, bottom 
             <Failed>{e.error}</Failed>
             <View className="flex-row gap-2"><Button className="h-11" onPress={e.submit}>Add goal</Button><Button variant="ghost" className="h-11" onPress={e.cancel}>Cancel</Button></View>
           </View>
-        ) : <Button variant="outline" className="h-11 self-start" onPress={e.start}><Icon icon={PlusIcon} />Add goal</Button>)}
+        ) : <Button variant="secondary" className="h-11 self-start" onPress={e.start}><Icon icon={PlusIcon} />Add goal</Button>)}
       </Card>
     </Screen>
   )

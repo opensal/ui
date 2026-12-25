@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/compone
 export default function Example() {
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" />}>eGFR 48<Icon icon={InfoIcon} /></PopoverTrigger>
+      <PopoverTrigger render={<Button variant="secondary" />}>eGFR 48<Icon icon={InfoIcon} /></PopoverTrigger>
       <PopoverContent>
         <div className="flex items-center justify-between"><PopoverTitle>eGFR</PopoverTitle><Status kind="low" /></div>
         <span className="text-muted-foreground">How well the kidneys filter blood.</span>

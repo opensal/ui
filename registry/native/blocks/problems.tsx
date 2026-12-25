@@ -17,7 +17,7 @@ type ProblemsProps = Insets & { problems: Problem[]; /** What can be picked, eac
 function Problems({ problems, options = [], onSearch, onAdd, onWithdraw, onBack, title = "Problems", top, bottom }: ProblemsProps) {
   const e = useProblemEntry(problems, onAdd ?? (() => ({ error: "" }))), { draft, set, problem } = e, hits = draft.typed.trim() && !draft.problem ? searchOptions(options.map((o) => ({ label: o.text, detail: codeOf(o), coded: o })), draft.typed).slice(0, 4) : []
   return (
-    <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && !e.open && <Button variant="outline" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Add a problem</Button>}>
+    <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && !e.open && <Button variant="secondary" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Add a problem</Button>}>
       <RowCard empty="None recorded">{problems.map((p) => <RecordRow key={p.id} icon={ProblemListIcon} name={p.problem.text} detail={problemDetail(p)} pending={p.review === "pending"} onWithdraw={onWithdraw && (() => { e.forget(); return onWithdraw(p) })} />)}</RowCard>
       {e.open && (
         <View role="group" aria-label="Add a problem" className="gap-4 rounded-xl bg-background p-4">

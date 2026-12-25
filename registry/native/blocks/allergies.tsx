@@ -20,7 +20,7 @@ function Allergies({ allergies, onAdd, onWithdraw, onBack, title = "Allergies", 
   const e = useAllergyEntry(allergies, onAdd ?? (() => ({ error: "" })), defaultOpen), { draft, set, problem } = e
   return (
     <>
-      <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && <Button variant="outline" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Add an allergy</Button>}>
+      <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && <Button variant="secondary" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Add an allergy</Button>}>
         <RowCard empty="None recorded. Ask, because this does not mean there are none.">{allergies.map((a) => <RecordRow key={a.id} icon={AllergyIcon} name={a.substance.text} detail={allergyDetail(a)} pending={a.review === "pending"} onWithdraw={onWithdraw && (() => { e.forget(); return onWithdraw(a) })} />)}</RowCard>
         <Said entry={e} />
       </Screen>

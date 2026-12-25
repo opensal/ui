@@ -37,7 +37,7 @@ function Consent({ wordingFor, onBack, top, bottom, ...options }: ConsentProps) 
     </>}>
       {item && wording ? <Wording key={`${item.id}-${wording.version}`} wording={wording} onRead={() => { if (!c.read) c.finishReading() }} /> : <>
         {c.message && <Alert role="status" accessibilityLiveRegion="polite">{c.message}</Alert>}{c.error && <Alert variant="destructive" title="Not saved.">{c.error}</Alert>}
-        <RowCard empty="Nothing to decide">{options.items.map((i) => <View key={i.id} className="flex-row items-center gap-3 border-t border-border py-3"><View className="min-w-0 flex-1"><Text className="font-semibold">{i.name}</Text><Text className="text-sm/5.5 text-muted-foreground">{i.detail}</Text></View>{i.status === "agreed" ? <Button variant="outline" className="h-11" personOnly aria-label={`Withdraw ${i.name.toLowerCase()}`} onPress={() => c.withdraw(i)}>Withdraw</Button> : <Button variant="outline" className="h-11" aria-label={`Read and decide: ${i.name.toLowerCase()}`} onPress={() => c.open(i.id)}>Read</Button>}</View>)}</RowCard>
+        <RowCard empty="Nothing to decide">{options.items.map((i) => <View key={i.id} className="flex-row items-center gap-3 border-t border-border py-3"><View className="min-w-0 flex-1"><Text className="font-semibold">{i.name}</Text><Text className="text-sm/5.5 text-muted-foreground">{i.detail}</Text></View>{i.status === "agreed" ? <Button variant="secondary" className="h-11" personOnly aria-label={`Withdraw ${i.name.toLowerCase()}`} onPress={() => c.withdraw(i)}>Withdraw</Button> : <Button variant="secondary" className="h-11" aria-label={`Read and decide: ${i.name.toLowerCase()}`} onPress={() => c.open(i.id)}>Read</Button>}</View>)}</RowCard>
       </>}
     </Screen>
   )

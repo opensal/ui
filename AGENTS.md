@@ -13,4 +13,5 @@
 - `registry/rules.json` holds what each item always does. Add a rule only when a test proves it. The docs site and the MCP server both read it.
 - MCP tools only read the catalog. Never add one that writes, fetches, or takes a key, an address, code or anything about a patient.
 - `plugin/` holds Markdown only: no hooks, commands or servers. A skill names tools and items that exist, and its code has to type-check.
+- Everything is flat. Only what floats over the page has a shadow, `shadow-floating`. A `secondary` button is a grey fill, so don't put one on `bg-muted`, where it can't be seen.
 - A control that can be a pill reads `usePill(shape)` from `registry/shared/shape.ts`, on the web and on phones. Text areas, cards, dialogs and tables keep their corners.

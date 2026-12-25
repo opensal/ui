@@ -55,7 +55,7 @@ function Chart({ title, summary, scene, legend, stale, empty = "No readings reco
     <Card role="group" aria-label={title} {...props} className={cn("gap-3.5 p-4", className)}>
       <View className="flex-row items-start gap-3">
         <View className="min-w-0 flex-1 gap-0.5"><CardTitle>{title}</CardTitle><Text className="text-sm/5 text-muted-foreground">{summary}</Text></View>
-        <Button variant="outline" size="sm" aria-label={`Show ${title.toLowerCase()} as a ${table ? "chart" : "table"}`} onPress={() => { setActive(null); setTable(!table) }}>{table ? "Chart" : "Table"}</Button>
+        <Button variant="secondary" size="sm" aria-label={`Show ${title.toLowerCase()} as a ${table ? "chart" : "table"}`} onPress={() => { setActive(null); setTable(!table) }}>{table ? "Chart" : "Table"}</Button>
       </View>
       {stale && <Status kind="stale">{stale}</Status>}
       {legend && legend.length > 1 && <View className="flex-row flex-wrap gap-x-4.5 gap-y-1">{legend.map((l) => <View key={l.name} className="flex-row items-center gap-1.75"><View className="h-0.75 w-4 rounded-[2px]" style={{ backgroundColor: colorOf(theme, l.ink) }} /><Text className="text-sm/5">{l.name}</Text></View>)}</View>}
@@ -75,7 +75,7 @@ function Chart({ title, summary, scene, legend, stale, empty = "No readings reco
               </Svg>
             </View>
             {now && (
-              <View pointerEvents="none" className="absolute top-0 gap-0.75 rounded-control border border-border bg-popover px-3 py-2.25 shadow-popover" style={now.x > width * 0.5 ? { right: Math.min(width - now.x + 14, width - 150) } : { left: Math.min(now.x + 14, width - 150) }}>
+              <View pointerEvents="none" className="absolute top-0 gap-0.75 rounded-control border border-border bg-popover px-3 py-2.25 shadow-floating" style={now.x > width * 0.5 ? { right: Math.min(width - now.x + 14, width - 150) } : { left: Math.min(now.x + 14, width - 150) }}>
                 <Text className="text-[13px]/4.5 text-muted-foreground">{now.label}</Text>
                 {now.rows.map((r, i) => <View key={i} className="flex-row items-center gap-2">{r.ink && <View className="h-0.75 w-3 rounded-[2px]" style={{ backgroundColor: colorOf(theme, r.ink) }} />}<Text className="text-sm/5 font-semibold tabular-nums">{r.value}</Text><Text className="text-sm/5 text-muted-foreground">{r.name}</Text></View>)}
               </View>

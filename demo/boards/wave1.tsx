@@ -27,9 +27,9 @@ export function Wave1() {
     <Page>
       <Column>
         <Spec title="Button">
-          <Row><Button>Save note</Button><Button variant="outline">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button></Row>
-          <Row><Button variant="outline"><Icon icon={PlusIcon} />Add allergy</Button><Button variant="outline" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button></Row>
-          <Row><Button variant="outline" disabled>Disabled</Button><Button variant="outline" onClick={() => new Promise(() => {})}>Saving</Button></Row>
+          <Row><Button>Save note</Button><Button variant="secondary">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button></Row>
+          <Row><Button variant="secondary"><Icon icon={PlusIcon} />Add allergy</Button><Button variant="secondary" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button></Row>
+          <Row><Button variant="secondary" disabled>Disabled</Button><Button variant="secondary" onClick={() => new Promise(() => {})}>Saving</Button></Row>
         </Spec>
         <Spec title="Form, label and text field">
           <Field name="dose" invalid><FieldLabel>Dose in mg</FieldLabel><Input defaultValue=".5" inputMode="decimal" /><FieldError>Write 0.5, with the zero first</FieldError></Field>
@@ -67,7 +67,7 @@ export function Wave1() {
         </Spec>
         <Spec title="Progress"><Progress label="Uploading referral letter" value={64} /></Spec>
         <Spec title="Spinner"><div role="status" className="flex items-center gap-2.5"><Spinner className="text-accent-foreground" />Loading results</div></Spec>
-        <Spec title="Empty state"><EmptyState icon={AllergyIcon} title="No allergies recorded" description="This does not mean the patient has none. Ask, then record the answer."><Button variant="outline">Record allergies</Button></EmptyState></Spec>
+        <Spec title="Empty state"><EmptyState icon={AllergyIcon} title="No allergies recorded" description="This does not mean the patient has none. Ask, then record the answer."><Button variant="secondary">Record allergies</Button></EmptyState></Spec>
       </Column>
     </Page>
   )

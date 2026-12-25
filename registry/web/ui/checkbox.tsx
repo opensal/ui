@@ -10,7 +10,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     <CheckboxPrimitive
       {...props}
       className={cn(
-        "grid size-5 shrink-0 cursor-pointer place-content-center rounded-check border border-input bg-card outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring aria-checked:border-primary-hover aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:shadow-check disabled:cursor-not-allowed disabled:border-border disabled:bg-muted",
+        "grid size-5 shrink-0 cursor-pointer place-content-center rounded-check border border-input bg-card outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground disabled:cursor-not-allowed disabled:border-border disabled:bg-muted",
         className as string
       )}
     >

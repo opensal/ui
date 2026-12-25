@@ -41,7 +41,7 @@ function Consent({ items, defaultItem, signer, onAnswer, onWithdraw, wordingFor,
       <div className="grid grid-cols-[minmax(0,1fr)] @4xl:grid-cols-[388px_minmax(0,1fr)]">
       <div className="border-border px-6 py-5 @max-4xl:border-b @4xl:border-r">
         <BlockTitle description={description}>{title}</BlockTitle>
-        <ul className="pt-3.5">{items.map((i) => <li key={i.id} className="flex items-center gap-3 border-t border-border py-3.5"><span className="min-w-0 flex-1"><b className="font-semibold">{i.name}</b><br /><span className="text-muted-foreground">{i.detail}</span></span>{i.status === "agreed" ? <Button variant="outline" personOnly aria-label={`Withdraw ${i.name.toLowerCase()}`} onClick={() => c.withdraw(i)}>Withdraw</Button> : <Button variant="outline" aria-label={`Read and decide: ${i.name.toLowerCase()}`} onClick={() => c.open(i.id)}>Read and decide</Button>}</li>)}</ul>
+        <ul className="pt-3.5">{items.map((i) => <li key={i.id} className="flex items-center gap-3 border-t border-border py-3.5"><span className="min-w-0 flex-1"><b className="font-semibold">{i.name}</b><br /><span className="text-muted-foreground">{i.detail}</span></span>{i.status === "agreed" ? <Button variant="secondary" personOnly aria-label={`Withdraw ${i.name.toLowerCase()}`} onClick={() => c.withdraw(i)}>Withdraw</Button> : <Button variant="secondary" aria-label={`Read and decide: ${i.name.toLowerCase()}`} onClick={() => c.open(i.id)}>Read and decide</Button>}</li>)}</ul>
       </div>
       <div className="flex min-w-0 flex-col gap-4 px-6 pt-5 pb-6">
         <div className="flex flex-wrap items-center gap-4"><h3 className="flex-1 text-lg/6 font-semibold">{item?.name ?? "Your choices"}</h3>{actions}</div>

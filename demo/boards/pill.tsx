@@ -31,10 +31,10 @@ export function Pill() {
       <Page>
         <Column>
           <Spec title="Button">
-            <Row><Button>Save note</Button><Button variant="outline">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button></Row>
+            <Row><Button>Save note</Button><Button variant="secondary">Cancel</Button><Button variant="ghost">Skip</Button><Button variant="destructive">Withdraw</Button></Row>
             <Row><Button size="sm">Small</Button><Button>Default</Button><Button size="lg">Large</Button></Row>
-            <Row><Button variant="outline"><Icon icon={PlusIcon} />Add allergy</Button><Button variant="outline">Next<Icon icon={ChevronRightIcon} /></Button><Button variant="outline" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button><Button size="icon" aria-label="New visit"><Icon icon={PlusIcon} /></Button></Row>
-            <Row><Button variant="outline" onClick={() => new Promise(() => {})}>Saving</Button><Button variant="outline" disabled>Disabled</Button></Row>
+            <Row><Button variant="secondary"><Icon icon={PlusIcon} />Add allergy</Button><Button variant="secondary">Next<Icon icon={ChevronRightIcon} /></Button><Button variant="secondary" size="icon" aria-label="Print chart"><Icon icon={PrinterIcon} /></Button><Button size="icon" aria-label="New visit"><Icon icon={PlusIcon} /></Button></Row>
+            <Row><Button variant="secondary" onClick={() => new Promise(() => {})}>Saving</Button><Button variant="secondary" disabled>Disabled</Button></Row>
           </Spec>
           <Spec title="Fields">
             <Field><FieldLabel>Search</FieldLabel><div className="relative"><Icon icon={SearchIcon} className="absolute top-3 left-4 text-muted-foreground" /><Input placeholder="Name or record number" className="pl-10.5" /></div></Field>
@@ -51,7 +51,7 @@ export function Pill() {
             <div className="flex items-center justify-between"><b className="text-base/5.5 font-semibold">Potassium</b><Status kind="critical" /></div>
             <div><span className="text-[32px]/10 font-semibold tabular-nums">6.2</span> <span className="text-muted-foreground">mmol/L, taken today at 7:40 AM</span></div>
             <Field><FieldLabel>What did you do about it?</FieldLabel><Input placeholder="For example, called the patient" /></Field>
-            <div className="flex gap-2.5"><Button personOnly>Acknowledge result</Button><Button variant="outline">Call patient</Button></div>
+            <div className="flex gap-2.5"><Button personOnly>Acknowledge result</Button><Button variant="secondary">Call patient</Button></div>
           </Spec>
           <Spec title="Switchers">
             <Named name="Segmented control"><Segmented size="lg" aria-label="Show" options={[{ value: "all", label: "All" }, { value: "outside", label: "Outside range" }, { value: "critical", label: "Critical" }]} value={show} onValueChange={setShow} /></Named>

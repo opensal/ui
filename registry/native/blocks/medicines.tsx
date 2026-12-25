@@ -22,7 +22,7 @@ function Medicines({ prescriptions, reported, onAdd, onWithdraw, onBack, unit = 
   const e = useMedicineEntry(onAdd ?? (() => ({ error: "" })), unit), { draft, set, problem } = e, active = prescriptions.filter((p) => !p.ended)
   return (
     <>
-      <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && <Button variant="outline" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Add a medicine</Button>}>
+      <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && <Button variant="secondary" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Add a medicine</Button>}>
         <Text role="heading" className="-mb-2 font-semibold">Prescribed</Text>
         <View className="gap-2.5">{active.length ? active.map((p) => <Card key={p.id} className="px-4 py-3.5"><View className="flex-row justify-between gap-2.5"><Text className="shrink font-semibold">{`${p.medicine.text} `}<Text className="font-normal">{p.strength}</Text></Text>{p.refills !== undefined && <Text className="text-sm/5.5 text-muted-foreground">{`${p.refills} left`}</Text>}</View><Text className="text-sm/5.5 text-muted-foreground">{p.directions}</Text></Card>) : <Text className="text-muted-foreground">Nothing prescribed</Text>}</View>
         <Text role="heading" className="-mb-2 font-semibold">Reported by you</Text>

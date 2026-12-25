@@ -16,7 +16,7 @@ function Segmented<T extends string>({ options, value, defaultValue, onValueChan
       {options.map((o) => {
         const on = o.value === now
         return (
-          <Pressable key={o.value} role={answer ? "radio" : "tab"} {...(answer ? { "aria-checked": on } : { "aria-selected": on })} aria-label={o.count === undefined ? o.label : `${o.label}, ${o.count}`} accessibilityState={answer ? { checked: on } : { selected: on }} onPress={() => { setOwn(o.value); onValueChange?.(o.value) }} className={cn("h-11 flex-1 items-center justify-center rounded-chip px-2", size === "lg" && "rounded-control", size === "sm" && "min-w-11.5 flex-none rounded-check", pill && "rounded-full", on && "bg-segment shadow-segment")}>
+          <Pressable key={o.value} role={answer ? "radio" : "tab"} {...(answer ? { "aria-checked": on } : { "aria-selected": on })} aria-label={o.count === undefined ? o.label : `${o.label}, ${o.count}`} accessibilityState={answer ? { checked: on } : { selected: on }} onPress={() => { setOwn(o.value); onValueChange?.(o.value) }} className={cn("h-11 flex-1 items-center justify-center rounded-chip px-2", size === "lg" && "rounded-control", size === "sm" && "min-w-11.5 flex-none rounded-check", pill && "rounded-full", on && "bg-segment")}>
             <Text numberOfLines={1} className={cn("text-sm/5 font-semibold", size === "lg" && "text-base/5.5", size === "sm" && "text-[15px]/4.5", !on && "text-muted-foreground")}>{o.label}{o.count !== undefined && <Text className={cn("text-sm/5 font-normal tabular-nums", !on && "text-muted-foreground")}> {o.count}</Text>}</Text>
           </Pressable>
         )

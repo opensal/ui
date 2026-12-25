@@ -21,8 +21,8 @@ function Carousel({ label, className, children }: { label: string; className?: s
       <div className="mt-3 flex items-center justify-between">
         <span aria-live="polite" className="text-muted-foreground"><span className="text-foreground tabular-nums">{at + 1}</span> of <span className="tabular-nums">{slides.length}</span></span>
         <span className="flex gap-2">
-          <Button variant="outline" size="icon" aria-label="Previous card" disabled={at === 0} onClick={() => go(at - 1)}><Icon icon={ChevronLeftIcon} /></Button>
-          <Button variant="outline" size="icon" aria-label="Next card" disabled={at === slides.length - 1} onClick={() => go(at + 1)}><Icon icon={ChevronRightIcon} /></Button>
+          <Button variant="secondary" size="icon" aria-label="Previous card" disabled={at === 0} onClick={() => go(at - 1)}><Icon icon={ChevronLeftIcon} /></Button>
+          <Button variant="secondary" size="icon" aria-label="Next card" disabled={at === slides.length - 1} onClick={() => go(at + 1)}><Icon icon={ChevronRightIcon} /></Button>
         </span>
       </div>
     </div>

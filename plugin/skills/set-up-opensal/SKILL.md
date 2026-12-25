@@ -11,7 +11,7 @@ OpenSal UI puts source files in your project, under `components/opensal/`. They 
 2. **Check the project.** Web needs React 19, Tailwind CSS 4 and a `components.json`. Phones need Expo with Uniwind and Tailwind CSS 4.
 3. **Add one small item first**, `button`, with the command from `get_add_command`. The colors come with it. Then add the rest.
 4. **Dark mode** is the `dark` class on the `html` element. The theme colors the page itself too, so take out any background or text color your own CSS sets on `body`. To follow the device, set the class from `matchMedia("(prefers-color-scheme: dark)")`.
-5. **Shape.** Controls have small rounded corners. For round, flat controls, wrap the app in `ShapeProvider` from `shared/shape` with `shape="pill"`, or give one component `shape="pill"`. Pick one for the app, and don't round corners with your own classes.
+5. **Shape.** Controls have small rounded corners. For round controls, wrap the app in `ShapeProvider` from `shared/shape` with `shape="pill"`, or give one component `shape="pill"`. Pick one for the app, and don't round corners with your own classes.
 6. **Fonts.** The theme asks for SN Pro, and Geist Mono for record and lot numbers. Load both, or change `--font-sans` and `--font-mono`.
 
 ## Write styles with the theme's names
