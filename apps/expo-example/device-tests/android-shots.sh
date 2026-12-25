@@ -24,7 +24,7 @@ for mode in no yes; do
     adb shell am force-stop com.opensal.example
     adb shell am start -W -a android.intent.action.VIEW -d "opensal://gallery/$screen" com.opensal.example
     sleep 6
-    adb exec-out screencap -p > "shots/gallery-${screen/\\//-}-night-$mode.png"
+    adb exec-out screencap -p > "shots/gallery-${screen//\//-}-night-$mode.png"
   done
 done
 # Open the sheet and the toast by touch.

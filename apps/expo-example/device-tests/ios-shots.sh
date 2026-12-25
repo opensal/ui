@@ -25,6 +25,6 @@ for mode in light dark; do
     xcrun simctl terminate "$id" com.opensal.example || true
     xcrun simctl launch "$id" com.opensal.example && sleep 4
     xcrun simctl openurl "$id" "opensal://gallery/$screen" && sleep 4
-    xcrun simctl io "$id" screenshot "shots/gallery-${screen/\//-}-$mode.png"
+    xcrun simctl io "$id" screenshot "shots/gallery-${screen//\//-}-$mode.png"
   done
 done
