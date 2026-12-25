@@ -1,6 +1,7 @@
 // The design boards, rebuilt with the real components. tests/design.test.mjs measures them against the design.
 import { Wave1 } from "./wave1"
 import { Wave2 } from "./wave2"
+import { Wave3 } from "./wave3"
 import { Labs } from "./labs"
 
-export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, labs: Labs }
+export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, labs: Labs }

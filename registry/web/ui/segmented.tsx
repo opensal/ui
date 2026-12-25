@@ -21,7 +21,7 @@ function Segmented<T extends string>({ options, value, defaultValue, onValueChan
     <div role="group" {...props} className={cn("flex gap-0.75 rounded-[10px] bg-muted p-0.75", className)}>
       {options.map((o) => (
         <ButtonPrimitive key={o.value} aria-pressed={o.value === now} onClick={() => { setOwn(o.value); onValueChange?.(o.value) }} className="h-8.5 flex-1 cursor-pointer rounded-chip px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-segment">
-          {o.label}{o.count !== undefined && <> <span className="font-normal tabular-nums">{o.count}</span></>}
+          {o.count === undefined ? o.label : <>{`${o.label} `}<span className="font-normal tabular-nums">{o.count}</span></>}
         </ButtonPrimitive>
       ))}
     </div>

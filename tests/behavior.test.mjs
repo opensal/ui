@@ -80,11 +80,17 @@ both("Popover and tooltip open and close from the keyboard", "wave2", async (p, 
   await p.keyboard.press("Tab"); await p.getByRole("tooltip").waitFor(); await p.keyboard.press("Escape"); await p.getByRole("tooltip").waitFor({ state: "hidden" })
 })
 both("Combobox finds, picks, says when nothing matches, and goes back to the last answer", "wave2", async (p) => {
-  const i = p.getByRole("combobox", { name: "Medicine" }); assert.equal(await i.inputValue(), "Lisinopril 20 mg")
-  await i.fill("metf"); assert.equal(await p.locator("[data-slot=combobox-item]").count(), 1); await p.keyboard.press("Enter"); assert.equal(await i.inputValue(), "Metformin 500 mg")
+  const i = p.getByRole("combobox", { name: "Medicine" }), lit = p.locator("[data-slot=combobox-item][data-highlighted]"); assert.equal(await i.inputValue(), "Lisinopril 20 mg")
+  await i.fill("metf"); assert.equal(await p.locator("[data-slot=combobox-item]").count(), 1); await lit.waitFor(); await p.keyboard.press("Enter"); assert.equal(await i.inputValue(), "Metformin 500 mg")
   // Enter always picks what is highlighted, and what is highlighted is always on show. A wrong medicine must be impossible here.
-  for (const [typed, picked] of [["aml", "Amlodipine 5 mg"], ["20 mg", "Lisinopril 20 mg"], ["500", "Metformin 500 mg"], ["ril 4", "Lisinopril 40 mg"], ["met", "Metformin 500 mg"]]) { await i.fill(typed); await p.keyboard.press("Enter"); assert.equal(await i.inputValue(), picked) }
-  await i.fill("zzz"); await p.getByText("Nothing matches").waitFor(); await p.keyboard.press("Escape"); await p.keyboard.press("Tab"); assert.ok(["Metformin 500 mg", ""].includes(await i.inputValue()))
+  for (const [typed, picked] of [["aml", "Amlodipine 5 mg"], ["20 mg", "Lisinopril 20 mg"], ["500", "Metformin 500 mg"], ["ril 4", "Lisinopril 40 mg"], ["met", "Metformin 500 mg"]]) {
+    await i.fill(typed); await lit.waitFor(); await p.keyboard.press("Enter"); assert.equal(await i.inputValue(), picked)
+    // Even an Enter that beats the list may pick the right one or nothing, and never another.
+    await i.fill(typed); await p.keyboard.press("Enter"); assert.ok([picked, typed].includes(await i.inputValue()))
+  }
+  await i.fill("metf"); await lit.waitFor(); await p.keyboard.press("Enter"); assert.equal(await i.inputValue(), "Metformin 500 mg")
+  // Text that was never chosen must not stay behind looking like an answer.
+  await i.fill("zzz"); await p.getByText("Nothing matches").waitFor(); await p.keyboard.press("Tab"); await p.waitForFunction((e) => e.value === "Metformin 500 mg", await i.elementHandle(), { timeout: 3000 })
   await i.fill("lisin"); assert.equal(await p.locator("[data-slot=combobox-item]").count(), 3); await p.getByRole("option", { name: "Lisinopril 10 mg" }).click(); assert.equal(await i.inputValue(), "Lisinopril 10 mg")
 })
 both("Command palette filters, moves and runs", "wave2", async (p, spec) => {
@@ -106,4 +112,49 @@ both("Pagination, sidebar and links", "wave2", async (p) => {
   await p.getByRole("button", { name: "Page 9" }).click(); assert.ok(await p.getByRole("button", { name: "Next page" }).isDisabled())
   await p.getByRole("button", { name: "Collapse sidebar" }).click(); await p.getByRole("link", { name: "Results" }).waitFor(); await p.getByRole("button", { name: "Expand sidebar" }).click(); await p.getByRole("link", { name: "Inbox 3 waiting" }).waitFor()
   await p.getByRole("button", { name: "Alerts, 2 new" }).waitFor()
+})
+
+// Wave 3
+const lit = (p, title) => p.locator(`[data-spec="${title}"] [data-day][aria-pressed=true]`)
+both("Calendar moves by pointer and by keyboard, across months", "wave3", async (p, spec) => {
+  const c = spec("Calendar"), at = () => p.evaluate(() => document.activeElement.dataset.day)
+  assert.equal(await c.locator("[data-day][tabindex='0']").count(), 1)
+  await c.locator("[data-day='2026-12-17']").focus(); await p.keyboard.press("ArrowRight"); assert.equal(await at(), "2026-12-18")
+  await p.keyboard.press("ArrowDown"); assert.equal(await at(), "2026-12-25"); await p.keyboard.press("Enter"); assert.equal(await lit(p, "Calendar").getAttribute("data-day"), "2026-12-25")
+  await p.keyboard.press("End"); assert.equal(await at(), "2026-12-31"); await p.keyboard.press("ArrowRight"); await c.getByText("January 2027").waitFor()
+  await p.waitForFunction(() => document.activeElement.dataset.day === "2027-01-01"); await p.keyboard.press("PageUp"); await c.getByText("December 2026").waitFor()
+  await c.getByRole("button", { name: "Thursday 24 December 2026, today, visit booked" }).waitFor(); await c.getByRole("button", { name: "Next month" }).click(); await c.getByText("January 2027").waitFor()
+})
+both("Date picker opens, refuses the past and weekends, and gives focus back", "wave3", async (p) => {
+  const t = p.getByRole("button", { name: /^Next visit/ }), d = p.getByRole("dialog", { name: "Next visit" }); await t.click(); await d.waitFor()
+  assert.ok(await d.locator("[data-day='2027-01-09']").isDisabled()); assert.ok(await d.getByRole("button", { name: "Next month" }).isEnabled())
+  await d.getByRole("button", { name: "Previous month" }).click(); assert.ok(await d.locator("[data-day='2026-12-23']").isDisabled()); assert.ok(await d.getByRole("button", { name: "Previous month" }).isDisabled())
+  await d.getByRole("button", { name: "Next month" }).click(); await d.locator("[data-day='2027-01-12']").click(); await d.waitFor({ state: "hidden" }); assert.match(await t.innerText(), /12 Jan 2027/)
+  await t.click(); await d.waitFor(); await p.keyboard.press("Escape"); await d.waitFor({ state: "hidden" }); await p.waitForFunction(() => document.activeElement.tagName === "BUTTON")
+})
+both("Date of birth shows the age, and refuses a date that is not real", "wave3", async (p) => {
+  const day = p.getByLabel("Day", { exact: true }), year = p.getByLabel("Year", { exact: true }); await p.getByText("58 years old").waitFor()
+  await day.fill("32"); await p.getByText("Check this date. It is not a real past date.").waitFor(); await day.fill("25"); await year.fill("2025"); await p.getByText("1 year old", { exact: true }).waitFor(); await year.fill("2027"); await p.getByText("not a real past date").waitFor()
+})
+both("Time picker skips taken times, and carousel moves one card", "wave3", async (p, spec) => {
+  const t = spec("Time picker"); assert.ok(await t.getByRole("button", { name: "9:30 AM, taken" }).isDisabled()); await t.getByRole("button", { name: "2:30 PM" }).click(); await t.getByText("2:30 PM").waitFor()
+  const c = spec("Carousel"); assert.ok(await c.getByRole("button", { name: "Previous card" }).isDisabled()); await c.getByRole("button", { name: "Next card" }).click(); await c.getByRole("button", { name: "Next card" }).click(); assert.ok(await c.getByRole("button", { name: "Next card" }).isDisabled()); assert.equal(await c.locator("[inert]").count(), 2)
+})
+both("Resizable panels follow the drag and the arrow keys, within limits", "wave3", async (p) => {
+  const h = p.getByRole("separator", { name: "Resize the results list" }), now = async () => Number(await h.getAttribute("aria-valuenow")); await h.focus(); await p.keyboard.press("ArrowRight"); assert.equal(await now(), 44)
+  const b = await h.boundingBox(); await p.mouse.move(b.x + 6, b.y + 100); await p.mouse.down(); await p.mouse.move(b.x + 400, b.y + 100); assert.equal(await now(), 62); await p.mouse.move(b.x - 400, b.y + 100); assert.equal(await now(), 28); await p.mouse.up(); await p.mouse.move(b.x, b.y); assert.equal(await now(), 28)
+})
+both("Date range takes two picks, in either order, and waits for the last day", "wave3", async (p, spec) => {
+  const r = spec("Date-range picker"), show = r.getByRole("button", { name: "Show results" }); await r.getByText("29 days", { exact: true }).waitFor()
+  await r.locator("[data-day='2026-11-10']").click(); await r.getByText("Pick the last day").waitFor(); assert.ok(await show.isDisabled())
+  await r.locator("[data-day='2026-11-03']").click(); await r.getByText("Pick the last day").waitFor(); await r.locator("[data-day='2026-12-02']").click(); await r.getByText("30 days", { exact: true }).waitFor(); assert.ok(await show.isEnabled())
+  assert.ok(await r.locator("[data-day='2026-12-25']").isDisabled()); await r.getByRole("button", { name: "Last 7 days" }).click(); await r.getByText("7 days", { exact: true }).waitFor(); assert.equal(await r.getByRole("button", { name: "Last 7 days" }).getAttribute("aria-pressed"), "true")
+})
+both("Data table sorts, filters, searches and selects, and critical results stay on top", "wave3", async (p, spec) => {
+  const t = spec("Data table"), names = () => t.locator("tbody th b").allInnerTexts(), head = (n) => t.getByRole("columnheader", { name: n, exact: true })
+  await t.getByRole("button", { name: "Patient" }).click(); assert.equal(await head("Patient").getAttribute("aria-sort"), "ascending"); assert.deepEqual((await names()).slice(0, 3), ["Rowan Sample", "Ada Example", "Ben Placeholder"])
+  await t.getByRole("button", { name: "Patient" }).click(); assert.equal(await head("Patient").getAttribute("aria-sort"), "descending"); assert.deepEqual((await names()).slice(0, 2), ["Rowan Sample", "Hal Prototype"])
+  await t.getByRole("button", { name: "Next page" }).click(); await t.getByText("7 to 9 of 9").waitFor(); await t.getByRole("button", { name: /^Results/ }).click(); await t.getByText("1 to 5 of 5").waitFor()
+  await t.getByLabel("Search patients").fill("0103"); assert.deepEqual(await names(), ["Ben Placeholder"]); await t.getByLabel("Search patients").fill("zzz"); await t.getByText("No patients match").waitFor(); await t.getByRole("button", { name: "Clear search and filter" }).click(); await t.getByText("1 to 6 of 9").waitFor()
+  await t.getByRole("checkbox", { name: "Select every one of these patients" }).click(); await t.getByText("6 selected").waitFor(); await t.getByRole("checkbox", { name: "Select Rowan Sample" }).click(); await t.getByText("5 selected").waitFor(); await t.getByRole("button", { name: "Clear", exact: true }).click(); await t.getByRole("heading", { name: "Data table" }).waitFor()
 })

@@ -4,3 +4,5 @@
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
 @font-face { font-family: "SN Pro"; src: url("@fontsource-variable/sn-pro/files/sn-pro-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; }
 @font-face { font-family: "Geist Mono"; src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+/* SN Pro has no return key, and every system fills the gap with a different font. This keeps pictures of the demo the same everywhere. */
+@font-face { font-family: "SN Pro"; src: url("inter-ui/variable/InterVariable.woff2") format("woff2"); font-weight: 200 900; unicode-range: U+21B5; }

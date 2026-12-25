@@ -3,7 +3,9 @@
 ## Unreleased
 
 - Design tokens for light and dark, with contrast checks, for the web and React Native.
-- Button, Checkbox, Field, Card, Spinner and Clinical status.
+- Clinical status, and the basics: buttons, fields, checkboxes, radio groups, switches, sliders, selects, cards, avatars, alerts, progress, skeletons, separators and empty states.
+- Dialogs, sheets, popovers, tooltips, menus, comboboxes, a command palette, tabs, segmented controls, accordions, toasts, scroll areas, pagination, breadcrumbs and navigation.
+- Calendar, date, date-range and time pickers, tables, a data table, a carousel and resizable panels.
 - Lab trend: a chart with a readout and a table view.
 - React Native versions of Text, Button, Checkbox, Field, Card, Clinical status and Lab trend.
 - Tests that measure the components against the design.

@@ -34,5 +34,13 @@
   {"name": "breadcrumb", "title": "Breadcrumb", "description": "Where you are, and the way back.", "entry": "ui/breadcrumb.tsx"},
   {"name": "navigation", "title": "Navigation", "description": "A top bar and a sidebar with counts.", "entry": "ui/navigation.tsx"},
   {"name": "kbd", "title": "Key", "description": "A key on the keyboard.", "entry": "ui/kbd.tsx"},
+  {"name": "calendar", "title": "Calendar", "description": "A month of days, with today and booked days marked.", "entry": "ui/calendar.tsx"},
+  {"name": "date-picker", "title": "Date picker", "description": "Choose a date near today, and type a date of birth.", "entry": "ui/date-picker.tsx"},
+  {"name": "date-range-picker", "title": "Date-range picker", "description": "A first and a last day, with quick choices.", "entry": "ui/date-range-picker.tsx"},
+  {"name": "time-picker", "title": "Time picker", "description": "Free times to book, with taken ones on show.", "entry": "ui/time-picker.tsx"},
+  {"name": "table", "title": "Table", "description": "Compact rows for numbers, or roomy rows for people.", "entry": "ui/table.tsx"},
+  {"name": "data-table", "title": "Data table", "description": "Sort, filter, search, select and page through rows, with critical ones on top.", "entry": "ui/data-table.tsx"},
+  {"name": "carousel", "title": "Carousel", "description": "A few cards, one at a time.", "entry": "ui/carousel.tsx"},
+  {"name": "resizable", "title": "Resizable panels", "description": "Two panels with a handle to drag, or move with the arrow keys.", "entry": "ui/resizable.tsx"},
   {"name": "clinical-agent", "title": "Clinical agent", "description": "Agent bridge that fills forms, asks before saving and never signs.", "entry": "lib/clinical-agent.ts", "type": "registry:lib", "sdkOnly": true}
 ]
