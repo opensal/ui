@@ -48,15 +48,7 @@ for (const edition of ["sdk", "base"]) for (const it of ITEMS) {
     meta: { sha256: createHash("sha256").update([...files].sort().map((f) => f[1]).join("\0")).digest("hex") },
   })
 }
-const NATIVE = "registry/native", PHONE = [
-  { name: "text", title: "Text", description: "Text in the kit's typeface that picks up its button's color.", entry: "ui/text.tsx" },
-  { name: "button", title: "Button", description: "The kit's button, with a touch area of at least 44 points.", entry: "ui/button.tsx" },
-  { name: "checkbox", title: "Checkbox", description: "A checkbox with a touch area of 44 points.", entry: "ui/checkbox.tsx" },
-  { name: "field", title: "Field", description: "A labelled text field that a screen reader announces with its label and help text.", entry: "ui/field.tsx" },
-  { name: "card", title: "Card", description: "A surface with a title, for one topic.", entry: "ui/card.tsx" },
-  { name: "status", title: "Clinical status", description: "Seven statuses that always carry a shape and a word.", entry: "clinical/status.tsx" },
-  { name: "lab-trend", title: "Lab trend", description: "Results over time against the reference range.", entry: "charts/lab-trend.tsx" },
-]
+const NATIVE = "registry/native", PHONE = JSON.parse(readFileSync("registry/native-items.json", "utf8"))
 // Comes with every app, or its version is chosen by Expo.
 const PLATFORM = { "react-native": null, "react-native-svg": "react-native-svg" }
 const phone = JSON.parse(readFileSync("apps/expo-example/package.json", "utf8")).dependencies

@@ -51,7 +51,7 @@ Both editions are built from the same files and pass the same browser tests. The
 
 ## React Native
 
-`text`, `button`, `checkbox`, `field`, `card`, `status` and `lab-trend` also come as React Native components, with `-native` after the name. They share tokens, names, status shapes and chart maths with the web, and the same props where a phone allows it. There is no agent support on React Native yet.
+The basics, the pickers, the overlays, the statuses and every chart also come as React Native components, with `-native` after the name. They share tokens, names, status shapes and chart maths with the web, and the same props where a phone allows it. There is no agent support on React Native yet.
 
 They are styled with Tailwind CSS 4 classes. [`apps/expo-example`](./apps/expo-example) is a working Expo app.
 

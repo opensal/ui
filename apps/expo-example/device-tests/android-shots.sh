@@ -17,3 +17,18 @@ sleep 2
 adb exec-out screencap -p > shots/pressed.png
 adb shell uiautomator dump /sdcard/after.xml && adb pull /sdcard/after.xml shots/after.xml
 grep -q 'Acknowledged' shots/after.xml
+# The gallery: every other phone component, in light and dark.
+for mode in no yes; do
+  adb shell cmd uimode night $mode
+  for screen in controls overlays dates charts/0 charts/1100 charts/2200 charts/3300; do
+    adb shell am force-stop com.opensal.example
+    adb shell am start -W -a android.intent.action.VIEW -d "opensal://gallery/$screen" com.opensal.example
+    sleep 6
+    adb exec-out screencap -p > "shots/gallery-${screen/\\//-}-night-$mode.png"
+  done
+done
+# Open the sheet and the toast by touch.
+tap() { adb shell uiautomator dump /sdcard/t.xml >/dev/null; set -- $(adb shell cat /sdcard/t.xml | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' '); adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 2; }
+adb shell am force-stop com.opensal.example && adb shell am start -W -a android.intent.action.VIEW -d "opensal://gallery/overlays" com.opensal.example && sleep 6
+tap "Save draft" && adb exec-out screencap -p > shots/toast.png
+tap "Open sheet" && adb exec-out screencap -p > shots/sheet.png

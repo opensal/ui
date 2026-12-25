@@ -7,7 +7,7 @@
 - Dialogs, sheets, popovers, tooltips, menus, comboboxes, a command palette, tabs, segmented controls, accordions, toasts, scroll areas, pagination, breadcrumbs and navigation.
 - Calendar, date, date-range and time pickers, tables, a data table, a carousel and resizable panels.
 - Ten charts: lab trend, vitals trend, blood pressure, medication timeline, growth chart, line, area, bar, pie and donut, and sparkline. Each reads out by pointer or arrow keys, turns into a table, and shows missing data as missing.
-- React Native versions of Text, Button, Checkbox, Field, Card, Clinical status and Lab trend.
+- React Native versions of 29 components and all ten charts, drawn from the same tokens, statuses, dates and chart maths as the web.
 - Tests that measure the components against the design.
 - Clinical agent: fills forms, asks before saving, never signs, consents or acknowledges a critical result.
 - UI SDK and Base UI editions from one source.

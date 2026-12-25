@@ -13,7 +13,7 @@ const buttonVariants = cva("flex-row items-center justify-center gap-2 rounded-c
       ghost: "border-transparent bg-transparent shadow-none",
       destructive: "active:bg-destructive-surface",
     },
-    size: { default: "h-10 px-3.5", lg: "h-12.5 rounded-control-lg px-3.5", icon: "size-11" },
+    size: { default: "h-10 px-3.5", sm: "h-8.5 px-3", lg: "h-12.5 rounded-control-lg px-3.5", icon: "size-11" },
     disabled: { true: "border-muted bg-muted shadow-none" },
   },
   defaultVariants: { variant: "default", size: "default" },
@@ -21,7 +21,7 @@ const buttonVariants = cva("flex-row items-center justify-center gap-2 rounded-c
 const buttonTextVariants = cva("font-semibold text-foreground", {
   variants: {
     variant: { default: "text-primary-foreground", outline: "", ghost: "", destructive: "text-destructive" },
-    size: { default: "text-sm/5", lg: "text-base/5", icon: "text-sm/5" },
+    size: { default: "text-sm/5", sm: "text-sm/5", lg: "text-base/5", icon: "text-sm/5" },
     disabled: { true: "text-muted-foreground" },
   },
   defaultVariants: { variant: "default", size: "default" },
@@ -43,7 +43,7 @@ type ButtonProps = Omit<React.ComponentProps<typeof Pressable>, "children" | "on
 function Button({ className, variant, size, disabled = false, children, agentConfirm: _confirm, personOnly: _person, ...props }: ButtonProps) {
   return (
     <TextClassContext.Provider value={cn(buttonTextVariants({ variant, size, disabled }))}>
-      <Pressable role="button" hitSlop={size === "default" || !size ? TOUCH : undefined} {...props} disabled={disabled} accessibilityState={{ disabled }} className={cn(buttonVariants({ variant, size, disabled }), className)}>
+      <Pressable role="button" hitSlop={size === "sm" ? 5 : size === "default" || !size ? TOUCH : undefined} {...props} disabled={disabled} accessibilityState={{ disabled }} className={cn(buttonVariants({ variant, size, disabled }), className)}>
         {typeof children === "string" ? <Text>{children}</Text> : children}
       </Pressable>
     </TextClassContext.Provider>

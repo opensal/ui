@@ -18,3 +18,13 @@ for mode in light dark; do
   sleep 15
   xcrun simctl io "$id" screenshot shots/$mode.png
 done
+# The gallery: every other phone component, in light and dark.
+for mode in light dark; do
+  xcrun simctl ui "$id" appearance $mode
+  for screen in controls overlays dates charts/0 charts/1100 charts/2200 charts/3300; do
+    xcrun simctl terminate "$id" com.opensal.example || true
+    xcrun simctl launch "$id" com.opensal.example && sleep 4
+    xcrun simctl openurl "$id" "opensal://gallery/$screen" && sleep 4
+    xcrun simctl io "$id" screenshot "shots/gallery-${screen/\//-}-$mode.png"
+  done
+done

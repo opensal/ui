@@ -25,7 +25,7 @@
     "check": "npm run check:public && npm run tokens && npm run typecheck && npm run registry && npm run build:demo && npm test",
     "check:public": "node scripts/check-public.mjs",
     "check:install": "node scripts/check-install.mjs",
-    "check:phone": "cd apps/expo-example && npm run typecheck && npx expo export --platform web --output-dir dist-web && cd ../.. && node --test tests/phone-design.check.mjs"
+    "check:phone": "cd apps/expo-example && npm run typecheck && npx expo export --platform web --output-dir dist-web && cd ../.. && node --test tests/phone-*.check.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { UserIcon } from "../../shared/icons"
+import { initialsOf } from "../../shared/names"
 import { cn } from "../lib/utils"
 import { Icon } from "./icon"
 
@@ -14,10 +15,6 @@ type AvatarProps = Omit<React.ComponentProps<"span">, "children"> & {
   tone?: "neutral" | "accent"
 }
 
-const initialsOf = (name: string) => {
-  const words = name.trim().split(/\s+/).filter((w) => /^\p{L}/u.test(w) && !/\.$/.test(w))
-  return [words[0], words.length > 1 ? words[words.length - 1] : ""].map((w) => w?.[0] ?? "").join("").toUpperCase()
-}
 const SIZE = { sm: "size-9 rounded-[10px] text-[13px]", default: "size-10 rounded-control-lg text-sm", lg: "size-14 rounded-2xl text-xl/5" }
 
 function Avatar({ name, initials, src, size = "default", tone = "neutral", className, ...props }: AvatarProps) {

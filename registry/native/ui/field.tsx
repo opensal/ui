@@ -9,6 +9,9 @@ import { Text } from "./text"
 type FieldValue = { label?: string; hint?: string; invalid?: boolean; setLabel: (text?: string) => void; setHint: (text?: string) => void }
 const FieldContext = React.createContext<FieldValue | null>(null)
 
+/** The label and help text of the field around a control. */
+const useField = () => React.useContext(FieldContext)
+
 type FieldProps = React.ComponentProps<typeof View> & {
   invalid?: boolean
   /** Same as on the web. There is no agent on React Native yet, so today nothing reads the field. */
@@ -65,4 +68,4 @@ function Input({ className, ...props }: React.ComponentProps<typeof TextInput>) 
   )
 }
 
-export { Field, FieldDescription, FieldError, FieldLabel, Input }
+export { Field, FieldDescription, FieldError, FieldLabel, Input, useField }
