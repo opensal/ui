@@ -19,7 +19,7 @@ export function measure(root) {
   }
   const walk = (el) => {
     const cs = getComputedStyle(el)
-    if (!seen(cs) || el.classList.contains("sr-only") || el.hasAttribute("data-ticks")) return
+    if (!seen(cs) || (cs.overflow === "hidden" && cs.position === "absolute" && parseFloat(cs.width) <= 1) || el.hasAttribute("data-ticks")) return
     if (el instanceof SVGElement) {
       if (/^(path|circle|rect|text)$/.test(el.tagName) && !(clear(cs.fill) || cs.fill === "none") | (cs.stroke !== "none")) {
         if (el.tagName === "text") out.push({ kind: "text", text: el.textContent, at: at(el.getBoundingClientRect()), ...text(cs), color: cs.fill })
@@ -38,7 +38,14 @@ export function measure(root) {
     if (el.tagName === "INPUT" && el.type !== "checkbox") { out.push({ kind: "value", text: el.value || el.placeholder, inset: n(parseFloat(cs.paddingLeft)), ...text(cs) }); return }
     for (const c of el.childNodes) {
       if (c.nodeType === 1) walk(c)
-      else if (c.nodeType === 3 && c.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(c); out.push({ kind: "text", text: c.textContent.trim(), at: at(r.getBoundingClientRect()), ...text(cs) }) }
+      else if (c.nodeType === 3 && c.textContent.trim()) {
+        const r = document.createRange(); r.selectNodeContents(c)
+        const t = { kind: "text", text: c.textContent.replace(/\s+/g, " ").trim(), at: at(r.getBoundingClientRect()), ...text(cs) }, last = out[out.length - 1]
+        // Words that run on in the same style read as one, however many elements they are split into.
+        if (last?.kind === "text" && ["font", "size", "weight", "color"].every((k) => last[k] === t[k]) && Math.abs(last.at[1] - t.at[1]) < 1 && Math.abs(last.at[3] - t.at[3]) < 1 && t.at[0] - last.at[0] - last.at[2] < 5) {
+          last.text += (/\s$/.test(c.previousSibling?.textContent ?? "") || /^\s/.test(c.textContent) || t.at[0] - last.at[0] - last.at[2] > 1 ? " " : "") + t.text; last.at[2] = n(t.at[0] + t.at[2] - last.at[0])
+        } else out.push(t)
+      }
     }
   }
   walk(root)

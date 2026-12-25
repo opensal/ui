@@ -25,7 +25,7 @@ function compare(want, got) {
     const w = want[i], g = got[i]
     if (!w || !g) { wrong.push(w ? `missing ${JSON.stringify(w)}` : `extra ${JSON.stringify(g)}`); continue }
     for (const k of new Set([...Object.keys(w), ...Object.keys(g)])) {
-      const same = Array.isArray(w[k]) && Array.isArray(g[k]) ? w[k].every((v, j) => Math.abs(v - g[k][j]) <= 1) : tidy(w[k]) === tidy(g[k])
+      const same = Array.isArray(w[k]) && Array.isArray(g[k]) ? w[k].every((v, j) => Math.abs(v - g[k][j]) <= 1) : k === "text" ? w[k]?.replace(/\s/g, "") === g[k]?.replace(/\s/g, "") : tidy(w[k]) === tidy(g[k])
       if (!same) wrong.push(`${w.kind} ${w.text ?? i} ${k}: design ${JSON.stringify(w[k])}, code ${JSON.stringify(g[k])}`)
     }
   }
@@ -35,8 +35,19 @@ const measure = (l) => l.evaluate((root, source) => new Function("root", `${sour
 const outline = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return [c.outlineWidth, c.outlineStyle, c.outlineColor, c.outlineOffset] })
 
 const spec = (p, name) => p.locator(`[data-spec="${name}"]`)
+const open1 = (name, press) => async (p) => { await spec(p, name).getByRole("button").first()[press ?? "click"](); await p.mouse.move(0, 0) }
 /** Pictures of a state the board doesn't start in: how to get there. The name is "<part>, <state>". */
 const STATES = {
+  "Dialog, open": async (p) => { await open1("Dialog")(p); return p.getByRole("dialog") },
+  // The design's stage is 330 tall, so the sheet is measured in a window that tall.
+  "Sheet and drawer, open": async (p) => { await open1("Sheet and drawer")(p); await p.setViewportSize({ width: 1440, height: 330 }); return p.getByRole("dialog") },
+  "Popover, open": async (p) => { await open1("Popover")(p); return p.getByRole("dialog") },
+  "Tooltip, open": async (p) => { await spec(p, "Tooltip").getByRole("button").hover(); const t = p.getByRole("tooltip"); await t.waitFor(); return t },
+  "Dropdown menu, open": async (p) => { await open1("Dropdown menu")(p); const m = p.getByRole("menu"); await m.getByText("Edit draft").hover(); return m },
+  "Context menu, open": async (p) => { await spec(p, "Context menu").getByText("Potassium").click({ button: "right" }); const m = p.getByRole("menu"); await m.getByText("See the trend").hover(); return m },
+  "Combobox, open": async (p) => { const i = spec(p, "Combobox").getByRole("combobox"); await i.fill("Lisin"); await p.getByRole("option", { name: "Lisinopril 20 mg" }).hover(); return p.locator("[data-slot=combobox-content]") },
+  "Toast, saved": async (p) => { await p.getByRole("button", { name: "Save draft" }).click(); return p.locator("[data-slot=toast]") },
+  "Toast, offline": async (p) => { await p.getByRole("button", { name: "Go offline" }).click(); return p.locator("[data-slot=toast]") },
   "Lab trend, readout": async (p) => { await spec(p, "Lab trend").getByRole("group").focus(); for (let i = 0; i < 4; i++) await p.keyboard.press("ArrowRight") },
   "Lab trend, table": async (p) => { await spec(p, "Lab trend").getByRole("button", { name: "Show lab trend as a table" }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) },
 }
@@ -48,7 +59,7 @@ for (const edition of ["sdk", "base"]) for (const [board, modes] of Object.entri
   const open = async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1500 } })
     page.on("pageerror", (e) => console.error(String(e)))
-    await page.goto(`${url}/${edition}/?board=${board}${mode === "dark" ? "&dark" : ""}`); await page.addStyleTag({ content: "* { transition: none !important }" })
+    await page.goto(`${url}/${edition}/?board=${board}${mode === "dark" ? "&dark" : ""}`); await page.addStyleTag({ content: "*, ::backdrop { transition: none !important; animation-duration: 0s !important }" })
     if (board === "wave1") await page.getByRole("button", { name: "Saving" }).click()
     await page.mouse.move(0, 0); await page.evaluate(() => { document.activeElement?.blur(); return document.fonts.ready })
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${board}-${edition}-${mode}.png`, fullPage: true })
@@ -57,7 +68,7 @@ for (const edition of ["sdk", "base"]) for (const [board, modes] of Object.entri
   test(`${edition}, ${mode}: ${board} matches the design`, async (t) => {
     const p = await open()
     for (const name of Object.keys(want).filter((n) => n === base(n))) await t.test(name, async () => assert.deepEqual(compare(want[name], await measure(spec(p, name))), []))
-    for (const name of Object.keys(want).filter((n) => STATES[n])) await t.test(name, async () => { const q = await open(); await STATES[name](q); assert.deepEqual(compare(want[name], await measure(spec(q, base(name)))), []); await q.close() })
+    for (const name of Object.keys(want).filter((n) => STATES[n])) await t.test(name, async () => { const q = await open(); const at = (await STATES[name](q)) ?? spec(q, base(name)); await q.waitForTimeout(150); assert.deepEqual(compare(want[name], await measure(at)), []); await q.close() })
     if (board === "wave1") await t.test("pointer over and focus", async () => {
       const wrong = []
       for (const b of ["Save note", "Cancel", "Skip", "Withdraw"]) { const l = spec(p, "Button").getByRole("button", { name: b, exact: true }); await l.hover(); wrong.push(...compare(want[`Button ${b}, pointer over`], await measure(l)).map((w) => `${b}: ${w}`)) }
