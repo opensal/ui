@@ -53,6 +53,7 @@ Both editions are built from the same files and pass the same browser tests. The
 Blocks don't know where records live. `data` is the interface between them and your backend, with React hooks for the web and React Native. You write one plain object, an adapter, and declare what it can do. A form only appears where your backend can take it.
 
 - `data-mock` is a backend of made-up people, for demos and tests.
+- `data-clinikehr` connects to a clinic on ClinikEHR through its [public API](https://docs.clinikehr.com). It needs an API key and runs on your server.
 - `data-server` is a request handler for your own server and its client, so keys never reach a browser or a phone. You decide who may see which patient, in one function.
 - `data-checks` are the rules every adapter has to keep. For example, sending the same save twice makes one record, and a refused patient looks the same as one that doesn't exist.
 

@@ -9,7 +9,7 @@
 - Ten charts: lab trend, vitals trend, blood pressure, medication timeline, growth chart, line, area, bar, pie and donut, and sparkline. Each reads out by pointer or arrow keys, turns into a table, and shows missing data as missing.
 - Clinical blocks: allergies, problems, reported medicine, prescriptions, patient summary, booking, intake, a note draft, vitals, lab results, immunizations, goals, a care plan and consent. New entries show as waiting for review, and a save that fails keeps the words.
 - React Native versions of 31 components, all ten charts and 14 clinical screens, on the same tokens, statuses, dates, chart maths and form rules as the web.
-- A data connection: the adapter interface, React hooks, a mock backend, a server proxy that keeps keys off the device, and checks any adapter can run.
+- A data connection: the adapter interface, React hooks, a mock backend, a server proxy that keeps keys off the device, checks any adapter can run, and a ClinikEHR connection.
 - Tests that measure the components against the design.
 - Clinical agent: fills forms, asks before saving, never signs, consents or acknowledges a critical result.
 - UI SDK and Base UI editions from one source.

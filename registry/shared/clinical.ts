@@ -13,7 +13,7 @@ export interface Allergy extends Item { substance: Coded; reaction?: string; sev
 export interface Problem extends Item { problem: Coded; /** A year, or a day. */ since?: string }
 /** What the patient says they take. Never a prescription. */
 export interface ReportedMedicine extends Item { medicine: Coded; dose?: string; frequency?: string }
-export interface Prescription { id: string; medicine: Coded; strength: string; /** "One tablet, once a day" */ directions: string; /** Short, for the summary: "once a day" */ frequency?: string; prescriber: string; date: PlainDate; refills?: number; /** Set once it has ended. */ ended?: PlainDate }
+export interface Prescription { id: string; medicine: Coded; strength: string; /** "One tablet, once a day" */ directions: string; /** Short, for the summary: "once a day" */ frequency?: string; prescriber?: string; date?: PlainDate; refills?: number; /** Set once it has ended. */ ended?: PlainDate }
 export interface Patient { name: string; sex?: string; birthDate?: PlainDate; recordNumber?: string }
 export interface Visit { id: string; reason: string; /** "2027-01-05T10:30", in the clinic's own time. */ at: string; clinician?: string }
 export interface NoteSummary { id: string; title: string; status: "draft" | "signed"; date?: PlainDate }
@@ -46,6 +46,9 @@ export function allergyDetail({ reaction, severity, source, review }: Allergy) {
 export const problemDetail = ({ problem, since, source }: Problem) => sentence([codeOf(problem), since && `since ${since}`].filter(Boolean).join(", "), source)
 export const medicineName = ({ medicine, dose }: ReportedMedicine) => [medicine.text, dose].filter(Boolean).join(" ")
 export const medicineDetail = ({ frequency, source }: ReportedMedicine) => sentence(frequency ?? "How often not given", source)
+
+/** "Dr. Test, 3 Feb 2026", with whatever is known. */
+export const prescribedBy = ({ prescriber, date }: Prescription) => [prescriber, date && formatDate(date)].filter(Boolean).join(", ") || "Not given"
 
 /** Doses are where a misread point does harm: always "0.5", never ".5", and "5", never "5.0". Returns what to fix. */
 export function doseProblem(text: string): string | null {
