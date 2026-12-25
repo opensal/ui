@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Design tokens for light and dark, with contrast checks, for the web and React Native.
-- Clinical status, and the basics: buttons, fields, checkboxes, radio groups, switches, sliders, selects, cards, avatars, alerts, progress, skeletons, separators and empty states.
+- Clinical status, and the components: buttons, fields, checkboxes, radio groups, switches, sliders, selects, cards, avatars, alerts, progress, skeletons, separators and empty states.
 - Dialogs, sheets, popovers, tooltips, menus, comboboxes, a command palette, tabs, segmented controls, accordions, toasts, scroll areas, pagination, breadcrumbs and navigation.
 - Calendar, date, date-range and time pickers, tables, a data table, a carousel and resizable panels.
 - Ten charts: lab trend, vitals trend, blood pressure, medication timeline, growth chart, line, area, bar, pie and donut, and sparkline. Each reads out by pointer or arrow keys, turns into a table, and shows missing data as missing.

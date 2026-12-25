@@ -29,7 +29,7 @@ Health software has rules that a general library doesn't know about.
 
 | Group | What's in it |
 | --- | --- |
-| Basics | Buttons, fields, pickers, dialogs, menus, tables, dates and navigation. A button can ask for a person's yes, or refuse agents entirely |
+| Components | Buttons, fields, pickers, dialogs, menus, tables, dates and navigation. A button can ask for a person's yes, or refuse agents entirely |
 | Clinical status | Normal, High, Low, Critical, Pending review, Draft and Stale |
 | Charts | Lab trend, vitals trend, blood pressure, medication timeline, growth chart, line, area, bar, donut and sparkline. Each is read out by pointer or arrow keys and turns into a table |
 | Clinical blocks | Patient summary, allergies, problems, medicines, prescriptions, booking, intake, note draft, vitals, lab results, immunizations, goals, care plan and consent |
@@ -61,7 +61,7 @@ There is no function to sign a note, write a prescription or delete from a chart
 
 ## React Native
 
-The basics, the statuses, every chart and the clinical blocks also come as React Native components, with `-native` after the name. The blocks are whole screens, and they follow the same rules as the web because they run on the same code. There is no agent support on React Native yet.
+The components, the statuses, every chart and the clinical blocks also come as React Native components, with `-native` after the name. The blocks are whole screens, and they follow the same rules as the web because they run on the same code. There is no agent support on React Native yet.
 
 They are styled with Tailwind CSS 4 classes. [`apps/expo-example`](./apps/expo-example) is a working Expo app.
 

@@ -9,8 +9,8 @@ export interface Doc { name: string; title: string; description: string; group: 
 /** Blocks whose phone version has another name, or shows more than one. */
 const NATIVE: Record<string, string> = { "reported-medicines": "medicines", prescriptions: "medicines", "lab-results": "lab-result", sheet: "dialog", navigation: "tab-bar", option: "checkbox" }
 const PHONE: Record<string, string> = { "patient-summary": "summary", allergies: "allergy", problems: "problems", "reported-medicines": "meds", prescriptions: "meds", booking: "book", intake: "intake", "note-editor": "note", "vitals-entry": "vitals", "lab-results": "result", immunizations: "vaccines", goals: "goals", "care-plan": "care", consent: "consent" }
-const GROUP = (entry: string) => (/^blocks\//.test(entry) ? "Clinical blocks" : /^charts\//.test(entry) ? "Charts" : /^clinical\//.test(entry) ? "Clinical basics" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : "Basics")
-export const GROUPS = ["Clinical blocks", "Clinical basics", "Charts", "Data and agents", "Basics"]
+const GROUP = (entry: string) => (/^blocks\//.test(entry) ? "Clinical blocks" : /^charts\//.test(entry) ? "Charts" : /^clinical\//.test(entry) ? "Clinical components" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : "Components")
+export const GROUPS = ["Clinical blocks", "Clinical components", "Charts", "Data and agents", "Components"]
 
 /** What each one will never do, in a sentence. Each has a test. */
 export const RULES: Record<string, string[]> = {
