@@ -23,7 +23,8 @@
     "build:demo": "EDITION=sdk vite build && EDITION=base vite build",
     "test": "node --test tests/*.test.mjs",
     "check": "npm run check:public && npm run tokens && npm run typecheck && npm run registry && npm run build:demo && npm test",
-    "check:public": "node scripts/check-public.mjs"
+    "check:public": "node scripts/check-public.mjs",
+    "check:install": "node scripts/check-install.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
