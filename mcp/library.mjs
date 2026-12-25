@@ -23,6 +23,7 @@ const SAFETY = [
   ["Keep patient information out of the device", "Nothing about a patient in localStorage, IndexedDB, a URL, a log, analytics or an error report."],
   ["Keep keys on the server", "The browser and the phone only know your own address. An API key never reaches either."],
   ["Take ranges and wording from the clinic", "Reference ranges, critical flags and consent wording are the clinic's own. The examples in the docs are not for real use."],
+  ["Make it easy to press", "Everything to press is at least 44 pixels each way on a touch screen. Focus never gets lost when a button goes away."],
   ["Use made-up people", "Demos and tests use names like Rowan Sample and DEMO-0042, never a real record."],
   ["Don't claim what you haven't got", "Using these components does not make a product compliant with any law, standard or certification."],
 ]
@@ -37,6 +38,8 @@ export function openLibrary(catalog) {
   const score = (i, words) => words.reduce((sum, w) => { const name = i.name.split("-"), title = i.title.toLowerCase(), keys = i.keywords.split(" "); return sum + (i.name === w ? 12 : name.includes(w) ? 8 : name.some((n) => n.startsWith(w)) ? 5 : 0) + (title.includes(w) ? 3 : 0) + (keys.includes(w) ? 5 : keys.some((k) => k.startsWith(w)) ? 2 : 0) + (i.description.toLowerCase().includes(w) ? 2 : 0) }, 0)
   const STOP = new Set(["a", "an", "and", "the", "for", "of", "to", "in", "on", "with", "that", "this", "my", "me", "show", "component", "components", "ui", "screen", "page", "form"])
   const rank = (query, target) => { const all = query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), useful = all.filter((w) => !STOP.has(w)), words = (useful.length ? useful : all).flatMap((w) => (w.length > 4 && w.endsWith("s") ? [w, w.slice(0, -1)] : [w])); return catalog.items.filter((i) => has(i, target)).map((i) => ({ i, n: score(i, words) * (target || i.builds.web ? 1 : 0.5) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n || a.i.name.localeCompare(b.i.name)).filter((x, _, l) => x.n >= l[0].n * 0.25).map((x) => x.i) }
+  /** Playbooks for the same words, because "dark mode" is something you do, not something you add. */
+  const playbooks = (query) => { const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["the", "and", "for", "with"].includes(w)); return catalog.skills.map((s) => ({ s, n: words.filter((w) => new RegExp(`\\b${w}`).test(`${s.name} ${s.description}`.toLowerCase())).length + words.filter((w) => s.name.includes(w)).length / 2 })).filter((x) => x.n && x.n >= words.length / 2).sort((a, b) => b.n - a.n).slice(0, 2).map((x) => x.s) }
   const missing = (name) => { const near = rank(clean(name).replaceAll("-", " ")).slice(0, 4).map((i) => i.name); return { error: `There is no item called "${String(name).slice(0, 60)}".${near.length ? ` The closest are ${near.join(", ")}.` : " Use list_items to see them all."}` } }
   const without = (item, target) => ({ error: `${item.name} has no ${target} version. It has ${Object.keys(item.builds).join(", ")}.${target === "native" && item.phone ? ` On a phone, use ${item.phone}.` : ""}` })
   const find = (name) => byName.get(clean(name))
@@ -48,8 +51,10 @@ export function openLibrary(catalog) {
     const own = item.main
     return [`# ${item.title}`, item.description, `Item \`${item.name}\`, in ${item.group}. Works on ${on(item)}.`,
       item.rules.length && `## What it always does\n\n${table(item.rules.map((r) => [r]))}`, item.example && `## Example\n\n\`\`\`tsx\n${item.example.trim()}\n\`\`\``,
-      item.parts.length && `## Props\n\n${item.parts.map((p) => `### ${p.name}\n\n${p.about ? `${p.about}\n\n` : ""}${props(p)}`).join("\n\n")}`,
-      !item.parts.length && `Its types and functions are in \`${own}\`.`, item.builds.native && `## React Native\n\nThe phone version is \`${item.builds.native.item}\`, in \`${item.builds.native.main}\`. Its props differ: a block takes \`top\` and \`bottom\` for the safe area, and buttons take \`onPress\`.`,
+      item.parts.some((p) => p.props.length || p.about) && `## Props\n\n${item.parts.map((p) => `### ${p.name}\n\n${p.about ? `${p.about}\n\n` : ""}${props(p)}`).join("\n\n")}`,
+      item.functions.length && `## Functions\n\n${item.functions.map((f) => `\`\`\`ts\n${f.signature}\n\`\`\`${f.about ? `\n\n${f.about}` : ""}`).join("\n\n")}`,
+      item.types.length && `## Shapes\n\n\`\`\`ts\n${item.types.map((t) => t.text).join("\n\n")}\n\`\`\``, /^data-/.test(item.name) && "The records and results it uses are on the `data` page.",
+      !item.parts.length && !item.functions.length && `Its source is in \`${own}\`.`, item.builds.native && `## React Native\n\nThe phone version is \`${item.builds.native.item}\`, in \`${item.builds.native.main}\`.${item.group === "Clinical blocks" ? " It is a whole screen, and takes `top` and `bottom` for the safe area." : item.group === "Data and agents" ? " It is the same code." : " Its props can differ, so read the file first."}`,
       !item.builds.native && item.phone && `## React Native\n\nOn a phone, use \`${item.phone}\`.`,
     ].filter(Boolean).join("\n\n") + "\n"
   }
@@ -60,8 +65,9 @@ export function openLibrary(catalog) {
       return { text: GROUPS.filter((g) => found.some((i) => i.group === g)).map((g) => `## ${g}\n\n${table(found.filter((i) => i.group === g).map(line))}`).join("\n\n"), data: { count: found.length, items: found.map(brief) } }
     },
     search_items({ query, target, limit = 8 }) {
-      const found = rank(query, target).slice(0, limit)
-      return { text: found.length ? `${plural(found.length, "match", "matches")} for "${query}", best first:\n\n${table(found.map(line))}` : `Nothing matches "${query}". Use list_items to see everything.`, data: { count: found.length, items: found.map(brief) } }
+      const found = rank(query, target).slice(0, limit), how = playbooks(query)
+      const said = [found.length && `${plural(found.length, "match", "matches")} for "${query}", best first:\n\n${table(found.map(line))}`, how.length && `${found.length ? "Playbooks" : `No item matches "${query}", but a playbook does`}. Read one with get_skill:\n\n${table(how.map((s) => [`\`${s.name}\``, s.description]))}`].filter(Boolean)
+      return { text: said.length ? said.join("\n\n") : `Nothing matches "${query}". Use list_items to see everything.`, data: { count: found.length, items: found.map(brief), skills: how.map((s) => s.name) } }
     },
     view_item({ name }) { const item = find(name); return item ? { text: markdown(item), data: { ...brief(item), rules: item.rules, main: item.main } } : missing(name) },
     view_source({ name, target = "web", file }) {
@@ -75,7 +81,7 @@ export function openLibrary(catalog) {
       const chosen = []
       for (const n of names) { const item = find(n); if (!item) return missing(n); const build = item.builds[target] ?? (target === "web-base" ? item.builds.web : undefined); if (!build) return without(item, target); chosen.push(build) }
       const command = `npx shadcn@latest add ${[...new Set(chosen.map((b) => address(b.item)))].join(" ")}`, packages = [...new Set(chosen.flatMap((b) => b.dependencies))].sort(), files = new Set(chosen.flatMap((b) => b.files.map((f) => f.path))).size
-      return { text: [catalog.registry.released ? "" : `OpenSal UI is not released, so there is no public address yet. In a clone of https://github.com/opensal/ui, run \`npm ci && npm run registry && npm run registry:serve\` and leave it running. Then, in the project:`, `\`\`\`bash\n${command}\n\`\`\``, `It adds ${plural(files, "file")} under \`components/${catalog.registry.namespace}/\` and installs ${packages.map((p) => `\`${p}\``).join(", ") || "no packages"}. Items bring what they need, so shared files are written once.`, target === "native" ? "The project needs Expo with Uniwind and Tailwind CSS 4." : "The project needs React 19, Tailwind CSS 4 and a components.json file. `npx shadcn@latest init` makes one."].filter(Boolean).join("\n\n"), data: { command, released: catalog.registry.released, packages } }
+      return { text: [catalog.registry.released ? "" : `OpenSal UI is not released, so there is no public address yet. In a clone of https://github.com/opensal/ui, run \`npm ci && npm run registry && npm run registry:serve\` and leave it running, unless it already is. Then, in the project:`, `\`\`\`bash\n${command}\n\`\`\``, `It adds ${plural(files, "file")} under \`components/${catalog.registry.namespace}/\` and installs ${packages.map((p) => `\`${p}\``).join(", ") || "no packages"}. Items bring what they need, so shared files are written once.`, target === "native" ? "The project needs Expo with Uniwind and Tailwind CSS 4." : "The project needs React 19, Tailwind CSS 4 and a components.json file. `npx shadcn@latest init` makes one."].filter(Boolean).join("\n\n"), data: { command, released: catalog.registry.released, packages } }
     },
     which_adapter({ backend, platform = "web" }) {
       const pick = {

@@ -30,11 +30,11 @@ function Consent({ wordingFor, onBack, top, bottom, ...options }: ConsentProps) 
       <Text accessibilityLiveRegion="polite" className="text-[15px]/5.5 text-muted-foreground">{c.question}</Text>
       <View role="radiogroup" aria-label="Your answer" className="flex-row gap-2.5">{[true, false].map((yes) => { const on = c.agree === yes; return <Pressable key={String(yes)} role="radio" aria-checked={on} aria-label={yes ? "I agree" : "I do not agree"} accessibilityState={{ checked: on, disabled: !c.read }} disabled={!c.read} onPress={() => c.choose(yes)} className={cn("min-h-12.5 flex-1 items-center justify-center rounded-control-lg border border-border-strong bg-card px-2.5", on && "border-2 border-ring bg-accent", !c.read && "border-muted bg-muted")}><Text className={cn("text-base/5 font-semibold", !c.read && "text-muted-foreground")}>{yes ? "I agree" : "I do not agree"}</Text></Pressable> })}</View>
       {c.agree && <Field invalid={!!c.nameError} agentSecret><FieldLabel>Type your full name to sign</FieldLabel><Input autoComplete="off" autoCorrect={false} value={c.name} onChangeText={c.sign} /><FieldError>{c.nameError ?? ""}</FieldError></Field>}
-      {c.error && <Alert variant="destructive">{c.error}</Alert>}
+      {c.error && <Alert variant="destructive" title="Not saved.">{c.error}</Alert>}
       <Button size="lg" personOnly disabled={!c.ready} onPress={() => c.save(wording)}>Save my answer</Button>
     </>}>
       {item && wording ? <Wording key={`${item.id}-${wording.version}`} wording={wording} onRead={() => { if (!c.read) c.finishReading() }} /> : <>
-        {c.message && <Alert role="status" accessibilityLiveRegion="polite">{c.message}</Alert>}{c.error && <Alert variant="destructive">{c.error}</Alert>}
+        {c.message && <Alert role="status" accessibilityLiveRegion="polite">{c.message}</Alert>}{c.error && <Alert variant="destructive" title="Not saved.">{c.error}</Alert>}
         <RowCard empty="Nothing to decide">{options.items.map((i) => <View key={i.id} className="flex-row items-center gap-3 border-t border-border py-3"><View className="min-w-0 flex-1"><Text className="font-semibold">{i.name}</Text><Text className="text-sm/5.5 text-muted-foreground">{i.detail}</Text></View>{i.status === "agreed" ? <Button variant="outline" className="h-11" personOnly aria-label={`Withdraw ${i.name.toLowerCase()}`} onPress={() => c.withdraw(i)}>Withdraw</Button> : <Button variant="outline" className="h-11" aria-label={`Read and decide: ${i.name.toLowerCase()}`} onPress={() => c.open(i.id)}>Read</Button>}</View>)}</RowCard>
       </>}
     </Screen>

@@ -31,7 +31,8 @@
   ],
   "lab-results": [
     "Only a person can acknowledge a result, and a critical one needs a note first.",
-    "Only the lab or the clinic can call a result critical."
+    "Only the lab or the clinic can call a result critical.",
+    "It opens on the first critical result nobody has acknowledged, whatever order the panels come in."
   ],
   "immunizations": [
     "An expired vial can't be recorded as given.",

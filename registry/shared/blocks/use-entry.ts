@@ -32,7 +32,7 @@ export function useEntry<D extends object>({ empty, check, save, nameOf, default
     if (Object.values(problems).some(Boolean)) return setTried(true)
     running.current = true; setBusy(true); setError(null)
     let result: SaveResult
-    try { result = await save(draft, { idempotencyKey: (key.current ??= newKey()) }) } catch { result = { error: "Nothing was saved. Check your connection and try again." } }
+    try { result = await save(draft, { idempotencyKey: (key.current ??= newKey()) }) } catch { result = { error: "Check your connection and try again." } }
     running.current = false; setBusy(false)
     if ("error" in result) return setError(result.error)
     setSent({ name: nameOf(draft), outcome: result.outcome }); reset(); setOpen(false)

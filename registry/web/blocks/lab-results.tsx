@@ -12,6 +12,7 @@ import { Marks } from "../charts/chart"
 import { RangePlot } from "../charts/range-plot"
 import { Status } from "../clinical/status"
 import { Tag } from "../clinical/tag"
+import { useKeepFocus } from "../lib/keep-focus"
 import { cn } from "../lib/utils"
 import { Alert } from "../ui/alert"
 import { Button } from "../ui/button"
@@ -19,17 +20,17 @@ import { Card } from "../ui/card"
 import { Field, FieldError, FieldLabel, Input } from "../ui/field"
 import { Segmented } from "../ui/segmented"
 
-type LabResultsProps = Omit<React.ComponentProps<typeof Card>, "children"> & Omit<LabsOptions, "today"> & { title?: string; today?: string }
+type LabResultsProps = Omit<React.ComponentProps<typeof Card>, "children"> & Omit<LabsOptions, "today"> & { title?: string; /** Today as "2026-12-25". The device's own date when left out. */ today?: string }
 
 const Preliminary = () => <Tag tone="draft" icon={ClockIcon}>Preliminary</Tag>
 const Level = ({ result, preliminary }: { result: LabValue; preliminary?: boolean }) => { const level = labLevel(result); return level ? <Status kind={level} /> : preliminary ? <Preliminary /> : null }
 
 /** Results against their ranges. Only a person can acknowledge one, and a critical one needs a note about what was done. */
 function LabResults({ panels, today = todayHere(), onAcknowledge, title = "Lab results", className, ...props }: LabResultsProps) {
-  const l = useLabs({ panels, today, onAcknowledge }), { panel, result } = l
+  const keep = useKeepFocus(), l = useLabs({ panels, today, onAcknowledge }), { panel, result } = l
   if (!panel || !result) return <Card aria-label={title} {...props} className={className}><h2 className="text-lg/6 font-semibold">{title}</h2><p className="text-muted-foreground">No results yet</p></Card>
   return (
-    <Card aria-label={title} {...props} className={cn("@container w-full gap-0 overflow-hidden p-0", className)}>
+    <Card aria-label={title} {...keep} {...props} className={cn("@container w-full gap-0 overflow-hidden p-0", className)}>
       {/* It answers to the room it has, not to the window. */}
       <div className="grid grid-cols-[minmax(0,1fr)] @6xl:grid-cols-[268px_minmax(0,1fr)_336px]">
       <div className="flex flex-col gap-1.5 border-border px-3 py-4.5 @max-6xl:border-b @6xl:border-r">
@@ -49,7 +50,7 @@ function LabResults({ panels, today = todayHere(), onAcknowledge, title = "Lab r
             <tbody>
               {l.rows.map((r) => (
                 <tr key={r.id} onClick={() => l.pickResult(r.id)} className={cn("cursor-pointer *:h-16.25 hover:*:bg-background", r.id === result.id && "*:bg-accent hover:*:bg-accent")}>
-                  <th scope="row"><ButtonPrimitive aria-pressed={r.id === result.id} className="min-h-10 cursor-pointer text-left font-semibold outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring">{r.name}</ButtonPrimitive>{/* On a phone the status sits under the name, so it can never be scrolled out of sight. */}<span className="block pb-2 @2xl:hidden"><Level result={r} preliminary={panel.preliminary} /></span></th>
+                  <th scope="row"><ButtonPrimitive aria-pressed={r.id === result.id} className="min-h-10 cursor-pointer text-left pointer-coarse:min-h-11 font-semibold outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring">{r.name}</ButtonPrimitive>{/* On a phone the status sits under the name, so it can never be scrolled out of sight. */}<span className="block pb-2 @2xl:hidden"><Level result={r} preliminary={panel.preliminary} /></span></th>
                   <td><b className="font-semibold">{r.value}</b> <span className="text-muted-foreground">{r.unit}</span></td>
                   <td className="@max-2xl:hidden">{r.range && <><svg width="124" height="20" viewBox="0 0 124 20" aria-hidden="true" className="inline align-baseline"><Marks marks={gauge(r)} /></svg><br /><span className="text-[13px]/4.5 text-muted-foreground">{rangeWords(r.range)}</span></>}</td>
                   <td className="@max-2xl:hidden"><Level result={r} preliminary={panel.preliminary} /></td>
@@ -67,9 +68,9 @@ function LabResults({ panels, today = todayHere(), onAcknowledge, title = "Lab r
         {panel.preliminary && <Alert title="Preliminary." className="py-3">{`The lab may still change it.${panel.expected ? ` ${panel.expected}` : ""}`}</Alert>}
         {result.history && result.history.length > 0 && Number.isFinite(Number(result.value)) && <RangePlot label={result.name} range={result.range} points={[...result.history, { label: shortMonth(new Date(`${panel.date}T00:00`)), value: Number(result.value) }]} levelOf={(v, i) => (result.critical && i === result.history?.length ? "critical" : levelFor(v, result.range))} />}
         <div className="mt-auto flex flex-col gap-2.5">
-          {panel.acknowledged ? <Alert variant="success" className="py-3">{`Acknowledged by ${panel.acknowledged.by}, ${panel.acknowledged.when}.${panel.acknowledged.note ? ` ${panel.acknowledged.note}` : ""}`}</Alert> : panel.preliminary ? <p className="text-muted-foreground">You can acknowledge this once it is final.</p> : onAcknowledge && <>
+          {panel.acknowledged ? <Alert variant="success" data-focus-next="" tabIndex={-1} className="py-3">{`Acknowledged by ${panel.acknowledged.by}, ${panel.acknowledged.when}.${panel.acknowledged.note ? ` ${panel.acknowledged.note}` : ""}`}</Alert> : panel.preliminary ? <p className="text-muted-foreground">You can acknowledge this once it is final.</p> : onAcknowledge && <>
             {l.asking && <Field invalid={!!l.noteError}><FieldLabel>What did you do about it?</FieldLabel><Input placeholder="For example, called the patient" autoComplete="off" value={l.note} onValueChange={l.write} /><FieldError>{l.noteError}</FieldError></Field>}
-            {l.error && <Alert variant="destructive" className="py-3">{l.error}</Alert>}
+            {l.error && <Alert variant="destructive" title="Not acknowledged yet." className="py-3">{l.error}</Alert>}
             <Button personOnly onClick={l.acknowledge}>Acknowledge {(panel.shortName ?? panel.name).toLowerCase()}</Button>
           </>}
         </div>

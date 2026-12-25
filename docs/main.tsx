@@ -62,7 +62,9 @@ function Props({ doc }: { doc: Doc }) {
       <div>{(parts.length > 1 || part.about) && <h3 className="font-mono text-base/6 font-semibold">{part.name}</h3>}{part.about && <p className="max-w-[68ch] text-base/6 text-muted-foreground"><Words>{part.about}</Words></p>}</div>
       {part.props.length > 0 && <dl className="border-t border-border">{part.props.map((p) => <div key={p.name} className="grid gap-x-6 gap-y-1 border-b border-border py-3 md:grid-cols-[200px_minmax(0,1fr)]"><dt className="font-mono text-sm/6 font-semibold">{p.name}{p.required && <span className="font-sans font-normal text-muted-foreground"> required</span>}</dt><dd className="flex flex-col gap-1"><code className="font-mono text-[13px]/5.5 break-words text-accent-foreground">{p.type}</code>{p.about && <span className="text-base/6"><Words>{p.about}</Words></span>}</dd></div>)}</dl>}
     </section>
-  ))}</>
+  ))}
+  {doc.functions.length > 0 && <><H2>Functions</H2>{doc.functions.map((f) => <section key={f.name} className="flex flex-col gap-2"><Code plain label={f.name}>{f.signature}</Code>{f.about && <p className="max-w-[68ch] text-base/6"><Words>{f.about}</Words></p>}</section>)}</>}
+  {doc.types.length > 0 && <><H2>Shapes</H2><Code label={`${doc.title} shapes`}>{doc.types.map((t) => t.text).join("\n\n")}</Code></>}</>
 }
 /** The item's whole page as Markdown, for pasting into any coding agent. */
 function CopyForAgent({ name }: { name: string }) {

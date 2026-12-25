@@ -74,7 +74,7 @@ export function useConsent({ items, defaultItem, signer, onAnswer, onWithdraw }:
     if (running.current) return
     running.current = true; setError(null)
     let result: Done
-    try { result = await work({ idempotencyKey: (key.current ??= newKey()) }) } catch { result = { error: "Nothing was saved. Check your connection and try again." } }
+    try { result = await work({ idempotencyKey: (key.current ??= newKey()) }) } catch { result = { error: "Check your connection and try again." } }
     running.current = false
     if ("error" in result) return setError(result.error)
     reset(); setId(null); setMessage(said)

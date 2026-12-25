@@ -28,7 +28,7 @@ function Immunizations({ records, vaccines = [], onAdd, today = todayHere(), def
   const e = useVaccineEntry({ records, vaccines, today, onAdd: onAdd ?? (() => ({ error: "" })), defaultOpen }), { draft: d, set, problem } = e, said = e.sent && outcomeWords(e.sent.name, e.sent.outcome)
   return (
     <Block aria-label={title} {...props} className={cn("gap-0 overflow-hidden p-0", className)}>
-      <div className="flex items-center gap-4 px-6 pt-4.5 pb-3.5"><BlockTitle description={description} className="flex-1">{title}</BlockTitle>{onAdd && <Button variant="outline" aria-expanded={e.open} onClick={() => { if (!e.open) e.start() }}><Icon icon={PlusIcon} />Record a vaccine</Button>}</div>
+      <div className="flex items-center gap-4 px-6 pt-4.5 pb-3.5"><BlockTitle description={description} className="flex-1">{title}</BlockTitle>{onAdd && <Button variant="outline" data-focus-next="" aria-expanded={e.open} onClick={() => { if (!e.open) e.start() }}><Icon icon={PlusIcon} />Record a vaccine</Button>}</div>
       {onAdd && e.open && (
         <div role="group" aria-label="Record a vaccine" className="mx-6 mb-4.5 flex flex-col gap-4 rounded-xl bg-background p-4">
           <div className="grid items-start gap-4 @lg:grid-cols-2">

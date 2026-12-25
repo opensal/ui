@@ -6,7 +6,7 @@ import rules from "../registry/rules.json"
 import props from "./generated/props.json"
 
 export interface Prop { name: string; type: string; required: boolean; about: string }
-export interface Doc { name: string; title: string; description: string; group: string; file: string; parts: { name: string; about: string; props: Prop[] }[]; native?: string; phone?: string; wide: boolean }
+export interface Doc { name: string; title: string; description: string; group: string; file: string; parts: { name: string; about: string; props: Prop[] }[]; functions: { name: string; signature: string; about: string }[]; types: { name: string; text: string }[]; native?: string; phone?: string; wide: boolean }
 
 /** Blocks whose phone version has another name, or shows more than one. */
 const NATIVE: Record<string, string> = phoneNames
@@ -16,10 +16,10 @@ export const GROUPS = ["Components", "Clinical components", "Clinical blocks", "
 
 /** What each one will never do, in a sentence. Each has a test. */
 export const RULES: Record<string, string[]> = rules
-const known = props as Record<string, { file: string; parts: Doc["parts"]; native: boolean }>
+const known = props as Record<string, { file: string; parts: Doc["parts"]; functions: Doc["functions"]; types: Doc["types"]; native: boolean }>
 export const DOCS: Doc[] = items.map((i) => {
   const entry = [i.entry].flat()[0], twin = NATIVE[i.name] ?? (native.some((n) => n.name === i.name) ? i.name : undefined), group = GROUP(entry)
-  return { name: i.name, title: i.title, description: i.description, group, file: known[i.name].file, parts: known[i.name].parts, native: twin, phone: PHONE[i.name], wide: ["Clinical blocks", "Charts"].includes(group) || ["data-table", "date-range-picker", "resizable"].includes(i.name) }
+  return { name: i.name, title: i.title, description: i.description, group, file: known[i.name].file, parts: known[i.name].parts, functions: known[i.name].functions, types: known[i.name].types, native: twin, phone: PHONE[i.name], wide: ["Clinical blocks", "Charts"].includes(group) || ["data-table", "date-range-picker", "resizable"].includes(i.name) }
 }).sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.title.localeCompare(b.title))
 
 const live = import.meta.glob<{ default: React.ComponentType }>("./examples/*.tsx"), text = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" })

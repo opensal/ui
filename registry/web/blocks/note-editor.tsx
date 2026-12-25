@@ -7,6 +7,7 @@ import { useNote, type NoteOptions } from "../../shared/blocks/note"
 import { ClockIcon } from "../../shared/icons"
 import { Status } from "../clinical/status"
 import { Tag } from "../clinical/tag"
+import { useKeepFocus } from "../lib/keep-focus"
 import { cn } from "../lib/utils"
 import { Alert } from "../ui/alert"
 import { Button } from "../ui/button"
@@ -18,9 +19,9 @@ type NoteEditorProps = Omit<React.ComponentProps<typeof Card>, "title" | "childr
 
 /** A draft that goes to a clinician to sign. There is no way to sign from here. */
 function NoteEditor({ title, clinicians, sections, defaultText, templates = [], defaultTemplate, suggestion, defaultSaved, onSave, onSend, onTakeBack, className, ...props }: NoteEditorProps) {
-  const n = useNote({ sections, defaultText, templates, defaultTemplate, suggestion, defaultSaved, onSave, onSend, onTakeBack })
+  const keep = useKeepFocus(), n = useNote({ sections, defaultText, templates, defaultTemplate, suggestion, defaultSaved, onSave, onSend, onTakeBack })
   return (
-    <Card aria-label={title} {...props} className={cn("@container w-full gap-0 overflow-hidden p-0", className)}>
+    <Card aria-label={title} {...keep} {...props} className={cn("@container w-full gap-0 overflow-hidden p-0", className)}>
       {/* It answers to the room it has, not to the window. */}
       <div className="grid grid-cols-[minmax(0,1fr)] @4xl:grid-cols-[minmax(0,1fr)_388px]">
       <div className="flex min-w-0 flex-col gap-4 px-6 pt-5 pb-6">

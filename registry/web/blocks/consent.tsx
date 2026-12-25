@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { useConsent, type ConsentItem, type ConsentOptions, type ConsentWording } from "../../shared/blocks/care"
 import { ConsentIcon, LinkIcon } from "../../shared/icons"
+import { useKeepFocus } from "../lib/keep-focus"
 import { cn } from "../lib/utils"
 import { Alert } from "../ui/alert"
 import { Button } from "../ui/button"
@@ -33,9 +34,9 @@ function Wording({ wording, onRead }: { wording: ConsentWording; onRead: () => v
 
 /** Agreeing and withdrawing take the same effort. An agent can't press any of it. */
 function Consent({ items, defaultItem, signer, onAnswer, onWithdraw, wordingFor, handoff, actions, title = "Consent", description = "Agreeing and changing your mind take the same effort.", className, ...props }: ConsentProps) {
-  const c = useConsent({ items, defaultItem, signer, onAnswer, onWithdraw }), item = c.item, wording = item && wordingFor(item)
+  const keep = useKeepFocus(), c = useConsent({ items, defaultItem, signer, onAnswer, onWithdraw }), item = c.item, wording = item && wordingFor(item)
   return (
-    <Card aria-label={title} {...props} className={cn("@container w-full gap-0 overflow-hidden p-0", className)}>
+    <Card aria-label={title} {...keep} {...props} className={cn("@container w-full gap-0 overflow-hidden p-0", className)}>
       {/* It answers to the room it has, not to the window. */}
       <div className="grid grid-cols-[minmax(0,1fr)] @4xl:grid-cols-[388px_minmax(0,1fr)]">
       <div className="border-border px-6 py-5 @max-4xl:border-b @4xl:border-r">
@@ -57,7 +58,7 @@ function Consent({ items, defaultItem, signer, onAnswer, onWithdraw, wordingFor,
             </fieldset>
           </>
         )}
-        {c.error && <Alert variant="destructive" className="py-3">{c.error}</Alert>}
+        {c.error && <Alert variant="destructive" title="Not saved." className="py-3">{c.error}</Alert>}
         {c.message && <Alert role="status" className="py-3">{c.message}</Alert>}
         {!item && !handoff && <p className="text-muted-foreground">Pick something on the left to read and decide.</p>}
       </div>

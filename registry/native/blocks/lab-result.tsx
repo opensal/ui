@@ -40,7 +40,7 @@ function LabResult({ panel, result, patientName, recordNumber, earlier = [], sum
   return (
     <Screen top={top - 8} bottom={bottom} className="gap-3.5 pb-3" footer={panel.acknowledged ? <Alert variant="success">{`Acknowledged by ${panel.acknowledged.by}, ${panel.acknowledged.when}.${panel.acknowledged.note ? ` ${panel.acknowledged.note}` : ""}`}</Alert> : panel.preliminary ? <Text className="text-center text-muted-foreground">You can acknowledge this once it is final.</Text> : onAcknowledge && <>
       {l.asking && <Field invalid={!!l.noteError}><FieldLabel>What did you do about it?</FieldLabel><Input placeholder="For example, called the patient" value={l.note} onChangeText={l.write} /><FieldError>{l.noteError ?? ""}</FieldError></Field>}
-      {l.error && <Alert variant="destructive">{l.error}</Alert>}
+      {l.error && <Alert variant="destructive" title="Not acknowledged yet.">{l.error}</Alert>}
       <View className="gap-2"><Button size="lg" personOnly onPress={l.acknowledge}>Acknowledge result</Button><Text className="text-center text-sm/5 text-muted-foreground">Your name and the time are added to the chart.</Text></View>
     </>}>
       <View className="-ml-2.5 flex-row items-center gap-1">{onBack && <Button variant="ghost" size="icon" aria-label="Back to summary" onPress={onBack}><Icon icon={ChevronLeftIcon} size={24} color="accentForeground" /></Button>}<Text className={cn("text-sm/5.5 text-muted-foreground", !onBack && "pl-2.5")}>{patientName}{recordNumber && <>, <Text className="font-mono text-sm/5.5 text-muted-foreground">{recordNumber}</Text></>}</Text></View>

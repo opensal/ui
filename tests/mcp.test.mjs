@@ -28,6 +28,13 @@ test("everyday and clinical words find the right thing", () => {
   const want = { "modal": "dialog", "dropdown": "menu", "vaccine record": "immunizations", "blood pressure entry": "vitals-entry", "meds the patient takes": "reported-medicines", "book an appointment": "booking", "consent form": "consent", "badge for critical": "status", "dob": "date-picker", "pie": "donut-chart", "api key proxy": "data-server", "soap note": "note-editor", "worklist": "data-table", "child height": "growth-chart", "icd diagnosis": "problems", "autocomplete": "combobox", "loading": "skeleton" }
   for (const [query, name] of Object.entries(want)) assert.ok(library.search_items({ query, limit: 3 }).data.items.some((i) => i.name === name), `${query}: ${library.search_items({ query, limit: 3 }).data.items.map((i) => i.name)}`)
 })
+test("an agent can write a screen without opening the source: shapes, hooks and playbooks are in the answers", () => {
+  const view = (name) => library.view_item({ name }).text
+  for (const part of ["interface LabPanel", "interface LabValue", "acknowledged?:", "type AcknowledgeResult", "type SaveOptions"]) assert.ok(view("lab-results").includes(part), part)
+  for (const part of ["useRecords<T", '"loading" | "ready" | "error" | "unsupported"', "useActions(patientId", "interface Allergy", "interface Patient"]) assert.ok(view("data").includes(part), part)
+  for (const part of ['"demo-0042"', "critical potassium", "records?:", "drop?:"]) assert.ok(view("data-mock").includes(part), part); assert.ok(view("data-server").includes("authorize"))
+  assert.deepEqual(library.search_items({ query: "dark mode" }).data.skills, ["set-up-opensal"]); assert.equal(library.search_items({ query: "patient page" }).data.skills[0], "build-a-patient-chart")
+})
 test("every item can be viewed, read and added in every version it says it has, and names what exists", () => {
   for (const i of catalog.items) {
     assert.ok(!library.view_item({ name: i.name }).error, i.name)

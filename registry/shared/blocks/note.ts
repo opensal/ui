@@ -27,13 +27,14 @@ export function useNote({ sections, defaultText = {}, templates = [], defaultTem
   const [text, setText] = React.useState<NoteText>(defaultText), [template, setTemplate] = React.useState(defaultTemplate ?? templates[0]?.id), [saved, setSaved] = React.useState(defaultSaved), [unchecked, setUnchecked] = React.useState<string[]>([]), [used, setUsed] = React.useState<string[]>([])
   const [signer, setSigner] = React.useState<Clinician | null>(null), [sent, setSent] = React.useState(false), [error, setError] = React.useState<string | null>(null), key = React.useRef<string | null>(null), running = React.useRef(false)
   const change = (next: NoteText) => { key.current = null; setText(next); setSaved("Not saved yet"); setError(null) }
-  const run = async (work: (options: SaveOptions) => SaveResult | Promise<SaveResult>, then: () => void) => {
+  /** `what` says what did not happen, because the reason alone doesn't. */
+  const run = async (what: string, work: (options: SaveOptions) => SaveResult | Promise<SaveResult>, then: () => void) => {
     if (running.current) return
     running.current = true; setError(null)
     let result: SaveResult
     try { result = await work({ idempotencyKey: (key.current ??= newKey()) }) } catch { result = { error: "Check your connection and try again. Your words are still here." } }
     running.current = false
-    if ("error" in result) return setError(result.error)
+    if ("error" in result) return setError(`${what} ${result.error}`)
     key.current = null; then()
   }
   const at = (t: NoteTemplate | undefined, id: string) => t?.text[id] ?? ""
@@ -47,13 +48,13 @@ export function useNote({ sections, defaultText = {}, templates = [], defaultTem
     /** Only ever from a person's own press. */
     markChecked: (id: string) => { setUnchecked((u) => u.filter((x) => x !== id)); setError(null) },
     pickSigner: (c: Clinician | null) => { key.current = null; setSigner(c); setError(null) },
-    save: () => run((o) => onSave(text, o), () => setSaved("Saved just now")),
+    save: () => run("Not saved.", (o) => onSave(text, o), () => setSaved("Saved just now")),
     send: () => {
       if (unchecked.length) return setError("Check the AI text first, then mark it as checked.")
       if (!signer) return setError("Choose who signs it.")
       if (!sections.some((s) => (text[s.id] ?? "").trim())) return setError("The note is empty.")
-      return run((o) => onSend(text, signer, o), () => { setSent(true); setSaved("Sent just now") })
+      return run("Not sent.", (o) => onSend(text, signer, o), () => { setSent(true); setSaved("Sent just now") })
     },
-    takeBack: () => run(async () => (await onTakeBack?.()) ?? { outcome: "draft" }, () => setSent(false)),
+    takeBack: () => run("Not taken back.", async () => (await onTakeBack?.()) ?? { outcome: "draft" }, () => setSent(false)),
   }
 }

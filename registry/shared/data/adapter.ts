@@ -91,7 +91,7 @@ export type Operation = keyof ClinicalAdapter
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value })
 export const fail = (error: AdapterError): { ok: false; error: AdapterError } => ({ ok: false, error })
 
-/** What a person reads. A save that failed always says that nothing was saved. */
+/** What a person reads: why, and what to do next. The block says what failed in front of it, like "Not saved." */
 export function errorWords(error: AdapterError): string {
   switch (error.kind) {
     case "not_found_or_not_permitted": return "This could not be found, or you do not have access to it."

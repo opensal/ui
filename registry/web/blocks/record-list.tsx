@@ -6,6 +6,7 @@ import type { Entry } from "../../shared/blocks/use-entry"
 import { outcomeWords } from "../../shared/clinical"
 import { PlusIcon, type IconShape } from "../../shared/icons"
 import { Status } from "../clinical/status"
+import { useKeepFocus } from "../lib/keep-focus"
 import { cn } from "../lib/utils"
 import { Alert } from "../ui/alert"
 import { Button } from "../ui/button"
@@ -16,7 +17,8 @@ type BlockProps = Omit<React.ComponentProps<typeof Card>, "title"> & { title?: s
 
 /** The card a clinical block sits in, with its heading. */
 function Block({ title, description, className, children, ...props }: BlockProps) {
-  return <Card aria-label={title} {...props} className={cn("@container w-full", className)}>{title && <BlockTitle description={description}>{title}</BlockTitle>}{children}</Card>
+  const keep = useKeepFocus()
+  return <Card aria-label={title} {...keep} {...props} className={cn("@container w-full", className)}>{title && <BlockTitle description={description}>{title}</BlockTitle>}{children}</Card>
 }
 function BlockTitle({ description, className, children }: { description?: string; className?: string; children: React.ReactNode }) {
   return <div className={className}><h2 className="text-lg/6 font-semibold">{children}</h2>{description && <p className="mt-0.5 text-pretty text-muted-foreground">{description}</p>}</div>
@@ -43,12 +45,12 @@ function AddForm<D extends object>({ entry, label, submitLabel = "Send for revie
   return (
     <>
       {entry.open ? (
-        <div role="group" aria-label={label} className="flex flex-col gap-4 rounded-xl bg-background p-4">
+        <div role="group" aria-label={label} data-focus-next="" className="flex flex-col gap-4 rounded-xl bg-background p-4">
           {children}
           {entry.error && <Alert variant="destructive" title="Not saved." className="py-3">{entry.error}</Alert>}
           <div className="flex gap-2"><Button agentConfirm={agentConfirm} onClick={entry.submit}>{submitLabel}</Button><Button variant="ghost" onClick={entry.cancel}>Cancel</Button></div>
         </div>
-      ) : <div><Button variant="outline" onClick={entry.start}><Icon icon={PlusIcon} />{label}</Button></div>}
+      ) : <div><Button variant="outline" data-focus-next="" onClick={entry.start}><Icon icon={PlusIcon} />{label}</Button></div>}
       <div role="status" className={cn(!said && "hidden")}>{said && <Alert role="presentation" title={said.title} className="py-3">{said.text}</Alert>}</div>
     </>
   )

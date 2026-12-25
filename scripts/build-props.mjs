@@ -19,21 +19,55 @@ function propsOf(type, where) {
     .map((p) => { const d = p.declarations[0], optional = !!(p.flags & ts.SymbolFlags.Optional); return { name: p.name, type: short(ts.isPropertySignature(d) && d.type ? d.type.getText() : checker.typeToString(checker.getTypeOfSymbolAtLocation(p, where), undefined, FLAGS)), required: !optional, about: words(p) } })
     .sort((a, b) => Number(b.required) - Number(a.required))
 }
+const ours = (d) => d && resolve(d.getSourceFile().fileName).startsWith(OURS), inShared = (d) => ["registry/shared", "registry/web/lib"].some((r) => resolve(d.getSourceFile().fileName).startsWith(resolve(r)))
+/** The shapes a piece of code names, and the shapes those name, so nobody has to go looking for them. */
+function namesIn(node, found, depth = 0) {
+  if (depth > 6) return
+  const visit = (n) => {
+    if (ts.isTypeReferenceNode(n) || ts.isExpressionWithTypeArguments(n)) {
+      let s = checker.getSymbolAtLocation(ts.isTypeReferenceNode(n) ? n.typeName : n.expression); if (s && s.flags & ts.SymbolFlags.Alias) s = checker.getAliasedSymbol(s)
+      const d = s?.declarations?.find((x) => ts.isInterfaceDeclaration(x) || ts.isTypeAliasDeclaration(x))
+      if (d && ours(d) && inShared(d) && !found.has(s.name)) { found.set(s.name, tidy(d)); namesIn(d, found, depth + 1) }
+    }
+    ts.forEachChild(n, visit)
+  }
+  visit(node)
+}
+function signature(name, call, d) {
+  const clean = (t) => t.replace(/import\("[^"]+"\)\./g, "").replace(/React\./g, ""), all = clean(checker.signatureToString(call, d, FLAGS))
+  if (all.length < 1500) return name + all
+  // A very long answer is clearer as the names of what is in it.
+  const gives = call.getReturnType(), text = clean(checker.typeToString(gives, d, FLAGS))
+  return `${name}${all.slice(0, all.length - text.length)}{ ${gives.getProperties().map((p) => p.name).join(", ")} }`
+}
+const tidy = (d) => { const about = ts.getJSDocCommentsAndTags(d).map((c) => c.getText()).join("\n"); return `${about ? `${about}\n` : ""}${d.getText().replace(/^export /, "")}` }
 export function readProps() {
   const out = {}
   for (const [name, files] of web) {
-    const parts = []
+    const parts = [], functions = [], types = new Map()
     for (const file of files) {
       const source = program.getSourceFile(file), module = source && checker.getSymbolAtLocation(source)
       for (const s of module ? checker.getExportsOfModule(module) : []) {
         const real = s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s, d = real.valueDeclaration
         if (!d || resolve(d.getSourceFile().fileName) !== file) continue
         const type = checker.getTypeOfSymbolAtLocation(real, d), isPart = /^[A-Z][a-z]/.test(s.name) && type.getCallSignatures().length
-        if (isPart) parts.push({ name: s.name, about: words(real), props: propsOf(type, d) })
+        if (isPart) {
+          parts.push({ name: s.name, about: words(real), props: propsOf(type, d) })
+          const first = type.getCallSignatures()[0].getParameters()[0]
+          for (const p of first ? checker.getTypeOfSymbolAtLocation(first, d).getProperties() : []) for (const x of p.declarations ?? []) if (ours(x)) { const holder = ts.isPropertySignature(x) ? x : undefined; if (holder) namesIn(holder, types) }
+        } else if (file.startsWith(resolve("registry/shared/data")) || file.startsWith(resolve("registry/web/lib"))) {
+          const call = type.getCallSignatures()[0]
+          functions.push({ name: s.name, about: words(real), signature: call ? signature(s.name, call, d) : `${s.name}: ${short(checker.typeToString(type, d, FLAGS))}` })
+          // A function's shapes: what it takes, and what it says it gives back.
+          if (ts.isFunctionDeclaration(d)) for (const n of [...d.parameters, ...(d.type ? [d.type] : [])]) namesIn(n, types)
+        }
       }
     }
-    out[name] = { file: relative(resolve("registry/web"), files[0]).replace(/^\.\.\//, ""), parts, native: native.some((n) => n.name === name) }
+    out[name] = { file: relative(resolve("registry/web"), files[0]).replace(/^\.\.\//, ""), parts, functions, types: [...types].map(([name, text]) => ({ name, text })), native: native.some((n) => n.name === name) }
   }
+  // The other data items share the shapes on the data page, so they only say their own.
+  const shared = new Set(out.data.types.map((t) => t.name))
+  for (const name of Object.keys(out).filter((n) => n.startsWith("data-"))) out[name].types = out[name].types.filter((t) => !shared.has(t.name))
   return out
 }
 if (process.argv[1]?.endsWith("build-props.mjs")) { mkdirSync("docs/generated", { recursive: true }); writeFileSync("docs/generated/props.json", JSON.stringify(readProps())); console.log("props read") }

@@ -10,6 +10,8 @@ export interface MockOptions {
   delay?: number
   pageSize?: number
   today?: PlainDate
+  /** Records of your own for a made-up person, shown before the ones they already have: `{ "demo-0042": { labs: [panel] } }`. */
+  records?: Record<string, Partial<{ [T in RecordType]: Records[T][] }>>
   /** Return true to lose the answer to a call, the way a bad connection does. The save itself still happened. */
   drop?: (operation: string) => boolean
 }
@@ -36,13 +38,15 @@ const people = (today: PlainDate): Record<string, Chart> => ({
   // Someone with nothing recorded, because an empty chart has to look right too.
   "demo-0017": { patient: { name: "Ada Example", sex: "Female", birthDate: "1991-07-02", recordNumber: "DEMO-0017" }, ...empty() },
 })
-/** The ids of the made-up people. */
+/** The ids of the made-up people. Rowan ("demo-0042") has a critical potassium result, two allergies (one waiting for review), three problems, medicines, a vaccine, a goal, a care plan and a visit. Ada ("demo-0017") has nothing recorded, so you can see an empty chart. */
 export const MOCK_PATIENTS = { rowan: "demo-0042", ada: "demo-0017" }
 const nameOf = (r: object) => { const { substance, problem, medicine, vaccine, text } = r as { substance?: Coded; problem?: Coded; medicine?: Coded; vaccine?: Coded; text?: string }; return (substance ?? problem ?? medicine ?? vaccine)?.text ?? text }
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
-export function createMockAdapter({ delay = 0, pageSize = 50, today = todayHere(), drop }: MockOptions = {}): ClinicalAdapter {
+/** A backend of made-up people in memory. Saves work, and are gone when the page closes. */
+export function createMockAdapter({ delay = 0, pageSize = 50, today = todayHere(), records = {}, drop }: MockOptions = {}): ClinicalAdapter {
   const charts = people(today), answered = new Map<string, { asked: string; result: Result<unknown> }>(), taken = new Set<string>(), sent = new Set<string>()
+  for (const [id, extra] of Object.entries(records)) for (const [type, list] of Object.entries(extra)) { const chart = charts[id]; if (!chart) throw new Error(`The mock has nobody called ${id}. Use one of MOCK_PATIENTS.`); Object.assign(chart, { [type]: [...(copy(list) as object[]), ...(chart[type as RecordType] as object[])] }) }
   let count = 0
   const reply = async <T,>(operation: string, result: Result<T>): Promise<Result<T>> => { if (delay) await new Promise((d) => setTimeout(d, delay)); return drop?.(operation) ? fail({ kind: "unreachable" }) : copy(result) }
   const on = <T,>(operation: string, id: string, work: (chart: Chart) => Result<T>) => reply(operation, charts[id] ? work(charts[id]) : fail({ kind: "not_found_or_not_permitted" }))
@@ -84,6 +88,7 @@ export function createMockAdapter({ delay = 0, pageSize = 50, today = todayHere(
     acknowledge: (id, panelId, note, { idempotencyKey }) => once("acknowledge", id, idempotencyKey, [panelId, note], (c) => {
       const panel = c.labs.find((p) => p.id === panelId)
       if (!panel) return fail({ kind: "not_found_or_not_permitted" })
+      if (panel.acknowledged) return fail({ kind: "conflict", reason: "changed" })
       if (panel.preliminary) return fail({ kind: "invalid", message: "This result is not final yet." })
       if (panel.results.some((r) => r.critical) && !note?.trim()) return fail({ kind: "invalid", message: "Write what you did about the critical result." })
       return change(c.labs, panelId, (p) => ({ ...p, acknowledged: { by: TEST.name, when: "just now", ...(note && { note }) } }))

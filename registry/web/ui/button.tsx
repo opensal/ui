@@ -8,7 +8,7 @@ import { cn } from "../lib/utils"
 import { Spinner } from "./spinner"
 
 const buttonVariants = cva(
-  "group/button inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-strong bg-card text-sm font-semibold whitespace-nowrap text-foreground shadow-control outline-offset-2 transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-ring data-pending:cursor-progress [&_svg]:shrink-0",
+  "group/button relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-strong bg-card text-sm font-semibold whitespace-nowrap text-foreground shadow-control outline-offset-2 transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-ring data-pending:cursor-progress [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -18,7 +18,8 @@ const buttonVariants = cva(
         destructive: "text-destructive hover:bg-destructive-surface",
         link: "border-0 bg-transparent text-accent-foreground shadow-none hover:bg-transparent hover:underline",
       },
-      size: { default: "h-10 px-3.5", sm: "h-8.5 px-3", lg: "h-12.5 rounded-control-lg px-3.5 text-base/5", icon: "size-10", link: "min-h-6.5" },
+      // On a touch screen a finger gets 44 pixels, whatever the drawing is.
+      size: { default: "h-10 px-3.5 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-0.75", sm: "h-8.5 px-3 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5", lg: "h-12.5 rounded-control-lg px-3.5 text-base/5", icon: "size-10 pointer-coarse:after:absolute pointer-coarse:after:-inset-0.75", link: "min-h-6.5 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5" },
     },
     defaultVariants: { variant: "default", size: "default" },
   }

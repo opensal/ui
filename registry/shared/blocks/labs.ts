@@ -36,7 +36,7 @@ export interface LabPanel {
   acknowledged?: { by: string; /** "today at 9:31 AM" */ when: string; note?: string } | null
 }
 export type AcknowledgeResult = { ok: true } | { error: string }
-export interface LabsOptions { panels: LabPanel[]; today: PlainDate; onAcknowledge?: (panel: LabPanel, note: string | undefined, options: SaveOptions) => AcknowledgeResult | Promise<AcknowledgeResult> }
+export interface LabsOptions { /** In any order. It opens on the first critical one nobody has acknowledged. */ panels: LabPanel[]; today: PlainDate; /** Say what happened. `{ error }` keeps the note on screen. Leave it out for someone who may only read. */ onAcknowledge?: (panel: LabPanel, note: string | undefined, options: SaveOptions) => AcknowledgeResult | Promise<AcknowledgeResult> }
 
 export const labLevel = (r: LabValue): Level | null => (r.critical ? "critical" : r.range && Number.isFinite(Number(r.value)) ? levelFor(Number(r.value), r.range) : null)
 export const rangeWords = ({ low, high }: PlotRange) => (low === undefined ? `up to ${high}` : high === undefined ? `${low} or above` : `${low}–${high}`)
@@ -57,9 +57,12 @@ export function gauge(r: LabValue): Mark[] {
   ]
 }
 
+/** Opens on the first critical result nobody has acknowledged, wherever the lab put it. */
+const opensOn = (panels: LabPanel[]) => panels.find((p) => !p.acknowledged && p.results.some((r) => r.critical)) ?? panels[0]
+
 export function useLabs({ panels, today, onAcknowledge }: LabsOptions) {
-  const [panelId, setPanel] = React.useState(panels[0]?.id), [resultId, setResult] = React.useState<string | undefined>(), [outside, setOutside] = React.useState(false), [note, setNote] = React.useState(""), [asking, setAsking] = React.useState(false), [tried, setTried] = React.useState(false), [error, setError] = React.useState<string | null>(null)
-  const key = React.useRef<string | null>(null), running = React.useRef(false), panel = panels.find((p) => p.id === panelId) ?? panels[0], result = panel?.results.find((r) => r.id === resultId) ?? panel?.results[0], off = (r: LabValue) => { const l = labLevel(r); return l !== null && l !== "normal" }
+  const [panelId, setPanel] = React.useState(() => opensOn(panels)?.id), [resultId, setResult] = React.useState<string | undefined>(), [outside, setOutside] = React.useState(false), [note, setNote] = React.useState(""), [asking, setAsking] = React.useState(false), [tried, setTried] = React.useState(false), [error, setError] = React.useState<string | null>(null)
+  const key = React.useRef<string | null>(null), running = React.useRef(false), panel = panels.find((p) => p.id === panelId) ?? opensOn(panels), result = panel?.results.find((r) => r.id === resultId) ?? panel?.results.find((r) => r.critical) ?? panel?.results[0], off = (r: LabValue) => { const l = labLevel(r); return l !== null && l !== "normal" }
   const needsNote = !!panel?.results.some((r) => r.critical), clear = () => { setAsking(false); setTried(false); setError(null) }
   return {
     panel, result, outside, setOutside, note, error, asking, needsNote,
@@ -71,9 +74,9 @@ export function useLabs({ panels, today, onAcknowledge }: LabsOptions) {
     acknowledge: async () => {
       if (!panel || !onAcknowledge || running.current) return
       if (needsNote && !note.trim()) { if (asking) setTried(true); return setAsking(true) }
-      running.current = true; setError(null)
+      running.current = true; setError(null); setPanel(panel.id)
       let done: AcknowledgeResult
-      try { done = await onAcknowledge(panel, needsNote ? note.trim() : undefined, { idempotencyKey: (key.current ??= newKey()) }) } catch { done = { error: "Not acknowledged. Check your connection and try again." } }
+      try { done = await onAcknowledge(panel, needsNote ? note.trim() : undefined, { idempotencyKey: (key.current ??= newKey()) }) } catch { done = { error: "Check your connection and try again." } }
       running.current = false
       if ("error" in done) return setError(done.error)
       setNote(""); key.current = null; clear()
