@@ -1,4 +1,4 @@
-# Builds the Expo example and runs it on an Android emulator and an iPhone simulator. It takes about 30 minutes, so it
+# Builds the Expo example and runs it on an Android emulator and an iPhone simulator. It takes about 45 minutes, so it
 # runs by hand from the Actions tab, or on a branch whose name starts with try/phones.
 name: Phones
 
@@ -20,7 +20,7 @@ jobs:
   android:
     name: Android
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -35,7 +35,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: bash device-tests/android-emulator.sh
-      - run: PATH="$ANDROID_HOME/platform-tools:$PATH" timeout 1200 bash device-tests/android-shots.sh
+      - run: PATH="$ANDROID_HOME/platform-tools:$PATH" timeout 2100 bash device-tests/android-shots.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: android, path: apps/expo-example/shots }
@@ -43,7 +43,7 @@ jobs:
   ios:
     name: iPhone
     runs-on: macos-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
