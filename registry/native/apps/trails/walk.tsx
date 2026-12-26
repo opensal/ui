@@ -4,13 +4,14 @@ import { Path, Svg } from "react-native-svg"
 
 import { ChevronRightIcon, PhoneIcon, UsersIcon } from "../../../shared/icons"
 import { useTheme } from "../../lib/use-theme"
+import { cn } from "../../lib/utils"
 import { Along, Line } from "../../motion/line"
 import { Enter, Loop, useEntrance } from "../../motion/motion"
 import { Button } from "../../ui/button"
 import { Icon } from "../../ui/icon"
 import type { Insets } from "../../ui/screen"
 import { Text } from "../../ui/text"
-import { SwitchRow } from "../parts"
+import { SwitchRow, useSlim } from "../parts"
 
 export type TrailTurn = { way: "right" | "left" | "back"; title: string; detail: string }
 type TrailsWalkScreenProps = Insets & {
@@ -44,7 +45,7 @@ const TREES = [[52, 300, 0.7], [76, 310, 0.85], [40, 326, 0.8], [330, 190, 0.75]
 
 /** On the trail: the next turn, daylight left, and help that is always one tap away. */
 function TrailsWalkScreen({ turn, onNextTurn, kmLeft, backAt, daylight, sharing, sharingWith, onSharingChange, onHelp, route, part, map, top = 0, bottom = 0 }: TrailsWalkScreenProps) {
-  const theme = useTheme(), scale = useWindowDimensions().width / 390, { on } = useEntrance()
+  const theme = useTheme(), slim = useSlim() && "pr-4 pl-3", scale = useWindowDimensions().width / 390, { on } = useEntrance()
   return (
     <View className="flex-1 overflow-hidden bg-hill-ground">
       {map ?? <Svg width={390 * scale} height={560 * scale} viewBox="0 0 390 560" aria-hidden style={{ position: "absolute" }}>
@@ -60,7 +61,7 @@ function TrailsWalkScreen({ turn, onNextTurn, kmLeft, backAt, daylight, sharing,
       <Enter className="absolute inset-x-0 bottom-0 min-h-81.5 justify-between gap-3 rounded-t-[32px] bg-card px-5 pt-5" style={{ paddingBottom: Math.max(16, bottom) }}>
         <View className="flex-row items-end justify-between"><View><Text className="text-sm/5.5 font-semibold text-muted-foreground">Left to walk</Text><Text className="mb-2.5 text-[52px]/14 font-bold tracking-[-2px] tabular-nums">{kmLeft.toFixed(1)}<Text className="text-xl/6 font-bold tracking-[0px]">{" km"}</Text></Text></View><View className="items-end pb-1.5"><Text className="text-xl/6.5 font-semibold tabular-nums">Back at {backAt}</Text><Text className="text-sm/5.5 font-semibold text-green-foreground">{daylight} before sunset</Text></View></View>
         <SwitchRow icon={<Icon icon={UsersIcon} size={24} color="greenForeground" />} title="Share where I am" detail={sharing ? sharingWith : "Off. Pick who can see you"} detailClassName="text-green-foreground" on={sharing} onChange={onSharingChange} knobClassName="bg-green-solid" className="min-h-16 rounded-[24px] bg-green-surface px-3.5 py-2" />
-        <View className="flex-row gap-2.5">{onNextTurn && <Button size="lg" variant="secondary" className="flex-[1.2]" onPress={onNextTurn}><Icon icon={ChevronRightIcon} size={20} strokeWidth={2} />Next turn</Button>}<Button size="lg" variant="destructive" className="flex-1" onPress={onHelp}><Icon icon={PhoneIcon} size={20} strokeWidth={2} color="destructive" />Get help</Button></View>
+        <View className="flex-row gap-2.5">{onNextTurn && <Button size="lg" variant="secondary" className={cn("flex-[1.2]", slim)} onPress={onNextTurn}><Icon icon={ChevronRightIcon} size={20} strokeWidth={2} />Next turn</Button>}<Button size="lg" variant="destructive" className={cn("flex-1", slim)} onPress={onHelp}><Icon icon={PhoneIcon} size={20} strokeWidth={2} color="destructive" />Get help</Button></View>
         <Text className="text-center text-[13px]/4.5 text-muted-foreground">Shows your exact place to read out, even offline.</Text>
       </Enter>
     </View>

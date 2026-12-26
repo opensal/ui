@@ -1,9 +1,11 @@
 import * as React from "react"
 import { Pressable, View } from "react-native"
-import { Svg } from "react-native-svg"
+import { Path, Svg } from "react-native-svg"
 
 import { WalkingIcon } from "../../../shared/app-icons"
 import { ShareIcon } from "../../../shared/icons"
+import { trace } from "../../../shared/trace"
+import { useTheme } from "../../lib/use-theme"
 import { cn } from "../../lib/utils"
 import { Line } from "../../motion/line"
 import { Glide, useEntrance } from "../../motion/motion"
@@ -30,12 +32,12 @@ const total = (d: StepsDay) => d.hours.reduce((a, b) => a + b, 0), say = (n: num
 
 /** Steps as a clock: every hour of the day is a line, and the longest one is the busiest. Tap a day to look back. */
 function StepsTodayScreen({ days, goal, onShare, onWalk, bar, ...edges }: StepsTodayScreenProps) {
-  const [at, setAt] = React.useState(days.length - 1), { on, count, replay } = useEntrance(), day = days[at], now = at === days.length - 1, steps = total(day), left = goal - steps, busiest = Math.max(...days.flatMap((d) => d.hours))
+  const [at, setAt] = React.useState(days.length - 1), theme = useTheme(), { on, count, replay } = useEntrance(), day = days[at], now = at === days.length - 1, steps = total(day), left = goal - steps, busiest = Math.max(...days.flatMap((d) => d.hours))
   const word = left > 0 ? (now ? `${say(left)} to go` : "steps") : "Goal met"
   return (
     <AppScreen {...edges} hue="green" title={day.title} subtitle={day.date} aside={onShare && <RoundButton icon={ShareIcon} label="Share" onPress={() => onShare(day)} />} bar={bar} hero={
       <View className="-mt-1 -mb-1.5 size-70 self-center">
-        <Svg width={280} height={280} viewBox="0 0 280 280" role="img" aria-label="Steps in each hour of the day" style={{ overflow: "visible" }}>{day.hours.map((n, i) => <Line key={i} d={spoke(i)} color={n ? "green" : "greenSoft"} width={13} ms={800} delay={i * 28} part={on && n ? Math.max(0.01, n / busiest) : 0} />)}</Svg>
+        <Svg width={280} height={280} viewBox="0 0 280 280" role="img" aria-label="Steps in each hour of the day" style={{ overflow: "visible" }}>{day.hours.map((n, i) => (n ? <Line key={i} d={spoke(i)} color="green" width={13} ms={800} delay={i * 28} part={on ? Math.max(0.01, n / busiest) : 0} /> : <Path key={i} d={trace(spoke(i)).upTo(0)} stroke={theme.greenSoft} strokeWidth={13} strokeLinecap="round" />))}</Svg>
         <Text aria-hidden className="absolute inset-x-0 top-16 text-center text-[13px]/5 font-semibold text-green-foreground">12 am</Text><Text aria-hidden className="absolute inset-x-0 top-49.5 text-center text-[13px]/5 font-semibold text-green-foreground">Noon</Text>
         <Pressable role="button" aria-label={`${say(steps)} steps. ${word}. Play again`} onPress={replay} className="absolute top-24 left-21 h-22 w-28 items-center justify-center rounded-full active:opacity-70"><Text className="text-4xl/10 font-bold tracking-[-1.2px] tabular-nums">{count(steps)}</Text><Text className="text-sm/5 font-semibold text-green-foreground">{word}</Text></Pressable>
       </View>

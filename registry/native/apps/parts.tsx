@@ -139,6 +139,9 @@ function Stage({ width = 350, height, edge = 40, className, children }: { width?
   return <View className={cn("self-center", className)} style={{ width: width * scale, height: height * scale }}><View style={scale < 1 ? { width, height, transform: [{ scale }], transformOrigin: "top left" } : { width, height }}>{children}</View></View>
 }
 
+/** A phone narrower than 360 points, where side by side buttons need less room at their ends. */
+const useSlim = () => useWindowDimensions().width < 360
+
 /** When to call for help, with the button that does it. Keep it on screen: never fold it away. */
 function HelpCall({ sign, action, label = "Call my clinic", onCall }: { sign: string; action: string; label?: string; onCall: () => void }) {
   return <Enter className="flex-row items-center gap-3 rounded-[24px] bg-destructive-surface py-3 pr-3 pl-4"><Text className="min-w-0 flex-1 text-sm/5"><Text className="text-sm/5 font-semibold text-destructive">{sign}</Text>{` ${action}`}</Text><RoundButton icon={PhoneIcon} label={label} onPress={onCall} color="destructive" /></Enter>
@@ -177,4 +180,4 @@ function Figure({ children, unit, className, unitClassName }: { children: React.
   return <Text className={cn("text-[28px]/8 font-bold tracking-[-0.6px] tabular-nums", className)}>{children}{unit && <Text className={cn("text-sm/5 font-medium tracking-[0px]", unitClassName)}>{` ${unit}`}</Text>}</Text>
 }
 
-export { AppBar, AppScreen, AppTitle, Choices, Figure as BigNumber, Heading, HelpCall, HUES, Knob, Panel, Picks, Range, RoundButton, Stage, SwitchRow, Tear, Tick, TickMark, type AppBarProps, type AppScreenProps }
+export { AppBar, AppScreen, AppTitle, Choices, Figure as BigNumber, Heading, HelpCall, HUES, Knob, Panel, Picks, Range, RoundButton, Stage, SwitchRow, Tear, Tick, TickMark, useSlim, type AppBarProps, type AppScreenProps }

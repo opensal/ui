@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Pressable, View } from "react-native"
+import { Pressable, useWindowDimensions, View } from "react-native"
 import { G, Path, Svg } from "react-native-svg"
 
 import { ShareIcon } from "../../../shared/icons"
@@ -30,13 +30,13 @@ type GymWeekScreenProps = Insets & {
 
 /** What got stronger this week, on a body and in words. */
 function GymWeekScreen({ subtitle, sets, days, offer, onOffer, onShare, bar, ...edges }: GymWeekScreenProps) {
-  const theme = useTheme(), { on } = useEntrance(), [look, setLook] = React.useState<Muscle | null>(null), [picked, setPicked] = React.useState<number | null>(null), order = [...ALL].sort((a, b) => sets[b] - sets[a]), most = Math.max(1, sets[order[0]]), unit = offer?.unit ?? "kg"
+  const theme = useTheme(), { on } = useEntrance(), [look, setLook] = React.useState<Muscle | null>(null), [picked, setPicked] = React.useState<number | null>(null), order = [...ALL].sort((a, b) => sets[b] - sets[a]), most = Math.max(1, sets[order[0]]), unit = offer?.unit ?? "kg", body = Math.min(172, useWindowDimensions().width - 218), tall = (body * 244) / 172
   return (
     <AppScreen {...edges} hue="coral" title="Your week" subtitle={subtitle} aside={onShare && <RoundButton icon={ShareIcon} label="Share" onPress={onShare} />} bar={bar} hero={
       <View className="mt-2 -mb-4.5 flex-row items-center gap-2">
-        <View role="img" aria-label={`Muscles you worked this week. ${MUSCLES[order[0]][0]} the most, ${MUSCLES[order[order.length - 1]][0].toLowerCase()} the least`} className="h-61 w-43">
-          <Svg width={172} height={244} viewBox="14 0 212 300" style={{ position: "absolute" }}><Path d={BODY} fill={theme.card} /></Svg>
-          {ALL.map((m) => <Glide key={m} className="absolute" style={{ opacity: !look || look === m ? 1 : 0.2 }}><Svg width={172} height={244} viewBox="14 0 212 300"><G stroke={theme.card} strokeWidth={3} strokeLinejoin="round"><Path d={MUSCLES[m][1]} fill={!on ? theme.muted : sets[m] >= 8 ? theme.coralForeground : sets[m] >= 5 ? theme.coral : theme.coralSoft} /></G></Svg></Glide>)}
+        <View role="img" aria-label={`Muscles you worked this week. ${MUSCLES[order[0]][0]} the most, ${MUSCLES[order[order.length - 1]][0].toLowerCase()} the least`} style={{ width: body, height: tall }}>
+          <Svg width={body} height={tall} viewBox="14 0 212 300" style={{ position: "absolute" }}><Path d={BODY} fill={theme.card} /></Svg>
+          {ALL.map((m) => <Glide key={m} className="absolute" style={{ opacity: !look || look === m ? 1 : 0.2 }}><Svg width={body} height={tall} viewBox="14 0 212 300"><G stroke={theme.card} strokeWidth={3} strokeLinejoin="round"><Path d={MUSCLES[m][1]} fill={!on ? theme.muted : sets[m] >= 8 ? theme.coralForeground : sets[m] >= 5 ? theme.coral : theme.coralSoft} /></G></Svg></Glide>)}
         </View>
         <View role="group" aria-label="Muscles" className="min-w-0 flex-1 gap-0.5 pb-3.5">{ALL.map((m, i) => <Pressable key={m} role="button" aria-pressed={look === m} aria-label={`${MUSCLES[m][0]}, ${sets[m]} sets`} onPress={() => setLook(look === m ? null : m)} className={cn("min-h-12 justify-center gap-1.25 rounded-[22px] px-3.5 py-1.5 active:opacity-70", look === m && "bg-card")}><View className="flex-row justify-between"><Text className="text-sm/5 font-semibold">{MUSCLES[m][0]}</Text><Text className="text-sm/5 tabular-nums">{sets[m]} sets</Text></View><View aria-hidden className="h-2 overflow-hidden rounded-full bg-coral-soft"><Glide delay={i * 90} className="h-2 rounded-full bg-coral" style={{ width: on ? `${(sets[m] / most) * 100}%` : "0%" }} /></View></Pressable>)}</View>
       </View>

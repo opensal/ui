@@ -40,7 +40,7 @@ function CompanionHomeScreen({ greeting, friend, things, done, onDone, onDress, 
           <Pressable role="button" aria-label={`Pat ${friend}`} onPress={() => setHops(hops + 1)} className="absolute top-51.5 self-center"><Friend width={200} leaves={n} hop={hops} /></Pressable>
         </View>
         <View className="px-4 pt-3.5 pb-2.5"><Panel how="still" className="overflow-hidden px-4 pt-3">
-          <View className="flex-row items-baseline justify-between pb-2"><Text role="heading" className="text-lg/6 font-bold">Small things today</Text><Text className="text-sm/5 text-muted-foreground">Any one counts</Text></View>
+          <View className="flex-row items-baseline justify-between gap-2 pb-2"><Text role="heading" className="shrink text-lg/6 font-bold">Small things today</Text><Text className="text-sm/5 text-muted-foreground">Any one counts</Text></View>
           {things.map((t, i) => { const on = done.includes(t.id); return <Enter key={t.id} delay={i * 60}><Pressable role="checkbox" aria-checked={on} aria-label={t.label} onPress={() => { onDone(on ? done.filter((d) => d !== t.id) : [...done, t.id]); if (!on) setHops(hops + 1) }} className="min-h-15.5 flex-row items-center gap-3 border-t border-border active:opacity-80"><View className={cn("size-11 items-center justify-center rounded-full", HUES[t.hue].surface)}><Icon icon={t.icon} size={22} color={HUES[t.hue].ink} /></View><Text className="min-w-0 flex-1 font-semibold">{t.label}</Text><TickMark on={on} size={34} /></Pressable></Enter> })}
         </Panel></View>
       </ScrollView>

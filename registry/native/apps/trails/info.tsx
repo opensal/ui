@@ -6,6 +6,7 @@ import type { Picture as Drawing } from "../../../shared/art/picture"
 import { DayIcon, NavigateIcon } from "../../../shared/app-icons"
 import { ChevronLeftIcon, ShareIcon } from "../../../shared/icons"
 import { useTheme } from "../../lib/use-theme"
+import { cn } from "../../lib/utils"
 import { Line } from "../../motion/line"
 import { Enter, Glide, useEntrance } from "../../motion/motion"
 import { Picture } from "../../motion/picture"
@@ -13,7 +14,7 @@ import { Button } from "../../ui/button"
 import { Icon } from "../../ui/icon"
 import type { Insets } from "../../ui/screen"
 import { Text } from "../../ui/text"
-import { Heading, RoundButton, Tick } from "../parts"
+import { Heading, RoundButton, Tick, useSlim } from "../parts"
 
 type TrailsInfoScreenProps = Insets & {
   title: string
@@ -39,7 +40,7 @@ type TrailsInfoScreenProps = Insets & {
 
 /** Before you go: the ups and downs under your finger, daylight, and the map saved for places with no signal. */
 function TrailsInfoScreen({ title, ground, picture, km, climb, time, heights, defaultPoint = 0, notice, offline, onOffline, onStart, onShare, onBack, top = 0, bottom = 0 }: TrailsInfoScreenProps) {
-  const theme = useTheme(), { on, count } = useEntrance(), { width } = useWindowDimensions(), wide = width - 72, last = heights.length - 1, [at, setAt] = React.useState(defaultPoint), low = Math.min(...heights), high = Math.max(...heights)
+  const theme = useTheme(), slim = useSlim(), { on, count } = useEntrance(), { width } = useWindowDimensions(), wide = width - 72, last = heights.length - 1, [at, setAt] = React.useState(defaultPoint), low = Math.min(...heights), high = Math.max(...heights)
   const x = (i: number) => (i / last) * wide, y = (v: number) => 78 - ((v - low) / (high - low)) * 66, line = `M${heights.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("L")}`, where = `${((at / last) * km).toFixed(1)} km, ${heights[at]} m high`
   const move = (px: number) => setAt(Math.max(0, Math.min(last, Math.round(((px - 8) / wide) * last))))
   return (
@@ -48,7 +49,7 @@ function TrailsInfoScreen({ title, ground, picture, km, climb, time, heights, de
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="grow">
         <Enter className="mt-72.5 grow gap-3.5 rounded-t-[32px] bg-card px-5 pt-5" style={{ paddingBottom: Math.max(16, bottom) }}>
           <View><Text role="heading" className="text-[28px]/8.5 font-bold tracking-[-0.7px]">{title}</Text><Text className="text-muted-foreground">{ground}</Text></View>
-          <View className="flex-row gap-2">{[[`${count(km, 1)} km`, "around"], [`${count(climb)} m`, "uphill"], [time, "walking"]].map(([n, name]) => <View key={name} className="min-w-0 flex-1 rounded-[20px] bg-green-surface px-3 py-2.5"><Text className="text-[22px]/7 font-bold tracking-[-0.4px] tabular-nums">{n}</Text><Text className="text-sm/5.5 text-green-foreground">{name}</Text></View>)}</View>
+          <View className="flex-row gap-2">{[[`${count(km, 1)} km`, "around"], [`${count(climb)} m`, "uphill"], [time, "walking"]].map(([n, name]) => <View key={name} className="min-w-0 flex-1 rounded-[20px] bg-green-surface px-3 py-2.5"><Text className={cn("text-[22px]/7 font-bold tracking-[-0.4px] tabular-nums", slim && "text-lg/7")}>{n}</Text><Text className="text-sm/5.5 text-green-foreground">{name}</Text></View>)}</View>
           <View aria-label="Ups and downs" className="rounded-[24px] border border-border px-3.75 pt-3 pb-2.5">
             <View className="flex-row items-baseline justify-between"><Heading>Ups and downs</Heading><Text className="text-sm/5 font-semibold text-green-foreground tabular-nums">{where}</Text></View>
             <View className="mt-1 h-23">

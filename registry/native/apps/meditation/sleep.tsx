@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Pressable, ScrollView, View } from "react-native"
+import { Pressable, ScrollView, useWindowDimensions, View } from "react-native"
 import { Circle, Path, Rect, Svg } from "react-native-svg"
 
 import { PlayIcon } from "../../../shared/app-icons"
@@ -32,14 +32,15 @@ const TREES = [[34, 330, 1.3], [66, 342, 1], [350, 334, 1.4]].map(([x, y, s]) =>
 
 /** For bed. It is dark whatever the phone's setting is, and the moon goes down sooner when the sound fades sooner. */
 function MeditationSleepScreen({ title = "Time to wind down", subtitle = "Your screen will dim soon", sounds, playing, onPlayingChange, fade, onFadeChange, quiet, bar, top = 0 }: MeditationSleepScreenProps) {
-  const theme = useTheme()
+  const theme = useTheme(), { width, height } = useWindowDimensions()
   return (
     <View className="flex-1 bg-night">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="grow">
-        <View aria-hidden pointerEvents="none" className="absolute top-0 left-1/2 -ml-48.75 h-105 w-97.5">
+        <View aria-hidden pointerEvents="none" className="absolute h-105 w-97.5" style={width === 390 ? undefined : { transform: [{ scale: width / 390 }], transformOrigin: "top left" }}>
           {STARS.map(([x, y, r], i) => <Loop key={i} name="twinkle" delay={((i * 1.7) % 4) * 1000} style={{ position: "absolute", left: x - r, top: y - r }}><Svg width={2 * r} height={2 * r}><Circle cx={r} cy={r} r={r} fill={theme.nightStar} /></Svg></Loop>)}
           <Glide ms={1200} className="absolute" style={{ transform: [{ translateY: MOON[fade] ?? 28 }] }}><Svg width={390} height={200}><Circle cx={278} cy={96} r={54} fill={theme.nightHill} opacity={0.6} /><Circle cx={278} cy={96} r={34} fill={theme.gold} /><Circle cx={290} cy={86} r={28} fill={theme.night} opacity={0.95} /></Svg></Glide>
           <Svg width={390} height={420} style={{ position: "absolute" }}><Path d="M0 268L70 206L128 250L196 188L262 244L320 208L390 256V420H0Z" fill={theme.nightRaised} /><Path d="M0 306C80 276 160 292 230 300S340 280 390 290V420H0Z" fill={theme.nightHill} />{TREES.map((d) => <Path key={d} d={d} fill={theme.nightRaised} stroke={theme.nightRaised} strokeWidth={3} strokeLinejoin="round" />)}<Path d="M196 318l26 -20l26 20v26h-52z" fill={theme.nightRaised} /></Svg>
+          {height > 844 && <View className="absolute inset-x-0 top-104 bg-night-hill" style={{ height }} />}
           <Loop name="twinkle" style={{ position: "absolute", left: 214, top: 322 }}><Svg width={16} height={16}><Rect width={16} height={16} rx={3} fill={theme.gold} /></Svg></Loop>
         </View>
         <View className="mx-5 min-h-80" style={{ marginTop: top + 5 }}><Text role="heading" className="w-41.25 text-3xl/8.75 font-bold tracking-[-0.8px] text-primary-foreground">{title}</Text><Text className="mt-1.5 text-night-mist">{subtitle}</Text></View>

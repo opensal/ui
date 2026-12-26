@@ -48,7 +48,7 @@ function Group({ title, note, children }: { title: string; note?: string; childr
 }
 
 function Pick({ label, on, onPress, look, children }: { label: string; on: boolean; onPress: () => void; look: readonly [on: string, off: string]; children: (on: boolean) => React.ReactNode }) {
-  return <Pressable role="radio" aria-checked={on} aria-label={label} onPress={onPress} className="flex-1 items-center gap-1 active:opacity-70"><Glide ms={300} className={cn("size-14 items-center justify-center rounded-[28px]", on ? look[0] : look[1])} style={{ transform: [{ scale: on ? 1.08 : 1 }] }}>{children(on)}</Glide><Text className="text-[13px]/4.5 font-semibold">{label}</Text></Pressable>
+  return <Pressable role="radio" aria-checked={on} aria-label={label} onPress={onPress} className="flex-1 items-center gap-1 active:opacity-70"><Glide ms={300} className={cn("aspect-square w-[92%] max-w-14 items-center justify-center rounded-[28px]", on ? look[0] : look[1])} style={{ transform: [{ scale: on ? 1.08 : 1 }] }}>{children(on)}</Glide><Text className="text-[13px]/4.5 font-semibold">{label}</Text></Pressable>
 }
 
 export { CycleLogScreen, type CycleLogScreenProps }

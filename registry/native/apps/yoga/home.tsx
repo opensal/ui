@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Pressable, View } from "react-native"
+import { Pressable, useWindowDimensions, View } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 
 import type { Move, PoseName } from "../../../shared/art/moves"
@@ -19,11 +19,11 @@ type YogaHomeScreenProps = Insets & { date: string; flow: { title: string; poses
 
 /** Today's practice, shown as someone doing it. With less motion the figure stands still in the first pose. */
 function YogaHomeScreen({ date, flow, classes, onStart, onOpen, onSearch, bar, ...edges }: YogaHomeScreenProps) {
-  const [at, setAt] = React.useState(0), calm = useReducedMotion(), now = flow.poses[at]
+  const [at, setAt] = React.useState(0), calm = useReducedMotion(), figure = Math.min(300, useWindowDimensions().width - 90), now = flow.poses[at]
   useTick(() => setAt((at + 1) % flow.poses.length), !calm, 2600)
   return (
     <AppScreen {...edges} hue="rose" title="Practice" subtitle={date} aside={onSearch && <RoundButton icon={SearchIcon} label="Find a class" onPress={onSearch} />} bar={bar} className="gap-2.5 pt-3.5 pb-2" hero={<>
-      <View className="mt-0.5 h-65.5 items-center justify-end"><View aria-hidden className="absolute inset-x-10 bottom-2.5 h-3.5 rounded-full bg-rose-soft" /><View className="mb-1.75"><Figure pose={now.pose} width={300} room={[240, 230]} feet={[126, 216]} top="rose" legs="wineLegs" barefoot /></View></View>
+      <View className="mt-0.5 h-65.5 items-center justify-end"><View aria-hidden className="absolute inset-x-10 bottom-2.5 h-3.5 rounded-full bg-rose-soft" /><View className="mb-1.75"><Figure pose={now.pose} width={figure} room={[240, 230]} feet={[126, 216]} top="rose" legs="wineLegs" barefoot /></View></View>
       <View className="mt-1.5 flex-row items-center justify-between"><Text className="font-semibold">{now.name}</Text><View aria-hidden className="flex-row gap-1.25">{flow.poses.map((p, i) => <Glide key={p.name} className={cn("h-2 rounded-full", i === at ? "w-5.5 bg-rose" : "w-2 bg-rose-soft")} />)}</View></View>
     </>}>
       <Button size="lg" onPress={onStart}><Icon icon={PlayIcon} size={20} strokeWidth={2} color="primaryForeground" />{flow.title}</Button>

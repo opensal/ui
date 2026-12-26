@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Pressable, View } from "react-native"
+import { Pressable, useWindowDimensions, View } from "react-native"
 import Animated, { useReducedMotion } from "react-native-reanimated"
 import { Circle, Path, Rect, Svg } from "react-native-svg"
 
@@ -32,7 +32,7 @@ const FELT = { none: "bg-muted", little: "border-2 border-violet bg-violet-mid",
 
 /** Weight, dose and how it felt, week by week, for the person and their clinician to look at together. */
 function WeeklyMedicineProgressScreen({ weights, unit = "kg", doses, effects, visit, shared = false, onShareForVisit, onShare, bar, ...edges }: WeeklyMedicineProgressScreenProps) {
-  const theme = useTheme(), { on, part } = useEntrance(), calm = useReducedMotion(), last = weights.length - 1, [week, setWeek] = React.useState(last)
+  const theme = useTheme(), { on, part } = useEntrance(), calm = useReducedMotion(), dot = Math.min(16, (useWindowDimensions().width - 162) / effects[0].weeks.length - 2), last = weights.length - 1, [week, setWeek] = React.useState(last)
   const high = Math.max(...weights) + 0.8, low = Math.min(...weights) - 0.8, x = (i: number) => 14 + (i * 321.2) / last, y = (v: number) => 14 + ((high - v) / (high - low)) * 150, line = `M${weights.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("L")}`
   const ends = doses.map((_, i) => doses.slice(0, i + 1).reduce((n, d) => n + d.weeks, 0)), edge = (n: number) => (n <= 0 ? 0 : n > last ? 350 : x(n) - 12.8), at = ends.findIndex((n) => week < n)
   return (
@@ -51,7 +51,7 @@ function WeeklyMedicineProgressScreen({ weights, unit = "kg", doses, effects, vi
     </>}>
       <Panel aria-label="How you felt" className="gap-1 px-4 pt-3.5 pb-3">
         <Heading className="mb-0.5">How you felt each week</Heading>
-        {effects.map((e) => <View key={e.name} className="min-h-8 flex-row items-center"><Text className="w-24 text-sm/5 font-semibold">{e.name}</Text><View role="img" aria-label={`${e.name}: ${e.weeks.filter((w) => w !== "none").length} of ${e.weeks.length} weeks`} className="flex-1 flex-row justify-between">{e.weeks.map((w, i) => <Enter key={i} how="pop" delay={400 + i * 50} className={cn("size-4 rounded-full", FELT[w])}>{w === "little" && <View className="absolute inset-0 rounded-full border-2 border-violet-surface" />}</Enter>)}</View></View>)}
+        {effects.map((e) => <View key={e.name} className="min-h-8 flex-row items-center"><Text className="w-24 text-sm/5 font-semibold">{e.name}</Text><View role="img" aria-label={`${e.name}: ${e.weeks.filter((w) => w !== "none").length} of ${e.weeks.length} weeks`} className="flex-1 flex-row justify-between">{e.weeks.map((w, i) => <Enter key={i} how="pop" delay={400 + i * 50} className={cn("rounded-full", FELT[w])} style={{ width: dot, height: dot }}>{w === "little" && <View className="absolute inset-0 rounded-full border-2 border-violet-surface" />}</Enter>)}</View></View>)}
         <View className="mt-1 flex-row gap-3.5 pl-24">{([["none", "None"], ["little", "A little"], ["lot", "A lot"]] as const).map(([k, name]) => <View key={k} className="flex-row items-center gap-1.5"><View className={cn("size-3 rounded-full", MARK[k])} /><Text className="text-[13px]/4.5 text-muted-foreground">{name}</Text></View>)}</View>
       </Panel>
       <Panel className="gap-3 px-4 py-3.5">
