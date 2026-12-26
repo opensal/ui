@@ -55,7 +55,7 @@
   {"name": "goals", "title": "Goals", "description": "The patient's own goals and how they are going.", "entry": "blocks/goals.tsx"},
   {"name": "care-plan", "title": "Care plan", "description": "Tasks under each problem, with one owner for each.", "entry": "blocks/care-plan.tsx"},
   {"name": "consent", "title": "Consent", "description": "Read the clinic's wording to the end, then agree or not. Withdrawing is as easy.", "entry": "blocks/consent.tsx"},
-  {"name": "treatment-plan-screen", "title": "Treatment plan screen", "description": "The dentist's plan in the patient's words. Nothing counts as agreed until they say so.", "entry": "screens/treatment-plan.tsx"},
+  {"name": "treatment-plan-screen", "title": "Treatment plan screen", "description": "The dentist's plan in the patient's words. Nothing counts as agreed until they say so.", "entry": ["screens/treatment-plan.tsx", "specialty/tooth-picture.tsx"]},
   {"name": "questionnaire-screen", "title": "Questionnaire screen", "description": "PHQ-9, GAD-7 or your own, one question at a time, with who to call always one press away.", "entry": "screens/questionnaire.tsx"},
   {"name": "diary-entry-screen", "title": "Diary entry screen", "description": "One entry in a bladder diary, made for a tired thumb at night.", "entry": "screens/diary-entry.tsx"},
   {"name": "milestones-screen", "title": "Milestones screen", "description": "What a parent sees at home, from your clinic's own list.", "entry": "screens/milestones.tsx"},
