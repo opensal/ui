@@ -12,7 +12,7 @@ type DayPlanProps = Omit<VisitCardProps, "title" | "children"> & { title?: strin
 function DayPlan({ title = "Today", stages, now, note, ...props }: DayPlanProps) {
   return (
     <VisitCard title={title} action={note && <span className="text-muted-foreground">{note}</span>} {...props}>
-      <Figure width={1232} minWidth={760} figure={(w) => dayFigure(stages, now, w)} label={`Plan for the day. ${stages.map((s) => `${s.name} ${s.from} to ${s.to}`).join(", ")}.`} />
+      <Figure width={1232} minWidth={1000} figure={(w) => dayFigure(stages, now, w)} label={`Plan for the day. ${stages.map((s) => `${s.name} ${s.from} to ${s.to}`).join(", ")}.`} />
     </VisitCard>
   )
 }

@@ -50,3 +50,7 @@ test("growth uses the reference it is given, and claims no percentile without on
   const m = { id: "h", label: "Height", unit: "cm", points: [{ months: 48.3, value: 101.6 }] }
   assert.equal(growth.growthNow({ ...m, reference: cdc.CDC_HEIGHT_GIRLS }).percentile, "56th percentile"); assert.equal(growth.growthNow(m).percentile, null); assert.deepEqual(growth.growthFigure(m, 24, 72, 780).head, ["Age", "Height, cm"])
 })
+test("every stage of the day keeps its name, however short it is", () => {
+  const stages = [{ name: "Arrive", from: "07:00", to: "08:53" }, { name: "Anesthesia", from: "08:53", to: "09:30" }, { name: "Operation", from: "09:30", to: "16:00" }]
+  for (const width of [1000, 1232]) assert.deepEqual(surgery.dayFigure(stages, "08:18", width).marks.filter((m) => m.y === 52.5).map((m) => m.text), stages.map((s) => s.name))
+})

@@ -11,8 +11,9 @@ export function dayFigure(stages: DayStage[], now: string | undefined, width: nu
   for (const s of stages) {
     const a = x(hour(s.from)), b = x(hour(s.to)), look = LOOK[s.state ?? "later"], need = s.name.length * 7.4 + 12
     marks.push({ kind: "rect", x: round(a + 2), y: 26, width: round(b - a - 4), height: 44, r: Math.min(22, (b - a - 4) / 2), ...{ fill: look.fill, stroke: look.stroke } })
-    // A name that doesn't fit is still in the table for a screen reader, so it is left out rather than cut.
-    if (b - a - 4 >= need * 0.88) marks.push({ kind: "text", x: (a + b) / 2, y: 52.5, text: s.name, anchor: "middle", ink: look.ink, size: b - a - 4 < need ? 13 : 14, bold: true })
+    // Every stage keeps its name. A short one gets smaller words, never none.
+    const room = b - a - 4
+    marks.push({ kind: "text", x: (a + b) / 2, y: 52.5, text: s.name, anchor: "middle", ink: look.ink, size: room >= need ? 14 : room >= need * 0.88 ? 13 : 11, bold: true })
   }
   const every = width / (last - first) < 60 ? 2 : 1
   for (let h = first; h <= last; h += every) marks.push({ kind: "text", x: x(h), y: 94, text: `${((h + 11) % 12) + 1} ${h % 24 < 12 ? "AM" : "PM"}`, anchor: "middle", size: 13, tabular: true })
