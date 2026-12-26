@@ -16,8 +16,13 @@ function VaccineGrid({ title = "Vaccines", description = "Due dates come from yo
   const due = rows.filter((r) => r.doses.some((d) => d === "due" || d === "overdue"))
   return (
     <VisitCard title={title} description={description} action={onRecordDue && due.length > 0 && <Button onClick={() => onRecordDue(due)}>Record {due.length} {due.length === 1 ? "vaccine" : "vaccines"}</Button>} {...props}>
-      <div tabIndex={0} role="region" aria-label={`${title}, by age`} className="relative overflow-x-auto rounded-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">
-        <table className="w-full min-w-160 table-fixed border-separate border-spacing-0">
+      <div className="@container">
+        {/* On a phone each vaccine has its name on one line and its ages on the next. */}
+        <table className="w-full table-fixed border-separate border-spacing-0 @[600px]:hidden">
+          <thead><tr className="text-xs/4 text-muted-foreground">{ages.map((a, i) => <th key={a} scope="col" className={cn("px-0.5 pb-1.5 align-bottom font-normal", i === now && "font-semibold text-accent-foreground")}>{a}</th>)}</tr></thead>
+          {rows.map((r) => <tbody key={r.id}><tr><th scope="rowgroup" colSpan={ages.length} className="border-t border-border pt-2 text-left font-semibold">{r.name}</th></tr><tr>{ages.map((a, i) => <td key={a} className={cn("h-10 text-center", i === now && "rounded-check bg-accent")}>{r.doses[i] === "due" ? <span className="text-xs font-semibold text-status-pending">Due</span> : r.doses[i] === "overdue" ? <span className="text-xs font-semibold text-status-high">Late</span> : CELL[r.doses[i] ?? "none"]}</td>)}</tr></tbody>)}
+        </table>
+        <table className="hidden w-full @[600px]:table table-fixed border-separate border-spacing-0">
           <thead><tr className="h-8 text-[13px]/8 text-muted-foreground"><th scope="col" className="w-37.5 text-left font-normal">Vaccine</th>{ages.map((a, i) => <th key={a} scope="col" aria-current={i === now ? "true" : undefined} className={cn("text-center font-normal", i === now && "rounded-t-inset bg-accent font-semibold text-accent-foreground")}>{a}</th>)}</tr></thead>
           <tbody>{rows.map((r, j) => <tr key={r.id} className="h-10.75 [&>*]:border-t [&>*]:border-border"><th scope="row" className="text-left font-semibold">{r.name}</th>{ages.map((a, i) => <td key={a} className={cn("text-center", i === now && "border-border-strong! bg-accent", i === now && j === rows.length - 1 && "rounded-b-inset")}>{CELL[r.doses[i] ?? "none"]}</td>)}</tr>)}</tbody>
         </table>

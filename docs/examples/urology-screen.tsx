@@ -10,7 +10,7 @@ export default function Example() {
   return (
     <UrologyScreen
       name="Ben Placeholder"
-      details={<>Male, 67 years, born 22 May 1959. Record <span className="font-mono">DEMO-0131</span>. Follow-up today at 2:15 PM</>}
+      details={<>Male, 67 years, born 22 May 1959. Record <span className="font-mono whitespace-nowrap">DEMO-0131</span>. Follow-up today at 2:15 PM</>}
       actions={<><Button variant="secondary"><Icon icon={PlusIcon} />Order a test</Button><Button>Write plan</Button></>}
       steps={["Check-in", "Symptoms", "Tests", "Exam", "Plan", "Note"]}
       step={2}

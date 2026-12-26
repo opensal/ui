@@ -4,7 +4,7 @@ import { openApp } from "../tests/phone-app.mjs"
 
 const app = await openApp(), OUT = "docs/public/phones"
 mkdirSync(OUT, { recursive: true })
-for (const screen of ["summary", "allergy", "problems", "meds", "book", "intake", "note", "vitals", "goals", "consent", "result", "vaccines", "care", "dental", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy"]) for (const colorScheme of ["light", "dark"]) {
+for (const screen of ["summary", "allergy", "problems", "meds", "book", "intake", "note", "vitals", "goals", "consent", "result", "vaccines", "care", "dental", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy", "gynecology"]) for (const colorScheme of ["light", "dark"]) {
   const page = await app.page(`/?screen/${screen}`, { colorScheme, deviceScaleFactor: 2 }), png = (await page.screenshot()).toString("base64")
   // The browser turns the picture into WebP, so no other tool is needed.
   const webp = await page.evaluate(async (data) => { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); const c = document.createElement("canvas"); c.width = image.width; c.height = image.height; c.getContext("2d").drawImage(image, 0, 0); return c.toDataURL("image/webp", 0.86).split(",")[1] }, png)

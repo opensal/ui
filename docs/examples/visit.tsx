@@ -7,7 +7,7 @@ export default function Example() {
     <VisitScreen
       trail={[{ label: "Patients today", href: "#visit" }]}
       name="Rowan Sample"
-      details={<>Female, 58 years. Record <span className="font-mono">DEMO-0042</span>. Follow-up today at 9:30 AM</>}
+      details={<>Female, 58 years. Record <span className="font-mono whitespace-nowrap">DEMO-0042</span>. Follow-up today at 9:30 AM</>}
       actions={<Button>Finish visit</Button>}
       steps={["Check-in", "Exam", "Plan", "Note"]}
       step={1}

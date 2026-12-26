@@ -6,13 +6,15 @@ import type { Figure } from "../figure"
 export const TERM_DAYS = 280
 export interface PregnancyEvent { id: string; name: string; /** 32 is the start of week 32. */ week: number; done?: boolean }
 const shortDate = (d: PlainDate) => formatDate(d).slice(0, -5)
+/** "16 Jan" */
+export const eventDay = (due: PlainDate, e: PregnancyEvent) => shortDate(addDays(due, Math.round(e.week * 7) - TERM_DAYS))
 export const daysAlong = (due: PlainDate, on: PlainDate) => TERM_DAYS - (daysBetween(on, due) - 1)
 export const daysLeft = (due: PlainDate, on: PlainDate) => daysBetween(on, due) - 1
 export function weeksText(days: number) { const w = Math.floor(days / 7), d = days % 7; return `${w} ${w === 1 ? "week" : "weeks"}${d ? `, ${d} ${d === 1 ? "day" : "days"}` : ""}` }
 const TRIMESTERS = [[0, 13, "First trimester"], [13, 27, "Second trimester"], [27, 40, "Third trimester"]] as const
 
 export function pregnancyFigure(due: PlainDate, today: PlainDate, events: PregnancyEvent[], width: number): Figure {
-  const start = addDays(due, -TERM_DAYS), days = daysAlong(due, today), now = Math.max(0, Math.min(42, days / 7)), end = Math.max(40, now), x = (w: number) => 16 + (w * (width - 32)) / end, marks: Mark[] = [], tight = width < 760
+  const start = addDays(due, -TERM_DAYS), days = daysAlong(due, today), now = Math.max(0, Math.min(42, days / 7)), end = Math.max(40, now), x = (w: number) => 16 + (w * (width - 32)) / end, marks: Mark[] = [], tight = width < 718
   const bar = (a: number, b: number, gap: number, fill: "muted" | "accent"): Mark => ({ kind: "rect", x: round(x(a) + 1.5), y: 58, width: round(Math.max(0, x(b) - x(a) - gap)), height: 36, r: 18, fill })
   for (const [a, b] of TRIMESTERS) marks.push(bar(a, b, 3, "muted"))
   for (const [a, b] of TRIMESTERS) if (now > a) marks.push(bar(a, Math.min(b, now), now < b ? 1.5 : 3, "accent"))

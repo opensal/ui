@@ -30,7 +30,7 @@ function ToothSquare({ tooth, chart, onFace, thin, className, ...props }: React.
 function ToothButton({ tooth, chart }: { tooth: Tooth; chart: TeethState }) {
   const f = chart.of(tooth), up = isUpper(tooth), shape = toothShape(tooth), w = shape.width, on = chart.selected === tooth
   const parts = [
-    <svg key="side" width="100%" height="96" viewBox={`0 0 ${w} 96`} aria-hidden="true" className={cn("block", f.missing && "opacity-55")}>
+    <svg key="side" viewBox={`0 0 ${w} 96`} aria-hidden="true" className={cn("block h-auto w-full @[824px]:h-24", f.missing && "opacity-55")}>
       <g transform={up ? undefined : "translate(0 96) scale(1 -1)"} strokeLinejoin="round">
         <path d={shape.root} strokeWidth={1.25} className="fill-background stroke-chart-quiet" />
         {f.rootCanal && !f.missing && <path d={shape.canal} fill="none" strokeWidth={2.25} strokeLinecap="round" className="stroke-accent-foreground" />}
@@ -38,12 +38,12 @@ function ToothButton({ tooth, chart }: { tooth: Tooth; chart: TeethState }) {
         {f.missing && <path d={`M${w / 2 - 13} 40l26 26M${w / 2 + 13} 40l-26 26`} fill="none" strokeWidth={1.75} strokeLinecap="round" className="stroke-input" />}
       </g>
     </svg>,
-    <ToothSquare key="square" tooth={tooth} chart={chart} width={38} height={38} aria-hidden="true" className={cn(f.missing && "opacity-55")} />,
+    <ToothSquare key="square" tooth={tooth} chart={chart} width={38} height={38} aria-hidden="true" className={cn("h-auto w-6.5 @[340px]:w-7 @[824px]:w-9.5", f.missing && "opacity-55")} />,
     <span key="number" className={cn("text-[13px]/4.5 font-semibold tabular-nums", on ? "text-accent-foreground" : f.missing && "text-muted-foreground")}>{chart.number(tooth)}</span>,
   ]
   return (
     <button type="button" aria-pressed={on} aria-label={`Tooth ${chart.number(tooth)}, ${toothName(tooth)}, ${findingText(tooth, f)}${chart.unsaved(tooth) ? ", not saved" : ""}`} onClick={() => chart.select(tooth)}
-      className={cn("flex shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-inset py-2 outline-offset-1 hover:outline hover:outline-border-strong focus-visible:outline-2 focus-visible:outline-ring", on && "bg-accent")} style={{ width: w }}>
+      className={cn("flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-inset py-2 @[824px]:shrink-0 outline-offset-1 hover:outline hover:outline-border-strong focus-visible:outline-2 focus-visible:outline-ring", on && "bg-accent")} style={{ width: w }}>
       {up ? parts : parts.reverse()}
     </button>
   )
@@ -57,17 +57,31 @@ const KEY = [
   ["Missing", <path key="m" d="M4 4l10 10M14 4L4 14" strokeWidth={1.75} strokeLinecap="round" className="stroke-input" />],
 ] as const
 
+/** One jaw on one line, or its right and left half on two when there is less room. */
+function Arch({ label, teeth, chart }: { label: string; teeth: Tooth[]; chart: TeethState }) {
+  return (
+    <div role="group" aria-label={`${label} teeth`} className="flex flex-col gap-3 @[824px]:flex-row @[824px]:justify-between @[824px]:gap-0">
+      {[teeth.slice(0, 8), teeth.slice(8)].map((half, i) => (
+        <div key={i} className="flex flex-col gap-1 @[824px]:contents">
+          <span className="text-muted-foreground @[824px]:hidden">{label}, patient’s {i ? "left" : "right"}</span>
+          <div className="mx-auto flex w-full max-w-110 justify-between @[824px]:contents">{half.map((n) => <ToothButton key={n} tooth={n} chart={chart} />)}</div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 type ToothChartProps = Omit<VisitCardProps, "title" | "children"> & { chart: TeethState; title?: string }
 /** All 32 teeth, as you see them when you face the patient. Press one to open it. */
 function ToothChart({ chart, title = "Tooth chart", ...props }: ToothChartProps) {
   return (
     <VisitCard title={title} action={<Segmented size="default" aria-label="Tooth numbers" options={[{ value: "universal", label: "1 to 32" }, { value: "fdi", label: "Two-digit" }]} value={chart.numbering} onValueChange={chart.setNumbering} />} {...props}>
-      <div className="relative overflow-x-auto"><div className="flex min-w-206 flex-col gap-2.5">
-        <div className="flex justify-between text-muted-foreground"><span>Patient’s right</span><span>Upper</span><span>Patient’s left</span></div>
-        <div role="group" aria-label="Upper teeth" className="flex justify-between">{UPPER.map((n) => <ToothButton key={n} tooth={n} chart={chart} />)}</div>
+      <div className="@container"><div className="flex flex-col gap-2.5">
+        <div className="hidden justify-between text-muted-foreground @[824px]:flex"><span>Patient’s right</span><span>Upper</span><span>Patient’s left</span></div>
+        <Arch label="Upper" teeth={UPPER} chart={chart} />
         <div aria-hidden="true" className="my-1 h-px bg-border" />
-        <div role="group" aria-label="Lower teeth" className="flex justify-between">{LOWER.map((n) => <ToothButton key={n} tooth={n} chart={chart} />)}</div>
-        <div className="text-center text-muted-foreground">Lower</div>
+        <Arch label="Lower" teeth={LOWER} chart={chart} />
+        <div className="hidden text-center text-muted-foreground @[824px]:block">Lower</div>
       </div></div>
       <div className="border-t border-border pt-3.5"><div className="flex flex-wrap gap-x-4.5 gap-y-1.5 text-muted-foreground">{KEY.map(([label, shape]) => <span key={label} className="flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">{shape}</svg>{label}</span>)}</div></div>
     </VisitCard>
@@ -83,11 +97,11 @@ function ToothPanel({ chart, onAddToPlan, className, ...props }: ToothPanelProps
     <Card aria-label="Selected tooth" {...props} className={cn("gap-3.5 px-5 pt-4.5 pb-5", className)}>
       <div className="flex items-start justify-between gap-3"><div><h2 className="text-[22px]/7 font-semibold tracking-[-0.4px]">Tooth {chart.number(n)}</h2><span className="text-muted-foreground">{toothName(n)}</span></div>{unsaved && <Status kind="draft">Unsaved</Status>}</div>
       <div className="flex flex-col gap-1.5"><span className="font-semibold">Press a surface to mark it as</span><Segmented size="default" aria-label="Mark as" options={MARKS} value={chart.mark} onValueChange={chart.setMark} /></div>
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-2 @md:gap-3.5">
         {/* The list beside it does the same from the keyboard. */}
-        <ToothSquare tooth={n} chart={chart} thin width={176} height={176} aria-hidden="true" onFace={(face) => chart.setSurface(faces[face])} />
-        <div className="flex flex-1 flex-col gap-0.5">
-          {SURFACES.map((s) => { const [word, ink] = WORDS[f.surfaces?.[s] ?? "clear"]; return <Button key={s} variant="ghost" aria-label={`${surfaceName(n, s)}, ${word}`} onClick={() => chart.setSurface(s)} className="h-9 justify-between gap-2 px-2.5 font-normal"><span>{surfaceName(n, s)}</span><b className={cn("font-semibold", ink)}>{word}</b></Button> })}
+        <ToothSquare tooth={n} chart={chart} thin width={176} height={176} className="h-auto min-w-0 shrink" aria-hidden="true" onFace={(face) => chart.setSurface(faces[face])} />
+        <div className="flex flex-1 shrink-0 flex-col gap-0.5">
+          {SURFACES.map((s) => { const [word, ink] = WORDS[f.surfaces?.[s] ?? "clear"]; return <Button key={s} variant="ghost" size="sm" aria-label={`${surfaceName(n, s)}, ${word}`} onClick={() => chart.setSurface(s)} className="h-9 justify-between gap-2 px-2.5 font-normal"><span>{surfaceName(n, s)}</span><b className={cn("font-semibold", ink)}>{word}</b></Button> })}
         </div>
       </div>
       <div className="flex flex-col gap-1.5"><span className="font-semibold">Whole tooth</span><div className="flex flex-wrap gap-2">{WHOLE.map((w) => <Button key={w.key} variant="ghost" aria-pressed={!!f[w.key]} onClick={() => chart.change({ [w.key]: !f[w.key] })} className={cn("border-border bg-card px-3.5", f[w.key] && "border-accent-foreground bg-accent text-accent-foreground hover:bg-accent")}>{w.label}</Button>)}</div></div>

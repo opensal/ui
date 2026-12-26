@@ -7,6 +7,9 @@ import { CriticalBanner } from "../../registry/web/specialty/critical-banner"
 import { DueList } from "../../registry/web/specialty/due-list"
 import { GrowthTrack, CDC_HEIGHT_GIRLS } from "../../registry/web/specialty/growth-track"
 import { MedicineReview, type MedicineAnswer } from "../../registry/web/specialty/medicine-review"
+import { CycleChart } from "../../registry/web/specialty/cycle-chart"
+import { ScreeningHistory } from "../../registry/web/specialty/screening-history"
+import { TreatmentChoices, type ChoiceAnswer } from "../../registry/web/specialty/treatment-choices"
 import { PregnancyTimeline } from "../../registry/web/specialty/pregnancy"
 import { ResultTrend } from "../../registry/web/specialty/result-trend"
 import { AnswerList, PHQ9, ScoreTrend } from "../../registry/web/specialty/scores"
@@ -20,6 +23,7 @@ export function Specialty() {
   const [teeth, setTeeth] = React.useState<Teeth>({ 3: { crown: true } }), tries = React.useRef<string[]>([])
   const chart = useTeeth({ teeth, defaultTooth: 14, onSave: (n, f, o) => { tries.current.push(o.idempotencyKey); if (tries.current.length === 1) return { error: "The clinic could not be reached." }; setTeeth((t) => ({ ...t, [n]: f })); say(`tooth ${n} ${JSON.stringify(f)} same key ${tries.current[0] === o.idempotencyKey}`); return { ok: true } } })
   const [answers, setAnswers] = React.useState<Record<string, MedicineAnswer>>({}), [items, setItems] = React.useState<CheckItem[]>([{ id: "1", text: "Consent signed", state: "done" }, { id: "2", text: "Contact lenses out", state: "todo" }]), [decided, setDecided] = React.useState(false), [note, setNote] = React.useState<Record<string, string>>({})
+  const [choice, setChoice] = React.useState<ChoiceAnswer | null>(null)
   return (
     <div className="flex w-336 flex-col gap-5 bg-background">
       <output data-testid="log">{log.join(" | ")}</output>
@@ -34,6 +38,9 @@ export function Specialty() {
       <Part name="Due"><DueList title="Due" items={[]} first={{ name: "Flu vaccine", reason: "Before winter", onRecord: () => say("recorded"), onDeclined: () => say("declined") }} /></Part>
       <Part name="Growth"><GrowthTrack from={24} to={72} measures={[{ id: "h", label: "Height", unit: "cm", reference: CDC_HEIGHT_GIRLS, points: [{ months: 48, value: 101.6 }] }, { id: "w", label: "Weight", unit: "kg", points: [{ months: 48, value: 16.2 }] }]} /></Part>
       <Part name="Pregnancy"><PregnancyTimeline due="2027-03-13" today="2026-12-22" events={[]} onChangeDue={() => say("due date")} /></Part>
+      <Part name="Cycles"><CycleChart title="Cycles" today="2026-12-10" cycles={[{ start: "2026-11-10", days: [{ day: 1, flow: "heavy" }, { day: 2, flow: "light" }, { day: 20, flow: "spotting" }] }, { start: "2026-12-09", days: [{ day: 1, flow: "heavy", cramps: true }] }]} /></Part>
+      <Part name="Choices"><TreatmentChoices title="Choices" question="Can still try for a baby" choices={[{ id: "t", name: "Tablets", about: "Only on heavy days", fact: "Yes", answer: choice }]} onAnswer={(c, a) => { setChoice(a); say(`${c.name} ${a}`) }} /></Part>
+      <Part name="Screening"><ScreeningHistory title="Screening" tests={[]} /></Part>
       <Part name="Surgery">
         <SurgeryScreen sidebar={<Sidebar><SidebarNav><NavLink href="#home" icon={HomeIcon}>Home</NavLink></SidebarNav></Sidebar>} trail={[{ label: "Patients today", href: "#today" }]} name="Dev Testcase" steps={["Booked", "Day of surgery"]} step={1} facts={[]} onSend={() => say("sent to the operating room")}
           day={{ stages: [{ name: "Operation", from: "09:00", to: "10:00" }] }} checklist={{ phases: [{ id: "before", label: "Before", items }], onCheck: (i) => { setItems((l) => l.map((x) => (x.id === i.id ? { ...x, state: "done" } : x))); say(`checked ${i.text}`) } }}

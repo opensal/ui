@@ -15,6 +15,7 @@ import { PatientSummary } from "./src/native/blocks/patient-summary"
 import { Problems } from "./src/native/blocks/problems"
 import { VitalsEntry } from "./src/native/blocks/vitals-entry"
 import { WorkList, type WorkItem } from "./src/native/blocks/work-list"
+import { CycleEntryScreen } from "./src/native/screens/cycle-entry"
 import { DiaryEntryScreen } from "./src/native/screens/diary-entry"
 import { MedicineCheckScreen } from "./src/native/screens/medicine-check"
 import { MilestonesScreen } from "./src/native/screens/milestones"
@@ -113,8 +114,9 @@ function SurgeryScreen(e: Edges) {
 const InternalScreen = (e: Edges) => <MedicineCheckScreen {...e} note="before your visit on Monday" defaultMedicine={1} defaultAnswers={{ lisinopril: "as_written" }} medicines={[{ id: "lisinopril", name: "Lisinopril", dose: "20 mg, once a day", reason: "For blood pressure" }, { id: "metformin", name: "Metformin", dose: "500 mg, twice a day with food", reason: "For diabetes" }, { id: "atorvastatin", name: "Atorvastatin", dose: "40 mg, at night", reason: "For cholesterol" }, { id: "ibuprofen", name: "Ibuprofen", dose: "400 mg, as needed", reason: "For pain" }]} onBack={() => e.go("summary")} onAddMissing={() => e.go("meds")} onSubmit={SENT} />
 const PregnancyScreen = (e: Edges) => <PregnancyHomeScreen {...e} title="Hello, Esme" due="2027-03-13" today="2026-12-22" movement="You said yes this morning" onMovement={() => {}} nextVisit="2027-01-05T10:30" onVisit={() => {}} warning="the baby moves less, you bleed, or you have a bad headache." onCall={() => {}}
   bar={<TabBar value="home" onValueChange={() => {}} bottomInset={e.bottom} items={[{ value: "home", label: "Home", icon: HomeIcon }, { value: "visits", label: "Visits", icon: CalendarIcon }, { value: "messages", label: "Messages", icon: MessageIcon }, { value: "me", label: "Me", icon: UserIcon }]} />} />
+const GynecologyScreen = (e: Edges) => <CycleEntryScreen {...e} today="2026-12-10" cycle={{ start: "2026-12-09", days: [{ day: 1, flow: "medium" }] }} symptoms={[{ id: "cramps", label: "Cramps" }, { id: "clots", label: "Clots" }, { id: "tired", label: "Very tired" }, { id: "dizzy", label: "Dizzy" }]} defaultFlow="heavy" defaultSymptoms={["cramps"]} warning="you fill a pad every hour for two hours, or you feel faint." onBack={() => e.go("summary")} onCall={() => {}} onSave={() => ({ outcome: "applied" })} />
 
-const SCREENS: Record<string, (e: Edges) => React.ReactNode> = { summary: Summary, list: List, allergy: AllergyScreen, problems: ProblemScreen, meds: MedicineScreen, book: BookScreen, intake: IntakeScreen, note: NoteScreen, vitals: VitalsScreen, goals: GoalScreen, consent: ConsentScreen, result: ResultScreen, vaccines: VaccineScreen, care: CareScreen, dental: DentalScreen, mental: MentalScreen, urology: UrologyScreen, pediatrics: PediatricsScreen, surgery: SurgeryScreen, internal: InternalScreen, pregnancy: PregnancyScreen }
+const SCREENS: Record<string, (e: Edges) => React.ReactNode> = { summary: Summary, list: List, allergy: AllergyScreen, problems: ProblemScreen, meds: MedicineScreen, book: BookScreen, intake: IntakeScreen, note: NoteScreen, vitals: VitalsScreen, goals: GoalScreen, consent: ConsentScreen, result: ResultScreen, vaccines: VaccineScreen, care: CareScreen, dental: DentalScreen, mental: MentalScreen, urology: UrologyScreen, pediatrics: PediatricsScreen, surgery: SurgeryScreen, internal: InternalScreen, pregnancy: PregnancyScreen, gynecology: GynecologyScreen }
 
 export function Screens({ screen, top, bottom }: { screen: string; top: number; bottom: number }) {
   const [at, setAt] = React.useState(screen), Now = SCREENS[at] ?? Summary

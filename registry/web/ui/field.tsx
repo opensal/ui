@@ -36,13 +36,14 @@ function FieldError({ className, children, ...props }: Omit<React.ComponentProps
   )
 }
 
-const inputStyle = "w-full rounded-control border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground placeholder:opacity-100 focus-visible:border-ring focus-visible:outline-3 focus-visible:outline-accent aria-invalid:border-destructive disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground"
+// iPhones zoom the whole page in when a field has letters smaller than 16 pixels.
+const inputStyle = "w-full pointer-coarse:text-base rounded-control border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground placeholder:opacity-100 focus-visible:border-ring focus-visible:outline-3 focus-visible:outline-accent aria-invalid:border-destructive disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground"
 
 /** The one-line field as a pill. A textarea is too tall for one, so it takes the same curve at its corners. */
 const pillInput = "rounded-full px-4"
 
 function Input({ className, shape, ...props }: React.ComponentProps<typeof InputPrimitive> & { /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape }) {
-  return <InputPrimitive {...props} className={cn(inputStyle, "h-10.5", usePill(shape) && pillInput, className as string)} />
+  return <InputPrimitive {...props} className={cn(inputStyle, "h-10.5 pointer-coarse:h-11", usePill(shape) && pillInput, className as string)} />
 }
 
 function Textarea({ className, shape, ...props }: React.ComponentProps<typeof TextareaPrimitive> & { /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape }) {

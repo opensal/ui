@@ -41,13 +41,13 @@ export const toAsk = (form: Questionnaire, answers: Answers) => form.questions.f
 export interface ScoreSeries { form: Questionnaire; /** One for each date. Null means it wasn't filled in. */ scores: (number | null)[] }
 export interface TrendMedicine { name: string; /** Which date it started on, counted from 0. */ from: number; to?: number }
 export function scoresFigure(series: ScoreSeries[], dates: string[], medicines: TrendMedicine[], width: number): Figure {
-  const left = 132, right = width - 16, xs = dates.map((_, i) => left + 24 + (dates.length > 1 ? (i * (right - left - 48)) / (dates.length - 1) : right - left - 48)), marks: Mark[] = [], last = dates.length - 1
+  const tight = width < 480, left = tight ? 84 : 132, edge = tight ? 12 : 24, right = width - (tight ? 4 : 16), xs = dates.map((_, i) => left + edge + (dates.length > 1 ? (i * (right - left - edge * 2)) / (dates.length - 1) : right - left - edge * 2)), marks: Mark[] = [], last = dates.length - 1
   let top = 34
   series.forEach(({ form, scores }, n) => {
     const height = n ? 110 : 186, high = topScore(form), y = (v: number) => top + height - (v * height) / high
     form.bands.forEach((b, i) => {
       const to = form.bands[i + 1]?.from ?? high
-      marks.push({ kind: "rect", x: left, y: round(y(to)), width: right - left, height: round(y(b.from) - y(to)), fill: i % 2 ? "muted" : "background" }, { kind: "text", x: left - 10, y: (y(b.from) + y(to)) / 2 + 4.5, text: b.short ?? b.name, anchor: "end", size: 13 })
+      marks.push({ kind: "rect", x: left, y: round(y(to)), width: right - left, height: round(y(b.from) - y(to)), fill: i % 2 ? "muted" : "background" }, { kind: "text", x: left - 10, y: (y(b.from) + y(to)) / 2 + 4.5, text: b.short ?? b.name, anchor: "end", size: tight ? 12 : 13 })
     })
     const points = scores.map((v, i) => ({ v, i })).filter((p): p is { v: number; i: number } => p.v !== null)
     // A missing score leaves a gap, never a line through it.
@@ -59,9 +59,9 @@ export function scoresFigure(series: ScoreSeries[], dates: string[], medicines: 
     top += height + 48
   })
   const foot = top - 26
-  const gap = dates.length > 1 ? (right - left - 48) / (dates.length - 1) : 100, every = Math.max(1, Math.ceil(56 / gap))
-  dates.forEach((d, i) => (last - i) % every || marks.push({ kind: "text", x: xs[i], y: foot, text: d, anchor: "middle", ink: i === last ? "accent-foreground" : "muted-foreground", size: 13, bold: i === last, tabular: true }))
-  medicines.forEach((m, i) => { const y = foot + 14 + i * 32, x = xs[m.from]; marks.push({ kind: "rect", x, y, width: (m.to === undefined ? right : xs[m.to]) - x, height: 26, r: 13, fill: "accent" }, { kind: "text", x: x + 14, y: y + 17.5, text: right - x > (m.name.length + 20) * 6.6 ? `${m.name}, started ${dates[m.from]}` : m.name, ink: "accent-foreground", size: 13 }, ...(i ? [] : [{ kind: "text", x: left - 10, y: y + 17.5, text: "Medicine", anchor: "end", size: 13 } as Mark])) })
+  const gap = dates.length > 1 ? (right - left - edge * 2) / (dates.length - 1) : 100, every = Math.max(1, Math.ceil(56 / gap))
+  dates.forEach((d, i) => (last - i) % every || marks.push({ kind: "text", x: tight && i === last ? right + 4 : xs[i], y: foot, text: d, anchor: tight && i === last ? "end" : "middle", ink: i === last ? "accent-foreground" : "muted-foreground", size: 13, bold: i === last, tabular: true }))
+  medicines.forEach((m, i) => { const y = foot + 14 + i * 32, x = xs[m.from]; marks.push({ kind: "rect", x, y, width: (m.to === undefined ? right : xs[m.to]) - x, height: 26, r: 13, fill: "accent" }, { kind: "text", x: x + (tight ? 8 : 14), y: y + 17.5, text: right - x > (m.name.length + 20) * 6.6 ? `${m.name}, started ${dates[m.from]}` : m.name, ink: "accent-foreground", size: tight ? 12 : 13 }, ...(i ? [] : [{ kind: "text", x: left - 10, y: y + 17.5, text: "Medicine", anchor: "end", size: 13 } as Mark])) })
   return { width, height: foot + (medicines.length ? 12 + 32 * medicines.length : 4), marks, head: ["Date", ...series.map((s) => `${s.form.measures}, ${s.form.name}`)], rows: dates.map((d, i) => [d, ...series.map((s) => (s.scores[i] === null || s.scores[i] === undefined ? "Not filled in" : `${s.scores[i]}, ${bandOf(s.form.bands, s.scores[i] as number).name.toLowerCase()}`))]) }
 }
 export const scoreSentence = ({ form, scores }: ScoreSeries, dates: string[]) => {

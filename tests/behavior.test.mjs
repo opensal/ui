@@ -299,17 +299,31 @@ both("Medicine review and results: nothing is chosen in advance, and only the la
   assert.equal(await spec("Result").getByText("High", { exact: true }).count(), 0, "40 is over the range, but nobody called it high")
   await act(spec("Growth"))("Weight"); await spec("Growth").getByText("There are no reference curves for weight here").waitFor()
 })
+both("Gynecology: nothing is answered for her, spotting doesn't make a period longer, and an empty history says to ask", "specialty", async (p, spec) => {
+  const c = spec("Choices"); assert.equal(await c.locator("[aria-pressed=true]").count(), 0); await c.getByText("1 of 1 left to ask").waitFor(); await act(c)("Maybe"); await c.getByText("All 1 answered").waitFor(); assert.equal(await told(p), "Tablets maybe")
+  await spec("Cycles").getByRole("img", { name: "2 cycles, 29 days apart. 1 to 2 days of bleeding. Up to 1 heavy day." }).waitFor(); assert.equal(await spec("Cycles").locator("[data-kind=high]").count(), 0, "no line was given, so nothing is called high"); await spec("Screening").getByText("No tests on record. Ask her").waitFor()
+})
 both("Surgery: the patient can't be sent until every item is checked and the decision is made", "specialty", async (p, spec) => {
   const s = spec("Surgery"), send = s.getByRole("button", { name: "Send to operating room" }); assert.ok(await send.isDisabled()); await act(s)("Check: Contact lenses out"); assert.ok(await send.isDisabled(), "a decision is still open"); await act(s)("Record a decision"); await send.click(); assert.match(await told(p), /sent to the operating room$/)
   await act(s)("Fold the sidebar"); await p.waitForTimeout(400); assert.ok((await s.locator("aside").boundingBox()).width < 70); assert.equal(await s.getByRole("navigation", { name: "Breadcrumb" }).getByText("Dev Testcase").count(), 1)
 })
-for (const edition of ["sdk", "base"]) for (const width of [390, 820]) test(`${edition}: the specialty screens fit ${width} wide`, async () => {
-  for (const board of ["dentistry", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy"]) {
-    const p = await app.browser.newPage({ viewport: { width, height: 900 } }); await p.goto(`${app.url}/${edition}/?board=${board}`); await p.addStyleTag({ content: "[data-screen] { width: 100% !important }" }); await p.locator("[data-screen] main").waitFor(); await p.waitForTimeout(200)
-    // What scrolls in its own box may be wider than the window. Everything else has to fit.
-    const cut = await p.evaluate(() => [...document.querySelectorAll("[data-screen] *")].filter((e) => { const r = e.getBoundingClientRect(); if (r.width <= 1 || r.right <= innerWidth + 1 || e.closest(".sr-only")) return false; for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowX)) return false; return true }).map((e) => `${e.tagName} ${e.textContent.slice(0, 40)}`))
-    assert.deepEqual(cut, [], board); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), board); await p.close()
+/** What is wrong with each section of a screen, seen the way a person with a phone sees it. */
+const inspect = () => [...document.querySelectorAll("[data-screen] [data-slot=card], [data-screen] header")].flatMap((card) => {
+  const name = card.getAttribute("aria-label") ?? "Patient", edge = card.getBoundingClientRect(), wrong = [], words = [], walk = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
+  for (let t = walk.nextNode(); t; t = walk.nextNode()) { const e = t.parentElement; if (!t.textContent.trim() || e.closest(".sr-only") || !e.checkVisibility()) continue; const r = document.createRange(); r.selectNodeContents(t); for (const b of r.getClientRects()) if (b.width > 2) words.push([t.textContent.trim().slice(0, 30), b, e]) }
+  for (const [text, b, e] of words) { if (b.right > edge.right - (card.tagName === "HEADER" ? -1 : 7)) wrong.push(`${text} runs over the edge`); const svg = e.closest("svg"); if (svg && parseFloat(getComputedStyle(e).fontSize) * svg.getScreenCTM().a < 10.4) wrong.push(`${text} is too small`) }
+  words.forEach(([a, p], i) => words.slice(i + 1).forEach(([b, q]) => { if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 5) wrong.push(`${a} covers ${b}`) }))
+  for (const e of card.querySelectorAll("button, a, input, textarea")) { if (!e.checkVisibility()) continue; const more = getComputedStyle(e, "::after"), room = e.getBoundingClientRect().height + (more.position === "absolute" ? -2 * Math.min(0, parseFloat(more.top) || 0) : 0); if (room < 43.5) wrong.push(`${e.getAttribute("aria-label") ?? e.textContent} is ${room} tall to a finger`) }
+  for (const e of card.querySelectorAll("*")) { if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1) wrong.push("scrolls sideways"); if (e.tagName === "TEXTAREA" && e.scrollHeight > e.clientHeight + 1) wrong.push("a note is cut off") }
+  return wrong.map((w) => `${name}: ${w}`)
+})
+for (const edition of ["sdk", "base"]) for (const width of [320, 360, 390, 430, 820, 1100]) test(`${edition}: every section of every specialty screen works ${width} wide, with nothing cut off, covered or scrolled sideways`, async () => {
+  const phone = width < 500, context = await app.browser.newContext({ viewport: { width, height: 844 }, ...(phone && { hasTouch: true, isMobile: true }) })
+  for (const board of ["dentistry", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy", "gynecology"]) {
+    const p = await context.newPage(); await p.goto(`${app.url}/${edition}/?board=${board}`); await p.addStyleTag({ content: "[data-screen] { width: 100% !important }" }); await p.locator("[data-screen] main").waitFor(); await p.waitForTimeout(250)
+    assert.deepEqual((await p.evaluate(inspect)).filter((w) => phone || !w.includes("finger")), [], board); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), board); await p.close()
   }
+  await context.close()
 })
 
 for (const edition of ["sdk", "base"]) for (const width of [390, 820]) test(`${edition}: the clinical blocks fit ${width} wide, and every status stays in view`, async () => {

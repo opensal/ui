@@ -20,7 +20,7 @@ function MedicineReview({ medicines, onAnswer, ...props }: MedicineReviewProps) 
         {medicines.map((m) => (
           <li key={m.id} className="box-content flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 border-t border-border py-1.5">
             <div className="min-w-52 flex-1"><b className="font-semibold">{m.name}</b> <span className="text-muted-foreground">{m.dose}</span><br /><span className="text-muted-foreground">{m.taking}</span>{m.rule && <span className="flex items-center gap-1.5 pt-0.5 font-semibold text-status-high"><Icon icon={AlertCircleIcon} />{m.rule}</span>}</div>
-            <Segmented size="default" personOnly aria-label={m.name} options={MEDICINE_ANSWERS} value={m.answer} onValueChange={(v) => onAnswer(m, v)} />
+            <Segmented size="default" className="@max-md:w-full" personOnly aria-label={m.name} options={MEDICINE_ANSWERS} value={m.answer} onValueChange={(v) => onAnswer(m, v)} />
           </li>
         ))}
       </ul>

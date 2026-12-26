@@ -24,7 +24,7 @@ type SessionNoteProps = Omit<VisitCardProps, "title" | "children" | "onChange"> 
 function SessionNote({ title = "Session note", parts, values, onValueChange, saved, onOpenPrivateNotes, ...props }: SessionNoteProps) {
   return (
     <VisitCard title={title} action={<div className="flex items-center gap-2.5"><Status kind="draft" />{saved && <span className="text-muted-foreground">{saved}</span>}</div>} {...props}>
-      <div className="grid gap-3.5 sm:grid-cols-2">{parts.map((p) => <Field key={p.id}><FieldLabel>{p.label}</FieldLabel><Textarea className="h-19 resize-none" placeholder={p.placeholder} value={values[p.id] ?? ""} onValueChange={(v) => onValueChange(p.id, v)} /></Field>)}</div>
+      <div className="grid gap-3.5 sm:grid-cols-2">{parts.map((p) => <Field key={p.id}><FieldLabel>{p.label}</FieldLabel><Textarea className="h-auto min-h-19 resize-none field-sizing-content" placeholder={p.placeholder} value={values[p.id] ?? ""} onValueChange={(v) => onValueChange(p.id, v)} /></Field>)}</div>
       {onOpenPrivateNotes && (
         <div className="flex flex-wrap items-center gap-3 rounded-inset bg-muted px-3.5 py-3">
           <Icon icon={LockIcon} size={20} className="text-status-draft" />

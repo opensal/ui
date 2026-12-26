@@ -17,7 +17,8 @@
 - Tabs and links can show a count, toggles can show a tick, and a tag can have a remove button. React Native has a toggle.
 - Fixes from a trial where an agent built a patient page with only the MCP server: a failed save always says what failed, focus stays put when a button goes away, buttons are 44 pixels to a finger, lab results open on the critical one, and the theme colors the page in dark mode. The docs and the server show every shape and hook.
 - A new sidebar for large screens. It folds to icons with a button or the [ key, lists such as today's patients open under their row, and links can show a count, a time or a critical result. It has a patient search, a clinic switcher and the signed-in person. `SidebarProvider` goes around it. Menu items can show a logo, a second line and a tick.
-- Screens for seven specialties: dentistry, mental health, urology, pediatrics, surgery, internal medicine and pregnancy care, each with a phone screen for the patient, and 22 parts to build your own. PHQ-9 and GAD-7 are included. Every limit, schedule and milestone list comes from your clinic.
+- Screens for eight specialties: dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care and gynecology, each with a phone screen for the patient, and 26 parts to build your own. PHQ-9 and GAD-7 are included. Every limit, schedule and milestone list comes from your clinic.
+- On a phone every section of the specialty screens has its own layout, with nothing to scroll sideways: teeth in four rows, a diary and a day plan that read from top to bottom, and tables as lists. Text fields no longer make an iPhone zoom in.
 - `Segmented` can be `personOnly`, for a choice an agent must never make.
 - Blocks answer to the room they have, not to the width of the window.
 - Tests that measure the components against the design.

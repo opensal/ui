@@ -27,9 +27,9 @@ function DiaryEntryScreen({ title = "Add to your diary", when, day, entries, def
         <View className="flex-row justify-between gap-3"><Text className="shrink font-semibold">How much did you pass?</Text><Text className="text-muted-foreground">{when}</Text></View>
         <View className="flex-row items-center justify-between gap-3">
           <Button variant="secondary" size="icon" aria-label="25 mL less" className="size-13" onPress={() => step(-25)}><Text className="text-[26px]/5 font-semibold">−</Text></Button>
-          <View className="flex-row items-end gap-3.5">
-            <View aria-hidden className="h-39 w-21 justify-end overflow-hidden rounded-t-[6px] rounded-b-[22px] border-2 border-t-0 border-input"><View className="w-full border-t-2 border-status-pending-border bg-status-pending-surface" style={{ height: Math.min(150, ml * 0.3) }} /></View>
-            <View accessible role="status" accessibilityLiveRegion="polite" aria-label={`${ml} milliliters`}><Text className="text-[40px]/11.5 font-semibold tracking-[-1px] tabular-nums">{ml}</Text><Text className="text-muted-foreground">mL</Text></View>
+          <View className="min-w-0 shrink flex-row items-end gap-3.5">
+            <View aria-hidden className="h-39 w-21 min-w-10 shrink justify-end overflow-hidden rounded-t-[6px] rounded-b-[22px] border-2 border-t-0 border-input"><View className="w-full border-t-2 border-status-pending-border bg-status-pending-surface" style={{ height: Math.min(150, ml * 0.3) }} /></View>
+            <View className="shrink-0" accessible role="status" accessibilityLiveRegion="polite" aria-label={`${ml} milliliters`}><Text className="text-[40px]/11.5 font-semibold tracking-[-1px] tabular-nums">{ml}</Text><Text className="text-muted-foreground">mL</Text></View>
           </View>
           <Button variant="secondary" size="icon" aria-label="25 mL more" className="size-13" onPress={() => step(25)}><Text className="text-[26px]/5 font-semibold">+</Text></Button>
         </View>

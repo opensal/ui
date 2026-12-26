@@ -34,6 +34,9 @@ export function diaryFigure(day: DiaryDay, width: number): Figure {
   return { width, height: 310, marks, head: ["Time", "What", "Details"], rows: rows.sort((a, b) => a.h - b.h).map((r) => r.r) }
 }
 
+/** Everything in the order it happened, for a narrow screen. */
+export const diaryEntries = (day: DiaryDay) => [...day.voids.map((v) => ({ ...v, what: undefined as string | undefined })), ...day.drinks.map((d) => ({ ...d, urge: false, leaked: false }))].map((e) => ({ ...e, clock: clock(e.at), hour: hour(e.at), bed: inBed(e.at, day) })).sort((a, b) => a.hour - b.hour)
+
 /** Seconds, and mL a second. */
 export type FlowPoint = [number, number]
 export const flowPeak = (points: FlowPoint[]) => points.reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0] as FlowPoint)

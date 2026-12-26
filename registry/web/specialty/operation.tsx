@@ -29,7 +29,7 @@ function BellyMap({ cuts, where, ...props }: BellyMapProps) {
 type OperationCardProps = Omit<VisitCardProps, "children"> & { /** A drawing, such as a BellyMap. */ picture?: React.ReactNode; facts: { label: string; value: string }[] }
 /** Which operation, who does it and how. */
 function OperationCard({ picture, facts, ...props }: OperationCardProps) {
-  return <VisitCard {...props}><div className="flex flex-wrap items-center gap-4">{picture}<dl className="flex flex-col gap-3.5">{facts.map((f) => <div key={f.label} className="flex flex-col gap-px"><dt className="text-[13px]/4.5 text-muted-foreground">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>)}</dl></div></VisitCard>
+  return <VisitCard {...props}><div className="flex flex-col items-start gap-4 @[340px]:flex-row @[340px]:items-center @[340px]:gap-3 @md:gap-4 [&>svg]:h-auto [&>svg]:w-49 [&>svg]:shrink-0 @[340px]:[&>svg]:w-[56%] @[340px]:[&>svg]:max-w-49">{picture}<dl className="flex min-w-0 flex-col gap-3.5">{facts.map((f) => <div key={f.label} className="flex flex-col gap-px"><dt className="text-[13px]/4.5 text-muted-foreground">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>)}</dl></div></VisitCard>
 }
 
 type DecisionCardProps = VisitCardProps & { /** "Before 9 AM" */ by?: string; /** Only a person can press it. */ onRecord?: () => unknown; /** Who to call: "Dr. Test" */ call?: string; onCall?: () => unknown }

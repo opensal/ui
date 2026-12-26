@@ -11,7 +11,7 @@ export default function Example() {
   return (
     <MentalHealthScreen
       name="Cleo Demo"
-      details={<>She or her, 41 years, born 9 Mar 1985. Record <span className="font-mono">DEMO-0077</span>. Session 6 of 12 with Dr. Test</>}
+      details={<>She or her, 41 years, born 9 Mar 1985. Record <span className="font-mono whitespace-nowrap">DEMO-0077</span>. Session 6 of 12 with Dr. Test</>}
       actions={<><span className="flex items-center gap-2 px-3 tabular-nums"><Icon icon={ClockIcon} /><b className="font-semibold">24 min</b> <span className="text-muted-foreground">of 50</span></span><Button variant="secondary"><Icon icon={VideoIcon} />Join by video</Button><Button>End session</Button></>}
       steps={["Check-in", "Questionnaires", "Session", "Plan", "Note"]}
       step={2}

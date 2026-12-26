@@ -11,7 +11,7 @@ export default function Example() {
   return (
     <InternalMedicineScreen
       name="Rowan Sample"
-      details={<>Female, 58 years, born 14 Mar 1968. Record <span className="font-mono">DEMO-0042</span>. Follow-up today at 9:30 AM</>}
+      details={<>Female, 58 years, born 14 Mar 1968. Record <span className="font-mono whitespace-nowrap">DEMO-0042</span>. Follow-up today at 9:30 AM</>}
       actions={<><Button variant="secondary"><Icon icon={LabResultIcon} />Order tests</Button><Button>Write note</Button></>}
       steps={["Check-in", "Vitals", "Problems", "Medicines", "Plan", "Note"]}
       step={2}

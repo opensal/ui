@@ -7,7 +7,7 @@ import { createServer } from "vite"
 const vite = await createServer({ configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } })
 after(() => vite.close())
 const load = (f) => vite.ssrLoadModule(resolve(`registry/shared/${f}.ts`))
-const forms = await load("specialty/questionnaires"), teeth = await load("specialty/teeth"), uro = await load("specialty/urology"), preg = await load("specialty/pregnancy"), surgery = await load("specialty/surgery"), results = await load("specialty/results"), growth = await load("specialty/growth"), cdc = await load("charts/cdc-height"), gums = await load("specialty/gums")
+const forms = await load("specialty/questionnaires"), teeth = await load("specialty/teeth"), uro = await load("specialty/urology"), preg = await load("specialty/pregnancy"), surgery = await load("specialty/surgery"), results = await load("specialty/results"), growth = await load("specialty/growth"), cdc = await load("charts/cdc-height"), gums = await load("specialty/gums"), cycles = await load("specialty/cycles")
 
 test("questionnaires score the way they were published", () => {
   const { PHQ9, GAD7, scoreOf, bandOf, topScore, toAsk } = forms
@@ -53,4 +53,13 @@ test("growth uses the reference it is given, and claims no percentile without on
 test("every stage of the day keeps its name, however short it is", () => {
   const stages = [{ name: "Arrive", from: "07:00", to: "08:53" }, { name: "Anesthesia", from: "08:53", to: "09:30" }, { name: "Operation", from: "09:30", to: "16:00" }]
   for (const width of [1000, 1232]) assert.deepEqual(surgery.dayFigure(stages, "08:18", width).marks.filter((m) => m.y === 52.5).map((m) => m.text), stages.map((s) => s.name))
+})
+test("cycles are counted from one first day to the next, and the current one has no length", () => {
+  const d = (n) => Array.from({ length: n }, (_, i) => ({ day: i + 1, flow: "light" })), list = [{ start: "2026-10-13", days: d(8) }, { start: "2026-11-09", days: [...d(9), { day: 22, flow: "spotting" }] }, { start: "2026-12-09", days: [{ day: 1, flow: "heavy" }, { day: 2, flow: "heavy" }] }]
+  assert.deepEqual([0, 1, 2].map((i) => cycles.cycleLength(list, i)), [27, 30, null]); assert.equal(cycles.dayOfCycle(list[2], "2026-12-22"), 14); assert.equal(cycles.periodDays(list[1]), 9)
+  assert.deepEqual(cycles.cycleSummary(list), { lengths: "27 to 30", bleeding: "2 to 9", heavy: 2 }); assert.deepEqual(cycles.weekOf("2026-12-13"), ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"])
+  const long = [{ start: "2026-09-01", days: d(5) }, { start: "2026-11-05", days: d(1) }], f = cycles.cyclesFigure(long, "2026-11-05", 1232); assert.ok(f.marks.every((m) => m.kind !== "rect" || m.x + m.width <= 1232), "a 65 day cycle still fits")
+})
+test("an axis that starts above zero never hides a value or the range", () => {
+  const f = results.resultFigure([{ when: "a", value: 6 }, { when: "b", value: 13 }], { low: 12, high: 15.5 }, 392, 1, 9); for (const m of f.marks) if (m.kind === "circle" || m.kind === "rect") assert.ok(m.y >= 20 && m.y + (m.height ?? 0) <= 197, JSON.stringify(m))
 })

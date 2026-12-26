@@ -88,5 +88,10 @@
   "problem-table": "chronic disease problem oriented assessment plan",
   "medicine-review": "medication reconciliation review deprescribing",
   "due-list": "care gaps screening reminders recall preventive",
-  "pregnancy": "gestation trimester fundal height due date antenatal"
+  "pregnancy": "gestation trimester fundal height due date antenatal",
+  "gynecology-screen": "gynecologist gynaecology o&g obgyn period menstrual fibroid heavy bleeding",
+  "cycle-chart": "period menstrual cycle bleeding heavy cramps menstruation",
+  "ultrasound": "scan sonogram fibroid uterus womb pelvic endometrium",
+  "treatment-choices": "shared decision making options aid preference",
+  "screening-history": "cervical smear pap hpv mammogram colon screening recall"
 }

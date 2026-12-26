@@ -62,6 +62,7 @@
   {"name": "recovery-screen", "title": "Recovery screen", "description": "A day at home after an operation: pain, what to do and when to call.", "entry": "screens/recovery.tsx"},
   {"name": "medicine-check-screen", "title": "Medicine check screen", "description": "How someone really takes each medicine, one at a time.", "entry": "screens/medicine-check.tsx"},
   {"name": "pregnancy-home-screen", "title": "Pregnancy home screen", "description": "How far along she is, what to answer today and when to call.", "entry": "screens/pregnancy-home.tsx"},
+  {"name": "cycle-entry-screen", "title": "Cycle entry screen", "description": "One day of a cycle: how heavy, what else, and when to call.", "entry": "screens/cycle-entry.tsx"},
   {"name": "data", "title": "Data connection", "description": "The interface between the blocks and your backend, with React hooks that load, save and never mix up two patients.", "entry": ["shared/data/hooks.ts", "shared/data/adapter.ts"]},
   {"name": "data-mock", "title": "Mock backend", "description": "Made-up patients in memory, for demos and tests.", "entry": ["shared/data/mock.ts"]},
   {"name": "data-server", "title": "Server proxy", "description": "A request handler for your server and its client, so keys never reach a browser or phone.", "entry": ["shared/data/server.ts", "shared/data/http.ts"]},

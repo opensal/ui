@@ -8,7 +8,7 @@ export default function Example() {
   return (
     <SurgeryScreen
       name="Dev Testcase"
-      details={<>Male, 52 years, born 3 Feb 1974. Record <span className="font-mono">DEMO-0162</span>. Operation today at 9:30 AM</>}
+      details={<>Male, 52 years, born 3 Feb 1974. Record <span className="font-mono whitespace-nowrap">DEMO-0162</span>. Operation today at 9:30 AM</>}
       actions={<Button variant="secondary"><Icon icon={PrinterIcon} />Print wristband</Button>}
       onSend={() => undefined}
       steps={["Booked", "Pre-op visit", "Day of surgery", "Operation", "Recovery", "Follow-up"]}

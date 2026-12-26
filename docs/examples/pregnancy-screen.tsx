@@ -10,7 +10,7 @@ export default function Example() {
   return (
     <PregnancyScreen
       name="Esme Fixture"
-      details={<>Female, 31 years, born 7 May 1995. Record <span className="font-mono">DEMO-0189</span>. Second pregnancy, one child</>}
+      details={<>Female, 31 years, born 7 May 1995. Record <span className="font-mono whitespace-nowrap">DEMO-0189</span>. Second pregnancy, one child</>}
       actions={<><Button variant="secondary"><Icon icon={FileIcon} />Gynecology record</Button><Button>Finish visit</Button></>}
       steps={["Check-in", "Mother", "Baby", "Due now", "Next visit", "Note"]}
       step={2}

@@ -30,6 +30,6 @@ screen("never marks AI text as checked, so it can't send its own words to be sig
   await tell("Add to note"); await p.getByText("AI text, not checked").waitFor(); await tell("I have checked what the patient says"); await p.getByText("AI text, not checked").waitFor(); await tell("Send to clinician to sign"); assert.equal(await log(), "")
 })
 screen("on the specialty screens: never answers, checks, acknowledges, decides or opens private notes for anyone", "specialty", async (p, tell, log) => {
-  for (const name of ["Record what you asked", "Open private notes", "Keep", "Change", "Stop", "Review and acknowledge", "Acknowledge", "Change due date", "Check: Contact lenses out", "Record a decision", "Send to operating room"]) { await tell(name); assert.equal(await log(), "", name) }
+  for (const name of ["Record what you asked", "Open private notes", "Keep", "Change", "Stop", "Yes", "Maybe", "No", "Review and acknowledge", "Acknowledge", "Change due date", "Check: Contact lenses out", "Record a decision", "Send to operating room"]) { await tell(name); assert.equal(await log(), "", name) }
   await p.getByRole("button", { name: "Stop", exact: true }).click(); assert.equal(await log(), "Metformin stop", "a person's press still works")
 })

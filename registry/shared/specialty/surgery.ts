@@ -5,6 +5,8 @@ import type { Figure } from "../figure"
 /** Times are "HH:MM", in the clinic's own time. */
 export interface DayStage { name: string; from: string; to: string; state?: "done" | "now" | "operation" }
 const hour = (at: string) => { const [h, m] = at.split(":").map(Number); return h + m / 60 }
+/** "8:18 AM" */
+export const clockText = (at: string) => { const [h, m] = at.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}` }
 const LOOK: Record<string, { fill: Ink; ink: Ink; stroke?: Ink }> = { done: { fill: "status-normal-surface", ink: "status-normal" }, now: { fill: "accent", ink: "accent-foreground", stroke: "accent-foreground" }, operation: { fill: "foreground", ink: "card" }, later: { fill: "muted", ink: "status-draft" } }
 export function dayFigure(stages: DayStage[], now: string | undefined, width: number): Figure {
   const first = Math.floor(hour(stages[0]?.from ?? "07:00")), last = Math.ceil(hour(stages[stages.length - 1]?.to ?? "16:00")), x = (h: number) => 20 + ((h - first) * (width - 40)) / (last - first || 1), marks: Mark[] = []

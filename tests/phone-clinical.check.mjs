@@ -15,7 +15,7 @@ const on = (name, screen, use) => test(name, async () => {
 })
 const none = async (p) => assert.equal(await p.getByRole("radio", { checked: true }).count(), 0, "nothing is chosen for the person")
 
-const SCREENS = ["summary", "list", "allergy", "problems", "meds", "book", "intake", "note", "vitals", "goals", "consent", "result", "vaccines", "care", "dental", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy"]
+const SCREENS = ["summary", "list", "allergy", "problems", "meds", "book", "intake", "note", "vitals", "goals", "consent", "result", "vaccines", "care", "dental", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy", "gynecology"]
 for (const screen of SCREENS) on(`${screen}: fits the width, and everything to press is 44 points or has the touch area for it`, screen, async ({ p }) => {
   assert.equal(await p.evaluate(() => document.scrollingElement.scrollWidth), 390)
   // hitSlop is not in the page on the web, so 40 point buttons are listed here by what they are.
@@ -109,3 +109,13 @@ on("pediatrics: every question needs an answer, and not sure is one", "pediatric
 on("urology: the amount never goes below zero, and an entry is saved", "urology", async ({ p, press, see }) => { for (let i = 0; i < 10; i++) await press("25 mL less"); await see("0"); await press("25 mL more"); await see("25"); await press("Save"); await see("Saved in your diary.") })
 on("internal: one medicine at a time, and all of them before it is sent", "internal", async ({ p, press, pick, see }) => { await none(p); assert.ok(await p.getByRole("button", { name: "Next medicine" }).isDisabled()); await pick("I miss some doses"); await press("Next medicine"); await see("Atorvastatin"); await none(p); await pick("Every day, as written"); await press("Next medicine"); await see("Ibuprofen"); await pick("I stopped taking it"); await press("Send my answers"); await see("Sent to the clinic") })
 on("surgery: pain is said in words too, and it is sent once", "surgery", async ({ press, pick, see }) => { await pick("8, Severe"); await see(/8 Severe/); await press("Send to my nurse"); await see("Sent to your nurse.") })
+on("gynecology: the day follows the answer, more than one symptom can be true, and it is saved", "gynecology", async ({ p, press, pick, see }) => { await p.getByLabel("Thursday 10 December, heavy").waitFor(); await pick("Light"); await p.getByLabel("Thursday 10 December, light").waitFor(); await p.getByRole("checkbox", { name: "Clots" }).tap(); assert.equal(await p.getByRole("checkbox", { checked: true }).count(), 2); await press("Save today"); await see("Saved for today.") })
+
+// The space where a line breaks counts 4 pixels here. It can't be seen, so words get that much.
+for (const width of [320, 360, 430]) test(`the specialty screens fit a phone ${width} wide, with nothing cut off or outside its card`, async () => {
+  for (const screen of ["dental", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy", "gynecology"]) {
+    const p = await app.page(`/?screen/${screen}`, { viewport: { width, height: 700 }, hasTouch: true })
+    const wrong = await p.evaluate(() => { const out = [...document.querySelectorAll("[role=button],[role=radio],[role=checkbox]")].filter((e) => { const r = e.getBoundingClientRect(); return e.checkVisibility() && (r.right > innerWidth - 15 || r.left < 5) }).map((e) => e.getAttribute("aria-label") ?? e.textContent), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let t = walk.nextNode(); t; t = walk.nextNode()) { const e = t.parentElement; if (!t.textContent.trim() || !e.checkVisibility() || /SCRIPT|STYLE/.test(e.tagName)) continue; const r = document.createRange(); r.selectNodeContents(t); if ([...r.getClientRects()].some((b) => b.right > innerWidth - 11 || b.left < 5) || (getComputedStyle(e).textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth + 1)) out.push(t.textContent) } return out })
+    assert.deepEqual(wrong, [], screen); assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth), screen); await p.close()
+  }
+})

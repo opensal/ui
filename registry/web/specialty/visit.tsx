@@ -38,10 +38,14 @@ function VisitScreen({ sidebar, trail = [], name, details, actions, steps, step,
       {(sidebar || path) && <div className="flex min-h-10 items-center gap-1.5">{sidebar && <SidebarToggle className="-ml-2.5" />}{path}</div>}
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-1.5"><h1 className="text-3xl/9 font-semibold tracking-[-0.7px]">{name}</h1>{details && <span className="text-muted-foreground">{details}</span>}</div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap gap-2 @max-md:w-full @max-md:[&>button]:flex-1">{actions}</div>}
       </header>
-      <Card aria-label="This visit" className="flex-row flex-wrap items-center justify-between gap-x-5 gap-y-2.5 py-2.5 pr-5 pl-2.5">
-        <ol aria-label="Steps of this visit" className="flex flex-wrap items-center gap-1">
+      <Card aria-label="This visit" className="gap-3 px-5 py-4 @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:justify-between @3xl:gap-x-5 @3xl:gap-y-2.5 @3xl:py-2.5 @3xl:pl-2.5">
+        <div className="flex flex-col gap-2.5 @3xl:hidden">
+          <div className="flex items-baseline justify-between gap-3"><b className="text-base/5.5 font-semibold text-accent-foreground">{steps[step]}</b><span className="text-muted-foreground">Step {step + 1} of {steps.length}{steps[step + 1] && <>, then {steps[step + 1]}</>}</span></div>
+          <div aria-hidden="true" className="flex gap-1">{steps.map((s, i) => <span key={s} className={cn("h-1.5 flex-1 rounded-full bg-border", i < step && "bg-status-normal", i === step && "bg-accent-foreground")} />)}</div>
+        </div>
+        <ol aria-label="Steps of this visit" className="hidden flex-wrap items-center gap-1 @3xl:flex">
           {steps.map((s, i) => (
             <React.Fragment key={s}>
               <li aria-current={i === step ? "step" : undefined} className={cn("flex h-9 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap text-muted-foreground", i < step && "pl-3 text-status-normal", i === step && "bg-accent text-accent-foreground")}>{i < step && <><Tick /><span className="sr-only">Done: </span></>}{s}</li>
@@ -49,7 +53,7 @@ function VisitScreen({ sidebar, trail = [], name, details, actions, steps, step,
             </React.Fragment>
           ))}
         </ol>
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-2.5">
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 @3xl:pl-2.5">
           {facts.map((f, i) => (
             <React.Fragment key={f.value}>
               {i > 0 && <li aria-hidden="true" className="hidden h-4.5 w-px bg-border-strong @3xl:block" />}

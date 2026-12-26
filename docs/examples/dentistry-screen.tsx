@@ -7,7 +7,7 @@ export default function Example() {
   return (
     <DentistryScreen
       name="Maya Placeholder"
-      details={<>Female, 34 years, born 2 Aug 1992. Record <span className="font-mono">DEMO-0108</span>. Exam today at 10:00 AM</>}
+      details={<>Female, 34 years, born 2 Aug 1992. Record <span className="font-mono whitespace-nowrap">DEMO-0108</span>. Exam today at 10:00 AM</>}
       actions={<><Button variant="secondary"><Icon icon={EyeIcon} />X-rays</Button><Button>Finish exam</Button></>}
       steps={["Check-in", "Exam", "Plan", "Consent", "Treatment", "Note"]}
       step={1}

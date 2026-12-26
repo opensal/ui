@@ -10,7 +10,7 @@ export default function Example() {
   return (
     <PediatricsScreen
       name="Ada Example"
-      details={<>Girl, 4 years, born 18 Dec 2022. Record <span className="font-mono">DEMO-0204</span>. Here with Cleo Example, her mother</>}
+      details={<>Girl, 4 years, born 18 Dec 2022. Record <span className="font-mono whitespace-nowrap">DEMO-0204</span>. Here with Cleo Example, her mother</>}
       actions={<><Button variant="secondary"><Icon icon={PrinterIcon} />Print school form</Button><Button>Finish visit</Button></>}
       steps={["Check-in", "Growth", "Milestones", "Exam", "Vaccines", "Advice"]}
       step={2}

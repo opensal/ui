@@ -95,7 +95,8 @@
   ],
   "result-trend": [
     "Only the lab or the clinic can call a result high, low or critical.",
-    "Only a person can acknowledge a result."
+    "Only a person can acknowledge a result.",
+    "The axis can start above zero, but it never hides a value."
   ],
   "growth-track": [
     "Without a reference it shows no percentile, and says so."
@@ -120,5 +121,21 @@
   "pregnancy": [
     "Only a person can change the due date.",
     "The weeks are counted back from a date a clinician set."
+  ],
+  "cycle-chart": [
+    "It shows what was written down and predicts nothing.",
+    "Spotting between periods is marked, and never makes a period longer.",
+    "The line for heavy days comes from your clinic."
+  ],
+  "treatment-choices": [
+    "Nothing is chosen for the patient, and only a person can record an answer.",
+    "The kit suggests no treatment. The list and its words come from your clinic."
+  ],
+  "ultrasound": [
+    "A drawing always says that it isn't the scan."
+  ],
+  "screening-history": [
+    "The next date comes from your clinic's rules.",
+    "An empty history says to ask. It never says nothing was done."
   ]
 }

@@ -12,5 +12,6 @@
   "pediatrics-screen": "milestones-screen",
   "surgery-screen": "recovery-screen",
   "internal-medicine-screen": "medicine-check-screen",
-  "pregnancy-screen": "pregnancy-home-screen"
+  "pregnancy-screen": "pregnancy-home-screen",
+  "gynecology-screen": "cycle-entry-screen"
 }
