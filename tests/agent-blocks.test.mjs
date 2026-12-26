@@ -29,3 +29,7 @@ screen("never agrees, refuses or withdraws consent for anyone", "care", async (p
 screen("never marks AI text as checked, so it can't send its own words to be signed", "visit", async (p, tell, log) => {
   await tell("Add to note"); await p.getByText("AI text, not checked").waitFor(); await tell("I have checked what the patient says"); await p.getByText("AI text, not checked").waitFor(); await tell("Send to clinician to sign"); assert.equal(await log(), "")
 })
+screen("on the specialty screens: never answers, checks, acknowledges, decides or opens private notes for anyone", "specialty", async (p, tell, log) => {
+  for (const name of ["Record what you asked", "Open private notes", "Keep", "Change", "Stop", "Review and acknowledge", "Acknowledge", "Change due date", "Check: Contact lenses out", "Record a decision", "Send to operating room"]) { await tell(name); assert.equal(await log(), "", name) }
+  await p.getByRole("button", { name: "Stop", exact: true }).click(); assert.equal(await log(), "Metformin stop", "a person's press still works")
+})

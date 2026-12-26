@@ -10,6 +10,8 @@ export default defineConfig({
   base: "./",
   define: { __EDITION__: JSON.stringify(edition) },
   build: { outDir: `../dist/${edition}`, emptyOutDir: true },
+  // A specialty screen is its docs example, so there is one copy to keep right.
+  resolve: { alias: [{ find: /^@\/components\/opensal\/shared\//, replacement: `${resolve("registry/shared")}/` }, { find: /^@\/components\/opensal\//, replacement: `${resolve("registry/web")}/` }] },
   plugins: [
     { name: "base-edition", enforce: "pre", resolveId(id) {
       const part = edition === "base" && /^@ui-sdk\/react\/([a-z-]+)$/.exec(id)?.[1]

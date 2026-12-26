@@ -15,12 +15,12 @@ const on = (name, screen, use) => test(name, async () => {
 })
 const none = async (p) => assert.equal(await p.getByRole("radio", { checked: true }).count(), 0, "nothing is chosen for the person")
 
-const SCREENS = ["summary", "list", "allergy", "problems", "meds", "book", "intake", "note", "vitals", "goals", "consent", "result", "vaccines", "care"]
+const SCREENS = ["summary", "list", "allergy", "problems", "meds", "book", "intake", "note", "vitals", "goals", "consent", "result", "vaccines", "care", "dental", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy"]
 for (const screen of SCREENS) on(`${screen}: fits the width, and everything to press is 44 points or has the touch area for it`, screen, async ({ p }) => {
   assert.equal(await p.evaluate(() => document.scrollingElement.scrollWidth), 390)
   // hitSlop is not in the page on the web, so 40 point buttons are listed here by what they are.
   const small = await p.evaluate(() => [...document.querySelectorAll("[role=button],[role=radio],[role=tab],[role=combobox],[role=checkbox],input,textarea")].filter((e) => e.checkVisibility()).map((e) => [e.getAttribute("aria-label") ?? e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.height < 44).map(([n, r]) => `${n} ${r.height}`))
-  const slop = [/ (40)$/, /^I have checked .* 34$/, /^Done: .* 26$/]
+  const slop = [/ (40)$/, /^I have checked .* 34$/, /^Done: .* 26$/, /^(Walk for|Keep the|Take a photo) .* 26$/]
   assert.deepEqual(small.filter((s) => !slop.some((x) => x.test(s))), [])
 })
 
@@ -97,3 +97,15 @@ on("work list: critical comes first, and a filter only shows its own", "list", a
   const names = () => p.getByRole("button").evaluateAll((b) => b.map((e) => e.getAttribute("aria-label"))); assert.match((await names())[0], /critical/)
   await p.getByRole("tab", { name: "Drafts" }).tap(); assert.ok((await names()).every((n) => /draft$/.test(n)))
 })
+
+// What patients do at home, by specialty
+on("mental: it waits for an answer, goes back without losing one, and a worrying answer shows who to call at once", "mental", async ({ p, press, pick, see }) => {
+  await none(p); const next = p.getByRole("button", { name: "Next", exact: true }); assert.ok(await next.isDisabled()); await pick("Several days"); await press("Next"); await see("Question 4 of 9"); await none(p); await press("Back to the last question"); assert.equal(await p.getByRole("radio", { checked: true }).getAttribute("aria-label"), "Several days"); await press("Next")
+  for (let i = 4; i < 9; i++) { await pick("Not at all"); await press("Next") }
+  await see("Question 9 of 9"); assert.equal(await p.getByText("You can talk to someone now.").count(), 0); await pick("Several days"); await see(/You can talk to someone now/); assert.equal(await p.getByRole("button", { name: "See who to call" }).count(), 1); await press("Send my answers"); await see("Sent to the clinic"); assert.equal(await p.getByRole("button", { name: "See who to call" }).count(), 1)
+})
+on("dental: only the patient's own yes or no changes the plan", "dental", async ({ p, press, see }) => { await see("Your answer"); await press("Not now"); await see("You said no"); assert.equal(await p.getByRole("button", { name: "Agree to next visit" }).count(), 0) })
+on("pediatrics: every question needs an answer, and not sure is one", "pediatrics", async ({ p, press, see }) => { await press("Send to the clinic"); await see("1 still needs an answer. Not sure is fine."); await p.getByRole("radiogroup", { name: "Draws a person with a head and legs" }).getByRole("radio", { name: "Not sure" }).tap(); await press("Send to the clinic"); await see("Sent to the clinic") })
+on("urology: the amount never goes below zero, and an entry is saved", "urology", async ({ p, press, see }) => { for (let i = 0; i < 10; i++) await press("25 mL less"); await see("0"); await press("25 mL more"); await see("25"); await press("Save"); await see("Saved in your diary.") })
+on("internal: one medicine at a time, and all of them before it is sent", "internal", async ({ p, press, pick, see }) => { await none(p); assert.ok(await p.getByRole("button", { name: "Next medicine" }).isDisabled()); await pick("I miss some doses"); await press("Next medicine"); await see("Atorvastatin"); await none(p); await pick("Every day, as written"); await press("Next medicine"); await see("Ibuprofen"); await pick("I stopped taking it"); await press("Send my answers"); await see("Sent to the clinic") })
+on("surgery: pain is said in words too, and it is sent once", "surgery", async ({ press, pick, see }) => { await pick("8, Severe"); await see(/8 Severe/); await press("Send to my nurse"); await see("Sent to your nurse.") })

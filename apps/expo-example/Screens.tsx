@@ -15,13 +15,21 @@ import { PatientSummary } from "./src/native/blocks/patient-summary"
 import { Problems } from "./src/native/blocks/problems"
 import { VitalsEntry } from "./src/native/blocks/vitals-entry"
 import { WorkList, type WorkItem } from "./src/native/blocks/work-list"
+import { DiaryEntryScreen } from "./src/native/screens/diary-entry"
+import { MedicineCheckScreen } from "./src/native/screens/medicine-check"
+import { MilestonesScreen } from "./src/native/screens/milestones"
+import { PregnancyHomeScreen } from "./src/native/screens/pregnancy-home"
+import { PHQ9, QuestionnaireScreen } from "./src/native/screens/questionnaire"
+import { RecoveryScreen, type RecoveryTask } from "./src/native/screens/recovery"
+import { TreatmentPlanScreen, type PatientStep } from "./src/native/screens/treatment-plan"
+import { ToothPicture } from "./src/native/specialty/tooth-picture"
 import { TabBar } from "./src/native/ui/tab-bar"
 import type { Slot } from "./src/shared/blocks/booking"
 import type { CareProblem, ConsentItem, Goal, Immunization } from "./src/shared/blocks/care"
 import type { LabPanel } from "./src/shared/blocks/labs"
 import type { Allergy, Coded, Prescription, Problem, ReportedMedicine } from "./src/shared/clinical"
 import { addDays, weekday } from "./src/shared/dates"
-import { BloodPressureIcon, CapsuleIcon, GlucoseIcon, LabResultIcon, NoteIcon, OxygenIcon, PulseIcon, UserIcon } from "./src/shared/icons"
+import { BloodPressureIcon, CalendarIcon, CapsuleIcon, GlucoseIcon, HomeIcon, LabResultIcon, MessageIcon, NoteIcon, OxygenIcon, PulseIcon, UserIcon } from "./src/shared/icons"
 
 type Edges = { top: number; bottom: number; go: (screen: string) => void }
 const TODAY = "2026-12-24", LATER = { source: "Reported today", review: "pending" as const }
@@ -89,7 +97,24 @@ function CareScreen(e: Edges) {
   return <CarePlan {...e} onBack={() => e.go("summary")} people={["Dr. Test", "Nurse Demo", "Rowan"]} problems={list} onDone={(t, done) => set(t.id, { done })} onOwner={(t, owner) => set(t.id, { owner })} />
 }
 
-const SCREENS: Record<string, (e: Edges) => React.ReactNode> = { summary: Summary, list: List, allergy: AllergyScreen, problems: ProblemScreen, meds: MedicineScreen, book: BookScreen, intake: IntakeScreen, note: NoteScreen, vitals: VitalsScreen, goals: GoalScreen, consent: ConsentScreen, result: ResultScreen, vaccines: VaccineScreen, care: CareScreen }
+// What patients do at home, one screen for each specialty.
+const SENT = () => ({ outcome: "pending_review" as const })
+function DentalScreen(e: Edges) {
+  const [steps, setSteps] = React.useState<PatientStep[]>([{ id: "s1", when: "Today", title: "Filling, upper left back tooth", why: "Decay on the biting side and the front side. It hasn’t reached the nerve.", picture: <ToothPicture tooth={14} decay />, answer: "agreed" }, { id: "s2", when: "Next visit", title: "Filling, lower right back tooth", why: "A small spot of decay between two teeth. If you wait, it may grow.", answer: "waiting" }])
+  return <TreatmentPlanScreen {...e} intro="From your exam today with Dr. Test. Nothing is booked until you agree." steps={steps} onAsk={() => {}} onAnswer={(x, agreed) => { setSteps((l) => l.map((y) => (y.id === x.id ? { ...y, answer: agreed ? "agreed" : "declined" } : y))); return { outcome: "applied" } }} />
+}
+const MentalScreen = (e: Edges) => <QuestionnaireScreen {...e} title="How you have been" reader="Dr. Test" form={PHQ9} defaultAnswers={[1, 2]} defaultQuestion={2} onBack={() => e.go("summary")} onHelp={() => e.go("summary")} onSubmit={SENT} />
+const UrologyScreen = (e: Edges) => <DiaryEntryScreen {...e} when="Now, 2:40 AM" day="Day 2 of 3" entries={8} defaultUrge="some" onBack={() => e.go("summary")} onDrink={() => {}} onSave={() => ({ outcome: "applied" })} />
+const PediatricsScreen = (e: Edges) => <MilestonesScreen {...e} title="Ada at 4 years" intro="Tell us what you see at home, and Dr. Test will talk it through with you." milestones={[{ id: "m1", text: "Talks in full sentences" }, { id: "m2", text: "Knows some colors" }, { id: "m3", text: "Draws a person with a head and legs" }, { id: "m4", text: "Catches a big ball" }]} defaultAnswers={{ m1: "yes", m2: "yes", m4: "not_yet" }} onBack={() => e.go("summary")} onSubmit={SENT} />
+function SurgeryScreen(e: Edges) {
+  const [tasks, setTasks] = React.useState<RecoveryTask[]>([{ id: "t1", text: "Walk for 5 minutes", detail: "3 times, inside is fine", done: true }, { id: "t2", text: "Keep the four small cuts dry", done: true }, { id: "t3", text: "Take a photo of the cuts", detail: "Your nurse looks at it today" }])
+  return <RecoveryScreen {...e} title="Day 2 at home" defaultPain={3} tasks={tasks} warning="you have a fever, yellow skin or eyes, or belly pain that keeps getting worse." onBack={() => e.go("summary")} onTask={(t, done) => setTasks((l) => l.map((x) => (x.id === t.id ? { ...x, done } : x)))} onCall={() => {}} onSend={SENT} />
+}
+const InternalScreen = (e: Edges) => <MedicineCheckScreen {...e} note="before your visit on Monday" defaultMedicine={1} defaultAnswers={{ lisinopril: "as_written" }} medicines={[{ id: "lisinopril", name: "Lisinopril", dose: "20 mg, once a day", reason: "For blood pressure" }, { id: "metformin", name: "Metformin", dose: "500 mg, twice a day with food", reason: "For diabetes" }, { id: "atorvastatin", name: "Atorvastatin", dose: "40 mg, at night", reason: "For cholesterol" }, { id: "ibuprofen", name: "Ibuprofen", dose: "400 mg, as needed", reason: "For pain" }]} onBack={() => e.go("summary")} onAddMissing={() => e.go("meds")} onSubmit={SENT} />
+const PregnancyScreen = (e: Edges) => <PregnancyHomeScreen {...e} title="Hello, Esme" due="2027-03-13" today="2026-12-22" movement="You said yes this morning" onMovement={() => {}} nextVisit="2027-01-05T10:30" onVisit={() => {}} warning="the baby moves less, you bleed, or you have a bad headache." onCall={() => {}}
+  bar={<TabBar value="home" onValueChange={() => {}} bottomInset={e.bottom} items={[{ value: "home", label: "Home", icon: HomeIcon }, { value: "visits", label: "Visits", icon: CalendarIcon }, { value: "messages", label: "Messages", icon: MessageIcon }, { value: "me", label: "Me", icon: UserIcon }]} />} />
+
+const SCREENS: Record<string, (e: Edges) => React.ReactNode> = { summary: Summary, list: List, allergy: AllergyScreen, problems: ProblemScreen, meds: MedicineScreen, book: BookScreen, intake: IntakeScreen, note: NoteScreen, vitals: VitalsScreen, goals: GoalScreen, consent: ConsentScreen, result: ResultScreen, vaccines: VaccineScreen, care: CareScreen, dental: DentalScreen, mental: MentalScreen, urology: UrologyScreen, pediatrics: PediatricsScreen, surgery: SurgeryScreen, internal: InternalScreen, pregnancy: PregnancyScreen }
 
 export function Screens({ screen, top, bottom }: { screen: string; top: number; bottom: number }) {
   const [at, setAt] = React.useState(screen), Now = SCREENS[at] ?? Summary

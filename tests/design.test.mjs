@@ -36,10 +36,14 @@ const outline = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return
 
 const rest = async (p) => { await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) }
 const pickIn = async (b, p, name, option) => { await b.getByRole("combobox", { name }).click(); await p.getByRole("option", { name: option }).click() }
-const spec = (p, name) => p.locator(`[data-spec="${name}"]`)
+const spec = (p, name) => p.locator(name === "Patient" ? "[data-screen] main > header" : `[data-spec="${name}"], [data-screen] [data-slot=card][aria-label="${name}"]`)
 const open1 = (name, press) => async (p) => { await spec(p, name).getByRole("button").first()[press ?? "click"](); await p.mouse.move(0, 0) }
 /** Pictures of a state the board doesn't start in: how to get there. The name is "<part>, <state>". */
 const STATES = {
+  ...Object.fromEntries([
+    ["crown", ["Tooth chart", "Selected tooth"], (p) => p.getByRole("button", { name: /^Tooth 3,/ }).click()],
+    ["two-digit", ["Tooth chart", "Selected tooth", "Gum depths, lower left", "Treatment plan"], (p) => p.getByRole("button", { name: "Two-digit" }).click()],
+  ].flatMap(([state, cards, go]) => cards.map((c) => [`${c}, ${state}`, async (p) => { await go(p); await rest(p); return spec(p, c) }]))),
   "Dialog, open": async (p) => { await open1("Dialog")(p); return p.getByRole("dialog") },
   // The design's stage is 330 tall, so the sheet is measured in a window that tall.
   "Sheet and drawer, open": async (p) => { await open1("Sheet and drawer")(p); await p.setViewportSize({ width: 1440, height: 330 }); return p.getByRole("dialog") },
@@ -94,13 +98,13 @@ const STATES = {
   ...Object.fromEntries(Object.entries({ "Lab trend": 4, "Vitals trend": 5, "Blood pressure": 8, Line: 12, Bar: 2, Area: 5, "Pie and donut": 1, "Growth chart": 8 }).map(([name, times]) => [`${name}, readout`, async (p) => { await spec(p, name).getByRole("group").focus(); for (let i = 0; i < times; i++) await p.keyboard.press("ArrowRight") }])),
   ...Object.fromEntries(["Lab trend", "Line", "Medication timeline", "Growth chart"].map((name) => [`${name}, table`, async (p) => { await spec(p, name).getByRole("button", { name: /as a table$/ }).click(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur()) }])),
 }
-const TITLES = new Set(["Form, label and text field", "Table, compact"])
+const TITLES = new Set(["Form, label and text field", "Table, compact", "Gum depths, lower left", "Bladder diary, Sunday", "Gallbladder removal, keyhole"])
 const base = (name) => (TITLES.has(name) ? name : name.split(", ")[0])
 
 for (const edition of ["sdk", "base"]) for (const [board, modes] of Object.entries(DESIGN)) for (const mode of ["light", "dark"]) {
   const want = modes[mode]
   const open = async () => {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1500 } })
+    const page = await browser.newPage({ viewport: { width: Object.values(want).length && "Patient" in want ? 1600 : 1440, height: 1500 } })
     page.on("pageerror", (e) => console.error(String(e)))
     await page.goto(`${url}/${edition}/?board=${board}${mode === "dark" ? "&dark" : ""}`); await page.addStyleTag({ content: "*, ::backdrop { transition: none !important; animation-duration: 0s !important }" })
     if (["wave1", "rounded", "pill"].includes(board)) await page.getByRole("button", { name: "Saving" }).click()

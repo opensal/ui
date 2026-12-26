@@ -10,16 +10,16 @@ export interface Doc { name: string; title: string; description: string; group: 
 
 /** Blocks whose phone version has another name, or shows more than one. */
 const NATIVE: Record<string, string> = phoneNames
-const PHONE: Record<string, string> = { "patient-summary": "summary", allergies: "allergy", problems: "problems", "reported-medicines": "meds", prescriptions: "meds", booking: "book", intake: "intake", "note-editor": "note", "vitals-entry": "vitals", "lab-results": "result", immunizations: "vaccines", goals: "goals", "care-plan": "care", consent: "consent" }
-const GROUP = (entry: string) => (/^blocks\//.test(entry) ? "Clinical blocks" : /^charts\//.test(entry) ? "Charts" : /^clinical\//.test(entry) ? "Clinical components" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : "Components")
-export const GROUPS = ["Components", "Clinical components", "Clinical blocks", "Charts", "Data and agents"]
+const PHONE: Record<string, string> = { "dentistry-screen": "dental", "mental-health-screen": "mental", "urology-screen": "urology", "pediatrics-screen": "pediatrics", "surgery-screen": "surgery", "internal-medicine-screen": "internal", "pregnancy-screen": "pregnancy", "patient-summary": "summary", allergies: "allergy", problems: "problems", "reported-medicines": "meds", prescriptions: "meds", booking: "book", intake: "intake", "note-editor": "note", "vitals-entry": "vitals", "lab-results": "result", immunizations: "vaccines", goals: "goals", "care-plan": "care", consent: "consent" }
+const GROUP = (entry: string) => (/^blocks\//.test(entry) ? "Clinical blocks" : /^screens\//.test(entry) ? "Specialty screens" : /^specialty\//.test(entry) ? "Specialty parts" : /^charts\//.test(entry) ? "Charts" : /^clinical\//.test(entry) ? "Clinical components" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : "Components")
+export const GROUPS = ["Components", "Clinical components", "Clinical blocks", "Specialty screens", "Specialty parts", "Charts", "Data and agents"]
 
 /** What each one will never do, in a sentence. Each has a test. */
 export const RULES: Record<string, string[]> = rules
 const known = props as Record<string, { file: string; parts: Doc["parts"]; functions: Doc["functions"]; types: Doc["types"]; native: boolean; pill: boolean }>
 export const DOCS: Doc[] = items.map((i) => {
   const entry = [i.entry].flat()[0], twin = NATIVE[i.name] ?? (native.some((n) => n.name === i.name) ? i.name : undefined), group = GROUP(entry)
-  return { name: i.name, title: i.title, description: i.description, group, file: known[i.name].file, parts: known[i.name].parts, functions: known[i.name].functions, types: known[i.name].types, native: twin, phone: PHONE[i.name], pill: known[i.name].pill, wide: ["Clinical blocks", "Charts"].includes(group) || ["data-table", "date-range-picker", "resizable"].includes(i.name) }
+  return { name: i.name, title: i.title, description: i.description, group, file: known[i.name].file, parts: known[i.name].parts, functions: known[i.name].functions, types: known[i.name].types, native: twin, phone: PHONE[i.name], pill: known[i.name].pill, wide: ["Clinical blocks", "Specialty screens", "Specialty parts", "Charts"].includes(group) || ["data-table", "date-range-picker", "resizable"].includes(i.name) }
 }).sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.title.localeCompare(b.title))
 
 const live = import.meta.glob<{ default: React.ComponentType }>("./examples/*.tsx"), text = import.meta.glob<string>("./examples/*.tsx", { query: "?raw", import: "default" })

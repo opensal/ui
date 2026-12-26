@@ -46,6 +46,7 @@
       --color-chart-3: #4C9BD6;
       --color-chart-4: #6A3D9A;
       --color-chart-tint: #B5CEFF;
+      --color-chart-quiet: #B9BECB;
       --elevation-knob: 0 0 0 1px #2E6AFF;
       --elevation-floating: 0 8px 24px -8px rgba(10,12,18,0.16);
     }
@@ -94,6 +95,7 @@
       --color-chart-3: #4BA9D8;
       --color-chart-4: #A070F0;
       --color-chart-tint: #2A52AE;
+      --color-chart-quiet: #5E5E5C;
       --elevation-knob: 0 0 0 1px #2E6AFF;
       --elevation-floating: 0 8px 24px -8px rgba(0,0,0,0.5);
     }
@@ -157,4 +159,5 @@
   --color-chart-3: #4C9BD6;
   --color-chart-4: #6A3D9A;
   --color-chart-tint: #B5CEFF;
+  --color-chart-quiet: #B9BECB;
 }

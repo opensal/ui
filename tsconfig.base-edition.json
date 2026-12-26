@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.json", "compilerOptions": { "paths": { "@ui-sdk/react/*": ["./registry/web/base-ui/*", "./node_modules/@ui-sdk/react/dist/*"] } } }
+{ "extends": "./tsconfig.json", "compilerOptions": { "paths": { "@/components/opensal/shared/*": ["./registry/shared/*"], "@/components/opensal/*": ["./registry/web/*"], "@ui-sdk/react/*": ["./registry/web/base-ui/*", "./node_modules/@ui-sdk/react/dist/*"] } } }

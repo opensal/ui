@@ -34,6 +34,10 @@ const STEPS = {
   "vitals, wrong": [measured("Pulse", "740"), tap("Save vitals")],
   "vitals, saved": [tap("Save vitals")],
   "goals, adding": [tap("Add goal"), tap("Add goal")],
+  "mental, answered": [pick("Several days")],
+  "internal, answered": [pick("I miss some doses")],
+  "urology, more": [tap("25 mL more"), pick("Leaked")],
+  "surgery, more pain": [pick("7, Severe")],
   "consent, wrong name": [read, pick("I agree"), type("Type your full name to sign", "Rowan"), (p) => p.getByLabel("Consent wording").evaluate((e) => { e.scrollTop = 0 })],
   "consent, answered": [read, pick("I agree"), type("Type your full name to sign", "Rowan Sample"), tap("Save my answer")],
 }

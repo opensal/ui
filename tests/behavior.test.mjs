@@ -280,6 +280,38 @@ both("Consent: locked until read to the end, needs the signer's own name, and re
   await go("On Example EHR"); await b.getByText("Example EHR shows its own consent screen").waitFor(); assert.equal(await words.count(), 0)
 })
 
+// Specialty screens and parts
+const told = (p) => p.getByTestId("log").textContent()
+both("Tooth chart: a surface can be marked from the drawing or the list, and a failed save keeps it and sends the same key again", "specialty", async (p, spec) => {
+  const t = spec("Teeth"), go = act(t), panel = t.getByRole("region", { name: "Selected tooth" }), save = panel.getByRole("button", { name: "Save finding" }); assert.ok(await save.isDisabled()); assert.equal(await panel.getByText("Unsaved").count(), 0)
+  await go("Biting, Clear"); await panel.getByText("Unsaved").waitFor(); await panel.locator("svg g path").nth(3).click(); await go("Front side, Decay"); await go("Front side, Clear"); await t.getByRole("button", { name: "Tooth 14, Upper left first molar, decay, front side, decay, biting, not saved" }).waitFor()
+  await t.getByRole("button", { name: /^Tooth 3,/ }).click(); await panel.getByRole("heading", { name: "Tooth 3" }).waitFor(); assert.equal(await panel.getByText("Unsaved").count(), 0); await t.getByRole("button", { name: /^Tooth 14,/ }).click(); await panel.getByText("Unsaved").waitFor()
+  await save.click(); await panel.getByText("The clinic could not be reached.").waitFor(); await panel.getByText("Unsaved").waitFor(); await save.click(); await panel.getByText("Tooth 14 is saved.").waitFor(); assert.match(await told(p), /tooth 14 .*"occlusal":"decay".* same key true/)
+  await go("Two-digit"); await panel.getByRole("heading", { name: "Tooth 26" }).waitFor(); await t.getByRole("button", { name: /^Tooth 11, Upper left|^Tooth 11, Upper right central incisor/ }).waitFor()
+})
+both("Questionnaires: a missing answer gives no score, a worrying one says to ask in person, and a missing score breaks the line", "specialty", async (p, spec) => {
+  await spec("Unfinished").getByText("Not scored. An answer is missing.").waitFor(); await spec("Unfinished").getByText("No answer").waitFor(); assert.equal(await spec("Unfinished").getByText("Ask about this in person").count(), 0)
+  await spec("Answers").getByText("of 27, minimal").waitFor(); await spec("Answers").getByText("Ask about this in person before the session ends.").waitFor(); await act(spec("Answers"))("Record what you asked"); assert.equal(await told(p), "asked")
+  await act(spec("Scores"))("View as table"); await spec("Scores").getByRole("row", { name: "8 Dec Not filled in" }).waitFor(); await spec("Scores").getByRole("row", { name: "Today 11, moderate" }).waitFor()
+})
+both("Medicine review and results: nothing is chosen in advance, and only the lab calls a result high", "specialty", async (p, spec) => {
+  const m = spec("Medicines"); assert.equal(await m.locator("[aria-pressed=true]").count(), 0); await m.getByText("1 of 1 left").waitFor(); await act(m)("Change"); await m.getByText("All 1 answered").waitFor(); assert.equal(await told(p), "Metformin change")
+  assert.equal(await spec("Result").getByText("High", { exact: true }).count(), 0, "40 is over the range, but nobody called it high")
+  await act(spec("Growth"))("Weight"); await spec("Growth").getByText("There are no reference curves for weight here").waitFor()
+})
+both("Surgery: the patient can't be sent until every item is checked and the decision is made", "specialty", async (p, spec) => {
+  const s = spec("Surgery"), send = s.getByRole("button", { name: "Send to operating room" }); assert.ok(await send.isDisabled()); await act(s)("Check: Contact lenses out"); assert.ok(await send.isDisabled(), "a decision is still open"); await act(s)("Record a decision"); await send.click(); assert.match(await told(p), /sent to the operating room$/)
+  await act(s)("Fold the sidebar"); await p.waitForTimeout(400); assert.ok((await s.locator("aside").boundingBox()).width < 70); assert.equal(await s.getByRole("navigation", { name: "Breadcrumb" }).getByText("Dev Testcase").count(), 1)
+})
+for (const edition of ["sdk", "base"]) for (const width of [390, 820]) test(`${edition}: the specialty screens fit ${width} wide`, async () => {
+  for (const board of ["dentistry", "mental", "urology", "pediatrics", "surgery", "internal", "pregnancy"]) {
+    const p = await app.browser.newPage({ viewport: { width, height: 900 } }); await p.goto(`${app.url}/${edition}/?board=${board}`); await p.addStyleTag({ content: "[data-screen] { width: 100% !important }" }); await p.locator("[data-screen] main").waitFor(); await p.waitForTimeout(200)
+    // What scrolls in its own box may be wider than the window. Everything else has to fit.
+    const cut = await p.evaluate(() => [...document.querySelectorAll("[data-screen] *")].filter((e) => { const r = e.getBoundingClientRect(); if (r.width <= 1 || r.right <= innerWidth + 1 || e.closest(".sr-only")) return false; for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowX)) return false; return true }).map((e) => `${e.tagName} ${e.textContent.slice(0, 40)}`))
+    assert.deepEqual(cut, [], board); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), board); await p.close()
+  }
+})
+
 for (const edition of ["sdk", "base"]) for (const width of [390, 820]) test(`${edition}: the clinical blocks fit ${width} wide, and every status stays in view`, async () => {
   for (const board of ["record", "visit", "measure", "care"]) {
     const p = await app.browser.newPage({ viewport: { width, height: 900 } }); await p.goto(`${app.url}/${edition}/?board=${board}`)

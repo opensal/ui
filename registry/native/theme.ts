@@ -45,6 +45,7 @@ export const theme = {
     chart3: "#4C9BD6",
     chart4: "#6A3D9A",
     chartTint: "#B5CEFF",
+    chartQuiet: "#B9BECB",
   },
   dark: {
     background: "#151515",
@@ -91,6 +92,7 @@ export const theme = {
     chart3: "#4BA9D8",
     chart4: "#A070F0",
     chartTint: "#2A52AE",
+    chartQuiet: "#5E5E5C",
   },
   radius: {"control":9,"control-lg":11,"card":20,"panel":28,"inset":16,"chip":7,"check":6},
 } as const

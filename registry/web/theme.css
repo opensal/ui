@@ -45,6 +45,7 @@
   --chart-3: #4C9BD6;
   --chart-4: #6A3D9A;
   --chart-tint: #B5CEFF;
+  --chart-quiet: #B9BECB;
   --radius: 9px;
   --radius-control-lg-size: 11px;
   --radius-card-size: 20px;
@@ -101,6 +102,7 @@
   --chart-3: #4BA9D8;
   --chart-4: #A070F0;
   --chart-tint: #2A52AE;
+  --chart-quiet: #5E5E5C;
   --elevation-knob: 0 0 0 1px #2E6AFF;
   --elevation-floating: 0 8px 24px -8px rgba(0,0,0,0.5);
 }
@@ -149,6 +151,7 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-tint: var(--chart-tint);
+  --color-chart-quiet: var(--chart-quiet);
   --radius-control: var(--radius);
   --radius-control-lg: var(--radius-control-lg-size);
   --radius-card: var(--radius-card-size);

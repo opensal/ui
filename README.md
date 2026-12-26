@@ -26,7 +26,7 @@ OpenSal UI gives you those parts, ready to put together. It is headless: the int
 - **Securely.** Components never fetch, store or log patient data. Your keys stay on your server, and you decide who sees which patient.
 - **With agents.** An AI agent can read a screen and help fill it in. A person says yes before anything is sent, and only a person can sign or consent.
 
-The clinical blocks today suit any specialty. Full screens for dentistry, mental health, urology, pediatrics, surgery, internal medicine, and obstetrics and gynecology come next. None of them are built yet.
+There are ready-made screens for seven specialties: dentistry, mental health, urology, pediatrics, surgery, internal medicine, and pregnancy care. Each has a screen for the clinic and one for the patient's phone. Every part of a screen also works alone. No clinician has reviewed them yet, so have your own clinicians check them before you use them.
 
 ## Why another UI library
 
@@ -45,6 +45,7 @@ Health software has rules that a general library doesn't know about.
 | Clinical status | Normal, High, Low, Critical, Pending review, Draft and Stale |
 | Charts | Lab trend, vitals trend, blood pressure, medication timeline, growth chart, line, area, bar, donut and sparkline. Each is read out by pointer or arrow keys and turns into a table |
 | Clinical blocks | Patient summary, allergies, problems, medicines, prescriptions, booking, intake, note draft, vitals, lab results, immunizations, goals, care plan and consent |
+| Specialty screens | Dentistry, mental health, urology, pediatrics, surgery, internal medicine and pregnancy care, and the parts they are made from |
 | `clinical-agent` | The agent bridge, with the clinical limits built in |
 
 A block takes data and callbacks. It never picks a severity, an arm or a consent answer for anyone, and a save that fails keeps the words.

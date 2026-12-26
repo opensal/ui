@@ -7,7 +7,7 @@ import { GROUPS, openLibrary, TOOLS } from "../mcp/library.mjs"
 import { readProps } from "./build-props.mjs"
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8")), CONFIG = json("registry.config.json"), ITEMS = json("registry/items.json"), NATIVE = json("registry/native-items.json"), RULES = json("registry/rules.json"), PHONE = json("registry/phone-names.json"), KEYWORDS = json("registry/keywords.json"), PARTS = readProps()
-const GROUP = (e) => (/^blocks\//.test(e) ? "Clinical blocks" : /^charts\//.test(e) ? "Charts" : /^clinical\//.test(e) ? "Clinical components" : /^(shared\/data|lib)\//.test(e) ? "Data and agents" : "Components")
+const GROUP = (e) => (/^blocks\//.test(e) ? "Clinical blocks" : /^screens\//.test(e) ? "Specialty screens" : /^specialty\//.test(e) ? "Specialty parts" : /^charts\//.test(e) ? "Charts" : /^clinical\//.test(e) ? "Clinical components" : /^(shared\/data|lib)\//.test(e) ? "Data and agents" : "Components")
 const sha = (t) => createHash("sha256").update(t).digest("hex"), sources = {}
 /** What one build of an item puts in a project. Each file is kept once, under its own hash. */
 function build(name) {

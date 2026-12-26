@@ -78,5 +78,47 @@
   ],
   "growth-chart": [
     "The curves are the CDC's published 2000 values, for ages 2 to 20."
+  ],
+  "teeth": [
+    "What isn't saved stays with its tooth and says so. A save that fails keeps it.",
+    "The drawing and the list do the same, so everything works from the keyboard."
+  ],
+  "scores": [
+    "A missing answer gives no score. It is never counted as zero.",
+    "An answer about self-harm always asks for a person to talk about it, whatever the total is. Only a person can record that they did."
+  ],
+  "session-note": [
+    "Only a person can open private notes."
+  ],
+  "gum-depths": [
+    "The line comes from your clinic. The kit has none."
+  ],
+  "result-trend": [
+    "Only the lab or the clinic can call a result high, low or critical.",
+    "Only a person can acknowledge a result."
+  ],
+  "growth-track": [
+    "Without a reference it shows no percentile, and says so."
+  ],
+  "surgery-checklist": [
+    "Nothing is checked for you, and only a person can check an item.",
+    "An empty list is never ready."
+  ],
+  "surgery-screen": [
+    "The patient can't be sent until every item is checked and nothing is left to decide."
+  ],
+  "operation": [
+    "Only a person can record a decision."
+  ],
+  "critical-banner": [
+    "Only a person can review and acknowledge it."
+  ],
+  "medicine-review": [
+    "Nothing is chosen in advance, and only a person can choose.",
+    "It changes no prescription."
+  ],
+  "pregnancy": [
+    "Only a person can change the due date.",
+    "The weeks are counted back from a date a clinician set."
   ]
 }

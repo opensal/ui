@@ -1,6 +1,6 @@
 // What each tool answers, from the catalog alone. No network, no files and no packages, so the docs site can run it too.
 /** @typedef {{ text: string, data: Record<string, unknown> } | { error: string }} Answer */
-export const GROUPS = ["Components", "Clinical components", "Clinical blocks", "Charts", "Data and agents"]
+export const GROUPS = ["Components", "Clinical components", "Clinical blocks", "Specialty screens", "Specialty parts", "Charts", "Data and agents"]
 export const TARGETS = { web: "React, where AI agents can read and operate the screen (UI SDK)", "web-base": "React on Base UI, with no agent support", native: "React Native, in Expo with Uniwind" }
 export const TOOLS = {
   list_items: { title: "List items", description: "Every component, clinical block, chart and data item, by group." },

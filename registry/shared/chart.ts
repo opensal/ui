@@ -3,9 +3,9 @@ import { scaleLinear } from "d3-scale"
 
 /** A color token, so every chart follows light and dark by itself. */
 export type Ink =
-  | "foreground" | "muted-foreground" | "card" | "muted" | "input" | "border" | "border-strong" | "ring" | "accent" | "accent-foreground" | "primary" | "primary-foreground"
-  | "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-tint" | "destructive"
-  | "status-normal" | "status-normal-surface" | "status-high" | "status-low" | "status-pending" | "status-pending-surface" | "status-pending-border"
+  | "foreground" | "muted-foreground" | "background" | "card" | "muted" | "input" | "border" | "border-strong" | "ring" | "accent" | "accent-foreground" | "primary" | "primary-foreground"
+  | "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-tint" | "chart-quiet" | "destructive"
+  | "status-draft" | "status-normal" | "status-normal-surface" | "status-high" | "status-high-surface" | "status-low" | "status-low-surface" | "status-pending" | "status-pending-surface" | "status-pending-border"
 export type Mark =
   /** Straight lines only. */
   | { kind: "line"; d: string; stroke: Ink; width?: number; dash?: string }

@@ -5,5 +5,12 @@
   "data-table": "work-list",
   "sheet": "dialog",
   "navigation": "tab-bar",
-  "option": "checkbox"
+  "option": "checkbox",
+  "dentistry-screen": "treatment-plan-screen",
+  "mental-health-screen": "questionnaire-screen",
+  "urology-screen": "diary-entry-screen",
+  "pediatrics-screen": "milestones-screen",
+  "surgery-screen": "recovery-screen",
+  "internal-medicine-screen": "medicine-check-screen",
+  "pregnancy-screen": "pregnancy-home-screen"
 }
