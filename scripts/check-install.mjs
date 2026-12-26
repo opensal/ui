@@ -82,12 +82,12 @@ async function check(edition, browser) {
   const look = (dark) => page.evaluate((on) => {
     document.documentElement.classList.toggle("dark", on)
     const of = (el) => getComputedStyle(el).backgroundColor
-    return { page: of(document.body), button: of(document.querySelector("button:not([role])")), card: of(document.querySelector("main")), radius: getComputedStyle(document.querySelector("button:not([role])")).borderRadius }
+    return { page: of(document.body), button: of(document.querySelector("button:not([role])")), card: of(document.querySelector("main")), pill: parseFloat(getComputedStyle(document.querySelector("button:not([role])")).borderRadius) >= 20, radius: getComputedStyle(document.documentElement).getPropertyValue("--radius").trim() }
   }, dark)
   const T = JSON.parse(readFileSync("public/r/theme.json", "utf8")).cssVars, rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`
   await page.getByRole("button", { name: "Acknowledge result" }).waitFor()
   await page.addStyleTag({ content: "* { transition: none !important }" })
-  for (const [dark, vars] of [[false, T.light], [true, T.dark]]) assert.deepEqual(await look(dark), { page: rgb(vars.background), button: rgb(vars.primary), card: rgb(vars.card), radius: T.light.radius })
+  for (const [dark, vars] of [[false, T.light], [true, T.dark]]) assert.deepEqual(await look(dark), { page: rgb(vars.background), button: rgb(vars.primary), card: rgb(vars.card), pill: true, radius: T.light.radius })
   assert.ok(await page.getByText("Critical", { exact: true }).isVisible()); await page.getByLabel("Allergic to").fill("Penicillin")
   assert.deepEqual(errors, [])
   site.close(); rmSync(app, { recursive: true, force: true })
