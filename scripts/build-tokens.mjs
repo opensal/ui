@@ -2,10 +2,12 @@
 // The build fails when a listed pair is too hard to read.
 import { readFileSync, writeFileSync } from "node:fs"
 const t = JSON.parse(readFileSync("tokens/tokens.json", "utf8"))
+// Colors only the phone apps use: each app's own hue, and what their pictures are drawn in.
+const all = { ...t.color, ...t.phone }
 const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0)
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
 const bad = []
-for (const [fg, bg, min] of t.contrast) ["light", "dark"].forEach((mode, i) => { const r = ratio(t.color[fg][i], t.color[bg][i]); if (r < min) bad.push(`${mode}: ${fg} on ${bg} is ${r.toFixed(2)}, needs ${min}`) })
+for (const [fg, bg, min] of t.contrast) ["light", "dark"].forEach((mode, i) => { const r = ratio(all[fg][i], all[bg][i]); if (r < min) bad.push(`${mode}: ${fg} on ${bg} is ${r.toFixed(2)}, needs ${min}`) })
 if (bad.length) { console.error("Contrast failed\n" + bad.join("\n")); process.exit(1) }
 const names = Object.keys(t.color), vars = (i) => names.map((n) => `  --${n}: ${t.color[n][i]};`).join("\n")
 const shadows = Object.keys(t.shadow), depth = (i, pad = "  ") => shadows.map((n) => `${pad}--elevation-${n}: ${t.shadow[n][i]};`).join("\n"), sizes = Object.keys(t.radius).filter((n) => n !== "control")
@@ -31,7 +33,8 @@ ${shadows.map((n) => `  --shadow-${n}: var(--elevation-${n});`).join("\n")}
   --font-mono: ${t.font.mono};
 }
 `)
-const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase()), obj = (i) => names.map((n) => `    ${camel(n)}: "${t.color[n][i]}",`).join("\n")
+const phone = Object.keys(all)
+const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase()), obj = (i) => phone.map((n) => `    ${camel(n)}: "${all[n][i]}",`).join("\n")
 writeFileSync("registry/native/theme.ts", `// Generated from tokens/tokens.json. Do not edit.
 export const theme = {
   light: {
@@ -43,7 +46,7 @@ ${obj(1)}
   radius: ${JSON.stringify(t.radius)},
 } as const
 `)
-const nativeVars = (i) => names.map((n) => `      --color-${n}: ${t.color[n][i]};`).join("\n"), family = (s) => /'([^']+)'/.exec(s)[1]
+const nativeVars = (i) => phone.map((n) => `      --color-${n}: ${all[n][i]};`).join("\n"), family = (s) => /'([^']+)'/.exec(s)[1]
 writeFileSync("registry/native/theme.css", `/* Generated from tokens/tokens.json. Do not edit. */
 @layer theme {
   :root {
@@ -64,7 +67,7 @@ ${shadows.map((n) => `  --shadow-${n}: var(--elevation-${n});`).join("\n")}
   --font-mono: "${family(t.font.mono)}";
 }
 @theme static {
-${names.map((n) => `  --color-${n}: ${t.color[n][0]};`).join("\n")}
+${phone.map((n) => `  --color-${n}: ${all[n][0]};`).join("\n")}
 }
 `)
-console.log(`${names.length} colors, ${t.contrast.length * 2} contrast checks passed`)
+console.log(`${phone.length} colors, ${t.contrast.length * 2} contrast checks passed`)
