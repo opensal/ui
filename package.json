@@ -2,7 +2,7 @@
   "name": "opensal-ui",
   "version": "0.0.0",
   "private": true,
-  "description": "Open-source healthcare components for React that people and AI agents can use safely.",
+  "description": "The headless EHR UI: open-source components for anyone to build their own health app, safely, securely and with AI agents.",
   "license": "MIT",
   "author": "Bettar Platforms, Inc.",
   "repository": {

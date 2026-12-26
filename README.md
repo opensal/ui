@@ -9,12 +9,24 @@
 
 Open source by Bettar Platforms, Inc.
 
-**Healthcare components for React that people and AI agents can use safely.** Built on [UI SDK](https://ui-sdk.dev) and [Base UI](https://base-ui.com), styled with Tailwind CSS, and distributed the [shadcn](https://ui.shadcn.com) way: the source lands in your project and it is yours to change.
+**The headless EHR UI: components for anyone to build their own health app, safely, securely and with AI agents.** For React and React Native. Built on [UI SDK](https://ui-sdk.dev) and [Base UI](https://base-ui.com), styled with Tailwind CSS, and distributed the [shadcn](https://ui.shadcn.com) way: the source lands in your project and it is yours to change.
 
 *Sal*, from *salus*, Latin for health.
 
 > [!IMPORTANT]
 > **Early development.** Nothing is released yet, there is no package to install, and names and props will change. Please don't use it in a live clinical system.
+
+## Why OpenSal UI
+
+Every clinic works in its own way, and so does every specialty. Yet most teams that build a health app start by drawing the same allergy list, lab result and vitals form from nothing.
+
+OpenSal UI gives you those parts, ready to put together. It is headless: the interface is here, and the records, the backend and the brand are yours. Anyone can build their own health app with it.
+
+- **Safely.** The clinical details are built in and tested. An empty allergy list means *ask*, not *none*. A save that fails keeps your words.
+- **Securely.** Components never fetch, store or log patient data. Your keys stay on your server, and you decide who sees which patient.
+- **With agents.** An AI agent can read a screen and help fill it in. A person says yes before anything is sent, and only a person can sign or consent.
+
+The clinical blocks today suit any specialty. Full screens for dentistry, mental health, urology, pediatrics, surgery, internal medicine, and obstetrics and gynecology come next. None of them are built yet.
 
 ## Why another UI library
 

@@ -93,15 +93,25 @@ function Item({ doc, dark }: { doc: Doc; dark: boolean }) {
     <nav aria-label="Next and previous" className="mt-4 flex justify-between gap-4 border-t border-border pt-5">{near.map((d, i) => d ? <a key={d.name} href={`#${d.name}`} className={cn("min-h-11 font-semibold text-accent-foreground hover:underline", i && "ml-auto text-right")}><span className="block font-normal text-muted-foreground">{i ? "Next" : "Before"}</span>{d.title}</a> : null)}</nav>
   </>
 }
+const PROMISES = [
+  ["Safely", "The clinical details are built in and tested. An empty allergy list means ask, not none. A save that fails keeps your words."],
+  ["Securely", "Components never fetch, store or log patient data. Your keys stay on your server, and you decide who sees which patient."],
+  ["With agents", "An AI agent can read a screen and help fill it in. A person says yes before anything is sent, and only a person can sign or consent."],
+]
 function Home() {
   const count = (g: string) => DOCS.filter((d) => d.group === g)
   return (
     <div className="flex flex-col gap-16">
       <section className="flex flex-col gap-6 pt-6 md:pt-12">
         <h1 tabIndex={-1} className="max-w-[17ch] text-5xl/13 font-semibold tracking-[-1.6px] text-balance outline-none md:text-6xl/16 md:tracking-[-2.2px]">An agent can help. A person decides.</h1>
-        <p className="max-w-[58ch] text-xl/8 text-pretty text-muted-foreground">Open source healthcare components for React and React Native, built so people and AI agents can both use them safely.</p>
+        <p className="max-w-[58ch] text-xl/8 text-pretty text-muted-foreground">The headless EHR UI. Open source components for anyone to build their own health app, safely, securely and with AI agents, on the web and on phones.</p>
         <div className="flex flex-wrap gap-3"><Button size="lg" onClick={() => { location.hash = "#start" }}>Start here<Icon icon={ArrowRightIcon} /></Button><Button size="lg" variant="secondary" onClick={() => { location.hash = "#lab-results" }}>See a lab result</Button></div>
         <Alert title="Early development.">Nothing is released yet. Please don’t use it in a live clinical system.</Alert>
+      </section>
+      <section className="flex flex-col gap-8">
+        <div><h2 className="max-w-[24ch] text-3xl/9 font-semibold tracking-[-0.7px] text-balance">Build your own health app</h2><p className="mt-2 max-w-[62ch] text-base/6.5 text-muted-foreground">Every clinic works in its own way, and so does every specialty. OpenSal UI gives you the parts of a health record, ready to put together. The records, the backend and the brand are yours.</p></div>
+        <dl className="grid gap-x-10 gap-y-6 md:grid-cols-3">{PROMISES.map(([t, d]) => <div key={t} className="border-t border-border pt-4"><dt className="text-lg/6 font-semibold">{t}</dt><dd className="mt-1.5 text-base/6.5 text-muted-foreground">{d}</dd></div>)}</dl>
+        <p className="max-w-[62ch] text-base/6.5 text-muted-foreground">The clinical blocks today suit any specialty. Full screens for dentistry, mental health, urology, pediatrics, surgery, internal medicine, and obstetrics and gynecology come next. None of them are built yet.</p>
       </section>
       <section className="flex flex-col gap-5"><div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Try to make it do the wrong thing</h2><p className="mt-2 max-w-[62ch] text-base/6.5 text-muted-foreground">These are the real components with a pretend agent. It may fill in a form. It has to ask you before it sends one. It can’t acknowledge a critical result, whoever tells it to.</p></div><AgentDemo /></section>
       <section className="grid items-center gap-8 lg:grid-cols-2">

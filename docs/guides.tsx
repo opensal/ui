@@ -8,7 +8,7 @@ const Table = ({ head, rows }: { head: string[]; rows: string[][] }) => <div cla
 function Start() {
   return <>
     <H1>Start here</H1>
-    <P>OpenSal UI is a set of healthcare components for React and React Native. The source lands in your project and it is yours to change.</P>
+    <P>OpenSal UI is a headless EHR UI: components for React and React Native that anyone can use to build their own health app. It is the interface only. The records and the backend are yours. The source lands in your project and it is yours to change.</P>
     <H2>Where it stands</H2>
     <P>This is early development. Nothing is released, there is no package or install command yet, and names and props will change. Please don't use it in a live clinical system.</P>
     <H2>Try it now</H2>

@@ -39,7 +39,7 @@ const library = openLibrary(full), PUBLIC = "docs/public"
 for (const d of ["items", "skills"]) rmSync(join(PUBLIC, d), { recursive: true, force: true })
 for (const i of items) write(`${PUBLIC}/items/${i.name}.md`, library.markdown(i))
 for (const s of skills) write(`${PUBLIC}/skills/${s.name}.md`, s.text)
-const intro = `# OpenSal UI\n\n> Healthcare components for React and React Native that people and AI agents can use safely. Early development: nothing is released, and it is not for live clinical use.\n`
+const intro = `# OpenSal UI\n\n> The headless EHR UI: React and React Native components for anyone to build their own health app, safely, securely and with AI agents. Early development: nothing is released, and it is not for live clinical use.\n`
 write(`${PUBLIC}/llms.txt`, [intro, `## Skills\n\n${skills.map((s) => `- [${s.name}](skills/${s.name}.md): ${s.description}`).join("\n")}\n`, ...GROUPS.map((g) => `## ${g}\n\n${items.filter((i) => i.group === g).map((i) => `- [${i.title}](items/${i.name}.md): ${i.description}`).join("\n")}\n`)].join("\n"))
 write(`${PUBLIC}/llms-full.txt`, [intro, library.safety_checklist().text, ...skills.map((s) => s.text.replace(/^---[\s\S]*?---\n/, "")), ...items.map(library.markdown)].join("\n\n"))
 console.log(`catalog: ${items.length} items, ${skills.length} skills, ${Object.keys(TOOLS).length} tools, ${Object.keys(sources).length} source files`)
