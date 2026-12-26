@@ -93,5 +93,18 @@
   "cycle-chart": "period menstrual cycle bleeding heavy cramps menstruation",
   "ultrasound": "scan sonogram fibroid uterus womb pelvic endometrium",
   "treatment-choices": "shared decision making options aid preference",
-  "screening-history": "cervical smear pap hpv mammogram colon screening recall"
+  "screening-history": "cervical smear pap hpv mammogram colon screening recall",
+  "health-app": "healthkit wearable ring watch sleep tracker heart rate water hydration dashboard summary",
+  "steps-app": "step counter pedometer walking distance activity goal confetti fitness run",
+  "cycle-app": "period menstrual cycle ovulation fertile fertility tracker pms women calendar",
+  "weekly-medicine-app": "glp-1 glp1 semaglutide tirzepatide injection pen dose site weight side effects nausea weekly shot",
+  "food-app": "calorie calories nutrition meal photo scan ai macros protein carbs fat fiber diet diary",
+  "gym-app": "workout strength lifting sets reps weights exercise training muscle rest timer",
+  "classes-app": "workout class video coach seated beginner stretch core balance plan",
+  "trails-app": "hiking hike trail map elevation route outdoors navigation offline sunset",
+  "companion-app": "self care pet mood tracker breathing anxiety habits wellbeing check-in feelings",
+  "meditation-app": "mindfulness sleep story sounds relax focus audio player wind down",
+  "yoga-app": "poses asana stretch flow breath flexibility practice sequence",
+  "pharmacy-app": "refill prescription drugstore pickup medicines bottle delivery pharmacist family",
+  "clinic-app": "patient portal appointment check in kiosk telehealth video call waiting room results"
 }

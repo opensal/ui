@@ -137,5 +137,18 @@
   "screening-history": [
     "The next date comes from your clinic's rules.",
     "An empty history says to ask. It never says nothing was done."
-  ]
+  ],
+  "health-app": ["Nothing can be connected until at least one source is on.", "Nothing moves by itself when the phone asks for less motion."],
+  "steps-app": ["Nothing moves by itself when the phone asks for less motion."],
+  "cycle-app": ["An estimate is always called one, and drawn dashed.", "It says not to use an estimate to prevent pregnancy.", "Nothing moves by itself when the phone asks for less motion."],
+  "weekly-medicine-app": ["The dose is shown as it was prescribed. Nothing on the screen can change it.", "A logged dose can be undone, and the button to call the clinic stays on the first screen.", "Nothing moves by itself when the phone asks for less motion."],
+  "food-app": ["A guess from a photo is called an AI estimate and comes with a range.", "Nothing moves by itself when the phone asks for less motion."],
+  "gym-app": ["Nothing moves by itself when the phone asks for less motion."],
+  "classes-app": ["The figure holds still when the class is paused.", "Nothing moves by itself when the phone asks for less motion."],
+  "trails-app": ["Sharing where you are is off until you turn it on.", "Nothing moves by itself when the phone asks for less motion."],
+  "companion-app": ["Talking to a person is on the check-in screen whatever the answer is.", "Nothing on it scolds.", "Nothing moves by itself when the phone asks for less motion."],
+  "meditation-app": ["Nothing moves by itself when the phone asks for less motion."],
+  "yoga-app": ["Nothing moves by itself when the phone asks for less motion."],
+  "pharmacy-app": ["Monthly refills are off until the person turns them on.", "Nothing moves by itself when the phone asks for less motion."],
+  "clinic-app": ["Nothing moves by itself when the phone asks for less motion."]
 }

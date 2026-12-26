@@ -44,7 +44,7 @@ test("every item can be viewed, read and added in every version it says it has, 
   for (const i of catalog.items) {
     assert.ok(!library.view_item({ name: i.name }).error, i.name)
     for (const target of Object.keys(i.builds)) { const s = library.view_source({ name: i.name, target }); assert.ok(!s.error, `${i.name} ${target}: ${s.error}`); assert.ok(!library.get_add_command({ names: [i.name], target }).error); const installed = `${i.name}${target === "web" ? "" : target === "web-base" ? "-base" : "-native"}`; assert.ok(existsSync(`public/r/${i.builds[target].item}.json`), installed) }
-    if (i.example) for (const [, path] of i.example.matchAll(/from "@\/components\/opensal\/([^"]+)"/g)) assert.ok(["ts", "tsx"].some((e) => existsSync(`registry/${path.startsWith("shared/") ? "" : "web/"}${path}.${e}`)), `${i.name} imports ${path}`)
+    if (i.example) for (const [, path] of i.example.matchAll(/from "@\/components\/opensal\/([^"]+)"/g)) assert.ok(["ts", "tsx"].some((e) => existsSync(`registry/${path.startsWith("shared/") ? "" : i.builds.web ? "web/" : "native/"}${path}.${e}`)), `${i.name} imports ${path}`)
   }
 })
 test("skills only name tools, items and parts that exist, and their code type-checks", () => {

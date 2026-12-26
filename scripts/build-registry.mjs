@@ -52,7 +52,7 @@ for (const edition of ["sdk", "base"]) for (const it of ITEMS) {
 }
 const NATIVE = "registry/native", PHONE = JSON.parse(readFileSync("registry/native-items.json", "utf8"))
 // Comes with every app, or its version is chosen by Expo.
-const PLATFORM = { "react-native": null, "react-native-svg": "react-native-svg" }
+const PLATFORM = { "react-native": null, "react-native-svg": "react-native-svg", "react-native-reanimated": "react-native-reanimated", "react-native-worklets": "react-native-worklets" }
 const phone = JSON.parse(readFileSync("apps/expo-example/package.json", "utf8")).dependencies
 for (const it of PHONE) {
   const files = new Map(), deps = new Set(), queue = [it.entry].flat(), at = (path) => (path.startsWith("shared/") ? join("registry", path) : join(NATIVE, path))
@@ -60,13 +60,14 @@ for (const it of PHONE) {
     const path = queue.pop()
     if (files.has(path)) continue
     // "use client" is for server components on the web. It means nothing on a phone.
-    const src = readFileSync(at(path), "utf8").replace(/^"use client"\n+/, "").replaceAll('"../../shared/', '"../shared/')
+    const src = readFileSync(at(path), "utf8").replace(/^"use client"\n+/, "").replace(/"((?:\.\.\/)+)\.\.\/shared\//g, '"$1shared/')
     files.set(path, src)
     for (const [, id] of src.matchAll(IMPORT)) {
       if (id.startsWith(".")) { const base = normalize(join(dirname(path), id)); queue.push([".tsx", ".ts"].map((x) => base + x).find((f) => existsSync(at(f)))) }
       else if (id !== "react" && PLATFORM[id] !== null) deps.add(id in PLATFORM ? id : `${id}@${phone[id]}`)
     }
   }
+  if (deps.has("react-native-reanimated")) deps.add("react-native-worklets")
   files.set("theme.css", readFileSync(join(NATIVE, "theme.css"), "utf8"))
   write({
     $schema: "https://ui.shadcn.com/schema/registry-item.json", name: `${it.name}-native`, type: "registry:ui", title: `${it.title} (React Native)`, description: it.description,

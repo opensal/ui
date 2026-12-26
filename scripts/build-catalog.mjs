@@ -7,7 +7,7 @@ import { GROUPS, openLibrary, TOOLS } from "../mcp/library.mjs"
 import { readProps } from "./build-props.mjs"
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8")), CONFIG = json("registry.config.json"), ITEMS = json("registry/items.json"), NATIVE = json("registry/native-items.json"), RULES = json("registry/rules.json"), PHONE = json("registry/phone-names.json"), KEYWORDS = json("registry/keywords.json"), PARTS = readProps()
-const GROUP = (e) => (/^blocks\//.test(e) ? "Clinical blocks" : /^screens\//.test(e) ? "Specialty screens" : /^specialty\//.test(e) ? "Specialty parts" : /^charts\//.test(e) ? "Charts" : /^clinical\//.test(e) ? "Clinical components" : /^(shared\/data|lib)\//.test(e) ? "Data and agents" : "Components")
+const GROUP = (e) => (/^blocks\//.test(e) ? "Clinical blocks" : /^screens\//.test(e) ? "Specialty screens" : /^apps\//.test(e) ? "Health apps" : /^specialty\//.test(e) ? "Specialty parts" : /^charts\//.test(e) ? "Charts" : /^clinical\//.test(e) ? "Clinical components" : /^(shared\/data|lib)\//.test(e) ? "Data and agents" : "Components")
 const sha = (t) => createHash("sha256").update(t).digest("hex"), sources = {}
 /** What one build of an item puts in a project. Each file is kept once, under its own hash. */
 function build(name) {
@@ -17,6 +17,15 @@ function build(name) {
   return { item: name, dependencies: [...new Set([...it.dependencies, ...(it.devDependencies ?? [])])], files: it.files.map((f) => { const id = sha(f.content); sources[id] = f.content; return { path: f.target, sha256: id } }) }
 }
 const main = (it, entry) => `components/${CONFIG.name}/${[entry].flat()[0]}`
+/** An app's own part of the example app, with only the imports it uses. */
+const DEMO = readFileSync("apps/expo-example/Apps.tsx", "utf8").split(/^(?=\/\/ [a-z-]+-app\n)/m), IMPORTS = DEMO[0].split("\n").filter((l) => l.startsWith("import "))
+function appExample(name) {
+  const part = DEMO.find((d) => d.startsWith(`// ${name}\n`))?.split("\nexport const APPS")[0].replace(/^.*\n/, "").trim()
+  if (!part) return null
+  const used = (w) => new RegExp(`\\b${w}\\b`).test(part), at = (l) => l.replace("./src/native/", `@/components/${CONFIG.name}/`).replace("./src/shared/", `@/components/${CONFIG.name}/shared/`)
+  const imports = IMPORTS.flatMap((l) => { const named = /^(import (?:type )?\{ )(.+?)( \} from .+)$/.exec(l); if (!named) return [l]; const keep = named[2].split(", ").filter((n) => used(n.replace(/^type /, ""))); return keep.length ? [at(named[1] + keep.join(", ") + named[3])] : [] })
+  return `${imports.join("\n")}\n\n// What the screen gets around it: room for the status bar and the home bar, and a way to open another screen.\ntype Edges = { top: number; bottom: number; go: (screen: string) => void }\n\n${part}\n`
+}
 const items = ITEMS.map((i) => {
   const twin = NATIVE.find((n) => n.name === i.name), example = `docs/examples/${i.name}.tsx`, base = build(`${i.name}-base`)
   return {
@@ -25,7 +34,7 @@ const items = ITEMS.map((i) => {
   }
 })
 // Some phone screens have no web item of the same name.
-for (const n of NATIVE.filter((n) => !ITEMS.some((i) => i.name === n.name))) items.push({ name: n.name, title: `${n.title} (React Native only)`, description: n.description, group: GROUP([n.entry].flat()[0]), keywords: KEYWORDS[n.name] ?? "", rules: [], phone: null, pill: false, main: main(n, n.entry), parts: [], functions: [], types: [], example: null, builds: { native: { ...build(`${n.name}-native`), main: main(n, n.entry) } } })
+for (const n of NATIVE.filter((n) => !ITEMS.some((i) => i.name === n.name))) items.push({ name: n.name, title: `${n.title} (React Native only)`, description: n.description, group: GROUP([n.entry].flat()[0]), keywords: KEYWORDS[n.name] ?? "", rules: RULES[n.name] ?? [], phone: null, pill: false, main: main(n, n.entry), parts: PARTS[n.name]?.parts ?? [], functions: [], types: PARTS[n.name]?.types ?? [], example: appExample(n.name), builds: { native: { ...build(`${n.name}-native`), main: main(n, n.entry) } } })
 
 for (const i of items) if (i.phone && !items.find((x) => x.name === i.phone)?.builds.native) throw new Error(`${i.name} points to ${i.phone}, which has no phone version`)
 const SKILLS = "plugin/skills", skills = existsSync(SKILLS) ? readdirSync(SKILLS).sort().map((name) => { const text = readFileSync(join(SKILLS, name, "SKILL.md"), "utf8"); return { name, description: /^description: (.+)$/m.exec(text)[1], text } }) : []

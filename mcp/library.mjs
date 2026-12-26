@@ -1,6 +1,6 @@
 // What each tool answers, from the catalog alone. No network, no files and no packages, so the docs site can run it too.
 /** @typedef {{ text: string, data: Record<string, unknown> } | { error: string }} Answer */
-export const GROUPS = ["Components", "Clinical components", "Clinical blocks", "Specialty screens", "Specialty parts", "Charts", "Data and agents"]
+export const GROUPS = ["Components", "Clinical components", "Clinical blocks", "Specialty screens", "Specialty parts", "Health apps", "Charts", "Data and agents"]
 export const TARGETS = { web: "React, where AI agents can read and operate the screen (UI SDK)", "web-base": "React on Base UI, with no agent support", native: "React Native, in Expo with Uniwind" }
 export const TOOLS = {
   list_items: { title: "List items", description: "Every component, clinical block, chart and data item, by group." },
@@ -57,7 +57,7 @@ export function openLibrary(catalog) {
       item.parts.some((p) => p.props.length || p.about) && `## Props\n\n${item.parts.map((p) => `### ${p.name}\n\n${p.about ? `${p.about}\n\n` : ""}${props(p)}`).join("\n\n")}`,
       item.functions.length && `## Functions\n\n${item.functions.map((f) => `\`\`\`ts\n${f.signature}\n\`\`\`${f.about ? `\n\n${f.about}` : ""}`).join("\n\n")}`,
       item.types.length && `## Shapes\n\n\`\`\`ts\n${item.types.map((t) => t.text).join("\n\n")}\n\`\`\``, /^data-/.test(item.name) && "The records and results it uses are on the `data` page.",
-      !item.parts.length && !item.functions.length && `Its source is in \`${own}\`.`, item.builds.native && `## React Native\n\nThe phone version is \`${item.builds.native.item}\`, in \`${item.builds.native.main}\`.${item.group === "Clinical blocks" ? " It is a whole screen, and takes `top` and `bottom` for the safe area." : item.group === "Data and agents" ? " It is the same code." : " Its props can differ, so read the file first."}`,
+      !item.parts.length && !item.functions.length && `Its source is in \`${own}\`.`, item.builds.native && `## React Native\n\nThe phone version is \`${item.builds.native.item}\`, in \`${item.builds.native.main}\`.${item.group === "Clinical blocks" ? " It is a whole screen, and takes `top` and `bottom` for the safe area." : item.group === "Health apps" ? " It is a set of whole screens, and each takes `top` and `bottom` for the safe area. Screens show what you give them and tell you what was pressed. They fetch and save nothing." : item.group === "Data and agents" ? " It is the same code." : " Its props can differ, so read the file first."}`,
       !item.builds.native && item.phone && `## React Native\n\nOn a phone, use \`${item.phone}\`.`,
     ].filter(Boolean).join("\n\n") + "\n"
   }

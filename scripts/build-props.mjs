@@ -5,8 +5,8 @@ import ts from "typescript"
 
 const items = JSON.parse(readFileSync("registry/items.json", "utf8")), native = JSON.parse(readFileSync("registry/native-items.json", "utf8"))
 const at = (root, e) => resolve(e.startsWith("shared/") ? `registry/${e}` : `registry/${root}/${e}`), entries = (root, list) => list.map((i) => [i.name, [i.entry].flat().map((e) => at(root, e))])
-const config = ts.parseJsonConfigFileContent(ts.readConfigFile("tsconfig.json", ts.sys.readFile).config, ts.sys, "."), web = entries("web", items)
-const program = ts.createProgram([...new Set([...config.fileNames, ...web.flatMap((x) => x[1])])], config.options), checker = program.getTypeChecker(), OURS = resolve("registry")
+const config = ts.parseJsonConfigFileContent(ts.readConfigFile("tsconfig.json", ts.sys.readFile).config, ts.sys, "."), web = entries("web", items), apps = entries("native", native.filter((n) => [n.entry].flat()[0].startsWith("apps/")))
+const program = ts.createProgram([...new Set([...config.fileNames, ...web.flatMap((x) => x[1]), ...apps.flatMap((x) => x[1])])], config.options), checker = program.getTypeChecker(), OURS = resolve("registry")
 const words = (s) => ts.displayPartsToString(s.getDocumentationComment(checker)).replace(/\s+/g, " ").trim()
 const FLAGS = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
 const short = (t) => t.replace(/import\("[^"]+"\)\./g, "").replace(/React\./g, "").replace(/ \| undefined$/, "").replace(/^\((.*)\) \| undefined$/, "$1")
@@ -19,7 +19,7 @@ function propsOf(type, where) {
     .map((p) => { const d = p.declarations[0], optional = !!(p.flags & ts.SymbolFlags.Optional); return { name: p.name, type: short(ts.isPropertySignature(d) && d.type ? d.type.getText() : checker.typeToString(checker.getTypeOfSymbolAtLocation(p, where), undefined, FLAGS)), required: !optional, about: words(p) } })
     .sort((a, b) => Number(b.required) - Number(a.required))
 }
-const ours = (d) => d && resolve(d.getSourceFile().fileName).startsWith(OURS), inShared = (d) => ["registry/shared", "registry/web/lib"].some((r) => resolve(d.getSourceFile().fileName).startsWith(resolve(r)))
+const ours = (d) => d && resolve(d.getSourceFile().fileName).startsWith(OURS), inShared = (d) => ["registry/shared", "registry/web/lib", "registry/native/apps"].some((r) => resolve(d.getSourceFile().fileName).startsWith(resolve(r)))
 /** The shapes a piece of code names, and the shapes those name, so nobody has to go looking for them. */
 function namesIn(node, found, depth = 0) {
   if (depth > 6) return
@@ -45,7 +45,7 @@ const tidy = (d) => { const about = ts.getJSDocCommentsAndTags(d).map((c) => c.g
 const hasPill = (name) => { const f = `public/r/${name}.json`; return existsSync(f) && readFileSync(f, "utf8").includes("/shared/shape.ts") }
 export function readProps() {
   const out = {}
-  for (const [name, files] of web) {
+  for (const [name, files] of [...web, ...apps]) {
     const parts = [], functions = [], types = new Map()
     for (const file of files) {
       const source = program.getSourceFile(file), module = source && checker.getSymbolAtLocation(source)

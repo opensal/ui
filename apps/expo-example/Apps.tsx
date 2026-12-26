@@ -1,4 +1,4 @@
-// The health apps with made-up people. Open one with opensal://screen/<name>, or /?screen/<name> on the web.
+// The health apps with made-up people. The docs take each app's example from here, from its name to the next one. Open one with opensal://screen/<name>, or /?screen/<name> on the web.
 import * as React from "react"
 import { useReducedMotion } from "react-native-reanimated"
 import { ClassesHomeScreen } from "./src/native/apps/classes/home"
@@ -50,6 +50,7 @@ import { CalendarIcon, CapsuleIcon, ClockIcon, FileIcon, HomeIcon, ImmunizationI
 
 export type Edges = { top: number; bottom: number; go: (screen: string) => void }
 
+// health-app
 const HealthBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue={value === "healthsleep" ? "violet" : "blue"} value={value} onValueChange={go} bottom={bottom} items={[{ value: "healthtoday", label: "Today", icon: DayIcon }, { value: "healthsleep", label: "Sleep", icon: NightIcon }, { value: "healthconnect", label: "My data", icon: LinkIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 function HealthToday(e: Edges) {
   const [glasses, setGlasses] = React.useState(5), [taken, onTake] = React.useState(false)
@@ -64,6 +65,7 @@ const HealthSleep = (e: Edges) => <HealthSleepScreen {...e} night="Friday to Sat
   week={[["Sun", 23.9, 31.1], ["Mon", 23.2, 30.6], ["Tue", 24.3, 30.7], ["Wed", 23, 30.9], ["Thu", 23.4, 31], ["Fri", 24.6, 32.1], ["Today", 23.23, 30.87]].map(([day, bed, up]) => ({ day: String(day), bed: Number(bed), up: Number(up) }))} />
 const HealthConnect = (e: Edges) => <HealthConnectScreen {...e} onBack={() => e.go("healthtoday")} onConnect={() => e.go("healthtoday")} defaultOn={["steps", "heart", "sleep"]} sources={[{ id: "steps", title: "Steps and walks", from: "From your watch", icon: WatchIcon, hue: "green" }, { id: "heart", title: "Heart rate", from: "From your phone", icon: SmartphoneIcon, hue: "blue" }, { id: "weight", title: "Weight", from: "From your scale", icon: WeightIcon, hue: "teal" }, { id: "sleep", title: "Sleep", from: "From your ring", icon: NightIcon, hue: "violet" }]} />
 
+// steps-app
 const StepsBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="green" value={value} onValueChange={go} bottom={bottom} items={[{ value: "stepstoday", label: "Today", icon: RunningShoesIcon }, { value: "stepswalk", label: "Walk", icon: RouteIcon }, { value: "stepsgoal", label: "Goals", icon: MedalIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 const HOURS = [[0,0,0,0,0,0,205,850,460,111,230,238,629,384,166,206,385,948,1322,430,308,248,90,0],[0,0,0,0,0,0,167,486,595,228,268,281,1404,729,345,225,345,790,1305,642,298,212,110,0],[0,0,0,0,0,0,177,400,282,90,206,196,640,599,154,129,334,393,519,371,380,203,47,0],[0,0,0,0,0,0,231,1211,269,154,405,475,1050,1065,316,245,310,687,1265,512,425,404,81,0],[0,0,0,0,0,0,221,646,284,93,139,216,1071,422,136,153,238,1114,712,632,480,212,111,0],[0,0,0,0,0,0,210,725,233,126,186,238,734,861,164,96,447,855,1629,589,549,276,102,0],[0,0,0,0,0,0,176,1058,654,232,397,422,1409,962,245,284,581,0,0,0,0,0,0,0]]
 const StepsToday = (e: Edges) => <StepsTodayScreen {...e} goal={8000} onShare={() => {}} onWalk={() => e.go("stepswalk")} bar={<StepsBar {...e} value="stepstoday" />} days={HOURS.map((hours, i) => { const n = hours.reduce((a, b) => a + b, 0), name = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Today"][i]; return { short: i < 6 ? name.slice(0, 3) : name, title: i < 6 ? name : "Steps today", date: i < 6 ? `${20 + i} December` : "Saturday 26 December", hours, km: n * 0.00072, minutes: n / 123, floors: [5, 8, 3, 11, 6, 9, 7][i] } })} />
@@ -75,6 +77,7 @@ function StepsWalk(e: Edges) {
 }
 const StepsGoal = (e: Edges) => <StepsGoalScreen {...e} steps={8000} message="A walk by the river got you there. That's four days this week." week={["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, i) => ({ day, met: [1, 3, 5, 6].includes(i) }))} onClose={() => e.go("stepstoday")} onDay={() => e.go("stepstoday")} onChangeGoal={() => {}} />
 
+// cycle-app
 const CycleBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="rose" value={value} onValueChange={go} bottom={bottom} items={[{ value: "cycletoday", label: "Today", icon: DayIcon }, { value: "cyclelog", label: "Log", icon: PlusIcon }, { value: "cyclecalendar", label: "Calendar", icon: CalendarIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 const CycleToday = (e: Edges) => <CycleTodayScreen {...e} greeting="Hello, Ada" date="Saturday 26 December" today={9} cycle={{ length: 29, period: 5, fertile: [12, 17], next: 28 }} message="Next period in about 3 weeks" dateOf={(d) => (d < 15 ? `${d + 17} December` : `${d - 14} January`)} past={[28, 29, 31, 28, 27, 29]} onLog={() => e.go("cyclelog")} onCalendar={() => e.go("cyclecalendar")} bar={<CycleBar {...e} value="cycletoday" />}
   shortcuts={[{ id: "period", label: "Period", icon: DropletIcon, hue: "rose" }, { id: "mood", label: "Mood", icon: SmileIcon, hue: "amber" }, { id: "energy", label: "Energy", icon: EnergyIcon, hue: "green" }, { id: "cramps", label: "Cramps", icon: WavesIcon, hue: "violet" }, { id: "sleep", label: "Sleep", icon: NightIcon, hue: "blue" }]} />
@@ -87,6 +90,7 @@ const CYCLE_DAYS: Record<string, CalendarDay> = {
 }
 const CycleCalendar = (e: Edges) => <CycleCalendarScreen {...e} month="2026-12" today="2026-12-26" starts={["2026-11-19", "2026-12-18"]} days={CYCLE_DAYS} onMonthChange={() => {}} onLog={() => e.go("cyclelog")} bar={<CycleBar {...e} value="cyclecalendar" />} />
 
+// weekly-medicine-app
 const DoseBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="teal" value={value} onValueChange={go} bottom={bottom} items={[{ value: "dosetoday", label: "Today", icon: DayIcon }, { value: "doselog", label: "Log", icon: PlusIcon }, { value: "doseprogress", label: "Progress", icon: ProgressIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 function DoseToday(e: Edges) {
   const [asked, setAsked] = React.useState(false)
@@ -99,6 +103,7 @@ function DoseProgress(e: Edges) {
   return <WeeklyMedicineProgressScreen {...e} weights={[92.2, 91.9, 91.4, 91.5, 90.9, 90.3, 90.1, 89.6, 89.7, 89.2, 88.8, 88.4]} doses={[{ label: "2.5 mg", weeks: 4 }, { label: "5 mg", weeks: 8 }]} effects={[{ name: "Sick", weeks: felt("100001100000") }, { name: "Tired", weeks: felt("011000110010") }, { name: "Low appetite", weeks: felt("011011121111") }]} visit={{ who: "Dr. Sample", when: "Tuesday 5 January" }} shared={shared} onShareForVisit={setShared} onShare={() => {}} bar={<DoseBar {...e} value="doseprogress" />} />
 }
 
+// food-app
 const FoodBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="amber" value={value} onValueChange={go} bottom={bottom} items={[{ value: "foodtoday", label: "Today", icon: DayIcon }, { value: "foodphoto", label: "Add", icon: CameraIcon }, { value: "foodweek", label: "Week", icon: BarsIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 const FoodToday = (e: Edges) => <FoodTodayScreen {...e} date="Saturday 26 December" kcal={1240} grams={{ protein: 62, carbs: 149, fat: 44 }} meals={[{ id: "m1", name: "Oats and berries", when: "Breakfast, 8:40 am", kcal: 420, picture: OATS }, { id: "m2", name: "Salmon and rice", when: "Lunch, 12:45 pm", kcal: 540, picture: PLATE_SMALL }, { id: "m3", name: "Apple and nuts", when: "Snack, 4:10 pm", kcal: 280, picture: APPLE }]} plants={{ count: 5, aim: 5 }} onFind={() => {}} onMeal={() => {}} onAdd={() => e.go("foodphoto")} bar={<FoodBar {...e} value="foodtoday" />} />
 function FoodPhoto(e: Edges) {
@@ -109,6 +114,7 @@ function FoodPhoto(e: Edges) {
 const FoodWeek = (e: Edges) => <FoodWeekScreen {...e} dates="20 to 26 December" plants={{ count: 17, detail: "Broccoli, oats, berries and 14 more" }} onShare={() => {}} bar={<FoodBar {...e} value="foodweek" />}
   days={[[82, 232, 71, 24], [74, 218, 64, 31], [92, 246, 76, 27], [79, 224, 68, 22], [86, 211, 80, 33], [77, 258, 72, 29], [62, 149, 44, 18]].map(([protein, carbs, fat, fiber], i) => { const name = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Today"][i]; return { short: i < 6 ? name.slice(0, 3) : name, name, protein, carbs, fat, fiber } })} />
 
+// gym-app
 const GymBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="coral" value={value} onValueChange={go} bottom={bottom} items={[{ value: "gymtoday", label: "Today", icon: DumbbellIcon }, { value: "gymset", label: "Lift", icon: TimerIcon }, { value: "gymweek", label: "Week", icon: BarsIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 function GymToday(e: Edges) {
   const [done, setDone] = React.useState<string[]>([])
@@ -117,6 +123,7 @@ function GymToday(e: Edges) {
 const GymSet = (e: Edges) => <GymSetScreen {...e} name="Shoulder press" move="press" sets={3} defaultSet={2} defaultWeight={10} defaultReps={8} tip="Keep your back tall and press straight up. Stop if anything hurts sharply." next="Biceps curl" onSet={() => {}} onDone={() => e.go("gymweek")} onNext={() => e.go("gymweek")} onBack={() => e.go("gymtoday")} />
 const GymWeek = (e: Edges) => <GymWeekScreen {...e} subtitle="3 workouts, 2 hours" sets={{ shoulders: 6, chest: 3, arms: 6, core: 4, legs: 9 }} days={["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, i) => ({ day, lifted: [1, 3, 6].includes(i) }))} offer={{ name: "Shoulder press", reason: "You finished every rep three times in a row.", now: 10, next: 11 }} onOffer={() => {}} onShare={() => {}} bar={<GymBar {...e} value="gymweek" />} />
 
+// classes-app
 const ClassesBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="violet" value={value} onValueChange={go} bottom={bottom} items={[{ value: "classeshome", label: "Move", icon: YogaIcon }, { value: "classesplan", label: "Plan", icon: CalendarIcon }, { value: "saved", label: "Saved", icon: BookmarkIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 const TIMES = [5, 10, 20, 30], COUNT = { strength: [4, 9, 12, 8], stretch: [6, 11, 7, 3], core: [5, 8, 6, 2], balance: [3, 5, 4, 2] }, STRETCHES = ["Stretch at your desk", "Wake up and stretch", "Slow and steady", "A long, full stretch"]
 const CLASSES = { strength: ["Quick leg wake-up", "Strong legs", "Strong all over", "Full strength class"], stretch: STRETCHES, core: ["Five minute core", "Core and hips", "Core on the mat", "Deep core"], balance: ["Stand tall", "Steady feet", "Balance and flow", "Balance, long class"] }
@@ -130,6 +137,7 @@ function ClassesPlan(e: Edges) {
   return <ClassesPlanScreen {...e} title="Strong and steady" subtitle="A gentle 3 week start" done={4} today={{ title: "Strong legs", detail: "20 minutes, beginner", move: "squat" }} days={days} onDaysChange={setDays} onStart={() => e.go("classesplay")} onShare={() => {}} bar={<ClassesBar {...e} value="classesplan" />} />
 }
 
+// trails-app
 const TrailsBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="green" value={value} onValueChange={go} bottom={bottom} items={[{ value: "trailsfind", label: "Explore", icon: CompassIcon }, { value: "trailswalk", label: "Walk", icon: NavigateIcon }, { value: "saved", label: "Saved", icon: BookmarkIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 const TRAILS: (Trail & { is: string[] })[] = [{ id: "lake", title: "Mirror Lake loop", place: "Sample Valley, 12 minutes away", picture: LAKE, facts: [{ icon: RouteIcon, text: "6.2 km" }, { icon: MountainIcon, text: "240 m up" }, { icon: ClockIcon, text: "2 h 10" }], is: ["near", "dogs", "views"] }, { id: "wood", title: "Fern Wood path", place: "Placeholder Park, 5 minutes away", picture: WOOD, pictureHeight: 118, facts: [{ icon: RouteIcon, text: "2.1 km" }, { icon: WheelchairIcon, text: "Step-free" }, { icon: ClockIcon, text: "40 min" }], is: ["near", "dogs", "free"] }]
 function TrailsFind(e: Edges) {
@@ -148,6 +156,7 @@ function TrailsWalk(e: Edges) {
   return <TrailsWalkScreen {...e} turn={t} onNextTurn={() => setI((i + 1) % 4)} kmLeft={t.left} backAt={t.back} daylight={t.light} sharing={sharing} sharingWith="Maya can see you until you finish" onSharingChange={setSharing} onHelp={() => {}} route="M196 520C188 470 250 452 246 402S150 372 152 316S236 276 228 222S120 186 142 122S250 84 300 60" part={t.part} />
 }
 
+// companion-app
 const CompanionBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="green" value={value} onValueChange={go} bottom={bottom} items={[{ value: "companionhome", label: "Home", icon: HomeIcon }, { value: "companionbreathe", label: "Breathe", icon: LeafIcon }, { value: "companionmood", label: "Check in", icon: HeartAddIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 function CompanionHome(e: Edges) {
   const [done, setDone] = React.useState(["water"])
@@ -156,6 +165,7 @@ function CompanionHome(e: Edges) {
 const CompanionBreathe = (e: Edges) => <CompanionBreatheScreen {...e} friend="Moss" onBack={() => e.go("companionhome")} />
 const CompanionMood = (e: Edges) => <CompanionMoodScreen {...e} friend="Moss" about={["Work", "Sleep", "Family", "Health", "Money", "Friends", "Not sure"]} onSave={() => {}} help={{ title: "Talk to a person now", detail: "Free help, day or night" }} onHelp={() => {}} onBack={() => e.go("companionhome")} />
 
+// meditation-app
 const MeditationBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="teal" night={value === "meditationsleep"} value={value} onValueChange={go} bottom={bottom} items={[{ value: "meditationhome", label: "Today", icon: DayIcon }, { value: "meditationsleep", label: "Sleep", icon: NightIcon }, { value: "saved", label: "Saved", icon: BookmarkIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 const MeditationHome = (e: Edges) => <MeditationHomeScreen {...e} greeting="Good morning, Ada" sessions={{ calm: { title: "Let the water settle", detail: "Slow your body down" }, focus: { title: "One ripple at a time", detail: "Bring your mind back gently" }, sleep: { title: "Down to the deep end", detail: "Let the day go" }, lift: { title: "Light on the water", detail: "A small lift for a flat day" } }} onStart={() => e.go("meditationsession")} onSounds={() => {}} bar={<MeditationBar {...e} value="meditationhome" />} />
 const LINES = ["Watch one ripple reach the edge.", "Notice where your body touches the seat.", "A thought came by. Let it swim past.", "Breathe out a little longer."]
@@ -169,6 +179,7 @@ function MeditationSleep(e: Edges) {
   return <MeditationSleepScreen {...e} playing={playing} onPlayingChange={setPlaying} fade={fade} onFadeChange={setFade} quiet={fade ? `Quiet by ${Math.floor(end / 60)}:${String(end % 60).padStart(2, "0")} pm` : "Plays until you stop it"} sounds={[{ id: "ferry", title: "The night ferry", detail: "A slow story, 28 minutes", icon: WavesIcon, color: "bg-night-mist" }, { id: "rain", title: "Rain on a tin roof", detail: "Sound, plays all night", icon: RainIcon, color: "bg-pond-mist" }, { id: "unwind", title: "Unwind your shoulders", detail: "Guided, 12 minutes", icon: LeafIcon, color: "bg-gold" }]} bar={<MeditationBar {...e} value="meditationsleep" />} />
 }
 
+// yoga-app
 const POSE: Record<PoseName, string> = { mountain: "Mountain", forwardFold: "Forward fold", plank: "Plank", cobra: "Cobra", downwardDog: "Downward dog", warrior: "Warrior", child: "Child’s pose", tree: "Tree" }
 const YogaBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="rose" value={value} onValueChange={go} bottom={bottom} items={[{ value: "yogahome", label: "Practice", icon: YogaIcon }, { value: "yogabuild", label: "Build", icon: AddToListIcon }, { value: "saved", label: "Saved", icon: BookmarkIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 const YogaHome = (e: Edges) => <YogaHomeScreen {...e} date="Saturday 26 December" flow={{ title: "Morning flow, 12 minutes", poses: (["mountain", "forwardFold", "plank", "cobra", "downwardDog", "warrior", "tree"] as const).map((pose) => ({ pose, name: POSE[pose] })) }} classes={[{ id: "back", title: "Sore back", detail: "8 min, on the floor", hue: "teal", pose: "child", skin: "skin3" }, { id: "chair", title: "From a chair", detail: "10 min, seated", hue: "amber", move: "chair", skin: "skin2" }]} onStart={() => e.go("yogaclass")} onOpen={() => e.go("yogaclass")} onSearch={() => {}} bar={<YogaBar {...e} value="yogahome" />} />
@@ -178,6 +189,7 @@ function YogaBuild(e: Edges) {
   return <YogaBuildScreen {...e} poses={([["mountain", 1], ["downwardDog", 2], ["warrior", 2], ["tree", 1], ["cobra", 1], ["child", 3]] as const).map(([pose, minutes]) => ({ pose, name: POSE[pose], minutes }))} flow={flow} onFlowChange={setFlow} onStart={() => e.go("yogaclass")} onBack={() => e.go("yogahome")} />
 }
 
+// pharmacy-app
 const PharmacyBar = ({ value, go, bottom }: Edges & { value: string }) => <AppBar hue="amber" value={value} onValueChange={go} bottom={bottom} items={[{ value: "pharmacyhome", label: "Today", icon: HomeIcon }, { value: "pharmacyrefill", label: "Refill", icon: MedicinesIcon }, { value: "pharmacypickup", label: "Pickup", icon: BagIcon }, { value: "me", label: "Me", icon: UserIcon }]} />
 function PharmacyHome(e: Edges) {
   const [asked, setAsked] = React.useState(false)
@@ -195,6 +207,7 @@ function PharmacyPickup(e: Edges) {
   return <PharmacyPickupScreen {...e} place="Sample Street pharmacy" code="472" name="Ada Sample" toPay="$4.00" steps={[{ title: "Prescription received", detail: "Thursday, from Dr. Sample" }, { title: "Checked by a pharmacist", detail: "Friday, 2:10 pm" }, { title: "Ready on the shelf", detail: "Today, 9:05 am" }]} keptUntil="5 January" collected={collected} onCollectedChange={setCollected} onDirections={() => {}} onBack={() => e.go("pharmacyhome")} />
 }
 
+// clinic-app
 const ClinicHome = (e: Edges) => <ClinicHomeScreen {...e} clinic="Sample Family Clinic" onShortcut={(id) => { if (id === "video") e.go("clinicvideo") }} onVisit={() => e.go("cliniccheckin")} onResult={() => {}}
   people={[{ id: "ada", name: "Ada", hello: "Hello, Ada", visit: { day: "Monday 28 December", time: "10:30 am", who: "Dr. Sample", where: "Yearly check, in person", action: "Check in now, save 10 minutes" }, result: { title: "Cholesterol", from: "New today, from Dr. Sample", note: "This looks good. We can talk about it on Monday." } }, { id: "theo", name: "Theo", hello: "Theo, age 6", child: true, visit: { day: "Friday 8 January", time: "3:15 pm", who: "Dr. Sample", where: "Well-child visit, room 2", action: "Fill in his forms" }, result: { title: "Hearing test", from: "From 12 November", note: "All fine. See you in January." } }]}
   shortcuts={[{ id: "book", label: "Book", icon: CalendarIcon, hue: "blue" }, { id: "results", label: "Results", icon: LabResultIcon, hue: "violet", count: 1 }, { id: "medicines", label: "Medicines", icon: CapsuleIcon, hue: "teal" }, { id: "messages", label: "Messages", icon: MessageIcon, hue: "green" }, { id: "vaccines", label: "Vaccines", icon: ImmunizationIcon, hue: "rose" }, { id: "video", label: "Video visit", icon: VideoIcon, hue: "blue" }, { id: "bills", label: "Bills", icon: BillIcon, hue: "amber" }, { id: "records", label: "Records", icon: FileIcon, hue: "green" }]}

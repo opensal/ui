@@ -26,7 +26,11 @@ OpenSal UI gives you those parts, ready to put together. It is headless: the int
 - **Securely.** Components never fetch, store or log patient data. Your keys stay on your server, and you decide who sees which patient.
 - **With agents.** An AI agent can read a screen and help fill it in. A person says yes before anything is sent, and only a person can sign or consent.
 
-There are ready-made screens for eight specialties: dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care, and gynecology. Each has a screen for the clinic and one for the patient's phone. Every part of a screen also works alone. No clinician has reviewed them yet, so have your own clinicians check them before you use them.
+There are ready-made screens for eight specialties: dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care, and gynecology. Each has a screen for the clinic and one for the patient's phone. Every part of a screen also works alone.
+
+And there are thirteen health apps for the phone, in React Native, with motion: a health hub, steps, cycle, weekly medicine, food, gym, classes, trails, self-care, meditation, yoga, pharmacy, and clinic. Each is three screens that take your data and tell you what was pressed.
+
+No clinician has reviewed any of these screens yet, so have your own clinicians check them before you use them.
 
 ## Why another UI library
 
@@ -88,7 +92,9 @@ There is no function to sign a note, write a prescription or delete from a chart
 
 The components, the statuses, every chart and the clinical blocks also come as React Native components, with `-native` after the name. The blocks are whole screens, and they follow the same rules as the web because they run on the same code. There is no agent support on React Native yet.
 
-They are styled with Tailwind CSS 4 classes. [`apps/expo-example`](./apps/expo-example) is a working Expo app.
+The thirteen health apps are React Native only. Their pictures, moving figures and animations are drawn in code, so there are no image or video files to load, and they stand still when the phone asks for less motion. Maps, photos, sound and video are yours to add: each screen says where they go.
+
+They are styled with Tailwind CSS 4 classes, and move with React Native Reanimated. [`apps/expo-example`](./apps/expo-example) is a working Expo app.
 
 ## Coding agents
 

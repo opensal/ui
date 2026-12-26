@@ -57,6 +57,18 @@ function Demo({ doc, dark }: { doc: Doc; dark: boolean }) {
     </div>
   )
 }
+/** An app for the phone: its screens side by side, and the code of the example app. */
+function AppDemo({ doc, dark }: { doc: Doc; dark: boolean }) {
+  const [code, setCode] = React.useState("")
+  React.useEffect(() => { let live = true; setCode(""); void loadLibrary().then((l) => { if (live) setCode(l.find(doc.name)?.example ?? "") }); return () => { live = false } }, [doc.name])
+  return (
+    <Tabs key={doc.name} defaultValue="see">
+      <TabsList aria-label="Example"><TabsTab value="see">Screens</TabsTab><TabsTab value="code">Code</TabsTab></TabsList>
+      <TabsPanel value="see" className="pt-3"><div data-testid="example" className="grid gap-5 rounded-card border border-border bg-muted p-5 sm:grid-cols-3 md:p-7">{doc.screens!.map((s) => <figure key={s.picture} className="flex flex-col items-center gap-3"><img src={`phones/${s.picture}-${dark ? "dark" : "light"}.webp`} width={390} height={844} alt={`${doc.title}, ${s.name.toLowerCase()}, with made-up data`} className="h-auto w-full max-w-70 rounded-[24px] border border-border-strong" /><figcaption className="font-semibold">{s.name}</figcaption></figure>)}</div></TabsPanel>
+      <TabsPanel value="code" className="pt-3">{code ? <Code label={`${doc.title} example`}>{code}</Code> : <Spinner />}</TabsPanel>
+    </Tabs>
+  )
+}
 function Props({ doc }: { doc: Doc }) {
   const parts = doc.parts.filter((p) => p.props.length || p.about)
   return <>{parts.length > 0 && <H2>Props</H2>}{parts.map((part) => (
@@ -84,12 +96,12 @@ function Item({ doc, dark }: { doc: Doc; dark: boolean }) {
   const at = DOCS.indexOf(doc), near = [DOCS[at - 1], DOCS[at + 1]]
   return <>
     <div className="flex flex-col gap-3"><span className="text-muted-foreground">{doc.group}</span><div className="flex flex-wrap items-center justify-between gap-3"><H1>{doc.title}</H1><CopyForAgent name={doc.name} /></div><p className="max-w-[60ch] text-lg/7 text-pretty text-muted-foreground"><Words>{doc.description}</Words></p></div>
-    {example(doc.name) && <Demo doc={doc} dark={dark} />}
+    {doc.screens ? <AppDemo doc={doc} dark={dark} /> : example(doc.name) && <Demo doc={doc} dark={dark} />}
     {RULES[doc.name] && <><H2>What you can count on</H2><List items={RULES[doc.name]} /></>}
     {doc.group === "Data and agents" && <p className="text-base/6">See <a className="font-semibold text-accent-foreground underline underline-offset-3" href={doc.name === "clinical-agent" ? "#agents" : "#your-data"}>{doc.name === "clinical-agent" ? "Agents in your app" : "Your data"}</a> for how to use it.</p>}
     <Props doc={doc} />
     <H2>Where it is</H2>
-    <dl className="grid max-w-3xl gap-x-6 gap-y-2 text-base/6 sm:grid-cols-[160px_1fr]"><dt className="text-muted-foreground">Item</dt><dd className="font-mono text-sm/6">{doc.name}</dd><dt className="text-muted-foreground">React Native</dt><dd>{doc.native ? <code className="font-mono text-sm/6">{doc.native}-native</code> : "Not yet"}</dd><dt className="text-muted-foreground">Source</dt><dd><a className="font-mono text-sm/6 text-accent-foreground underline underline-offset-3" href={`${GITHUB}/blob/main/registry/${doc.file.startsWith("shared/") ? "" : "web/"}${doc.file}`}>{doc.file}</a></dd></dl>
+    <dl className="grid max-w-3xl gap-x-6 gap-y-2 text-base/6 sm:grid-cols-[160px_1fr]"><dt className="text-muted-foreground">Item</dt><dd className="font-mono text-sm/6">{doc.name}</dd><dt className="text-muted-foreground">React Native</dt><dd>{doc.native ? <code className="font-mono text-sm/6">{doc.native}-native</code> : "Not yet"}</dd><dt className="text-muted-foreground">Source</dt><dd><a className="font-mono text-sm/6 text-accent-foreground underline underline-offset-3" href={`${GITHUB}/blob/main/registry/${/^(shared|native)\//.test(doc.file) ? "" : "web/"}${doc.file}`}>{doc.file}</a></dd></dl>
     <nav aria-label="Next and previous" className="mt-4 flex justify-between gap-4 border-t border-border pt-5">{near.map((d, i) => d ? <a key={d.name} href={`#${d.name}`} className={cn("min-h-11 font-semibold text-accent-foreground hover:underline", i && "ml-auto text-right")}><span className="block font-normal text-muted-foreground">{i ? "Next" : "Before"}</span>{d.title}</a> : null)}</nav>
   </>
 }
@@ -111,7 +123,8 @@ function Home() {
       <section className="flex flex-col gap-8">
         <div><h2 className="max-w-[24ch] text-3xl/9 font-semibold tracking-[-0.7px] text-balance">Build your own health app</h2><p className="mt-2 max-w-[62ch] text-base/6.5 text-muted-foreground">Every clinic works in its own way, and so does every specialty. OpenSal UI gives you the parts of a health record, ready to put together. The records, the backend and the brand are yours.</p></div>
         <dl className="grid gap-x-10 gap-y-6 md:grid-cols-3">{PROMISES.map(([t, d]) => <div key={t} className="border-t border-border pt-4"><dt className="text-lg/6 font-semibold">{t}</dt><dd className="mt-1.5 text-base/6.5 text-muted-foreground">{d}</dd></div>)}</dl>
-        <p className="max-w-[62ch] text-base/6.5 text-muted-foreground">There are ready-made screens for eight specialties: dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care, and gynecology. Each has a screen for the clinic and one for the patient’s phone. Every part of a screen also works alone. No clinician has reviewed them yet, so have your own clinicians check them before you use them.</p>
+        <p className="max-w-[62ch] text-base/6.5 text-muted-foreground">There are ready-made screens for eight specialties: dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care, and gynecology. Each has a screen for the clinic and one for the patient’s phone. Every part of a screen also works alone.</p>
+        <p className="max-w-[62ch] text-base/6.5 text-muted-foreground">And there are thirteen health apps for the phone, in React Native, with motion: a health hub, steps, cycle, weekly medicine, food, gym, classes, trails, self-care, meditation, yoga, pharmacy, and clinic. No clinician has reviewed any of these screens yet, so have your own clinicians check them before you use them.</p>
       </section>
       <section className="flex flex-col gap-5"><div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Try to make it do the wrong thing</h2><p className="mt-2 max-w-[62ch] text-base/6.5 text-muted-foreground">These are the real components with a pretend agent. It may fill in a form. It has to ask you before it sends one. It can’t acknowledge a critical result, whoever tells it to.</p></div><AgentDemo /></section>
       <section className="grid items-center gap-8 lg:grid-cols-2">
@@ -122,7 +135,7 @@ function Home() {
         <div><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">Status you can read without color</h2><p className="mt-2 max-w-[52ch] text-base/6.5 text-muted-foreground">Each one has its own shape and word, in light and dark. Critical is the only solid one, so it is the first thing you see.</p></div>
         <div className="flex flex-wrap gap-2.5"><Status kind="critical" /><Status kind="high" /><Status kind="low" /><Status kind="normal" /><Status kind="pending" /><Status kind="draft" /><Status kind="stale">Stale, 3 h old</Status></div>
       </section>
-      <section className="flex flex-col gap-6"><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">{DOCS.length} items, web and phone</h2>
+      <section className="flex flex-col gap-6"><h2 className="text-3xl/9 font-semibold tracking-[-0.7px]">{DOCS.length} items for the web and phones</h2>
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">{GROUPS.map((g) => <div key={g} className="flex flex-col gap-2 border-t border-border pt-4"><h3 className="text-lg/6 font-semibold">{g}</h3><p className="text-base/7">{count(g).map((d, i) => <React.Fragment key={d.name}>{i > 0 && ", "}<a href={`#${d.name}`} className="text-accent-foreground hover:underline">{d.title.toLowerCase().replace(/clinikehr/, "ClinikEHR").replace(/^cdc/, "CDC")}</a></React.Fragment>)}</p></div>)}</div>
       </section>
     </div>

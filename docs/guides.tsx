@@ -75,8 +75,13 @@ function Phones() {
     <H2>A screen</H2>
     <Code>{`import { useSafeAreaInsets } from "react-native-safe-area-context"\nimport { Allergies } from "@/components/opensal/blocks/allergies"\n\nexport default function Screen() {\n  const { top, bottom } = useSafeAreaInsets()\n  return <Allergies top={top} bottom={bottom} allergies={allergies} onAdd={add} onBack={back} />\n}`}</Code>
     <P>Phone components are styled with Tailwind classes through Uniwind. The `apps/expo-example` folder is a working Expo app with every screen.</P>
+    <H2>Health apps</H2>
+    <P>Thirteen apps of three screens each, from a step counter to a clinic's own app. A screen shows the data you give it and tells you what was pressed. It never fetches, saves or sends anything.</P>
+    <List items={["Pictures, people and moving figures are drawn in code from the theme's colors, so there are no image files, and dark mode works.", "Everything stands still when the phone asks for less motion. What the movement says is also in words.", "Maps, photos, sound and video are yours to add. Without them a drawing stands in, so you can start with nothing.", "They need `react-native-reanimated` and `react-native-worklets`, in the versions Expo picks."]} />
+    <H2>Move your own screens</H2>
+    <Code>{`import { Enter, Glide, Loop } from "@/components/opensal/motion/motion"\nimport { Figure } from "@/components/opensal/motion/figure"\n\n<Enter delay={60}><Card /></Enter>\n<Glide className="h-3 rounded-full bg-green" style={{ width: \`\${percent}%\` }} />\n<Loop name="beat"><HeartIcon /></Loop>\n<Figure move="squat" width={220} />`}</Code>
     <H2>Not there yet</H2>
-    <List items={["Agent support.", "Tests with VoiceOver and TalkBack on real phones."]} />
+    <List items={["Agent support.", "The motion on a real iPhone and Android phone. It is checked in a browser so far.", "Tests with VoiceOver and TalkBack on real phones."]} />
   </>
 }
 function Theming() {

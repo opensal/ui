@@ -7,6 +7,7 @@ import { after, before, test } from "node:test"
 import { chromium } from "playwright-core"
 
 const ROOT = "dist/docs", TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2" }, ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8"))
+const APPS = JSON.parse(readFileSync("registry/native-items.json", "utf8")).filter((i) => [i.entry].flat()[0].startsWith("apps/")).map((i) => i.name)
 const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikehr"]), GUIDES = ["start", "coding-agents", "safety", "agents", "your-data", "phones", "theming", "accessibility"]
 let browser, server, url
 before(async () => {
@@ -18,10 +19,14 @@ after(async () => { await browser?.close(); server?.close() })
 const open = async (route, options) => { const p = await browser.newPage({ viewport: { width: 1440, height: 1000 }, ...options }), errors = []; p.on("pageerror", (e) => errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) }); p.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`) }); await p.goto(`${url}#${route}`); return { p, errors } }
 
 test("every item has a page with a working example, its props and its rules, and every link inside the site goes somewhere", async () => {
-  const { p, errors } = await open(""), routes = new Set(["", ...GUIDES, ...ITEMS.map((i) => i.name)])
+  const { p, errors } = await open(""), routes = new Set(["", ...GUIDES, ...ITEMS.map((i) => i.name), ...APPS])
   for (const route of routes) {
     await p.evaluate((r) => { location.hash = `#${r}` }, route); await p.waitForFunction((r) => (r ? document.title !== "OpenSal UI" : document.title === "OpenSal UI"), route); await p.getByRole("heading", { level: 1 }).waitFor()
     assert.equal(await p.getByRole("heading", { level: 1 }).count(), 1, route); assert.ok(!(await p.locator("main").innerText()).includes("isn’t here"), route); assert.ok(!(await p.locator("main").innerText()).includes("\\`"), `${route} shows a stray backslash`)
+    if (APPS.includes(route)) {
+      const pictures = p.getByTestId("example").locator("img"); assert.equal(await pictures.count(), 3, route); assert.ok(await pictures.evaluateAll(async (all) => { await Promise.all(all.map((i) => i.decode())); return all.every((i) => i.naturalWidth === 780) }), `${route} shows its screens`)
+      assert.ok(await p.getByRole("heading", { name: "Props" }).count(), `${route} lists its props`); await p.getByRole("tab", { name: "Code" }).click(); await p.getByText("What the screen gets around it").first().waitFor()
+    }
     if (ITEMS.some((i) => i.name === route) && !NO_PICTURE.has(route)) { const shown = p.getByTestId("example"); await shown.locator(":scope > *").first().waitFor(); assert.equal(await p.getByText("This example could not be shown.").count(), 0, route); assert.ok((await shown.locator(":scope > *").first().boundingBox())?.height > 0, `${route} shows nothing`) }
     const links = await p.locator('main a[href^="#"]').evaluateAll((a) => a.map((x) => x.getAttribute("href").slice(1))); for (const l of links) assert.ok(routes.has(l), `${route} links to ${l}`)
   }
