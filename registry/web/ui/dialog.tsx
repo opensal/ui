@@ -5,7 +5,7 @@ import { Dialog, DialogBackdrop, DialogClose, DialogContent as ContentPrimitive,
 
 import { cn } from "../lib/utils"
 
-const panel = "fixed z-50 m-0 flex max-h-none max-w-none flex-col rounded-card border border-border bg-popover text-sm text-popover-foreground shadow-floating outline-none"
+const panel = "fixed z-50 m-0 flex max-h-none max-w-none flex-col rounded-panel border border-border bg-popover text-sm text-popover-foreground shadow-floating outline-none"
 
 function Backdrop() {
   return <DialogBackdrop className="fixed inset-0 z-50 bg-overlay" />

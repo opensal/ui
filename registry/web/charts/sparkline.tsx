@@ -32,7 +32,7 @@ function MetricList({ items, className }: { items: Metric[]; className?: string 
 function MiniPlot({ label, stale, empty = "No readings recorded", className, ...data }: Omit<PlotData, "stale"> & { label: string; /** "Stale, 3 h old" */ stale?: string; empty?: string; className?: string }) {
   const s = plotScene({ ...data, stale: !!stale }, 369), none = !data.points.some((p) => p.value !== null)
   return (
-    <div role="img" aria-label={`${label}${none ? `. ${empty}` : ""}${stale ? `. ${stale}` : ""}`} className={cn("relative h-31 overflow-hidden rounded-[10px] border border-border", className)}>
+    <div role="img" aria-label={`${label}${none ? `. ${empty}` : ""}${stale ? `. ${stale}` : ""}`} className={cn("relative h-31 overflow-hidden rounded-inset border border-border", className)}>
       <svg viewBox="0 0 369 120" aria-hidden="true" className="size-full"><Marks marks={s.marks} /></svg>
       {none && <div className="absolute inset-0 flex items-center justify-center"><span className="bg-card px-3 py-1">{empty}</span></div>}
       {stale && <Status kind="stale" className="absolute top-2.5 right-2.5">{stale}</Status>}

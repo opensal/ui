@@ -7,13 +7,13 @@ import { cn } from "../lib/utils"
 import { Text } from "./text"
 
 /** One time. A taken one stays on show, crossed out. */
-function SlotButton({ time, taken, selected, hour12 = true, shape, onPress }: { time: string; taken?: boolean; selected: boolean; hour12?: boolean; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape; onPress: () => void }) {
+function SlotButton({ time, taken, selected, hour12 = true, shape, onPress }: { time: string; taken?: boolean; selected: boolean; hour12?: boolean; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape; onPress: () => void }) {
   const text = formatTime(time, hour12), pill = usePill(shape)
   return <Pressable role="button" aria-label={text + (taken ? ", taken" : "")} aria-selected={selected} accessibilityState={{ selected, disabled: taken }} disabled={taken} onPress={onPress} className={cn("h-11.5 items-center justify-center rounded-control border border-border-strong bg-card", taken && "border-muted bg-muted", selected && "border-primary bg-primary", pill && "rounded-full", pill && selected && "border-primary")}><Text className={cn("text-base/5 font-medium", taken && "text-muted-foreground line-through", selected && "font-semibold text-primary-foreground")}>{text.replace(/ [AP]M$/, "")}</Text></Pressable>
 }
 
 type TimeSlot = { /** "14:30" */ time: string; taken?: boolean }
-type TimePickerProps = { slots: TimeSlot[]; value?: string | null; onValueChange?: (time: string) => void; /** Always say which time zone the times are in, and how long the visit is. */ note: string; hour12?: boolean; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string }
+type TimePickerProps = { slots: TimeSlot[]; value?: string | null; onValueChange?: (time: string) => void; /** Always say which time zone the times are in, and how long the visit is. */ note: string; hour12?: boolean; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string }
 
 /** Free times to choose from. Taken times stay on show, so a gap doesn't look like a mistake. */
 function TimePicker({ slots, value, onValueChange, note, hour12 = true, shape, className }: TimePickerProps) {

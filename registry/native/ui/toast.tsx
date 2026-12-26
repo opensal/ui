@@ -27,7 +27,7 @@ function Toast({ message }: { message: Message }) {
   React.useEffect(() => { const t = setTimeout(close, message.action ? 10000 : 5000); return () => clearTimeout(t) }, [close, message.action])
   const { icon, color } = KIND[message.kind]
   return (
-    <View role="status" accessibilityLiveRegion="polite" className="min-h-15 flex-row items-center gap-3 rounded-xl border border-border bg-popover py-2.5 pr-2.5 pl-4 shadow-floating">
+    <View role="status" accessibilityLiveRegion="polite" className="min-h-15 flex-row items-center gap-3 rounded-panel border border-border bg-popover py-2.5 pr-3 pl-5 shadow-floating">
       <Icon icon={icon} size={22} color={color} />
       <View className="min-w-0 flex-1"><Text className="font-semibold">{message.title}</Text>{message.description && <Text className="text-sm/5 text-muted-foreground">{message.description}</Text>}</View>
       {message.action && <Button variant="ghost" onPress={() => { message.action?.onAction(); close() }}>{message.action.label}</Button>}

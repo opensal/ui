@@ -2,7 +2,6 @@ import * as React from "react"
 import { Tag } from "../../registry/web/clinical/tag"
 import { Status } from "../../registry/web/clinical/status"
 import { CalendarIcon, ChevronRightIcon, HomeIcon, InboxIcon, MailIcon, MenuIcon, PlusIcon, PrinterIcon, SearchIcon, UserIcon, UsersIcon } from "../../registry/shared/icons"
-import { ShapeProvider } from "../../registry/shared/shape"
 import { Button } from "../../registry/web/ui/button"
 import { Calendar } from "../../registry/web/ui/calendar"
 import { Combobox } from "../../registry/web/ui/combobox"
@@ -22,12 +21,12 @@ const Row = (p: React.ComponentProps<"div">) => <div className="flex flex-wrap i
 const Named = ({ name, children }: { name: string; children: React.ReactNode }) => <div className="flex flex-col gap-1.5"><span className="font-semibold">{name}</span>{children}</div>
 const SEVERITY = ["Moderate", "Mild", "Severe"].map((label) => ({ value: label, label })), PLACES = [["Home", HomeIcon], ["Patients", UsersIcon], ["Schedule", CalendarIcon], ["Inbox", InboxIcon]] as const
 
-/** Every component that can be a pill. One setting around the board makes all of them pills. */
+/** Every component that can be a pill. Nothing is set, because a pill is what you get. */
 export function Pill() {
   const [show, setShow] = React.useState("all"), [on, setOn] = React.useState<string[]>(["Compact", "Hives"]), [page, setPage] = React.useState(2), [time, setTime] = React.useState<string | null>("10:30"), [day, setDay] = React.useState<string | null>("2027-01-05"), [visit, setVisit] = React.useState<string | null>("2027-01-05"), [people, setPeople] = React.useState(["Dr. Test"]), [dose, setDose] = React.useState(".5")
   const flip = (name: string) => (now: boolean) => setOn((l) => (now ? [...l, name] : l.filter((x) => x !== name)))
   return (
-    <ShapeProvider shape="pill">
+    <>
       <Page>
         <Column>
           <Spec title="Button">
@@ -67,6 +66,6 @@ export function Pill() {
           <Spec title="Combobox"><Field><FieldLabel>Medicine</FieldLabel><Combobox defaultValue="a" options={[{ value: "a", label: "Lisinopril", detail: "20 mg" }, { value: "b", label: "Metformin", detail: "500 mg" }, { value: "c", label: "Ibuprofen", detail: "400 mg" }]} /></Field></Spec>
         </Column>
       </Page>
-    </ShapeProvider>
+    </>
   )
 }

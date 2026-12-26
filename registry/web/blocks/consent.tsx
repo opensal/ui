@@ -29,7 +29,7 @@ type ConsentProps = Omit<React.ComponentProps<typeof Card>, "children"> & Consen
 function Wording({ wording, onRead }: { wording: ConsentWording; onRead: () => void }) {
   const box = React.useRef<HTMLDivElement>(null), look = () => { const e = box.current; if (e && e.scrollTop + e.clientHeight >= e.scrollHeight - 8) onRead() }
   React.useEffect(look)
-  return <div ref={box} tabIndex={0} role="region" aria-label="Consent wording" onScroll={look} className="box-content h-42 overflow-y-auto rounded-[10px] border border-input px-4.5 py-3.5 text-[15px]/5.75 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">{wording.paragraphs.map((p, i) => <p key={i} className="mb-3">{p}</p>)}</div>
+  return <div ref={box} tabIndex={0} role="region" aria-label="Consent wording" onScroll={look} className="box-content h-42 overflow-y-auto rounded-inset border border-input px-4.5 py-3.5 text-[15px]/5.75 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">{wording.paragraphs.map((p, i) => <p key={i} className="mb-3">{p}</p>)}</div>
 }
 
 /** Agreeing and withdrawing take the same effort. An agent can't press any of it. */
@@ -46,7 +46,7 @@ function Consent({ items, defaultItem, signer, onAnswer, onWithdraw, wordingFor,
       <div className="flex min-w-0 flex-col gap-4 px-6 pt-5 pb-6">
         <div className="flex flex-wrap items-center gap-4"><h3 className="flex-1 text-lg/6 font-semibold">{item?.name ?? "Your choices"}</h3>{actions}</div>
         {handoff ? (
-          <div className="flex flex-col items-start gap-3.5 rounded-xl bg-background p-6"><span className="flex size-13 items-center justify-center rounded-[15px] bg-accent text-accent-foreground"><Icon icon={ConsentIcon} size={28} /></span><span><b className="text-base/5.5 font-semibold">{handoff.system} shows its own consent screen</b><br /><span className="text-muted-foreground">The wording, the answer and the signature stay with the clinic. You come back here when it is done.</span></span><Button personOnly onClick={() => handoff.onOpen(item)}><Icon icon={LinkIcon} />Open the clinic’s screen</Button></div>
+          <div className="flex flex-col items-start gap-3.5 rounded-inset bg-background p-6"><span className="flex size-13 items-center justify-center rounded-full bg-accent text-accent-foreground"><Icon icon={ConsentIcon} size={28} /></span><span><b className="text-base/5.5 font-semibold">{handoff.system} shows its own consent screen</b><br /><span className="text-muted-foreground">The wording, the answer and the signature stay with the clinic. You come back here when it is done.</span></span><Button personOnly onClick={() => handoff.onOpen(item)}><Icon icon={LinkIcon} />Open the clinic’s screen</Button></div>
         ) : item && wording && (
           <>
             <Wording key={`${item.id}-${wording.version}`} wording={wording} onRead={() => { if (!c.read) c.finishReading() }} />

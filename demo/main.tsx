@@ -4,6 +4,7 @@ import { Button } from "../registry/web/ui/button"
 import { Checkbox } from "../registry/web/ui/checkbox"
 import { Field, FieldDescription, FieldLabel, Input } from "../registry/web/ui/field"
 import { Status } from "../registry/web/clinical/status"
+import { ShapeProvider } from "../registry/shared/shape"
 import { BOARDS } from "./boards"
 import "./style.css"
 
@@ -48,6 +49,6 @@ async function start() {
     w.agent = createAgent({ allow: () => true })
   }
   const Board = BOARDS[q.get("board") ?? ""]
-  createRoot(document.getElementById("root")!).render(Board ? <Board /> : <Demo />)
+  createRoot(document.getElementById("root")!).render(<ShapeProvider shape={q.has("rounded") ? "rounded" : "pill"}>{Board ? <Board /> : <Demo />}</ShapeProvider>)
 }
 start()

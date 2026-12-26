@@ -100,7 +100,7 @@ for (const edition of ["sdk", "base"]) for (const [board, modes] of Object.entri
     const page = await browser.newPage({ viewport: { width: 1440, height: 1500 } })
     page.on("pageerror", (e) => console.error(String(e)))
     await page.goto(`${url}/${edition}/?board=${board}${mode === "dark" ? "&dark" : ""}`); await page.addStyleTag({ content: "*, ::backdrop { transition: none !important; animation-duration: 0s !important }" })
-    if (board === "wave1" || board === "pill") await page.getByRole("button", { name: "Saving" }).click()
+    if (["wave1", "rounded", "pill"].includes(board)) await page.getByRole("button", { name: "Saving" }).click()
     await page.mouse.move(0, 0); await page.evaluate(() => { document.activeElement?.blur(); return document.fonts.ready })
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${board}-${edition}-${mode}.png`, fullPage: true })
     return page

@@ -99,20 +99,20 @@
   {
    "kind": "box",
    "at": [
-    293.8,
+    290.8,
     150,
-    80.3,
+    83.3,
     26
    ],
    "fill": "rgb(179, 20, 31)",
    "lines": "0 | 0 | 0 | 0",
-   "radius": "7px",
+   "radius": "13px",
    "shadow": "none"
   },
   {
    "kind": "shape",
    "at": [
-    304.1,
+    302.1,
     157.3,
     11.4,
     11.4
@@ -125,7 +125,7 @@
   {
    "kind": "shape",
    "at": [
-    309.8,
+    307.8,
     160.4,
     0,
     5.2
@@ -139,7 +139,7 @@
    "kind": "text",
    "text": "Critical",
    "at": [
-    322.8,
+    320.8,
     154,
     41.3,
     17
@@ -159,7 +159,7 @@
    ],
    "fill": "rgb(255, 255, 255)",
    "lines": "1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230)",
-   "radius": "14px",
+   "radius": "20px",
    "shadow": "none"
   },
   {
@@ -389,7 +389,7 @@
    ],
    "fill": "rgb(255, 255, 255)",
    "lines": "1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230) | 1px solid rgb(220, 223, 230)",
-   "radius": "14px",
+   "radius": "20px",
    "shadow": "none"
   },
   {
@@ -450,20 +450,20 @@
   {
    "kind": "box",
    "at": [
-    290.6,
+    287.6,
     498.9,
-    66.4,
+    69.4,
     26
    ],
    "fill": "rgb(253, 238, 223)",
    "lines": "0 | 0 | 0 | 0",
-   "radius": "7px",
+   "radius": "13px",
    "shadow": "none"
   },
   {
    "kind": "shape",
    "at": [
-    301.5,
+    299.5,
     507.5,
     10.2,
     8.6
@@ -477,7 +477,7 @@
    "kind": "text",
    "text": "High",
    "at": [
-    319.6,
+    317.6,
     502.9,
     27.4,
     17
@@ -646,7 +646,7 @@
    ],
    "fill": "rgb(46, 106, 255)",
    "lines": "0 | 0 | 0 | 0",
-   "radius": "11px",
+   "radius": "25px",
    "shadow": "none"
   },
   {
@@ -778,20 +778,20 @@
   {
    "kind": "box",
    "at": [
-    293.8,
+    290.8,
     150,
-    80.3,
+    83.3,
     26
    ],
    "fill": "rgb(217, 47, 65)",
    "lines": "0 | 0 | 0 | 0",
-   "radius": "7px",
+   "radius": "13px",
    "shadow": "none"
   },
   {
    "kind": "shape",
    "at": [
-    304.1,
+    302.1,
     157.3,
     11.4,
     11.4
@@ -804,7 +804,7 @@
   {
    "kind": "shape",
    "at": [
-    309.8,
+    307.8,
     160.4,
     0,
     5.2
@@ -818,7 +818,7 @@
    "kind": "text",
    "text": "Critical",
    "at": [
-    322.8,
+    320.8,
     154,
     41.3,
     17
@@ -838,7 +838,7 @@
    ],
    "fill": "rgb(33, 33, 33)",
    "lines": "1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56)",
-   "radius": "14px",
+   "radius": "20px",
    "shadow": "none"
   },
   {
@@ -1081,7 +1081,7 @@
    ],
    "fill": "rgb(33, 33, 33)",
    "lines": "1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56) | 1px solid rgb(56, 56, 56)",
-   "radius": "14px",
+   "radius": "20px",
    "shadow": "none"
   },
   {
@@ -1142,20 +1142,20 @@
   {
    "kind": "box",
    "at": [
-    290.6,
+    287.6,
     498.9,
-    66.4,
+    69.4,
     26
    ],
    "fill": "rgb(79, 50, 30)",
    "lines": "0 | 0 | 0 | 0",
-   "radius": "7px",
+   "radius": "13px",
    "shadow": "none"
   },
   {
    "kind": "shape",
    "at": [
-    301.5,
+    299.5,
     507.5,
     10.2,
     8.6
@@ -1169,7 +1169,7 @@
    "kind": "text",
    "text": "High",
    "at": [
-    319.6,
+    317.6,
     502.9,
     27.4,
     17
@@ -1338,7 +1338,7 @@
    ],
    "fill": "rgb(46, 106, 255)",
    "lines": "0 | 0 | 0 | 0",
-   "radius": "11px",
+   "radius": "25px",
    "shadow": "none"
   },
   {

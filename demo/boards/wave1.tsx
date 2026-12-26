@@ -38,7 +38,7 @@ export function Wave1() {
         </Spec>
         <Spec title="Textarea"><Field name="reaction"><FieldLabel>Reaction</FieldLabel><Textarea placeholder="What happened, and how soon after?" /></Field></Spec>
         <Spec title="Avatar"><div className="flex items-center gap-3"><Avatar name="Rowan Sample" size="lg" tone="accent" /><Avatar name="Dr. Test Clinician" /><Avatar /></div></Spec>
-        <Spec title="Skeleton"><div className="flex items-center gap-3.5"><Skeleton className="size-10 rounded-control-lg" /><div className="flex flex-1 flex-col gap-2"><Skeleton className="w-[55%]" /><Skeleton tone="soft" className="w-[85%]" /></div></div></Spec>
+        <Spec title="Skeleton"><div className="flex items-center gap-3.5"><Skeleton className="size-10 rounded-full" /><div className="flex flex-1 flex-col gap-2"><Skeleton className="w-[55%]" /><Skeleton tone="soft" className="w-[85%]" /></div></div></Spec>
       </Column>
       <Column>
         <Spec title="Select"><Field name="severity"><FieldLabel>Severity</FieldLabel><Select options={SEVERITY} defaultValue="moderate" /></Field></Spec>

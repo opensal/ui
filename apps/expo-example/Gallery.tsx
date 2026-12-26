@@ -40,7 +40,6 @@ import { TimePicker } from "./src/native/ui/time-picker"
 import { Toggle } from "./src/native/ui/toggle"
 import { Status } from "./src/native/clinical/status"
 import { Tag } from "./src/native/clinical/tag"
-import { ShapeProvider } from "./src/shared/shape"
 import { toast, Toaster } from "./src/native/ui/toast"
 import { AllergyIcon, CalendarIcon, CapsuleIcon, ChevronRightIcon, MailIcon, PlusIcon, EditIcon, HomeIcon, LabResultIcon, PrinterIcon, TrashIcon, UserIcon } from "./src/shared/icons"
 
@@ -157,5 +156,5 @@ export function Gallery({ screen = "controls", top = 0, bottom = 0, offset = 0 }
       <Toaster bottom={bottom + 76} />
     </View>
   )
-  return at === "pill" ? <ShapeProvider shape="pill">{page}</ShapeProvider> : page
+  return page
 }

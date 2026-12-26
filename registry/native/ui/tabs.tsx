@@ -5,7 +5,7 @@ import { usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Text } from "./text"
 
-type TabsProps = { tabs: { value: string; label: string; /** How many are in it. */ count?: number; content: React.ReactNode }[]; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string; "aria-label": string }
+type TabsProps = { tabs: { value: string; label: string; /** How many are in it. */ count?: number; content: React.ReactNode }[]; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string; "aria-label": string }
 
 /** Related views in one place. The row scrolls sideways when the words don't fit. */
 function Tabs({ tabs, value, defaultValue, onValueChange, shape, className, "aria-label": label }: TabsProps) {

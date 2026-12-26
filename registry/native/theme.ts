@@ -92,5 +92,5 @@ export const theme = {
     chart4: "#A070F0",
     chartTint: "#2A52AE",
   },
-  radius: {"control":9,"control-lg":11,"card":14,"chip":7,"check":6},
+  radius: {"control":9,"control-lg":11,"card":20,"panel":28,"inset":16,"chip":7,"check":6},
 } as const

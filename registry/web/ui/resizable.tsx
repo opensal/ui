@@ -22,7 +22,7 @@ function Resizable({ label, start, end, defaultSize = 40, min = 28, max = 62, on
   const [size, setSize] = React.useState(defaultSize), drag = React.useRef(false)
   const set = (n: number) => { const next = Math.min(max, Math.max(min, Math.round(n))); setSize(next); onSizeChange?.(next) }
   return (
-    <div className={cn("flex overflow-hidden rounded-[10px] border border-border text-sm", className)}>
+    <div className={cn("flex overflow-hidden rounded-inset border border-border text-sm", className)}>
       <div className="shrink-0 overflow-hidden bg-background" style={{ width: `${size}%` }}>{start}</div>
       <div
         role="separator"

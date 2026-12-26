@@ -6,7 +6,7 @@ import { Tabs as TabsPrimitive, TabsList as ListPrimitive, TabsPanel as PanelPri
 import { ShapeProvider, usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 
-function Tabs({ className, shape, ...props }: React.ComponentProps<typeof TabsPrimitive> & { /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape }) {
+function Tabs({ className, shape, ...props }: React.ComponentProps<typeof TabsPrimitive> & { /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape }) {
   const tabs = <TabsPrimitive {...props} className={cn("flex flex-col gap-4 text-sm", className as string)} />
   return shape ? <ShapeProvider shape={shape}>{tabs}</ShapeProvider> : tabs
 }

@@ -47,7 +47,7 @@ type ButtonProps = Omit<React.ComponentProps<typeof Pressable>, "children" | "on
     agentConfirm?: string
     /** Same as on the web. There is no agent on React Native yet, so today only a person can press any button. */
     personOnly?: boolean
-    /** Leave it out to follow the ShapeProvider around it. */
+    /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */
     shape?: Shape
   }
 

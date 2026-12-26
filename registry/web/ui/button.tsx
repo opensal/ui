@@ -42,7 +42,7 @@ type ButtonProps = Omit<React.ComponentProps<"button">, "onClick"> &
     agentConfirm?: string
     /** For signing, consent and acknowledging a critical result. An agent can never press it. */
     personOnly?: boolean
-    /** Leave it out to follow the ShapeProvider around it. */
+    /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */
     shape?: Shape
   }
 

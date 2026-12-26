@@ -50,15 +50,15 @@ Both editions are built from the same files and pass the same browser tests. The
 
 ## Two shapes
 
-Controls have small rounded corners. Prefer pills? One setting changes the whole app, on the web or in React Native.
+Controls are pills, with nothing to set. Prefer small rounded corners? One setting changes the whole app, on the web or in React Native.
 
 ```tsx
 import { ShapeProvider } from "@/components/opensal/shared/shape"
 
-<ShapeProvider shape="pill"><App /></ShapeProvider>
+<ShapeProvider shape="rounded"><App /></ShapeProvider>
 ```
 
-One component can also have its own: `<Button shape="pill">`.
+One component can also have its own: `<Button shape="rounded">`.
 
 ## Your data
 

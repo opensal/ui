@@ -36,7 +36,7 @@ function LabResults({ panels, today = todayHere(), onAcknowledge, title = "Lab r
       <div className="flex flex-col gap-1.5 border-border px-3 py-4.5 @max-6xl:border-b @6xl:border-r">
         <h2 className="px-3 pb-2.5 text-lg/6 font-semibold">{title}</h2>
         {l.list.map((i) => (
-          <ButtonPrimitive key={i.panel.id} aria-pressed={i.selected} onClick={() => l.pickPanel(i.panel.id)} className="flex w-full cursor-pointer flex-col gap-1 rounded-[10px] px-3.5 py-3 text-left outline-offset-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent">
+          <ButtonPrimitive key={i.panel.id} aria-pressed={i.selected} onClick={() => l.pickPanel(i.panel.id)} className="flex w-full cursor-pointer flex-col gap-1 rounded-inset px-3.5 py-3 text-left outline-offset-1 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent">
             <span className="flex w-full justify-between gap-2"><b className="font-semibold">{i.panel.name}</b><span className="text-muted-foreground">{i.day}</span></span>
             <span className="flex min-h-6.5 items-center">{i.critical ? <Status kind="critical" /> : i.panel.preliminary ? <Preliminary /> : <span className="text-muted-foreground">{i.words}</span>}</span>
           </ButtonPrimitive>

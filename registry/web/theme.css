@@ -47,7 +47,9 @@
   --chart-tint: #B5CEFF;
   --radius: 9px;
   --radius-control-lg-size: 11px;
-  --radius-card-size: 14px;
+  --radius-card-size: 20px;
+  --radius-panel-size: 28px;
+  --radius-inset-size: 16px;
   --radius-chip-size: 7px;
   --radius-check-size: 6px;
   --elevation-knob: 0 0 0 1px #2E6AFF;
@@ -150,6 +152,8 @@
   --radius-control: var(--radius);
   --radius-control-lg: var(--radius-control-lg-size);
   --radius-card: var(--radius-card-size);
+  --radius-panel: var(--radius-panel-size);
+  --radius-inset: var(--radius-inset-size);
   --radius-chip: var(--radius-chip-size);
   --radius-check: var(--radius-check-size);
   --shadow-knob: var(--elevation-knob);

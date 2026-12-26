@@ -20,12 +20,12 @@ const main = (it, entry) => `components/${CONFIG.name}/${[entry].flat()[0]}`
 const items = ITEMS.map((i) => {
   const twin = NATIVE.find((n) => n.name === i.name), example = `docs/examples/${i.name}.tsx`, base = build(`${i.name}-base`)
   return {
-    name: i.name, title: i.title, description: i.description, group: GROUP([i.entry].flat()[0]), keywords: KEYWORDS[i.name] ?? "", rules: RULES[i.name] ?? [], main: main(i, i.entry), parts: PARTS[i.name].parts, functions: PARTS[i.name].functions, types: PARTS[i.name].types, phone: PHONE[i.name] ?? null,
+    name: i.name, title: i.title, description: i.description, group: GROUP([i.entry].flat()[0]), keywords: KEYWORDS[i.name] ?? "", rules: RULES[i.name] ?? [], main: main(i, i.entry), parts: PARTS[i.name].parts, functions: PARTS[i.name].functions, types: PARTS[i.name].types, phone: PHONE[i.name] ?? null, pill: !!PARTS[i.name].pill,
     example: existsSync(example) ? readFileSync(example, "utf8") : null, builds: { web: build(i.name), ...(base && { "web-base": base }), ...(twin && { native: { ...build(`${i.name}-native`), main: main(twin, twin.entry) } }) },
   }
 })
 // Some phone screens have no web item of the same name.
-for (const n of NATIVE.filter((n) => !ITEMS.some((i) => i.name === n.name))) items.push({ name: n.name, title: `${n.title} (React Native only)`, description: n.description, group: GROUP([n.entry].flat()[0]), keywords: KEYWORDS[n.name] ?? "", rules: [], phone: null, main: main(n, n.entry), parts: [], functions: [], types: [], example: null, builds: { native: { ...build(`${n.name}-native`), main: main(n, n.entry) } } })
+for (const n of NATIVE.filter((n) => !ITEMS.some((i) => i.name === n.name))) items.push({ name: n.name, title: `${n.title} (React Native only)`, description: n.description, group: GROUP([n.entry].flat()[0]), keywords: KEYWORDS[n.name] ?? "", rules: [], phone: null, pill: false, main: main(n, n.entry), parts: [], functions: [], types: [], example: null, builds: { native: { ...build(`${n.name}-native`), main: main(n, n.entry) } } })
 
 for (const i of items) if (i.phone && !items.find((x) => x.name === i.phone)?.builds.native) throw new Error(`${i.name} points to ${i.phone}, which has no phone version`)
 const SKILLS = "plugin/skills", skills = existsSync(SKILLS) ? readdirSync(SKILLS).sort().map((name) => { const text = readFileSync(join(SKILLS, name, "SKILL.md"), "utf8"); return { name, description: /^description: (.+)$/m.exec(text)[1], text } }) : []

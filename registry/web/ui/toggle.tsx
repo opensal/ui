@@ -13,7 +13,7 @@ type ToggleProps = Omit<React.ComponentProps<typeof ButtonPrimitive>, "onClick" 
   onPressedChange: (pressed: boolean) => void
   /** Shows a tick while it is on. For answers where more than one can be true, like symptoms. */
   tick?: boolean
-  /** Leave it out to follow the ShapeProvider around it. */
+  /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */
   shape?: Shape
   children?: React.ReactNode
 }

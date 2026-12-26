@@ -25,7 +25,7 @@ type ComboboxProps = {
   empty?: string
   name?: string
   disabled?: boolean
-  /** Leave it out to follow the ShapeProvider around it. */
+  /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */
   shape?: Shape
   className?: string
   "aria-label"?: string

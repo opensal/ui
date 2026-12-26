@@ -21,7 +21,7 @@ function SheetContent({ title, footer, className, children, ...props }: SheetCon
   return (
     <>
       <DialogBackdrop className="fixed inset-0 z-50 bg-overlay" />
-      <ContentPrimitive {...props} className={cn(panel, "inset-x-0 top-auto bottom-0 h-auto max-h-[92dvh] w-full rounded-b-none sm:inset-y-2.5 sm:right-2.5 sm:left-auto sm:h-[calc(100dvh-20px)] sm:max-h-none sm:w-105 sm:rounded-card", className as string)}>
+      <ContentPrimitive {...props} className={cn(panel, "inset-x-0 top-auto bottom-0 h-auto max-h-[92dvh] w-full rounded-b-none sm:inset-y-2.5 sm:right-2.5 sm:left-auto sm:h-[calc(100dvh-20px)] sm:max-h-none sm:w-105 sm:rounded-panel", className as string)}>
         <div className="flex items-center justify-between border-b border-border py-2.5 pr-2 pl-4.5">
           <TitlePrimitive className="text-base/5 font-semibold">{title}</TitlePrimitive>
           <SheetClose aria-label="Close" render={<Button variant="ghost" size="icon" />}><Icon icon={CloseIcon} /></SheetClose>

@@ -34,11 +34,11 @@ function Source({ name }: { name: string }) {
   React.useEffect(() => { let live = true; setCode(""); example(name)?.source().then((s) => { if (live) setCode(s) }); return () => { live = false } }, [name])
   return code ? <Code label={`${name} example`}>{code}</Code> : <Spinner />
 }
-const SHAPES: { value: Shape; label: string }[] = [{ value: "default", label: "Default" }, { value: "pill", label: "Pill" }]
+const SHAPES: { value: Shape; label: string }[] = [{ value: "pill", label: "Pill" }, { value: "rounded", label: "Rounded" }]
 const WIDTHS = [{ value: "full", label: "Full" }, { value: "820", label: "Tablet" }, { value: "390", label: "Phone" }]
 
 function Demo({ doc, dark }: { doc: Doc; dark: boolean }) {
-  const [width, setWidth] = React.useState("full"), [shape, setShape] = React.useState<Shape>("default")
+  const [width, setWidth] = React.useState("full"), [shape, setShape] = React.useState<Shape>("pill")
   return (
     <div className="flex flex-col gap-3">
       <Tabs key={doc.name} defaultValue="see">
@@ -49,7 +49,7 @@ function Demo({ doc, dark }: { doc: Doc; dark: boolean }) {
         <TabsPanel value="see" className="pt-3">
           {width === "full" ? <div data-testid="example" className={cn("flex min-h-56 items-center justify-center rounded-card border border-border bg-background p-5 md:p-8", doc.wide && "[&>*]:w-full")}><ShapeProvider shape={shape}><Live name={doc.name} /></ShapeProvider></div>
             // A real window of that width, so the example answers to it the way a device would.
-            : <div className="overflow-x-auto rounded-card border border-border bg-muted p-4"><iframe title={`${doc.title} at ${width} pixels`} src={`?${dark ? "dark" : "light"}#only-${shape === "pill" ? "pill-" : ""}${doc.name}`} style={{ width: Number(width) }} className="mx-auto h-170 rounded-card border border-border bg-background" /></div>}
+            : <div className="overflow-x-auto rounded-card border border-border bg-muted p-4"><iframe title={`${doc.title} at ${width} pixels`} src={`?${dark ? "dark" : "light"}#only-${shape === "rounded" ? "rounded-" : ""}${doc.name}`} style={{ width: Number(width) }} className="mx-auto h-170 rounded-card border border-border bg-background" /></div>}
         </TabsPanel>
         <TabsPanel value="code" className="pt-3"><Source name={doc.name} /></TabsPanel>
         {doc.phone && <TabsPanel value="phone" className="pt-3"><div className="flex justify-center rounded-card border border-border bg-muted p-6"><img src={`phones/${doc.phone}-${dark ? "dark" : "light"}.webp`} width={390} height={844} alt={`${doc.title} on a phone, with made-up data`} className="h-auto w-full max-w-78 rounded-[28px] border border-border-strong shadow-floating" /></div></TabsPanel>}
@@ -119,8 +119,8 @@ function Home() {
   )
 }
 function Nav({ route, onGo }: { route: string; onGo?: () => void }) {
-  const link = (id: string, title: string) => <li key={id}><a href={`#${id}`} onClick={onGo} aria-current={route === id ? "page" : undefined} className="flex min-h-9 items-center rounded-control px-3 text-[15px]/5 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground max-lg:min-h-11">{title}</a></li>
-  return <nav aria-label="Pages" className="flex flex-col gap-6"><ul>{GUIDES.map((g) => link(g.id, g.title))}</ul>{GROUPS.map((g) => <div key={g}><h2 className="px-3 pb-1.5 text-sm/5 font-semibold text-muted-foreground">{g}</h2><ul>{DOCS.filter((d) => d.group === g).map((d) => link(d.name, d.title))}</ul></div>)}</nav>
+  const link = (id: string, title: string) => <li key={id}><a href={`#${id}`} onClick={onGo} aria-current={route === id ? "page" : undefined} className="flex min-h-9 items-center rounded-full px-3.5 text-[15px]/5 hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground max-lg:min-h-11">{title}</a></li>
+  return <nav aria-label="Pages" className="flex flex-col gap-6"><ul>{GUIDES.map((g) => link(g.id, g.title))}</ul>{GROUPS.map((g) => <div key={g}><h2 className="px-3.5 pb-1.5 text-sm/5 font-semibold text-muted-foreground">{g}</h2><ul>{DOCS.filter((d) => d.group === g).map((d) => link(d.name, d.title))}</ul></div>)}</nav>
 }
 function Site() {
   const [route, setRoute] = React.useState(routeNow), [dark, setDark] = React.useState(() => document.documentElement.classList.contains("dark")), [menu, setMenu] = React.useState(false), [search, setSearch] = React.useState(false), main = React.useRef<HTMLElement>(null), first = React.useRef(true)
@@ -128,12 +128,12 @@ function Site() {
   const doc = DOCS.find((d) => d.name === route), guide = GUIDES.find((g) => g.id === route), title = doc?.title ?? guide?.title
   React.useEffect(() => { document.title = title ? `${title} · OpenSal UI` : "OpenSal UI"; if (first.current) { first.current = false; return } scrollTo(0, 0); main.current?.querySelector("h1")?.focus({ preventScroll: true }) }, [route, title])
   const flip = () => { const next = !dark; setDark(next); document.documentElement.classList.toggle("dark", next); try { localStorage.setItem("theme", next ? "dark" : "light") } catch { /* It just won't be remembered. */ } }
-  const only = /^only-(pill-)?(.+)/.exec(route)
-  if (only) return <main className="flex min-h-dvh justify-center p-4 text-sm [&>*]:w-full"><ShapeProvider shape={only[1] ? "pill" : "default"}><Live name={only[2]} /></ShapeProvider></main>
+  const only = /^only-(rounded-)?(.+)/.exec(route)
+  if (only) return <main className="flex min-h-dvh justify-center p-4 text-sm [&>*]:w-full"><ShapeProvider shape={only[1] ? "rounded" : "pill"}><Live name={only[2]} /></ShapeProvider></main>
   const page = guide ? <guide.Page /> : doc ? <Item doc={doc} dark={dark} /> : route ? <><H1>This page isn’t here</H1><p className="text-base/6">It may have been renamed. Try searching for it.</p></> : <Home />
   return (
     <div className="text-sm">
-      <a href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus() }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-primary focus:p-3 focus:text-primary-foreground">Skip to the page</a>
+      <a href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus() }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary focus:p-3 focus:text-primary-foreground">Skip to the page</a>
       <header className="sticky top-0 z-30 border-b border-border bg-background">
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-4 md:px-8">
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Pages" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon icon={MenuIcon} /></Button>

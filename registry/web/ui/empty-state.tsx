@@ -13,8 +13,8 @@ type EmptyStateProps = Omit<React.ComponentProps<"div">, "title"> & {
 
 function EmptyState({ icon, title, description, className, children, ...props }: EmptyStateProps) {
   return (
-    <div {...props} className={cn("flex flex-col items-center gap-3.5 rounded-[10px] border border-dashed border-input px-5 py-6 text-center text-sm", className)}>
-      {icon && <span className="flex size-13 items-center justify-center rounded-card bg-muted"><Icon icon={icon} size={28} /></span>}
+    <div {...props} className={cn("flex flex-col items-center gap-3.5 rounded-card border border-dashed border-input px-5 py-6 text-center text-sm", className)}>
+      {icon && <span className="flex size-13 items-center justify-center rounded-full bg-muted"><Icon icon={icon} size={28} /></span>}
       <div className="flex flex-col gap-1"><b className="text-base/5.5 font-semibold">{title}</b>{description && <span className="text-muted-foreground">{description}</span>}</div>
       {children}
     </div>

@@ -102,7 +102,9 @@
 @theme inline static {
   --radius-control: 9px;
   --radius-control-lg: 11px;
-  --radius-card: 14px;
+  --radius-card: 20px;
+  --radius-panel: 28px;
+  --radius-inset: 16px;
   --radius-chip: 7px;
   --radius-check: 6px;
   --shadow-knob: var(--elevation-knob);

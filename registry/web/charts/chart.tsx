@@ -87,7 +87,7 @@ function Chart({ title, summary, scene, startWidth = 371, legend, stale, descrip
               {s.readings.map((r, i) => typeof r.area === "string" ? <path key={i} d={r.area} fill="transparent" onPointerEnter={() => setActive(i)} /> : <rect key={i} {...inside(r.area, s.width)} fill="transparent" onPointerEnter={() => setActive(i)} />)}
             </svg>
             {now && (
-              <div role="status" className="pointer-events-none absolute top-0 z-2 flex min-w-29.5 flex-col gap-0.75 rounded-control border border-border bg-popover px-3 py-2.25 whitespace-nowrap text-popover-foreground shadow-floating" style={{ left: now.x, transform: now.x > width * 0.55 ? "translateX(calc(-100% - 14px))" : "translateX(14px)" }}>
+              <div role="status" className="pointer-events-none absolute top-0 z-2 flex min-w-29.5 flex-col gap-0.75 rounded-[14px] border border-border bg-popover px-3 py-2.25 whitespace-nowrap text-popover-foreground shadow-floating" style={{ left: now.x, transform: now.x > width * 0.55 ? "translateX(calc(-100% - 14px))" : "translateX(14px)" }}>
                 <span className="text-[13px]/4.5 text-muted-foreground">{now.label}</span>
                 {now.rows.map((r, i) => <span key={i} className="flex items-center gap-2"><span aria-hidden="true" className="h-0.75 w-3 rounded-[2px]" style={{ background: color(r.ink) }} /><b className="font-semibold tabular-nums">{r.value}</b><span className="text-muted-foreground">{r.name}</span></span>)}
               </div>

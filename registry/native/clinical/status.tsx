@@ -18,7 +18,7 @@ const STYLE: Record<StatusKind, { box: string; text: string; color: keyof Return
   stale: { box: "border-input", text: "text-status-stale", color: "statusStale" },
 }
 
-type StatusProps = Omit<React.ComponentProps<typeof View>, "children"> & { kind: StatusKind; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape; children?: string }
+type StatusProps = Omit<React.ComponentProps<typeof View>, "children"> & { kind: StatusKind; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape; children?: string }
 
 function Status({ kind, shape, className, children, ...props }: StatusProps) {
   const style = STYLE[kind], theme = useTheme(), color = theme[style.color]

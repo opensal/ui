@@ -36,7 +36,7 @@ function VitalsEntry({ ranges, metric, lastWeight, defaultValues, onSave, taken,
           )
         })}
       </div>
-      {v.critical && <div role="alert" className="flex flex-wrap items-center gap-2.5 rounded-[10px] bg-destructive-surface px-3.5 py-3"><Icon icon={AlertCircleIcon} size={20} className="text-destructive" /><span className="min-w-50 flex-1"><b className="font-semibold">{v.critical}</b> Measure it again before you save.</span><Button variant="secondary" personOnly onClick={v.confirm}>Measured twice, it is right</Button></div>}
+      {v.critical && <div role="alert" className="flex flex-wrap items-center gap-2.5 rounded-inset bg-destructive-surface px-3.5 py-3"><Icon icon={AlertCircleIcon} size={20} className="text-destructive" /><span className="min-w-50 flex-1"><b className="font-semibold">{v.critical}</b> Measure it again before you save.</span><Button variant="secondary" personOnly onClick={v.confirm}>Measured twice, it is right</Button></div>}
       {v.problem && <Alert variant="destructive" className="py-3">{v.problem}</Alert>}
       {v.failed && <Alert variant="destructive" title="Not saved." className="py-3">{v.failed}</Alert>}
       {v.done && <Alert variant="success" className="py-3">{v.done}</Alert>}

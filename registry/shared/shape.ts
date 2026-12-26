@@ -1,10 +1,10 @@
 "use client"
-// Small rounded corners or pills, for one component or a whole app. The web and React Native both read it here.
+// Pills, or small rounded corners, for one component or a whole app. The web and React Native both read it here.
 import * as React from "react"
 
-/** "default" has small rounded corners. "pill" has round ends. */
-export type Shape = "default" | "pill"
-const ShapeContext = React.createContext<Shape>("default")
+/** "pill" has round ends, and is what you get if you set nothing. "rounded" has small corners. */
+export type Shape = "pill" | "rounded"
+const ShapeContext = React.createContext<Shape>("pill")
 
 /** Sets the shape of everything inside it. A component with its own `shape` keeps it. */
 export function ShapeProvider({ shape, children }: { shape: Shape; children: React.ReactNode }) {

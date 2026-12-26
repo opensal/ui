@@ -17,7 +17,7 @@ type SegmentedProps<T extends string> = {
   "aria-label": string
   /** "lg" is as tall as a form field. "sm" sits beside one, for a unit. */
   size?: "sm" | "default" | "lg"
-  /** Leave it out to follow the ShapeProvider around it. */
+  /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */
   shape?: Shape
   className?: string
 }

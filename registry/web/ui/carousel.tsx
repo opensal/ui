@@ -13,7 +13,7 @@ function Carousel({ label, className, children }: { label: string; className?: s
   const go = (to: number) => setAt(Math.max(0, Math.min(slides.length - 1, to)))
   return (
     <div role="group" aria-roledescription="carousel" aria-label={label} className={cn("text-sm", className)}>
-      <div className="touch-pan-y overflow-hidden rounded-[10px]" onPointerDown={(e) => { start.current = e.clientX }} onPointerUp={(e) => { const by = start.current === null ? 0 : e.clientX - start.current; start.current = null; if (Math.abs(by) > 40) go(at + (by < 0 ? 1 : -1)) }}>
+      <div className="touch-pan-y overflow-hidden rounded-inset" onPointerDown={(e) => { start.current = e.clientX }} onPointerUp={(e) => { const by = start.current === null ? 0 : e.clientX - start.current; start.current = null; if (Math.abs(by) > 40) go(at + (by < 0 ? 1 : -1)) }}>
         <div className="flex transition-transform duration-280 ease-out motion-reduce:transition-none" style={{ transform: `translateX(${-at * 100}%)` }}>
           {slides.map((slide, i) => <div key={i} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} inert={i !== at} className="w-full shrink-0">{slide}</div>)}
         </div>

@@ -21,11 +21,11 @@ function CarePlan({ problems, people, onDone, onOwner, title = "Care plan", desc
         {problems.map((p) => {
           const tasks = p.tasks.filter((t) => person === "everyone" || t.owner === person)
           return (
-            <div key={p.id} role="group" aria-label={p.name} className="min-w-0 rounded-card border border-border bg-card px-4.5 pt-4 pb-2">
+            <div key={p.id} role="group" aria-label={p.name} className="min-w-0 rounded-inset border border-border bg-card px-4.5 pt-4 pb-2">
               <h3 className="text-base/5.5 font-semibold">{p.name}</h3><p className="pb-3 text-muted-foreground">{p.aim}</p>
               {tasks.length ? <ul>{tasks.map((t) => (
                 <li key={t.id} className="flex gap-3 border-t border-border py-3">
-                  <Checkbox className="size-5.5 rounded-chip aria-checked:shadow-none disabled:border-border-strong" aria-label={`Done: ${t.text}`} checked={!!t.done} disabled={!t.owner || !onDone} onCheckedChange={(v) => onDone?.(t, v === true)} />
+                  <Checkbox className="size-5.5 rounded-chip disabled:border-border-strong" aria-label={`Done: ${t.text}`} checked={!!t.done} disabled={!t.owner || !onDone} onCheckedChange={(v) => onDone?.(t, v === true)} />
                   <div className="min-w-0 flex-1">
                     <span className={cn(t.done && "text-muted-foreground")}>{t.text}</span><br /><span className="text-muted-foreground">{taskDetail(t)}</span>{t.overdue && !t.done && <span className="font-semibold text-destructive"> Overdue</span>}
                     {!t.owner && onOwner && <Select className="mt-2" aria-label={`Owner for ${t.text}`} options={[{ value: "none", label: "Nobody owns this yet" }, ...people.map((o) => ({ value: o, label: o }))]} value="none" onValueChange={(o) => { if (o !== "none") onOwner(t, o) }} />}

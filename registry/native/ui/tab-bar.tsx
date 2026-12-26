@@ -7,7 +7,7 @@ import { cn } from "../lib/utils"
 import { Icon } from "./icon"
 import { Text } from "./text"
 
-type TabBarProps = { items: { value: string; label: string; icon: IconShape; /** How many need attention. */ count?: number }[]; value: string; onValueChange: (value: string) => void; bottomInset?: number; /** As a pill it floats over the screen, with room around it. Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string }
+type TabBarProps = { items: { value: string; label: string; icon: IconShape; /** How many need attention. */ count?: number }[]; value: string; onValueChange: (value: string) => void; bottomInset?: number; /** As a pill it floats over the screen, with room around it. A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string }
 
 /** The app's main places, at the bottom of the screen. */
 function TabBar({ items, value, onValueChange, bottomInset = 0, shape, className }: TabBarProps) {

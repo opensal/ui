@@ -18,7 +18,7 @@ function WorkList({ items, onOpen, title = "Waiting for you", bar, today = today
   const [filter, setFilter] = React.useState("all"), shown = items.filter(FILTERS.find((f) => f.value === filter)?.match ?? (() => true)).sort((a, b) => Number(b.status === "critical") - Number(a.status === "critical") || b.date.localeCompare(a.date))
   return (
     <Screen title={title} top={top} bottom={bottom} bar={bar} className="gap-3.5 pb-4">
-      <Segmented aria-label="Filter" className="rounded-xl" options={FILTERS} value={filter} onValueChange={setFilter} />
+      <Segmented aria-label="Filter" options={FILTERS} value={filter} onValueChange={setFilter} />
       <View className="gap-2.5">
         {shown.map((i) => (
           <Pressable key={i.id} role="button" aria-label={`${i.name}, ${i.reason}, ${i.status}`} onPress={() => onOpen(i)} className="gap-2.5 rounded-card border border-border bg-card p-3.5 active:bg-background">

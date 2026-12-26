@@ -33,7 +33,7 @@ function Overlay({ open, onOpenChange, place, children }: Pick<OverlayProps, "op
 function Dialog({ open, onOpenChange, title, description, children, footer }: OverlayProps & { description?: string }) {
   return (
     <Overlay open={open} onOpenChange={onOpenChange} place="items-center justify-center p-4">
-      <View role="dialog" aria-modal aria-label={title} accessibilityViewIsModal className="w-full max-w-md gap-4.5 rounded-card border border-border bg-popover p-5 shadow-floating">
+      <View role="dialog" aria-modal aria-label={title} accessibilityViewIsModal className="w-full max-w-md gap-4.5 rounded-panel border border-border bg-popover p-5 shadow-floating">
         <View className="gap-1.5"><Text role="heading" className="text-lg/6 font-semibold">{title}</Text>{description && <Text className="text-muted-foreground">{description}</Text>}</View>
         {children}
         {footer && <View className="flex-row flex-wrap justify-end gap-2">{footer}</View>}
@@ -46,7 +46,7 @@ function Dialog({ open, onOpenChange, title, description, children, footer }: Ov
 function Sheet({ open, onOpenChange, title, children, footer, bottomInset = 0 }: OverlayProps) {
   return (
     <Overlay open={open} onOpenChange={onOpenChange} place="justify-end">
-      <View role="dialog" aria-modal aria-label={title} accessibilityViewIsModal className="max-h-[92%] rounded-t-[22px] bg-popover">
+      <View role="dialog" aria-modal aria-label={title} accessibilityViewIsModal className="max-h-[92%] rounded-t-panel bg-popover">
         <View aria-hidden className="mt-2 h-1.25 w-9 self-center rounded-[3px] bg-border-strong" />
         <View className="flex-row items-center justify-between py-2 pr-2 pl-5">
           <Text role="heading" className="shrink text-xl/6.5 font-semibold">{title}</Text>

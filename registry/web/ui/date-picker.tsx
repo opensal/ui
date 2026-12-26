@@ -12,13 +12,13 @@ import { Icon } from "./icon"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 import { Select } from "./select"
 
-type DatePickerProps = Omit<CalendarProps, "className"> & { label: string; description?: string; placeholder?: string; name?: string; disabled?: boolean; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string }
+type DatePickerProps = Omit<CalendarProps, "className"> & { label: string; description?: string; placeholder?: string; name?: string; disabled?: boolean; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string }
 
 /** For a date near today, like the next visit. For a date of birth, use DateOfBirth. */
 function DatePicker({ label, description, value, onValueChange, placeholder = "Choose a date", name, disabled, locale, shape, className, ...calendar }: DatePickerProps) {
   const [open, setOpen] = React.useState(false), id = React.useId(), pill = usePill(shape)
   return (
-    <ShapeProvider shape={pill ? "pill" : "default"}>
+    <ShapeProvider shape={pill ? "pill" : "rounded"}>
     <div className={cn("flex flex-col gap-1.5 text-sm", className)}>
       <span id={id} className="font-semibold">{label}</span>
       <Popover open={open} onOpenChange={setOpen}>

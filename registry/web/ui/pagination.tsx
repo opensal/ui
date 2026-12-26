@@ -9,7 +9,7 @@ import { cn } from "../lib/utils"
 import { Button } from "./button"
 import { Icon } from "./icon"
 
-type PaginationProps = Omit<React.ComponentProps<"nav">, "onChange"> & { page: number; count: number; onPageChange: (page: number) => void; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape }
+type PaginationProps = Omit<React.ComponentProps<"nav">, "onChange"> & { page: number; count: number; onPageChange: (page: number) => void; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape }
 
 function Pagination({ page, count, onPageChange, shape, className, ...props }: PaginationProps) {
   return (

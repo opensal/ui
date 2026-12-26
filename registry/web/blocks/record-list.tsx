@@ -45,7 +45,7 @@ function AddForm<D extends object>({ entry, label, submitLabel = "Send for revie
   return (
     <>
       {entry.open ? (
-        <div role="group" aria-label={label} data-focus-next="" className="flex flex-col gap-4 rounded-xl bg-background p-4">
+        <div role="group" aria-label={label} data-focus-next="" className="flex flex-col gap-4 rounded-inset bg-background p-4">
           {children}
           {entry.error && <Alert variant="destructive" title="Not saved." className="py-3">{entry.error}</Alert>}
           <div className="flex gap-2"><Button agentConfirm={agentConfirm} onClick={entry.submit}>{submitLabel}</Button><Button variant="ghost" onClick={entry.cancel}>Cancel</Button></div>

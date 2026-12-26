@@ -1,4 +1,5 @@
 // The design boards, rebuilt with the real components. tests/design.test.mjs measures them against the design.
+import { ShapeProvider } from "../../registry/shared/shape"
 import { Wave1 } from "./wave1"
 import { Wave2 } from "./wave2"
 import { Wave3 } from "./wave3"
@@ -11,4 +12,7 @@ import { Labs } from "./labs"
 import { Data } from "./data"
 import { Pill } from "./pill"
 
-export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, charts: Charts, record: RecordBoard, visit: Visit, measure: Measure, care: Care, labs: Labs, data: Data, pill: Pill }
+/** Everything else is pills. This is the same board with small corners. */
+const Rounded = () => <ShapeProvider shape="rounded"><Wave1 /></ShapeProvider>
+
+export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, charts: Charts, record: RecordBoard, visit: Visit, measure: Measure, care: Care, labs: Labs, data: Data, pill: Pill, rounded: Rounded }

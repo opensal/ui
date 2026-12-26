@@ -33,7 +33,7 @@ function Goals({ goals, patientName, onAdd, onMet, title = "Goals", description 
           <Field invalid={!!problem("text")}><FieldLabel>What do you want to do?</FieldLabel><Input placeholder="For example, garden again" autoComplete="off" value={d.text} onValueChange={(text) => set({ text })} /><FieldError>{problem("text")}</FieldError></Field>
           <Field><FieldLabel>How will we know?</FieldLabel><Input placeholder="A number or a sign" autoComplete="off" value={d.detail} onValueChange={(detail) => set({ detail })} /></Field>
           <Field><FieldLabel>By when</FieldLabel><Input placeholder="For example, June 2027" autoComplete="off" value={d.due} onValueChange={(due) => set({ due })} /></Field>
-          <label className="flex cursor-pointer items-start gap-2.5"><Checkbox className="size-5.5 rounded-chip aria-checked:shadow-none" aria-describedby={agree} checked={d.agreed} onCheckedChange={(v) => set({ agreed: v === true })} /><span>{patientName} chose this goal</span></label>
+          <label className="flex cursor-pointer items-start gap-2.5"><Checkbox className="size-5.5 rounded-chip" aria-describedby={agree} checked={d.agreed} onCheckedChange={(v) => set({ agreed: v === true })} /><span>{patientName} chose this goal</span></label>
           {problem("agreed") && <span id={agree} role="alert" className="text-destructive">{problem("agreed")}</span>}
         </AddForm>
       )}

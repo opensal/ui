@@ -32,7 +32,7 @@ function DateRangePicker({ value, onApply, presets = [], today = todayHere(), ma
     <div className={cn("@container flex w-full flex-col gap-3.5 text-sm", className)}>
       <div className="grid gap-7 @4xl:grid-cols-[176px_repeat(var(--months),minmax(0,1fr))]" style={{ "--months": months } as React.CSSProperties}>
         <div role="group" aria-label="Quick ranges" className="flex flex-col gap-1 border-border @max-4xl:flex-row @max-4xl:flex-wrap @4xl:border-r @4xl:pr-4">
-          {quick.map((q) => <Button key={q.label} variant="ghost" aria-pressed={from === q.from && to === q.to} onClick={() => { setFrom(q.from); setTo(q.to) }} className="justify-start border-0 px-3 font-medium hover:bg-muted aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-accent-foreground">{q.label}</Button>)}
+          {quick.map((q) => <Button key={q.label} variant="ghost" aria-pressed={from === q.from && to === q.to} onClick={() => { setFrom(q.from); setTo(q.to) }} className="justify-start border-0 px-3.5 font-medium hover:bg-muted aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-accent-foreground">{q.label}</Button>)}
         </div>
         {Array.from({ length: months }, (_, i) => addMonths(monthOf(today), i - months + 1)).map((m, i) => (
           <div key={m} className={cn(i < months - 1 && "@max-4xl:hidden")}><div aria-hidden="true" className="text-center text-sm/10 font-semibold">{formatMonth(m, locale)}</div><MonthGrid month={m} from={from} to={to} today={today} locale={locale} onPick={pick} isDisabled={(d) => d > max} /></div>

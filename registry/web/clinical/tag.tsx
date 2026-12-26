@@ -15,7 +15,7 @@ type TagProps = React.ComponentProps<"span"> & {
   icon?: IconShape
   /** Adds a small button that takes the tag away. Give the tag plain words, because the button says them: "Remove Dr. Test". */
   onRemove?: () => unknown
-  /** Leave it out to follow the ShapeProvider around it. */
+  /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */
   shape?: Shape
 }
 

@@ -1,4 +1,4 @@
-// The pill shape on a phone: the parts, the floating tab bar, and every clinical screen with one setting around it.
+// Pills on a phone, which is what you get with nothing set: the parts, the floating tab bar and every clinical screen. Then the same with small corners.
 import assert from "node:assert/strict"
 import { after, before, test } from "node:test"
 import { openApp } from "./phone-app.mjs"
@@ -22,8 +22,15 @@ test("answers turn on and off, and a tag can be taken away", async () => {
   await p.getByRole("button", { name: "Remove Dr. Test" }).tap(); assert.equal(await p.getByText("Dr. Test").count(), 0)
   await p.getByRole("combobox").tap(); const row = p.getByRole("dialog").getByRole("radio", { name: "Severe" }); await row.waitFor(); assert.ok((await look(row)).round, "the list follows the field"); await p.close()
 })
-for (const screen of ["summary", "list", "result", "allergy", "problems", "meds", "book", "intake", "note", "vitals", "vaccines", "goals", "care", "consent"]) test(`${screen}: one setting makes the whole screen pills, and nothing is cut off`, async () => {
-  const p = await app.page(`/?screen/${screen}&shape=pill`); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/phone-pill-${screen}.png` })
+for (const screen of ["summary", "list", "result", "allergy", "problems", "meds", "book", "intake", "note", "vitals", "vaccines", "goals", "care", "consent"]) test(`${screen}: every control is a pill with nothing set, and nothing is cut off`, async () => {
+  const p = await app.page(`/?screen/${screen}`); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/phone-pill-${screen}.png` })
   const wrong = await p.evaluate(() => [...document.querySelectorAll("[role=button], [role=combobox], input")].filter((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.height >= 34 && r.height <= 52 && r.width && (c.backgroundColor !== "rgba(0, 0, 0, 0)" || parseFloat(c.borderTopWidth)) && c.borderTopColor && parseFloat(c.borderTopLeftRadius) < r.height / 2 - 1 }).map((e) => e.getAttribute("aria-label") || e.textContent)); assert.deepEqual(wrong, [])
   const cut = await p.evaluate(() => [...document.querySelectorAll("[role=button], [role=tab], [role=radio]")].filter((e) => { const r = e.getBoundingClientRect(); return r.right > 391 || [...e.querySelectorAll("div")].some((t) => t.scrollWidth > t.clientWidth + 1 && t.clientWidth) }).map((e) => e.textContent)); assert.deepEqual(cut, []); assert.equal(await p.evaluate(() => document.scrollingElement.scrollWidth), 390); await p.close()
+})
+test("one setting gives the whole app small corners, and nothing is cut off", async () => {
+  for (const screen of ["summary", "allergy", "meds", "vitals", "consent"]) {
+    const p = await app.page(`/?screen/${screen}&shape=rounded`); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/phone-rounded-${screen}.png` })
+    const round = await p.evaluate(() => [...document.querySelectorAll("[role=button], [role=tab], [role=combobox], input")].filter((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.height >= 34 && r.height <= 52 && r.width && parseFloat(c.borderTopLeftRadius) >= r.height / 2 }).map((e) => e.getAttribute("aria-label") || e.textContent)); assert.deepEqual(round, [], screen)
+    assert.equal(await p.evaluate(() => document.scrollingElement.scrollWidth), 390); await p.close()
+  }
 })

@@ -16,7 +16,7 @@ const STYLE: Record<StatusKind, string> = {
   stale: "border-input text-status-stale",
 }
 
-type StatusProps = React.ComponentProps<"span"> & { kind: StatusKind; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape }
+type StatusProps = React.ComponentProps<"span"> & { kind: StatusKind; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape }
 
 function Status({ kind, shape, className, children, ...props }: StatusProps) {
   return (

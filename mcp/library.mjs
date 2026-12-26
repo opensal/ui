@@ -27,6 +27,8 @@ const SAFETY = [
   ["Use made-up people", "Demos and tests use names like Rowan Sample and DEMO-0042, never a real record."],
   ["Don't claim what you haven't got", "Using these components does not make a product compliant with any law, standard or certification."],
 ]
+/** Said on every item it changes, so an agent never has to guess. */
+const PILL = "Pill by default, on the web and on phones. There is nothing to set. Only if the person asks for small corners, wrap the app in `ShapeProvider shape=\"rounded\"` from `shared/shape`."
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const table = (rows) => rows.map(([a, b]) => `- ${a}${b ? `: ${b}` : ""}`).join("\n")
 
@@ -51,6 +53,7 @@ export function openLibrary(catalog) {
     const own = item.main
     return [`# ${item.title}`, item.description, `Item \`${item.name}\`, in ${item.group}. Works on ${on(item)}.`,
       item.rules.length && `## What it always does\n\n${table(item.rules.map((r) => [r]))}`, item.example && `## Example\n\n\`\`\`tsx\n${item.example.trim()}\n\`\`\``,
+      item.pill && `## Shape\n\n${PILL}`,
       item.parts.some((p) => p.props.length || p.about) && `## Props\n\n${item.parts.map((p) => `### ${p.name}\n\n${p.about ? `${p.about}\n\n` : ""}${props(p)}`).join("\n\n")}`,
       item.functions.length && `## Functions\n\n${item.functions.map((f) => `\`\`\`ts\n${f.signature}\n\`\`\`${f.about ? `\n\n${f.about}` : ""}`).join("\n\n")}`,
       item.types.length && `## Shapes\n\n\`\`\`ts\n${item.types.map((t) => t.text).join("\n\n")}\n\`\`\``, /^data-/.test(item.name) && "The records and results it uses are on the `data` page.",
@@ -69,7 +72,7 @@ export function openLibrary(catalog) {
       const said = [found.length && `${plural(found.length, "match", "matches")} for "${query}", best first:\n\n${table(found.map(line))}`, how.length && `${found.length ? "Playbooks" : `No item matches "${query}", but a playbook does`}. Read one with get_skill:\n\n${table(how.map((s) => [`\`${s.name}\``, s.description]))}`].filter(Boolean)
       return { text: said.length ? said.join("\n\n") : `Nothing matches "${query}". Use list_items to see everything.`, data: { count: found.length, items: found.map(brief), skills: how.map((s) => s.name) } }
     },
-    view_item({ name }) { const item = find(name); return item ? { text: markdown(item), data: { ...brief(item), rules: item.rules, main: item.main } } : missing(name) },
+    view_item({ name }) { const item = find(name); return item ? { text: markdown(item), data: { ...brief(item), rules: item.rules, main: item.main, ...(item.pill && { shape: "pill" }) } } : missing(name) },
     view_source({ name, target = "web", file }) {
       const item = find(name); if (!item) return missing(name)
       const build = item.builds[target]; if (!build) return without(item, target)

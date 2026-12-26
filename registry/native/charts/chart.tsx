@@ -75,7 +75,7 @@ function Chart({ title, summary, scene, legend, stale, empty = "No readings reco
               </Svg>
             </View>
             {now && (
-              <View pointerEvents="none" className="absolute top-0 gap-0.75 rounded-control border border-border bg-popover px-3 py-2.25 shadow-floating" style={now.x > width * 0.5 ? { right: Math.min(width - now.x + 14, width - 150) } : { left: Math.min(now.x + 14, width - 150) }}>
+              <View pointerEvents="none" className="absolute top-0 gap-0.75 rounded-[14px] border border-border bg-popover px-3 py-2.25 shadow-floating" style={now.x > width * 0.5 ? { right: Math.min(width - now.x + 14, width - 150) } : { left: Math.min(now.x + 14, width - 150) }}>
                 <Text className="text-[13px]/4.5 text-muted-foreground">{now.label}</Text>
                 {now.rows.map((r, i) => <View key={i} className="flex-row items-center gap-2">{r.ink && <View className="h-0.75 w-3 rounded-[2px]" style={{ backgroundColor: colorOf(theme, r.ink) }} />}<Text className="text-sm/5 font-semibold tabular-nums">{r.value}</Text><Text className="text-sm/5 text-muted-foreground">{r.name}</Text></View>)}
               </View>

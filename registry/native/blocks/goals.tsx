@@ -34,7 +34,7 @@ function Goals({ goals, onAdd, onMet, title = "Your goals", onBack, top, bottom 
           )
         })}{!goals.length && <Text className="py-3.5 text-muted-foreground">No goals yet</Text>}</View>
         {onAdd && (e.open ? (
-          <View role="group" aria-label="Add goal" className="gap-4 rounded-xl bg-background p-4">
+          <View role="group" aria-label="Add goal" className="gap-4 rounded-inset bg-background p-4">
             <Field invalid={!!problem("text")}><FieldLabel>What do you want to do?</FieldLabel><Input placeholder="For example, garden again" value={d.text} onChangeText={(text) => set({ text })} /><FieldError>{problem("text") ?? ""}</FieldError></Field>
             <Field><FieldLabel>How will we know?</FieldLabel><Input placeholder="A number or a sign" value={d.detail} onChangeText={(detail) => set({ detail })} /></Field>
             <Field><FieldLabel>By when</FieldLabel><Input placeholder="For example, June 2027" value={d.due} onChangeText={(due) => set({ due })} /></Field>

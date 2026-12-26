@@ -35,6 +35,11 @@ test("an agent can write a screen without opening the source: shapes, hooks and 
   for (const part of ['"demo-0042"', "critical potassium", "records?:", "drop?:"]) assert.ok(view("data-mock").includes(part), part); assert.ok(view("data-server").includes("authorize"))
   assert.deepEqual(library.search_items({ query: "dark mode" }).data.skills, ["set-up-opensal"]); assert.equal(library.search_items({ query: "patient page" }).data.skills[0], "build-a-patient-chart")
 })
+test("an agent is told that controls are pills, and never to set it unless asked", async () => {
+  for (const name of ["button", "input", "allergies", "calendar"].filter((n) => names.includes(n))) { const v = library.view_item({ name }); assert.match(v.text, /Pill by default/, name); assert.equal(v.data.shape, "pill", name) }
+  assert.doesNotMatch(library.view_item({ name: "separator" }).text, /Pill by default/); assert.match(readFileSync("mcp/server.mjs", "utf8"), /INSTRUCTIONS = "[^\n]*pills by default/); assert.match(library.get_skill({ name: "set-up-opensal" }).text, /Controls are pills, with nothing to set/)
+  for (const i of catalog.items) assert.doesNotMatch(i.example ?? "", /shape="|ShapeProvider/, `${i.name}'s example sets a shape`)
+})
 test("every item can be viewed, read and added in every version it says it has, and names what exists", () => {
   for (const i of catalog.items) {
     assert.ok(!library.view_item({ name: i.name }).error, i.name)

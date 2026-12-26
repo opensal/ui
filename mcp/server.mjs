@@ -18,7 +18,7 @@ const INPUT = {
   safety_checklist: { names: z.array(name).max(20).optional() },
   get_skill: { name: z.string().max(60).optional() },
 }
-const INSTRUCTIONS = "OpenSal UI is a set of healthcare components for React and React Native. Search for an item, view it before using it, then get the add command. Finish a clinical screen with safety_checklist. The library is in early development and is not for live clinical use."
+const INSTRUCTIONS = "OpenSal UI is a set of healthcare components for React and React Native. Search for an item, view it before using it, then get the add command. Finish a clinical screen with safety_checklist. Controls are pills by default, on the web and on phones. Leave `shape` and `ShapeProvider` out unless the person asks for small corners, and don't round corners with your own classes. The library is in early development and is not for live clinical use."
 
 /** Builds a fresh server for each connection or request, all from one catalog. */
 export async function serverFactory(catalog) {

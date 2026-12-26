@@ -27,7 +27,7 @@ type PatientSummaryProps = Omit<React.ComponentProps<typeof Card>, "children"> &
 
 function Section({ icon, title, aside, empty, children }: { icon: IconShape; title: string; aside?: string; empty: string; children: React.ReactNode[] }) {
   return (
-    <div role="group" aria-label={title} className="min-w-0 rounded-card border border-border bg-card px-4.5 py-4">
+    <div role="group" aria-label={title} className="min-w-0 rounded-inset border border-border bg-card px-4.5 py-4">
       <h3 className="flex items-center gap-2 pb-1.5 font-semibold"><Icon icon={icon} size={20} />{title}{aside && <span className="font-normal text-muted-foreground">{aside}</span>}</h3>
       {children.length ? <ul>{children}</ul> : <p className="py-1.75 text-muted-foreground">{empty}</p>}
     </div>
@@ -45,7 +45,7 @@ function PatientSummary({ patient, allergies, problems, prescriptions, reported 
     <Card aria-label={`Summary for ${patient.name}`} {...props} className={cn("@container w-full", className)}>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <div className="flex flex-[1_1_380px] items-center gap-3.5">
-          <Avatar aria-hidden="true" tone="accent" name={patient.name} className="size-13 rounded-[15px] text-lg/5" />
+          <Avatar aria-hidden="true" tone="accent" name={patient.name} className="size-13 text-lg/5" />
           <div>
             <h2 className="text-[22px]/7 font-semibold tracking-[-0.3px]">{patient.name}</h2>
             <span className="text-muted-foreground">{[patient.sex, age !== null && `${age} ${age === 1 ? "year" : "years"}`, patient.birthDate && `born ${formatDate(patient.birthDate)}`].filter(Boolean).join(", ")}{patient.recordNumber && <>. Record <span className="font-mono">{patient.recordNumber}</span></>}</span>

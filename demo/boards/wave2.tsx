@@ -80,7 +80,7 @@ export function Wave2() {
         </Spec>
         <Spec title="Context menu">
           <Menu>
-            <MenuContextTrigger tabIndex={0} className="flex h-12 items-center gap-3 rounded-xl border border-border bg-popover px-3.5"><b className="flex-1 font-semibold">Potassium</b><span><b className="font-semibold tabular-nums">6.2</b> mmol/L</span><Status kind="critical" /></MenuContextTrigger>
+            <MenuContextTrigger tabIndex={0} className="flex h-12 items-center gap-3 rounded-panel border border-border bg-popover px-5"><b className="flex-1 font-semibold">Potassium</b><span><b className="font-semibold tabular-nums">6.2</b> mmol/L</span><Status kind="critical" /></MenuContextTrigger>
             <MenuContent aria-label="Potassium result" className="w-59"><MenuItem icon={ReferenceRangeIcon} onSelect={did("trend")}>See the trend</MenuItem><MenuItem icon={NoteIcon} onSelect={did("note")}>Add to note</MenuItem><MenuItem icon={CopyIcon} onSelect={did("value")}>Copy value</MenuItem></MenuContent>
           </Menu>
         </Spec>
@@ -112,7 +112,7 @@ export function Wave2() {
         <Spec title="Toast"><Row><Button variant="secondary" onClick={() => toast.success("Draft saved", { description: "A clinician still has to sign it", action: { label: "Undo", onAction: did("undo") } })}>Save draft</Button><Button variant="secondary" onClick={() => toast.warning("You are offline", { description: "Showing results from 3 h ago", action: { label: "Retry", onAction: did("retry") } })}>Go offline</Button></Row></Spec>
         <Spec title="Navigation"><NavBar logo={<Logo />} aria-label="Example" actions={<NavAction icon={BellIcon} label="Alerts" unread={2} />}><NavLink href="#nav" current>Patients</NavLink><NavLink href="#nav">Schedule</NavLink><NavLink href="#nav">Notes</NavLink></NavBar></Spec>
         <Spec title="Sidebar">
-          <div className="h-79 overflow-hidden rounded-[10px] border border-border bg-muted">
+          <div className="h-87 overflow-hidden rounded-inset border border-border bg-muted">
             <Sidebar title="Example Clinic" aria-label="Clinic"><NavLink href="#side" icon={UsersIcon} current>Patients</NavLink><NavLink href="#side" icon={CalendarIcon}>Schedule</NavLink><NavLink href="#side" icon={InboxIcon} count={3}>Inbox</NavLink><SidebarLabel>Clinical</SidebarLabel><NavLink href="#side" icon={LabResultIcon} count={12}>Results</NavLink><NavLink href="#side" icon={ReferralIcon}>Referrals</NavLink></Sidebar>
           </div>
         </Spec>

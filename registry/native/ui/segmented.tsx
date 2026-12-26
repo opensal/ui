@@ -5,7 +5,7 @@ import { usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Text } from "./text"
 
-type SegmentedProps<T extends string> = { options: { value: T; label: string; count?: number }[]; /** Null when nothing is chosen yet. */ value?: T | null; defaultValue?: T; onValueChange?: (value: T) => void; "aria-label": string; className?: string; /** "lg" is for one big choice in a form. "sm" is for a unit beside a number. */ size?: "sm" | "default" | "lg"; /** A form answer: read out as a set of radio buttons. */ answer?: boolean; /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape }
+type SegmentedProps<T extends string> = { options: { value: T; label: string; count?: number }[]; /** Null when nothing is chosen yet. */ value?: T | null; defaultValue?: T; onValueChange?: (value: T) => void; "aria-label": string; className?: string; /** "lg" is for one big choice in a form. "sm" is for a unit beside a number. */ size?: "sm" | "default" | "lg"; /** A form answer: read out as a set of radio buttons. */ answer?: boolean; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape }
 
 /** Two to four short choices that change what is shown. For a form answer, use SegmentedField. */
 function Segmented<T extends string>({ options, value, defaultValue, onValueChange, size, answer, shape, className, ...props }: SegmentedProps<T>) {

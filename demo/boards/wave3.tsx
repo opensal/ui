@@ -21,7 +21,7 @@ const SLIDES = [{ icon: CapsuleIcon, title: "Bring your medicines", text: "Or a 
 const SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30"].map((time) => ({ time, taken: ["09:30", "11:00", "14:00", "15:30"].includes(time) }))
 type Row = { name: string; id: string; why: string; kind: StatusProps["kind"]; since: string; who: string }
 const ROWS: Row[] = ([["Rowan Sample", "0042", "Potassium result", "critical", "2026-12-24", "Not assigned"], ["Ada Example", "0017", "Allergy from intake form", "pending", "2026-12-23", "Dr. Test"], ["Ben Placeholder", "0103", "HbA1c result", "high", "2026-12-22", "Dr. Test"], ["Cleo Demo", "0088", "Hemoglobin result", "low", "2026-12-22", "Not assigned"], ["Dev Testcase", "0121", "Referral note", "draft", "2026-12-21", "Dr. Mock"], ["Esme Fixture", "0064", "Medicine reported by patient", "pending", "2026-12-21", "Dr. Test"], ["Finn Mockup", "0150", "Sodium result", "normal", "2026-12-18", "Dr. Mock"], ["Gia Specimen", "0009", "Kidney function result", "low", "2026-12-17", "Dr. Test"], ["Hal Prototype", "0137", "Follow-up note", "draft", "2026-12-16", "Dr. Mock"]] as [string, string, string, StatusProps["kind"], string, string][]).map(([name, id, why, kind, since, who]) => ({ name, id: `DEMO-${id}`, why, kind, since, who }))
-const Line = ({ on, children }: { on?: boolean; children: string }) => <div className={`truncate rounded-lg px-2.5 py-2.25 ${on ? "bg-accent font-semibold text-accent-foreground" : ""}`}>{children}</div>
+const Line = ({ on, children }: { on?: boolean; children: string }) => <div className={`truncate rounded-full px-3.5 py-2.25 ${on ? "bg-accent font-semibold text-accent-foreground" : ""}`}>{children}</div>
 
 export function Wave3() {
   const [day, setDay] = React.useState(addDays(TODAY, -7)), [visit, setVisit] = React.useState("2027-01-05"), [time, setTime] = React.useState("10:30"), [range, setRange] = React.useState({ from: LAST, to: TODAY })
@@ -31,7 +31,7 @@ export function Wave3() {
         <Column>
           <Spec title="Calendar" className="gap-3.5">
             <Calendar today={TODAY} value={day} onValueChange={setDay} marks={MARKS} />
-            <div className="flex items-center gap-4 text-[13px]/5 text-muted-foreground"><span className="flex items-center gap-1.75"><span aria-hidden="true" className="size-3.5 rounded-sm border border-ring" />Today</span><span className="flex items-center gap-1.75"><span aria-hidden="true" className="size-1.5 rounded-full bg-foreground" />Visit booked</span></div>
+            <div className="flex items-center gap-4 text-[13px]/5 text-muted-foreground"><span className="flex items-center gap-1.75"><span aria-hidden="true" className="size-3.5 rounded-full border border-ring" />Today</span><span className="flex items-center gap-1.75"><span aria-hidden="true" className="size-1.5 rounded-full bg-foreground" />Visit booked</span></div>
           </Spec>
           <Spec title="Table, compact" className="gap-3.5">
             <Table style={{ width: 373 }}>

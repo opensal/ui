@@ -57,7 +57,7 @@ function FieldError({ className, children, ...props }: FieldTextProps) {
   )
 }
 
-function Input({ className, shape, ...props }: React.ComponentProps<typeof TextInput> & { /** Leave it out to follow the ShapeProvider around it. */ shape?: Shape }) {
+function Input({ className, shape, ...props }: React.ComponentProps<typeof TextInput> & { /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape }) {
   const pill = usePill(shape), field = React.useContext(FieldContext), { mutedForeground } = useTheme()
   return (
     <TextInput
