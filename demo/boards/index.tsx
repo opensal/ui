@@ -11,8 +11,9 @@ import { Care } from "./care"
 import { Labs } from "./labs"
 import { Data } from "./data"
 import { Pill } from "./pill"
+import { Nav } from "./nav"
 
 /** Everything else is pills. This is the same board with small corners. */
 const Rounded = () => <ShapeProvider shape="rounded"><Wave1 /></ShapeProvider>
 
-export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, charts: Charts, record: RecordBoard, visit: Visit, measure: Measure, care: Care, labs: Labs, data: Data, pill: Pill, rounded: Rounded }
+export const BOARDS: Record<string, () => React.JSX.Element> = { wave1: Wave1, wave2: Wave2, wave3: Wave3, charts: Charts, record: RecordBoard, visit: Visit, measure: Measure, care: Care, labs: Labs, data: Data, pill: Pill, rounded: Rounded, nav: Nav }

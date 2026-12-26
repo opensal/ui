@@ -16,6 +16,7 @@
 - A pill shape: round ends for buttons, fields, switchers, navigation, tags, choices and statuses, on the web and in React Native. It is the default everywhere. For small rounded corners, set `ShapeProvider shape="rounded"` once around an app, or `shape="rounded"` on one component. Cards, notes and dialogs have softer corners to match.
 - Tabs and links can show a count, toggles can show a tick, and a tag can have a remove button. React Native has a toggle.
 - Fixes from a trial where an agent built a patient page with only the MCP server: a failed save always says what failed, focus stays put when a button goes away, buttons are 44 pixels to a finger, lab results open on the critical one, and the theme colors the page in dark mode. The docs and the server show every shape and hook.
+- A new sidebar for large screens. It folds to icons with a button or the [ key, lists such as today's patients open under their row, and links can show a count, a time or a critical result. It has a patient search, a clinic switcher and the signed-in person. `SidebarProvider` goes around it. Menu items can show a logo, a second line and a tick.
 - Blocks answer to the room they have, not to the width of the window.
 - Tests that measure the components against the design.
 - Clinical agent: fills forms, asks before saving, never signs, consents or acknowledges a critical result.

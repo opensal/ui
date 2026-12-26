@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Menu, MenuContent as ContentPrimitive, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem as ItemPrimitive, MenuSeparator as SeparatorPrimitive, MenuTrigger } from "@ui-sdk/react/menu"
 
-import type { IconShape } from "../../shared/icons"
+import { CheckIcon, type IconShape } from "../../shared/icons"
 import { usePill } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Icon } from "./icon"
@@ -18,6 +18,12 @@ type MenuItemProps = {
   icon?: IconShape
   /** The key that does the same thing, shown beside the words. */
   shortcut?: string
+  /** A logo or an Avatar, 36 pixels wide, for a list of clinics or people. */
+  mark?: React.ReactNode
+  /** A second line. */
+  detail?: string
+  /** The one in use. It gets a tick. */
+  checked?: boolean
   destructive?: boolean
   disabled?: boolean
   onSelect?: () => unknown
@@ -25,11 +31,13 @@ type MenuItemProps = {
   children: string
 }
 
-function MenuItem({ icon, shortcut, destructive, disabled, onSelect, className, children }: MenuItemProps) {
+function MenuItem({ icon, shortcut, mark, detail, checked, destructive, disabled, onSelect, className, children }: MenuItemProps) {
   return (
-    <ItemPrimitive label={children} disabled={disabled} onSelect={() => onSelect?.() as void} className={cn(menuItem, "cursor-pointer", usePill() && pillItem, destructive && "text-destructive data-highlighted:bg-destructive-surface data-highlighted:text-destructive hover:bg-destructive-surface hover:text-destructive", className)}>
+    <ItemPrimitive label={children} disabled={disabled} onSelect={() => onSelect?.() as void} className={cn(menuItem, "cursor-pointer", usePill() && pillItem, mark && "min-h-12 py-1 pl-1.5", destructive && "text-destructive data-highlighted:bg-destructive-surface data-highlighted:text-destructive hover:bg-destructive-surface hover:text-destructive", className)}>
       {icon && <Icon icon={icon} />}
-      <span className="flex-1">{children}</span>
+      {mark && <span className="flex shrink-0" aria-hidden="true">{mark}</span>}
+      <span className="min-w-0 flex-1">{detail ? <><b className="block font-semibold">{children}</b><span className="block text-[13px]/4.5 font-normal text-muted-foreground">{detail}</span></> : children}{checked && <span className="sr-only">, in use</span>}</span>
+      {checked && <Icon icon={CheckIcon} size={16} className="text-accent-foreground" />}
       {shortcut && <Kbd aria-hidden="true">{shortcut}</Kbd>}
     </ItemPrimitive>
   )

@@ -43,7 +43,7 @@
   "option": "checkbox row label",
   "date-picker": "calendar date of birth dob",
   "time-picker": "slot",
-  "navigation": "sidebar navbar menu",
+  "navigation": "sidebar navbar menu rail shell clinic switcher",
   "skeleton": "loading placeholder",
   "spinner": "loading",
   "empty-state": "no data blank",

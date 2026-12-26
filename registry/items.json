@@ -32,7 +32,7 @@
   {"name": "scroll-area", "title": "Scroll area", "description": "A list that scrolls inside its own box, reachable by keyboard.", "entry": "ui/scroll-area.tsx"},
   {"name": "pagination", "title": "Pagination", "description": "Move through pages of a list.", "entry": "ui/pagination.tsx"},
   {"name": "breadcrumb", "title": "Breadcrumb", "description": "Where you are, and the way back.", "entry": "ui/breadcrumb.tsx"},
-  {"name": "navigation", "title": "Navigation", "description": "A top bar and a sidebar with counts.", "entry": "ui/navigation.tsx"},
+  {"name": "navigation", "title": "Navigation", "description": "A sidebar that folds to icons, with patients, counts and a clinic switcher, and a top bar.", "entry": "ui/navigation.tsx"},
   {"name": "kbd", "title": "Key", "description": "A key on the keyboard.", "entry": "ui/kbd.tsx"},
   {"name": "calendar", "title": "Calendar", "description": "A month of days, with today and booked days marked.", "entry": "ui/calendar.tsx"},
   {"name": "date-picker", "title": "Date picker", "description": "Choose a date near today, and type a date of birth.", "entry": "ui/date-picker.tsx"},

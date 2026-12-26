@@ -8,7 +8,6 @@ import { Combobox } from "../../registry/web/ui/combobox"
 import { DatePicker } from "../../registry/web/ui/date-picker"
 import { Field, FieldError, FieldLabel, Input } from "../../registry/web/ui/field"
 import { Icon } from "../../registry/web/ui/icon"
-import { NavLink } from "../../registry/web/ui/navigation"
 import { Pagination } from "../../registry/web/ui/pagination"
 import { Segmented } from "../../registry/web/ui/segmented"
 import { Select } from "../../registry/web/ui/select"
@@ -19,7 +18,7 @@ import { Column, Page, Spec } from "./parts"
 
 const Row = (p: React.ComponentProps<"div">) => <div className="flex flex-wrap items-center gap-2" {...p} />
 const Named = ({ name, children }: { name: string; children: React.ReactNode }) => <div className="flex flex-col gap-1.5"><span className="font-semibold">{name}</span>{children}</div>
-const SEVERITY = ["Moderate", "Mild", "Severe"].map((label) => ({ value: label, label })), PLACES = [["Home", HomeIcon], ["Patients", UsersIcon], ["Schedule", CalendarIcon], ["Inbox", InboxIcon]] as const
+const SEVERITY = ["Moderate", "Mild", "Severe"].map((label) => ({ value: label, label }))
 
 /** Every component that can be a pill. Nothing is set, because a pill is what you get. */
 export function Pill() {
@@ -61,7 +60,6 @@ export function Pill() {
           <Spec title="Time picker"><TimePicker className="gap-4" slots={[{ time: "09:00" }, { time: "09:30", taken: true }, { time: "10:00" }, { time: "10:30" }, { time: "14:00" }, { time: "14:30" }]} value={time} onValueChange={setTime} note="30 minutes, Eastern Time" /></Spec>
         </Column>
         <Column>
-          <Spec title="Sidebar"><nav aria-label="Main" className="flex flex-col gap-0.5">{PLACES.map(([n, icon]) => <NavLink key={n} href="#side" icon={icon} current={n === "Patients"} count={n === "Inbox" ? 12 : undefined}>{n}</NavLink>)}</nav></Spec>
           <Spec title="Calendar"><Calendar className="gap-4" value={day} onValueChange={setDay} today="2026-12-24" /></Spec>
           <Spec title="Combobox"><Field><FieldLabel>Medicine</FieldLabel><Combobox defaultValue="a" options={[{ value: "a", label: "Lisinopril", detail: "20 mg" }, { value: "b", label: "Metformin", detail: "500 mg" }, { value: "c", label: "Ibuprofen", detail: "400 mg" }]} /></Field></Spec>
         </Column>

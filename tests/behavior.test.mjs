@@ -107,10 +107,25 @@ both("Toast is announced, and its action works", "wave2", async (p) => {
   await p.getByRole("button", { name: "Save draft" }).click(); await p.getByText("A clinician still has to sign it").first().waitFor(); await p.getByRole("button", { name: "Undo" }).click(); assert.equal(await log(p), "undo")
   await p.locator("[data-slot=toast]").waitFor({ state: "hidden" })
 })
-both("Pagination, sidebar and links", "wave2", async (p) => {
+both("Sidebar folds with its button and the [ key, and keeps every name", "nav", async (p) => {
+  const open = p.locator("[data-spec=Open]"), side = open.locator("aside"), wide = () => side.evaluate((e) => e.offsetWidth)
+  assert.equal(await wide(), 256); assert.equal(await open.getByRole("link", { name: "Rowan Sample 9:30" }).getAttribute("aria-current"), "page")
+  const fold = open.getByRole("button", { name: "Fold the sidebar" }); assert.equal(await fold.getAttribute("aria-controls"), await side.getAttribute("id")); await fold.click()
+  await p.waitForFunction(() => document.querySelector("[data-spec=Open] aside").offsetWidth === 65)
+  for (const name of ["Home", "Inbox 3 waiting", "Results 1 critical", "Referrals 2 waiting", "Settings"]) assert.equal(await open.getByRole("link", { name, exact: true }).count(), 1, name)
+  await open.getByRole("link", { name: "Schedule" }).hover(); await p.getByRole("tooltip").getByText("Schedule").waitFor()
+  await open.getByRole("button", { name: "Patients today" }).click(); await open.getByRole("link", { name: "Rowan Sample 9:30" }).waitFor()
+  await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press("["); await open.getByRole("button", { name: "Open the sidebar" }).waitFor(); await p.keyboard.press("["); await fold.waitFor()
+})
+both("Sidebar lists close, the search opens yours, and the clinic can be switched", "nav", async (p) => {
+  const open = p.locator("[data-spec=Open]"), list = open.getByRole("button", { name: "Patients today" })
+  assert.equal(await list.getAttribute("aria-expanded"), "true"); await list.click(); assert.equal(await open.getByRole("link", { name: /Rowan/ }).count(), 0); assert.equal(await list.getAttribute("aria-expanded"), "false")
+  await open.getByRole("button", { name: "Find a patient" }).click(); assert.equal(await log(p), "search")
+  await open.getByRole("button", { name: "Example Clinic. Switch clinic" }).click(); await p.getByRole("menuitem", { name: /^Sample Clinic/ }).click(); await open.getByRole("button", { name: "Sample Clinic. Switch clinic" }).waitFor()
+})
+both("Pagination and links", "wave2", async (p) => {
   await p.getByRole("button", { name: "Next page" }).click(); assert.equal(await p.getByRole("button", { name: "Page 3" }).getAttribute("aria-current"), "page"); assert.equal(await p.getByRole("button", { name: "Page 4" }).count(), 1)
   await p.getByRole("button", { name: "Page 9" }).click(); assert.ok(await p.getByRole("button", { name: "Next page" }).isDisabled())
-  await p.getByRole("button", { name: "Collapse sidebar" }).click(); await p.getByRole("link", { name: "Results" }).waitFor(); await p.getByRole("button", { name: "Expand sidebar" }).click(); await p.getByRole("link", { name: "Inbox 3 waiting" }).waitFor()
   await p.getByRole("button", { name: "Alerts, 2 new" }).waitFor()
 })
 

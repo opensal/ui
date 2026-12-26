@@ -10,7 +10,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Field, FieldLabel, Input } from "../../registry/web/ui/field"
 import { Icon } from "../../registry/web/ui/icon"
 import { Menu, MenuContent, MenuContextTrigger, MenuItem, MenuSeparator, MenuTrigger } from "../../registry/web/ui/menu"
-import { NavAction, NavBar, NavLink, Sidebar, SidebarLabel } from "../../registry/web/ui/navigation"
+import { NavAction, NavBar, NavLink } from "../../registry/web/ui/navigation"
 import { Pagination } from "../../registry/web/ui/pagination"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "../../registry/web/ui/popover"
 import { ScrollArea } from "../../registry/web/ui/scroll-area"
@@ -111,11 +111,6 @@ export function Wave2() {
         </Spec>
         <Spec title="Toast"><Row><Button variant="secondary" onClick={() => toast.success("Draft saved", { description: "A clinician still has to sign it", action: { label: "Undo", onAction: did("undo") } })}>Save draft</Button><Button variant="secondary" onClick={() => toast.warning("You are offline", { description: "Showing results from 3 h ago", action: { label: "Retry", onAction: did("retry") } })}>Go offline</Button></Row></Spec>
         <Spec title="Navigation"><NavBar logo={<Logo />} aria-label="Example" actions={<NavAction icon={BellIcon} label="Alerts" unread={2} />}><NavLink href="#nav" current>Patients</NavLink><NavLink href="#nav">Schedule</NavLink><NavLink href="#nav">Notes</NavLink></NavBar></Spec>
-        <Spec title="Sidebar">
-          <div className="h-87 overflow-hidden rounded-inset border border-border bg-muted">
-            <Sidebar title="Example Clinic" aria-label="Clinic"><NavLink href="#side" icon={UsersIcon} current>Patients</NavLink><NavLink href="#side" icon={CalendarIcon}>Schedule</NavLink><NavLink href="#side" icon={InboxIcon} count={3}>Inbox</NavLink><SidebarLabel>Clinical</SidebarLabel><NavLink href="#side" icon={LabResultIcon} count={12}>Results</NavLink><NavLink href="#side" icon={ReferralIcon}>Referrals</NavLink></Sidebar>
-          </div>
-        </Spec>
         <Spec title="Breadcrumb"><Breadcrumb items={[{ label: "Patients", href: "#bc" }, { label: "Rowan Sample", href: "#bc" }, { label: "Potassium" }]} /></Spec>
         <output data-testid="log" className="text-muted-foreground">{log}</output>
       </Column>
