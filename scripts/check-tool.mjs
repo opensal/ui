@@ -1,6 +1,6 @@
 // Packs our own install tool as npm would, and uses it to install every item into new apps: Vite in both editions, and Expo.
 // Then checks types, builds and opens or bundles them, and asks the server route it writes for a record, which it must refuse.
-//   npm run registry && npm run cli:build && npm run check:tool        (or `npm run check:tool web`, `web-base`, `native`)
+//   npm run registry && npm run release:pack && npm run check:tool        (or `npm run check:tool web`, `web-base`, `native`)
 import assert from "node:assert/strict"
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -11,9 +11,9 @@ import { bundlePhoneApp, newPhoneApp, newWebApp, NS, run, showWebApp } from "./n
 
 const { items } = JSON.parse(readFileSync("cli/files.json", "utf8")), wants = process.argv[2] ? [process.argv[2]] : ["web", "web-base", "native"]
 const box = mkdtempSync(join(tmpdir(), `${NS}-tool-`))
-await run(resolve("cli"), "npm", "pack", "--pack-destination", box)
+await run(resolve("dist/npm"), "npm", "pack", "--pack-destination", box)
 await run(box, "tar", "-xzf", readdirSync(box).find((f) => f.endsWith(".tgz")))
-assert.deepEqual(readdirSync(join(box, "package")).sort(), ["LICENSE", "README.md", "files.json", "lib", "opensal.mjs", "package.json"], "the package holds only what it should")
+assert.deepEqual(readdirSync(join(box, "package")).sort(), ["LICENSE", "README.md", "THIRD_PARTY_NOTICES.txt", "catalog.json", "files.json", "lib", "mcp.mjs", "opensal.mjs", "package.json"], "the package holds only what it should")
 const tool = (app, ...args) => run(app, process.execPath, join(box, "package/opensal.mjs"), ...args)
 const allFor = (target) => Object.values(items).filter((i) => i.builds[target] ?? (target === "web-base" && !i.builds.web?.packages.some((p) => p.startsWith("@ui-sdk/")) && i.builds.web)).map((i) => i.name)
 

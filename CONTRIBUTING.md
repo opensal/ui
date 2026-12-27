@@ -40,6 +40,17 @@ git commit -s -m "Fix the focus ring on Checkbox"
 
 There is no contributor agreement to sign.
 
+## Releases
+
+For maintainers. One package, `opensal`, holds the install tool and the MCP server. `cli/` is marked private, and `npm run release:pack` puts together what npm gets in `dist/npm`.
+
+1. Set the version in `cli/package.json`, and in `plugin/.claude-plugin/plugin.json`. Give the changelog a heading for it, like `## 0.1.0 (2026-12-27)`.
+2. Merge that to `main` and wait for CI.
+3. Tag the commit `v0.1.0` and push the tag. For a trial, use `v0.1.0-rc.1`. It goes to npm as `next`.
+4. The Release workflow runs every check again and builds the package. Then it waits for a maintainer to approve the `npm` environment.
+
+npm trusts that workflow, so there is no npm token to keep. A version on npm can't be replaced. If one is wrong, deprecate it and release the next.
+
 ## License
 
 Your contribution is licensed under the [MIT License](./LICENSE).

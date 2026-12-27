@@ -1,0 +1,88 @@
+# Publishes one version to npm, from a tag like v0.1.0 on main. There is no npm token: npm trusts this file in this repository.
+# The first job builds and checks with read access only. The second holds the right to publish, and runs nothing but npm.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Check everything and build the package
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: The tag matches the version, the changelog has it, and it is on main
+        run: node scripts/check-release.mjs
+      - run: npm ci
+      - run: npm run check
+      - name: The phone screens match the design
+        run: npm ci --prefix apps/expo-example && npm run check:phone
+      - name: Every item installs from the package, and its server route refuses strangers
+        run: npm run check:tool
+      - name: Generated files are up to date
+        run: git diff --exit-code
+      - run: npm pack ./dist/npm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: package
+          path: opensal-*.tgz
+          if-no-files-found: error
+
+  publish:
+    name: Publish to npm
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Publish what the first job built
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name package
+          case "$TAG" in *-*) channel=next ;; *) channel=latest ;; esac
+          npm publish "./opensal-${TAG#v}.tgz" --access public --tag "$channel" --ignore-scripts
+
+  notes:
+    name: Write the GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Use this version's part of the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          node scripts/check-release.mjs --notes > notes.md
+          case "$TAG" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md "$kind"

@@ -16,6 +16,7 @@ const HELP = `opensal: adds OpenSal UI components to your project. The files are
   opensal update                    Bring every item to this version of the tool
   opensal status                    What is installed, and which files you changed
   opensal list [words]              Find items, like \`opensal list blood pressure\`
+  opensal mcp                       The MCP server. Your coding agent runs this, not you
 
 Options
   --target <${TARGETS.join("|")}>  web: AI agents can read and operate it. web-base: no agent support.
@@ -100,6 +101,10 @@ async function main(argv) {
   const { values: options, positionals: [command, ...rest] } = parsed, root = process.cwd()
   if (options.version) return say(openFiles().version)
   if (options.help || !command || command === "help") return say(HELP)
+  if (command === "mcp") {
+    const server = new URL("./mcp.mjs", import.meta.url); if (!existsSync(server)) throw new Problem("In a clone of the repository, run `node mcp/stdio.mjs` instead.")
+    return void (await import(server.href))
+  }
   if (command === "init") { if (rest.length) throw new Problem("init takes no names. To add items, use `opensal add`."); await install(root, [], options); if (!options["dry-run"]) say("\nNext, `opensal add button`, or `opensal list` to see everything."); return }
   if (command === "add") { if (!rest.length) throw new Problem("Say what to add, like `opensal add button`. `opensal list` shows everything."); return void (await install(root, rest, options)) }
   if (command === "update") { if (rest.length) throw new Problem("update takes no names. Items share files, so they move together."); if (!readLock(root)?.items.length) throw new Problem("Nothing is installed here yet. Use `opensal add`."); return void (await install(root, [], options)) }
