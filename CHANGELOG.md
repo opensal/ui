@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The docs and the registry for the shadcn CLI are built for opensal.dev, with headers that let only our own scripts run.
+
 ## 0.1.0 (2026-12-27)
 
 The first release. It is early: names and props will change, no clinician has reviewed the screens yet, and it is not for live clinical use. Add it with `npx @opensal/ui init`.

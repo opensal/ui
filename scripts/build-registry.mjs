@@ -6,7 +6,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { createHash } from "node:crypto"
 import { basename, dirname, join, normalize } from "node:path"
 
-const { name: NS, homepage: HOME } = JSON.parse(readFileSync("registry.config.json", "utf8"))
+const { name: NS, homepage } = JSON.parse(readFileSync("registry.config.json", "utf8"))
+// Items point at each other by full address, so trying them on this computer needs its own build: REGISTRY_HOME=http://localhost:4173
+const HOME = process.env.REGISTRY_HOME ?? homepage
 const pkg = JSON.parse(readFileSync("package.json", "utf8")), VERSION = { ...pkg.dependencies, ...pkg.devDependencies }
 const WEB = "registry/web", OUT = "public/r"
 const ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8"))

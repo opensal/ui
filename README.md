@@ -159,7 +159,7 @@ npm install
 npm run check
 ```
 
-`npm run registry && npm run check:install` also installs every item into a new app with the shadcn CLI. It needs internet access. `npm run check:tool` does the same with our own install tool in [`cli/`](cli/README.md).
+`npm run check:install` also installs every item into a new app with the shadcn CLI. It needs internet access. `npm run check:tool` does the same with our own install tool in [`cli/`](cli/README.md).
 
 ## Repository layout
 

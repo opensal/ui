@@ -1,14 +1,16 @@
 // Installs every web item into a new, empty Vite app with the shadcn CLI, for both editions, then checks types, builds it,
 // and opens it in Chrome. Installs every React Native item into a new Expo app, then checks types and bundles it for both phones. Needs network access to ui.shadcn.com.
-//   npm run registry && npm run check:install
+//   npm run check:install
 import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { chromium } from "playwright-core"
 import { bundlePhoneApp, newPhoneApp, newWebApp, NS, run, serve, showWebApp } from "./new-app.mjs"
 
 const SHADCN = "shadcn@4.24.1"
-const { homepage: HOME } = JSON.parse(readFileSync("registry.config.json", "utf8"))
+const HOME = "http://localhost:4173"
+execFileSync(process.execPath, ["scripts/build-registry.mjs"], { env: { ...process.env, REGISTRY_HOME: HOME } })
 const { items } = JSON.parse(readFileSync("public/r/registry.json", "utf8"))
 
 async function check(edition, browser) {
@@ -45,4 +47,4 @@ async function checkPhone() {
 
 const registry = await serve("public", Number(new URL(HOME).port))
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
-try { for (const edition of ["sdk", "base"]) await check(edition, browser); await checkPhone() } finally { await browser.close(); registry.close() }
+try { for (const edition of ["sdk", "base"]) await check(edition, browser); await checkPhone() } finally { await browser.close(); registry.close(); execFileSync(process.execPath, ["scripts/build-registry.mjs"]) }

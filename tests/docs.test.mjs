@@ -9,9 +9,11 @@ import { chromium } from "playwright-core"
 const ROOT = "dist/docs", TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2" }, ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8"))
 const APPS = JSON.parse(readFileSync("registry/native-items.json", "utf8")).filter((i) => [i.entry].flat()[0].startsWith("apps/")).map((i) => i.name)
 const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikehr"]), GUIDES = ["start", "coding-agents", "safety", "agents", "your-data", "phones", "theming", "accessibility"]
+/** The headers opensal.dev sends with every page, so a page that needs something they refuse fails here first. */
+const HEADERS = Object.fromEntries(readFileSync(`${ROOT}/_headers`, "utf8").split(/^(?=\/)/m)[0].trim().split("\n").slice(1).map((l) => l.trim().split(/: (.*)/).slice(0, 2)))
 let browser, server, url
 before(async () => {
-  server = createServer((q, r) => { const p = join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname)), f = p.endsWith("/") ? p + "index.html" : p; if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f)) }).listen(0)
+  server = createServer((q, r) => { const p = join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname)), f = p.endsWith("/") ? p + "index.html" : p; if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { ...HEADERS, "content-type": TYPES[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f)) }).listen(0)
   await new Promise((d) => server.once("listening", d)); url = `http://localhost:${server.address().port}/`
   browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
 })
@@ -79,4 +81,8 @@ test("on a phone nothing scrolls sideways, and the menu opens every page", async
   const { p } = await open("", { viewport: { width: 390, height: 844 } })
   for (const route of ["", ...GUIDES, "lab-results", "button", "data-clinikehr", "vitals-trend"]) { await p.evaluate((r) => { location.hash = `#${r}` }, route); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => document.scrollingElement.scrollWidth), 390, route) }
   await p.getByRole("button", { name: "Pages" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Booking" }).click(); await p.getByRole("heading", { level: 1, name: "Booking" }).waitFor(); await p.close()
+})
+test("the site serves the registry for its own address, and its headers let only our own scripts run", async () => {
+  const button = JSON.parse(readFileSync(`${ROOT}/r/button.json`, "utf8")); assert.ok(button.registryDependencies.every((d) => d.startsWith("https://opensal.dev/r/")), "items point at the public address"); assert.match(HEADERS["Content-Security-Policy"], /default-src 'none'; script-src 'self';/); assert.doesNotMatch(HEADERS["Content-Security-Policy"], /script-src[^;]*unsafe|https?:/)
+  const page = await browser.newPage(), refused = []; page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) refused.push(m.text()) }); for (const at of ["", "#lab-trend", "#chart-story-screen", "#dialog", "#coding-agents", "#toast"]) { await page.goto(url + at); await page.reload(); await page.getByRole("heading", { level: 1 }).first().waitFor() } assert.deepEqual(refused, []); await page.close()
 })
