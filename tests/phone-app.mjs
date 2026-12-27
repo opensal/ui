@@ -24,13 +24,15 @@ export async function openApp() {
 export function compare(design, code) {
   // SVG text in a browser ignores fixed-width digits through React Native SVG, so chart numbers get 4 px of width.
   // The space at the end of a wrapped line counts in one build and not in the other. It can't be seen.
+  // A radius is half a width that was rounded, so it can differ by the last digit.
+  const same = (k, a, b) => a === b || (k === "radius" && Math.abs(parseFloat(a) - parseFloat(b)) < 0.11)
   const wrong = [], left = [...code], near = (a, b) => !a.at || (b.at && a.at.every((v, i) => Math.abs(v - b.at[i]) <= (i === 2 && a.kind === "text" && a.at[3] > 1.8 * parseFloat(a.size) ? Math.max(5, 0.27 * parseFloat(a.size)) : a.kind === "text" && a.size === "13px" && i === 2 ? 4 : 1)))
   for (const want of design) {
-    let i = left.findIndex((g) => g.kind === want.kind && g.text === want.text && near(want, g) && Object.keys(want).every((k) => k === "at" || want[k] === g[k]))
+    let i = left.findIndex((g) => g.kind === want.kind && g.text === want.text && near(want, g) && Object.keys(want).every((k) => k === "at" || same(k, want[k], g[k])))
     if (i < 0) i = left.findIndex((g) => g.kind === want.kind && g.text === want.text && near(want, g))
     if (i < 0) { const close = left.find((g) => g.kind === want.kind && g.text === want.text && (want.text || want.kind === "value")); wrong.push(`missing or moved: ${show(want)}${close ? `, code has it at ${close.at}` : ""}`); continue }
     const [g] = left.splice(i, 1)
-    for (const k of Object.keys(want)) if (k !== "at" && want[k] !== g[k]) wrong.push(`${want.text ?? want.kind} at ${want.at} ${k}: design ${want[k]}, code ${g[k]}`)
+    for (const k of Object.keys(want)) if (k !== "at" && !same(k, want[k], g[k])) wrong.push(`${want.text ?? want.kind} at ${want.at} ${k}: design ${want[k]}, code ${g[k]}`)
   }
   for (const g of left) wrong.push(`extra: ${show(g)}`)
   return wrong

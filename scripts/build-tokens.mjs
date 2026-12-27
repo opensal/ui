@@ -2,14 +2,14 @@
 // The build fails when a listed pair is too hard to read.
 import { readFileSync, writeFileSync } from "node:fs"
 const t = JSON.parse(readFileSync("tokens/tokens.json", "utf8"))
-// Colors only the phone apps use: each app's own hue, and what their pictures are drawn in.
+// Hues and picture colors. A phone gets them all. The web gets the ones its main screens use, listed in `web`.
 const all = { ...t.color, ...t.phone }
 const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0)
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
 const bad = []
 for (const [fg, bg, min] of t.contrast) ["light", "dark"].forEach((mode, i) => { const r = ratio(all[fg][i], all[bg][i]); if (r < min) bad.push(`${mode}: ${fg} on ${bg} is ${r.toFixed(2)}, needs ${min}`) })
 if (bad.length) { console.error("Contrast failed\n" + bad.join("\n")); process.exit(1) }
-const names = Object.keys(t.color), vars = (i) => names.map((n) => `  --${n}: ${t.color[n][i]};`).join("\n")
+const names = [...Object.keys(t.color), ...t.web], vars = (i) => names.map((n) => `  --${n}: ${all[n][i]};`).join("\n")
 const shadows = Object.keys(t.shadow), depth = (i, pad = "  ") => shadows.map((n) => `${pad}--elevation-${n}: ${t.shadow[n][i]};`).join("\n"), sizes = Object.keys(t.radius).filter((n) => n !== "control")
 writeFileSync("registry/web/theme.css", `/* Generated from tokens/tokens.json. Do not edit. */
 :root {

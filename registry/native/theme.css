@@ -169,6 +169,22 @@
       --color-bottle-empty: #FFD9A9;
       --color-bottle-glass: #F3B25E;
       --color-label-line: #E3E6EC;
+      --color-body-ground: #DDEBF9;
+      --color-body-figure: #FFFFFF;
+      --color-stage: #101A33;
+      --color-stage-back: #6A7080;
+      --color-room-wall: #E4C9A8;
+      --color-room-frame: #F7EFE3;
+      --color-room-sky: #B7D3EA;
+      --color-room-hill: #6E8F7A;
+      --color-room-shelf: #A5754A;
+      --color-room-leaf: #4F6F5C;
+      --color-room-sofa: #C99A6B;
+      --color-room-violet: #5A3CC8;
+      --color-office-wall: #D9DCE4;
+      --color-office-paper: #FFFEFA;
+      --color-primary-deep: #2A4BB0;
+      --color-device: #15171E;
       --elevation-knob: 0 0 0 1px #2E6AFF;
       --elevation-floating: 0 8px 24px -8px rgba(10,12,18,0.16);
     }
@@ -340,6 +356,22 @@
       --color-bottle-empty: #7C5320;
       --color-bottle-glass: #E8A146;
       --color-label-line: #E3E6EC;
+      --color-body-ground: #1D3147;
+      --color-body-figure: #56718F;
+      --color-stage: #101A33;
+      --color-stage-back: #6A7080;
+      --color-room-wall: #E4C9A8;
+      --color-room-frame: #F7EFE3;
+      --color-room-sky: #B7D3EA;
+      --color-room-hill: #6E8F7A;
+      --color-room-shelf: #A5754A;
+      --color-room-leaf: #4F6F5C;
+      --color-room-sofa: #C99A6B;
+      --color-room-violet: #5A3CC8;
+      --color-office-wall: #D9DCE4;
+      --color-office-paper: #F4F2EC;
+      --color-primary-deep: #2A4BB0;
+      --color-device: #4C4C4B;
       --elevation-knob: 0 0 0 1px #2E6AFF;
       --elevation-floating: 0 8px 24px -8px rgba(0,0,0,0.5);
     }
@@ -526,4 +558,20 @@
   --color-bottle-empty: #FFD9A9;
   --color-bottle-glass: #F3B25E;
   --color-label-line: #E3E6EC;
+  --color-body-ground: #DDEBF9;
+  --color-body-figure: #FFFFFF;
+  --color-stage: #101A33;
+  --color-stage-back: #6A7080;
+  --color-room-wall: #E4C9A8;
+  --color-room-frame: #F7EFE3;
+  --color-room-sky: #B7D3EA;
+  --color-room-hill: #6E8F7A;
+  --color-room-shelf: #A5754A;
+  --color-room-leaf: #4F6F5C;
+  --color-room-sofa: #C99A6B;
+  --color-room-violet: #5A3CC8;
+  --color-office-wall: #D9DCE4;
+  --color-office-paper: #FFFEFA;
+  --color-primary-deep: #2A4BB0;
+  --color-device: #15171E;
 }
