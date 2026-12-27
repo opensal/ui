@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please don't open a public issue. Email **support@clinikapi.com** with "OpenSal UI security" in the subject. Tell us the affected file or item, what could happen, and how to reproduce it.
+Please don't open a public issue. [Report it privately on GitHub](https://github.com/opensal/ui/security/advisories/new), or email **support@clinikapi.com** with "OpenSal UI security" in the subject. Tell us the affected file or item, what could happen, and how to reproduce it.
 
 **Leave out real patient data.** If a report contains any, we delete it and let you know.
 
