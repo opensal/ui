@@ -83,7 +83,7 @@ function Board({ board, strokes, words, pointers, width, height, tool, big, onDr
       }}
       onPointerMove={(e) => { if (pen.current !== null) { pen.current += `L${on(e)}`; setLine(pen.current) } else if (tool === "point") onPoint(two(on(e))) }}
       onPointerUp={() => { if (pen.current?.includes("L")) onDraw({ color, path: pen.current, wide: tool === "wide" || undefined }); pen.current = null; setLine(null) }} onPointerCancel={() => { pen.current = null; setLine(null) }}>
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={board.summary} className="pointer-events-none absolute inset-0 block size-full tabular-nums">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={board.summary} className={cn("pointer-events-none absolute inset-0 block size-full", !big && "tabular-nums")}>
         {f.goal && <><rect x={f.goal.x} y={f.goal.y} width={f.goal.width} height={f.goal.height} rx={16} className="fill-green-surface" /><text x={76} y={f.goal.labelAt} className={cn("fill-green-foreground font-semibold", small)}>{f.goal.label}</text></>}
         {f.ticks.map((t) => <text key={t.value} x={46} y={t.y} textAnchor="end" className={cn("fill-muted-foreground", small)}>{t.value}</text>)}
         <path d={linePath(f.points.map((p) => [p.x, p.y]))} fill="none" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" className="stroke-accent-foreground" />

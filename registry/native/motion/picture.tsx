@@ -9,7 +9,7 @@ import { Glide, Loop, type LoopName } from "./motion"
 /** Layers that move by themselves, by what they are called in the drawing. */
 const MOVING: Record<string, { name: LoopName; ms?: (n: number) => number; delay?: (n: number) => number; origin?: readonly [number, number] }> = {
   cloud: { name: "cloud", ms: (n) => 44000 + n * 8000 }, wave: { name: "wave", delay: (n) => (n - 1) * 1000 }, sun: { name: "swell", ms: () => 6000 }, pad: { name: "pad", delay: (n) => n * 450 },
-  eyes: { name: "blink" }, bag: { name: "sway" }, tail: { name: "wag" },
+  eyes: { name: "blink" }, bag: { name: "sway" }, tail: { name: "wag" }, needle: { name: "needle" },
 }
 
 function Shape({ s }: { s: PictureShape }) {

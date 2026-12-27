@@ -30,7 +30,7 @@ type Inner = HomeNumbersScreenProps & { period: NumbersPeriod; choose: React.Rea
 /** A dashboard for whoever runs the clinic: visits, waits, forms and money, as counts with no names. */
 function HomeNumbersScreen(props: HomeNumbersScreenProps) {
   const [ref, wide] = useWide(), [id, setId] = React.useState(props.periods[0].id), period = props.periods.find((p) => p.id === id) ?? props.periods[0]
-  const rest = { ...props, period, choose: props.periods.length > 1 && <Segmented aria-label="Period" value={period.id} onValueChange={setId} options={props.periods.map((p) => ({ value: p.id, label: p.label }))} className={wide ? "w-64" : "*:h-10 *:text-[15px]/5"} /> }
+  const rest = { ...props, period, choose: props.periods.length > 1 && <Segmented aria-label="Period" value={period.id} onValueChange={setId} options={props.periods.map((p) => ({ value: p.id, label: p.label }))} className={wide ? "w-64" : "*:h-11"} /> }
   return <div ref={ref} className="@container/main min-w-0 flex-1">{wide ? <Large {...rest} /> : <Phone {...rest} />}</div>
 }
 

@@ -27,6 +27,8 @@ const LOOPS = {
   bars: [1200, "ease-in-out", { "0%": move({ scaleY: 0.25 }), "50%": move({ scaleY: 1 }), "100%": move({ scaleY: 0.25 }) }],
   drizzle: [1100, "linear", { "0%": { opacity: 0, ...move({ translateY: -40 }) }, "40%": { opacity: 0.8, ...move({ translateY: 0 }) }, "100%": { opacity: 0, ...move({ translateY: 60 }) } }],
   rain: [1000, "linear", { "0%": { opacity: 0, ...move({ translateX: 6 }, { translateY: -24 }) }, "40%": { opacity: 1, ...move({ translateX: -2 }, { translateY: 4 }) }, "100%": { opacity: 0, ...move({ translateX: -14 }, { translateY: 46 }) } }],
+  needle: [4000, "ease-in-out", { "0%": move({ translateX: -18 }, { translateY: 9 }), "40%": move({ translateX: 0 }, { translateY: 0 }), "70%": move({ translateX: 0 }, { translateY: 0 }), "100%": move({ translateX: -18 }, { translateY: 9 }) }],
+  point: [5000, "ease-in-out", { "0%": move({ translateX: 0 }, { translateY: 0 }), "50%": move({ translateX: -26 }, { translateY: -22 }), "100%": move({ translateX: 0 }, { translateY: 0 }) }],
 } as const
 export type LoopName = keyof typeof LOOPS
 /** With less motion these would only cover what is under them, so they are left out. */
