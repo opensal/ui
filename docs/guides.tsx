@@ -10,15 +10,17 @@ function Start() {
     <H1>Start here</H1>
     <P>OpenSal UI is a headless EHR UI: components for React and React Native that anyone can use to build their own health app. It is the interface only. The records and the backend are yours. The source lands in your project and it is yours to change.</P>
     <H2>Where it stands</H2>
-    <P>This is early development. Nothing is released, there is no package or install command yet, and names and props will change. Please don't use it in a live clinical system.</P>
+    <P>This is an early release. Names and props will change, and no clinician has reviewed the screens yet, so have your own clinicians check them. Please don't use it in a live clinical system.</P>
     <H2>Try it now</H2>
-    <P>You can run the components from the source today.</P>
-    <Code>{`git clone https://github.com/opensal/ui\ncd ui\nnpm ci\nnpm run docs`}</Code>
+    <P>In your React or Expo project, run these.</P>
+    <Code>{`npx @opensal/ui@latest init\nnpx @opensal/ui@latest add button allergies`}</Code>
+    <P>The first adds the colors to your CSS file. The second adds two items, with every file and package they need. The files are yours to change, and the tool leaves the ones you changed alone when you update.</P>
+    <P>To connect records, `npx @opensal/ui@latest connect mock` writes a server route with made-up patients. Use `clinikehr` or `own-api` in place of `mock` when you are ready. Those refuse everyone until you say who may see what.</P>
     <H2>What you will need</H2>
     <List items={["React 19 and Tailwind CSS 4.", "For phones, Expo with Uniwind, which brings Tailwind classes to React Native.", "Your own backend. Components take data and callbacks. They never fetch or store patient data."]} />
     <H2>Two editions</H2>
-    <P>Both editions are built from the same files and pass the same tests. Pick one when you install.</P>
-    <Table head={["", "UI SDK edition", "Base UI edition"]} rows={[["Item name", "button", "button-base"], ["AI agents can operate it", "Yes", "No"], ["Foundation", "UI SDK, in beta", "Base UI, stable"]]} />
+    <P>Both editions are built from the same files and pass the same tests. Pick one when you install. The UI SDK edition is the default. For the other, add `--target web-base` to `init`.</P>
+    <Table head={["", "UI SDK edition", "Base UI edition"]} rows={[["AI agents can operate it", "Yes", "No"], ["Foundation", "UI SDK, in beta", "Base UI, stable"]]} />
   </>
 }
 function Safety() {

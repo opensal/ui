@@ -17,4 +17,4 @@ The source in this repository and the registry files built from it. We especiall
 
 ## Supported versions
 
-There is no release yet. Fixes go to `main`. Components are copied into your project, so you get a fix by updating the affected files.
+The latest release gets fixes. Components are copied into your project, so run `npx @opensal/ui@latest update` to get them. It leaves files you changed alone and names them, so you can bring the fix in yourself.

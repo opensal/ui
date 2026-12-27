@@ -99,6 +99,9 @@ function Item({ doc, dark }: { doc: Doc; dark: boolean }) {
     {doc.screens ? <AppDemo doc={doc} dark={dark} /> : example(doc.name) && <Demo doc={doc} dark={dark} />}
     {RULES[doc.name] && <><H2>What you can count on</H2><List items={RULES[doc.name]} /></>}
     {doc.group === "Data and agents" && <p className="text-base/6">See <a className="font-semibold text-accent-foreground underline underline-offset-3" href={doc.name === "clinical-agent" ? "#agents" : "#your-data"}>{doc.name === "clinical-agent" ? "Agents in your app" : "Your data"}</a> for how to use it.</p>}
+    <H2>Add it</H2>
+    <Code label="Command">{`npx @opensal/ui@latest add ${doc.name}`}</Code>
+    {doc.native && doc.native !== doc.name && <p className="max-w-[62ch] text-base/6 text-muted-foreground"><Words>{`In a React Native app, the item is \`${doc.native}\`.`}</Words></p>}
     <Props doc={doc} />
     <H2>Where it is</H2>
     <dl className="grid max-w-3xl gap-x-6 gap-y-2 text-base/6 sm:grid-cols-[160px_1fr]"><dt className="text-muted-foreground">Item</dt><dd className="font-mono text-sm/6">{doc.name}</dd><dt className="text-muted-foreground">React Native</dt><dd>{doc.native ? <code className="font-mono text-sm/6">{doc.native}-native</code> : "Not yet"}</dd><dt className="text-muted-foreground">Source</dt><dd><a className="font-mono text-sm/6 text-accent-foreground underline underline-offset-3" href={`${GITHUB}/blob/main/registry/${/^(shared|native)\//.test(doc.file) ? "" : "web/"}${doc.file}`}>{doc.file}</a></dd></dl>
@@ -118,7 +121,7 @@ function Home() {
         <h1 tabIndex={-1} className="max-w-[17ch] text-5xl/13 font-semibold tracking-[-1.6px] text-balance outline-none md:text-6xl/16 md:tracking-[-2.2px]">An agent can help. A person decides.</h1>
         <p className="max-w-[58ch] text-xl/8 text-pretty text-muted-foreground">The headless EHR UI. Open source components for anyone to build their own health app, safely, securely and with AI agents, on the web and on phones.</p>
         <div className="flex flex-wrap gap-3"><Button size="lg" onClick={() => { location.hash = "#start" }}>Start here<Icon icon={ArrowRightIcon} /></Button><Button size="lg" variant="secondary" onClick={() => { location.hash = "#lab-results" }}>See a lab result</Button></div>
-        <Alert title="Early development.">Nothing is released yet. Please don’t use it in a live clinical system.</Alert>
+        <Alert title="Early release.">Names and props will change, and no clinician has reviewed the screens yet. Please don’t use it in a live clinical system.</Alert>
       </section>
       <section className="flex flex-col gap-8">
         <div><h2 className="max-w-[24ch] text-3xl/9 font-semibold tracking-[-0.7px] text-balance">Build your own health app</h2><p className="mt-2 max-w-[62ch] text-base/6.5 text-muted-foreground">Every clinic works in its own way, and so does every specialty. OpenSal UI gives you the parts of a health record, ready to put together. The records, the backend and the brand are yours.</p></div>

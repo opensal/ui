@@ -14,7 +14,18 @@ Open source by Bettar Platforms, Inc.
 *Sal*, from *salus*, Latin for health.
 
 > [!IMPORTANT]
-> **Early development.** Nothing is released yet, there is no package to install, and names and props will change. Please don't use it in a live clinical system.
+> **Early release.** Names and props will change, and no clinician has reviewed the screens yet. Please don't use it in a live clinical system.
+
+## Start
+
+In a React project with Tailwind CSS 4, or an Expo project with Uniwind:
+
+```bash
+npx @opensal/ui@latest init
+npx @opensal/ui@latest add button allergies
+```
+
+The files land in your project and are yours to change. `npx @opensal/ui@latest list` shows every item, and [`cli/`](./cli/README.md) explains the rest.
 
 ## Why OpenSal UI
 
@@ -61,7 +72,7 @@ A block takes data and callbacks. It never picks a severity, an arm or a consent
 
 | | UI SDK edition | Base UI edition |
 | --- | --- | --- |
-| Item name | `button` | `button-base` |
+| Choose it with | `init` | `init --target web-base` |
 | AI agents can operate it | Yes | No |
 | Foundation | [UI SDK](https://github.com/vercel-labs/ui), in beta | [Base UI](https://github.com/mui/base-ui), stable |
 | React | 19 | 19 tested |
@@ -93,7 +104,7 @@ There is no function to sign a note, write a prescription or delete from a chart
 
 ## React Native
 
-The components, the statuses, every chart and the clinical blocks also come as React Native components, with `-native` after the name. The blocks are whole screens, and they follow the same rules as the web because they run on the same code. There is no agent support on React Native yet.
+The components, the statuses, every chart and the clinical blocks also come as React Native components. In an Expo project, the same commands add those. The blocks are whole screens, and they follow the same rules as the web because they run on the same code. There is no agent support on React Native yet.
 
 The main screens have a React Native version of what you do on a phone. Building a form and setting up a paper to sign are for the web only.
 
@@ -106,11 +117,7 @@ They are styled with Tailwind CSS 4 classes, and move with React Native Reanimat
 An MCP server lets Claude Code, Cursor, VS Code and Codex look up every item, its props, a working example and the safety rules it keeps. It runs on your own computer, only reads, and takes no keys or patient details.
 
 ```bash
-# In a clone of this repository
-npm ci && npm run mcp:build
-
-# In your own project
-claude mcp add opensal-ui -- node /path/to/ui/mcp/stdio.mjs
+claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
 ```
 
 `plugin/skills` has seven short playbooks, such as building a clinical form and connecting your backend. The docs site has the setup for each agent and lets you try the tools: run `npm run docs` and open Coding agents.
@@ -152,7 +159,7 @@ npm install
 npm run check
 ```
 
-`npm run registry && npm run check:install` also installs every item into a new app with the shadcn CLI. It needs internet access. `npm run check:tool` does the same with our own install tool in [`cli/`](cli/README.md), which isn't released yet.
+`npm run registry && npm run check:install` also installs every item into a new app with the shadcn CLI. It needs internet access. `npm run check:tool` does the same with our own install tool in [`cli/`](cli/README.md).
 
 ## Repository layout
 
@@ -165,6 +172,7 @@ npm run check
 | `registry/web/lib` | Helpers and the agent bridge |
 | `registry/native` | React Native components |
 | `registry/shared` | Status shapes and chart maths used by the web and React Native |
+| `cli/` | The install tool |
 | `mcp/` | The MCP server for coding agents |
 | `plugin/skills` | Playbooks for coding agents |
 | `apps/expo-example` | An Expo app that uses the React Native components |

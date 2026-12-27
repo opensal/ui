@@ -25,7 +25,7 @@ export function openFiles(path = new URL("../files.json", import.meta.url)) {
   /** What one item brings for this kind of project. */
   function build(name, target) {
     const item = find(name)
-    if (!item) { const close = near(name); throw new Problem(`There is no item called "${String(name).slice(0, 60)}".${close.length ? ` The closest are ${close.join(", ")}.` : ""} Run \`opensal list\` to see them all.`) }
+    if (!item) { const close = near(name); throw new Problem(`There is no item called "${String(name).slice(0, 60)}".${close.length ? ` The closest are ${close.join(", ")}.` : ""} Run \`npx @opensal/ui list\` to see them all.`) }
     const own = item.builds[target], shared = target === "web-base" && !own ? item.builds.web : undefined
     if (shared?.packages.some((p) => p.startsWith("@ui-sdk/"))) throw new Problem(`${item.name} needs UI SDK, and this project uses the Base UI edition.`)
     if (!own && !shared) throw new Problem(`${item.name} has no ${target === "native" ? "React Native" : "web"} version.${target === "native" && item.phone ? ` On a phone, use ${item.phone}.` : ""}`)
@@ -46,7 +46,7 @@ export function readLock(root) {
   if (!existsSync(path)) return undefined
   let lock
   try { lock = JSON.parse(readFileSync(path, "utf8")) } catch { throw new Problem(`${LOCK} can't be read as JSON. Fix it, or bring it back from version control.`) }
-  if (!TARGETS.includes(lock?.target) || typeof lock.dir !== "string" || !Array.isArray(lock.items) || typeof lock.files !== "object" || !lock.files || (lock.css !== undefined && typeof lock.css !== "string")) throw new Problem(`${LOCK} is missing something it needs. Bring it back from version control, or delete it and run \`opensal init\`.`)
+  if (!TARGETS.includes(lock?.target) || typeof lock.dir !== "string" || !Array.isArray(lock.items) || typeof lock.files !== "object" || !lock.files || (lock.css !== undefined && typeof lock.css !== "string")) throw new Problem(`${LOCK} is missing something it needs. Bring it back from version control, or delete it and run \`npx @opensal/ui init\`.`)
   inside(root, lock.dir); if (lock.css) inside(root, lock.css)
   return lock
 }

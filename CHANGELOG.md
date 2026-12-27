@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-27)
 
-- An install tool and the MCP server in one package, built in `cli/` and not released yet. It adds components with everything they need, checks every file, leaves files you changed alone, and writes a server route for records that refuses everyone until you say who may see what.
+The first release. It is early: names and props will change, no clinician has reviewed the screens yet, and it is not for live clinical use. Add it with `npx @opensal/ui init`.
+
+- An install tool and the MCP server in one package: `npx @opensal/ui`. It adds components with everything they need, checks every file, leaves files you changed alone, and writes a server route for records that refuses everyone until you say who may see what.
 - Design tokens for light and dark, with contrast checks, for the web and React Native.
 - Clinical status, and the components: buttons, fields, checkboxes, radio groups, switches, sliders, selects, cards, avatars, alerts, progress, skeletons, separators and empty states.
 - Dialogs, sheets, popovers, tooltips, menus, comboboxes, a command palette, tabs, segmented controls, accordions, toasts, scroll areas, pagination, breadcrumbs and navigation.

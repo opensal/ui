@@ -1,17 +1,25 @@
-# The OpenSal UI install tool
+# OpenSal UI
 
-Not released yet. This folder is where it is built and tested.
+The headless EHR UI: components for anyone to build their own health app, for React and React Native. This package adds them to your project. The files become yours to change, and the tool keeps track of which ones you did.
 
-It copies OpenSal UI components into a React or Expo project. The files become yours to change, and the tool keeps track of which ones you did.
+It is an early release. Names and props will change, and no clinician has reviewed the screens yet. Please don't use it in a live clinical system. It is not a medical device, and it holds no certification.
+
+```sh
+npx @opensal/ui@latest init
+npx @opensal/ui@latest add button allergies
+```
+
+You need Node 22 or later, and React 19 with Tailwind CSS 4, or Expo with Uniwind.
 
 | Command | What it does |
 |---|---|
-| `opensal init` | Finds out what kind of project it is, writes the colors and adds one line to your CSS file |
-| `opensal add <item...>` | Adds items with every file and package they need |
-| `opensal connect <clinikehr\|own-api\|mock>` | Writes the server route for records. It refuses everyone until you say who may see what |
-| `opensal update` | Moves every item to the version of the tool you run |
-| `opensal status` | Lists what is installed and which files you changed. With `--strict` it fails if anything differs, for your own checks |
-| `opensal list [words]` | Finds items |
+| `npx @opensal/ui init` | Finds out what kind of project it is, writes the colors and adds one line to your CSS file |
+| `npx @opensal/ui add <item...>` | Adds items with every file and package they need |
+| `npx @opensal/ui connect <clinikehr\|own-api\|mock>` | Writes the server route for records. It refuses everyone until you say who may see what |
+| `npx @opensal/ui update` | Moves every item to the version of the tool you run |
+| `npx @opensal/ui status` | Lists what is installed and which files you changed. With `--strict` it fails if anything differs, for your own checks |
+| `npx @opensal/ui list [words]` | Finds items |
+| `npx @opensal/ui mcp` | The MCP server for coding agents. In Claude Code: `claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp` |
 
 `--dry-run` works with `init`, `add`, `connect` and `update`. It shows what would happen and changes nothing.
 
@@ -23,12 +31,8 @@ It copies OpenSal UI components into a React or Expo project. The files become y
 - **It sends nothing.** The components are inside the package, so there is no download and no tracking. Only your package manager uses the network, to add the packages the components need.
 - **It never asks for a key or writes one.** The route for ClinikEHR reads `CLINIKEHR_API_KEY` from your server.
 
-## Working on it
+## More
 
-```sh
-npm run cli:build     # puts the components in cli/files.json, which isn't committed
-node --test tests/cli.test.mjs
-npm run check:tool    # installs every item into new Vite and Expo apps
-```
+The source, the full guide and the place to report a problem are at [github.com/opensal/ui](https://github.com/opensal/ui). Never post real patient data there.
 
-`package.json` is marked private, so npm refuses to publish it.
+MIT, © 2026 Bettar Platforms, Inc.

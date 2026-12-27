@@ -42,7 +42,7 @@ There is no contributor agreement to sign.
 
 ## Releases
 
-For maintainers. One package, `opensal`, holds the install tool and the MCP server. `cli/` is marked private, and `npm run release:pack` puts together what npm gets in `dist/npm`.
+For maintainers. One package, `@opensal/ui`, holds the install tool and the MCP server. `cli/` is marked private, and `npm run release:pack` puts together what npm gets in `dist/npm`.
 
 1. Set the version in `cli/package.json`, and in `plugin/.claude-plugin/plugin.json`. Give the changelog a heading for it, like `## 0.1.0 (2026-12-27)`.
 2. Merge that to `main` and wait for CI.

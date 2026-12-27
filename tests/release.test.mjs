@@ -13,7 +13,7 @@ const json = (f) => JSON.parse(readFileSync(f, "utf8")), box = mkdtempSync(join(
 const PRIVATE = /sk_live|npm_[A-Za-z0-9]{30}|BEGIN [A-Z ]*PRIVATE KEY|\/home\/|\/root\/|support@clinikehr/
 
 test("the package holds only what it should, needs nothing else, and runs nothing when it is installed", () => {
-  const pkg = json("dist/npm/package.json"), source = json("cli/package.json"); assert.equal(source.private, true, "cli/ itself can't be published"); assert.equal(pkg.private, undefined); assert.equal(pkg.version, source.version); for (const k of ["scripts", "dependencies", "optionalDependencies", "peerDependencies"]) assert.equal(pkg[k], undefined, k)
+  const pkg = json("dist/npm/package.json"), source = json("cli/package.json"); assert.equal(source.private, true, "cli/ itself can't be published"); assert.equal(pkg.private, undefined); assert.equal(pkg.name, "@opensal/ui"); assert.equal(pkg.version, source.version); for (const k of ["scripts", "dependencies", "optionalDependencies", "peerDependencies"]) assert.equal(pkg[k], undefined, k)
   assert.equal(pkg.repository.url, "git+https://github.com/opensal/ui.git", "npm checks this against the repository that publishes")
   const list = JSON.parse(spawnSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: "dist/npm", encoding: "utf8" }).stdout)[0].files.map((f) => f.path).sort()
   assert.deepEqual(list, ["LICENSE", "README.md", "THIRD_PARTY_NOTICES.txt", "catalog.json", "files.json", "lib/connect.mjs", "lib/files.mjs", "lib/packages.mjs", "lib/project.mjs", "mcp.mjs", "opensal.mjs", "package.json"])

@@ -8,15 +8,17 @@ import { compare, LOCK, openFiles, plan, readLock, TARGETS, write, writeLock } f
 import { commands, missingPackages, run } from "./lib/packages.mjs"
 import { inside, Problem, readProject, slash } from "./lib/project.mjs"
 
-const HELP = `opensal: adds OpenSal UI components to your project. The files are yours to change.
+const HELP = `OpenSal UI: adds components to your project. The files are yours to change.
 
-  opensal init                      Set this project up: colors, type and a place for the files
-  opensal add <item...>             Add items, and everything they need
-  opensal connect <backend>         Add the server route for records: ${Object.keys(BACKENDS).join(", ")}
-  opensal update                    Bring every item to this version of the tool
-  opensal status                    What is installed, and which files you changed
-  opensal list [words]              Find items, like \`opensal list blood pressure\`
-  opensal mcp                       The MCP server. Your coding agent runs this, not you
+npx @opensal/ui <command>
+
+  init                      Set this project up: colors, type and a place for the files
+  add <item...>             Add items, and everything they need
+  connect <backend>         Add the server route for records: ${Object.keys(BACKENDS).join(", ")}
+  update                    Bring every item to this version of the tool
+  status                    What is installed, and which files you changed
+  list [words]              Find items, like \`npx @opensal/ui list blood pressure\`
+  mcp                       The MCP server. Your coding agent runs this, not you
 
 Options
   --target <${TARGETS.join("|")}>  web: AI agents can read and operate it. web-base: no agent support.
@@ -97,7 +99,7 @@ async function install(root, names, options, { needsTheme = true } = {}) {
 
 async function main(argv) {
   let parsed
-  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`opensal --help\` to see what there is.`) }
+  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
   const { values: options, positionals: [command, ...rest] } = parsed, root = process.cwd()
   if (options.version) return say(openFiles().version)
   if (options.help || !command || command === "help") return say(HELP)
@@ -105,9 +107,9 @@ async function main(argv) {
     const server = new URL("./mcp.mjs", import.meta.url); if (!existsSync(server)) throw new Problem("In a clone of the repository, run `node mcp/stdio.mjs` instead.")
     return void (await import(server.href))
   }
-  if (command === "init") { if (rest.length) throw new Problem("init takes no names. To add items, use `opensal add`."); await install(root, [], options); if (!options["dry-run"]) say("\nNext, `opensal add button`, or `opensal list` to see everything."); return }
-  if (command === "add") { if (!rest.length) throw new Problem("Say what to add, like `opensal add button`. `opensal list` shows everything."); return void (await install(root, rest, options)) }
-  if (command === "update") { if (rest.length) throw new Problem("update takes no names. Items share files, so they move together."); if (!readLock(root)?.items.length) throw new Problem("Nothing is installed here yet. Use `opensal add`."); return void (await install(root, [], options)) }
+  if (command === "init") { if (rest.length) throw new Problem("init takes no names. To add items, use `npx @opensal/ui add`."); await install(root, [], options); if (!options["dry-run"]) say("\nNext, `npx @opensal/ui add button`, or `npx @opensal/ui list` to see everything."); return }
+  if (command === "add") { if (!rest.length) throw new Problem("Say what to add, like `npx @opensal/ui add button`. `npx @opensal/ui list` shows everything."); return void (await install(root, rest, options)) }
+  if (command === "update") { if (rest.length) throw new Problem("update takes no names. Items share files, so they move together."); if (!readLock(root)?.items.length) throw new Problem("Nothing is installed here yet. Use `npx @opensal/ui add`."); return void (await install(root, [], options)) }
   if (command === "connect") {
     const [backend] = rest, project = readProject(root); if (rest.length > 1) throw new Problem("Connect one backend at a time.")
     const file = route(project, setUp(project, options).lock.dir, backend), at = inside(root, file.path)
@@ -121,22 +123,22 @@ async function main(argv) {
     return say("It has no rate limit of its own, so put yours in front.")
   }
   if (command === "status") {
-    const lock = readLock(root); if (!lock) throw new Problem(`OpenSal UI isn't set up here. Run \`opensal init\`.`)
+    const lock = readLock(root); if (!lock) throw new Problem(`OpenSal UI isn't set up here. Run \`npx @opensal/ui init\`.`)
     const files = openFiles(), now = compare(root, lock)
     say(`${count(lock.items.length, "item")} (${lock.target}) in ${lock.dir}${lock.items.length ? `: ${lock.items.join(", ")}` : ""}`); say(`${count(now.same.length, "file")} as installed.`)
     if (now.changed.length) say(`\nChanged by you:\n${listed(now.changed, lock.dir)}`)
-    if (now.missing.length) say(`\nMissing. \`opensal update\` brings them back:\n${listed(now.missing, lock.dir)}`)
-    if (lock.version !== files.version) say(`\nThis version of the tool has other files than the ones installed. \`opensal update --dry-run\` shows what would change.`)
+    if (now.missing.length) say(`\nMissing. \`npx @opensal/ui update\` brings them back:\n${listed(now.missing, lock.dir)}`)
+    if (lock.version !== files.version) say(`\nThis version of the tool has other files than the ones installed. \`npx @opensal/ui update --dry-run\` shows what would change.`)
     if (options.strict && (now.changed.length || now.missing.length)) process.exitCode = 1
     return
   }
   if (command === "list") {
     const files = openFiles(), target = options.target ?? readLock(root)?.target, found = files.search(rest).filter((i) => !target || i.builds[target] || (target === "web-base" && i.builds.web))
-    if (!found.length) throw new Problem(`Nothing matches "${rest.join(" ").slice(0, 60)}". \`opensal list\` shows everything.`)
+    if (!found.length) throw new Problem(`Nothing matches "${rest.join(" ").slice(0, 60)}". \`npx @opensal/ui list\` shows everything.`)
     const wide = Math.max(...found.map((i) => i.name.length))
     for (const group of new Set(found.map((i) => i.group))) say(`${group}\n${found.filter((i) => i.group === group).map((i) => `  ${i.name.padEnd(wide)}  ${i.description}`).join("\n")}\n`)
     return
   }
-  throw new Problem(`There is no "${String(command).slice(0, 40)}" command. Run \`opensal --help\` to see what there is.`)
+  throw new Problem(`There is no "${String(command).slice(0, 40)}" command. Run \`npx @opensal/ui --help\` to see what there is.`)
 }
 main(process.argv.slice(2)).catch((e) => { console.error(e instanceof Problem ? e.message : e); process.exitCode = 1 })

@@ -41,7 +41,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: package
-          path: opensal-*.tgz
+          path: opensal-ui-*.tgz
           if-no-files-found: error
 
   publish:
@@ -65,7 +65,7 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name package
           case "$TAG" in *-*) channel=next ;; *) channel=latest ;; esac
-          npm publish "./opensal-${TAG#v}.tgz" --access public --tag "$channel" --ignore-scripts
+          npm publish "./opensal-ui-${TAG#v}.tgz" --access public --tag "$channel" --ignore-scripts
 
   notes:
     name: Write the GitHub release

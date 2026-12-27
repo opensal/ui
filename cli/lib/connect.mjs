@@ -26,8 +26,8 @@ const NOT_LIVE = `    // Made-up data must never answer a real patient's screen.
     if (process.env.NODE_ENV === "production") return null
 `
 export function route(project, dir, backend) {
-  if (!Object.hasOwn(BACKENDS, backend ?? "")) throw new Problem(`Say what to connect to: ${Object.keys(BACKENDS).join(", ")}. For example, \`opensal connect clinikehr\`.`)
-  if (project.phone) throw new Problem("This is a phone app, and records must go through a server. Run `opensal connect` in your server's project. In the app, use `createHttpAdapter` with that server's full https address.")
+  if (!Object.hasOwn(BACKENDS, backend ?? "")) throw new Problem(`Say what to connect to: ${Object.keys(BACKENDS).join(", ")}. For example, \`npx @opensal/ui connect clinikehr\`.`)
+  if (project.phone) throw new Problem("This is a phone app, and records must go through a server. Run `npx @opensal/ui connect` in your server's project. In the app, use `createHttpAdapter` with that server's full https address.")
   const path = project.appFolder ? `${project.appFolder}/api/clinical/route.ts` : join(project.base, "server/clinical.ts")
   let from = slash(relative(dirname(path), join(dir, "shared/data"))); if (!from.startsWith(".")) from = `./${from}`
   const name = project.appFolder ? "POST" : "clinicalHandler", head = `import { createClinicalHandler } from "${from}/server"\n`, open = `export const ${name} = createClinicalHandler({\n`

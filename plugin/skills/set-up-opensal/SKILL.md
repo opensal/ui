@@ -8,8 +8,8 @@ description: Use when adding OpenSal UI to a React or Expo project for the first
 OpenSal UI puts source files in your project, under `components/opensal/`. They are yours to change.
 
 1. **Pick one version for the project.** Use `web` when AI agents should be able to operate the screen, `web-base` when they shouldn't, and `native` for Expo. Don't mix `web` and `web-base` in one app: they write the same files.
-2. **Check the project.** Web needs React 19, Tailwind CSS 4 and a `components.json`. Phones need Expo with Uniwind and Tailwind CSS 4.
-3. **Add one small item first**, `button`, with the command from `get_add_command`. The colors come with it. Then add the rest.
+2. **Check the project.** Web needs React 19, and Tailwind CSS 4. Phones need Expo with Uniwind and Tailwind CSS 4.
+3. **Add one small item first**, `button`, with the command from `get_add_command`. It sets the project up and adds the colors too. If you changed a file, the tool leaves it alone and says so. Then add the rest.
 4. **Dark mode** is the `dark` class on the `html` element. The theme colors the page itself too, so take out any background or text color your own CSS sets on `body`. To follow the device, set the class from `matchMedia("(prefers-color-scheme: dark)")`.
 5. **Shape.** Controls are pills, with nothing to set. Keep it that way unless the person asks for small corners. Then wrap the whole app in `ShapeProvider` from `shared/shape` with `shape="rounded"`, or give one component `shape="rounded"`. Don't round corners with your own classes.
 6. **Fonts.** The theme asks for SN Pro, and Geist Mono for record and lot numbers. Load both, or change `--font-sans` and `--font-mono`.

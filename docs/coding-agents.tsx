@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Button } from "@/components/opensal/ui/button"
 import { Combobox } from "@/components/opensal/ui/combobox"
-import { Field, FieldDescription, FieldLabel, Input } from "@/components/opensal/ui/field"
+import { Field, FieldLabel, Input } from "@/components/opensal/ui/field"
 import { Select } from "@/components/opensal/ui/select"
 import { Spinner } from "@/components/opensal/ui/spinner"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/opensal/ui/tabs"
@@ -12,13 +12,13 @@ import { Code, H1, H2, List, P } from "./ui"
 
 const file = import.meta.glob<string>("../plugin/skills/*/SKILL.md", { query: "?raw", import: "default", eager: true })
 const SKILLS = Object.values(file).map((t) => ({ name: /^name: (.+)$/m.exec(t)![1], when: /^description: (.+)$/m.exec(t)![1] }))
-const json = (key: string, at: string, more = {}) => JSON.stringify({ [key]: { "opensal-ui": { ...more, command: "node", args: [`${at}/mcp/stdio.mjs`] } } }, null, 2)
-const CLIENTS: { id: string; name: string; how: string; code: (at: string) => string }[] = [
-  { id: "claude-code", name: "Claude Code", how: "Run this in your project.", code: (at) => `claude mcp add opensal-ui -- node ${/\s/.test(at) ? `"${at}/mcp/stdio.mjs"` : `${at}/mcp/stdio.mjs`}` },
-  { id: "claude", name: "Claude", how: "In the desktop app, open Settings, Developer, Edit Config. Add this, then restart the app.", code: (at) => json("mcpServers", at) },
-  { id: "cursor", name: "Cursor", how: "Put this in `.cursor/mcp.json` in your project.", code: (at) => json("mcpServers", at) },
-  { id: "vscode", name: "VS Code", how: "Put this in `.vscode/mcp.json` in your project.", code: (at) => json("servers", at, { type: "stdio" }) },
-  { id: "codex", name: "Codex", how: "Run this once.", code: (at) => `codex mcp add opensal-ui -- node ${/\s/.test(at) ? `"${at}/mcp/stdio.mjs"` : `${at}/mcp/stdio.mjs`}` },
+const json = (key: string, more = {}) => JSON.stringify({ [key]: { "opensal-ui": { ...more, command: "npx", args: ["-y", "@opensal/ui@latest", "mcp"] } } }, null, 2)
+const CLIENTS: { id: string; name: string; how: string; code: string }[] = [
+  { id: "claude-code", name: "Claude Code", how: "Run this in your project.", code: "claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp" },
+  { id: "claude", name: "Claude", how: "In the desktop app, open Settings, Developer, Edit Config. Add this, then restart the app.", code: json("mcpServers") },
+  { id: "cursor", name: "Cursor", how: "Put this in `.cursor/mcp.json` in your project.", code: json("mcpServers") },
+  { id: "vscode", name: "VS Code", how: "Put this in `.vscode/mcp.json` in your project.", code: json("servers", { type: "stdio" }) },
+  { id: "codex", name: "Codex", how: "Run this once.", code: "codex mcp add opensal-ui -- npx -y @opensal/ui@latest mcp" },
 ]
 const PROMPTS = [
   "Build a page for one patient with their latest lab results and allergies, using OpenSal UI. Use made-up data for now.",
@@ -28,13 +28,10 @@ const PROMPTS = [
 ]
 
 function Setup() {
-  const [at, setAt] = React.useState(""), folder = at.trim().replace(/[\\/]+$/, "") || "/path/to/ui"
   return <>
-    <Code label="Build the server">{`git clone https://github.com/opensal/ui\ncd ui\nnpm ci\nnpm run mcp:build`}</Code>
-    <Field className="max-w-lg"><FieldLabel>Where you cloned it</FieldLabel><Input value={at} placeholder="/path/to/ui" spellCheck={false} autoCapitalize="off" className="font-mono" onChange={(e) => setAt(e.target.value)} /><FieldDescription>The full path. It fills in the setup below and goes nowhere else.</FieldDescription></Field>
     <Tabs defaultValue="claude-code">
       <div className="overflow-x-auto"><TabsList aria-label="Your coding agent">{CLIENTS.map((c) => <TabsTab key={c.id} value={c.id}>{c.name}</TabsTab>)}</TabsList></div>
-      {CLIENTS.map((c) => <TabsPanel key={c.id} value={c.id} className="flex flex-col gap-3 pt-4"><P>{c.how}</P><Code label={`Setup for ${c.name}`}>{c.code(folder)}</Code></TabsPanel>)}
+      {CLIENTS.map((c) => <TabsPanel key={c.id} value={c.id} className="flex flex-col gap-3 pt-4"><P>{c.how}</P><Code label={`Setup for ${c.name}`}>{c.code}</Code></TabsPanel>)}
     </Tabs>
   </>
 }
@@ -66,7 +63,7 @@ export function CodingAgents() {
     <H1>Coding agents</H1>
     <P>Claude Code, Cursor, VS Code and Codex can look things up in OpenSal UI while they build your app: every item, its props, a working example and the safety rules it keeps. Then they don't have to guess.</P>
     <H2>Set it up</H2>
-    <P>This is an MCP server that runs on your own computer. There is no hosted address yet. You need Node 22 or later.</P>
+    <P>This is an MCP server that runs on your own computer. It only reads, and it takes no keys or patient details. You need Node 22 or later.</P>
     <Setup />
     <P>To check it, ask your agent: "What does OpenSal UI have for a lab result?"</P>
     <H2>Try it here</H2>
