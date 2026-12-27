@@ -39,9 +39,9 @@ for mode in light dark; do
     xcrun simctl io "$id" screenshot "shots/gallery-${screen//\//-}-$mode.png"
   done
 done
-# The health apps, moving. Each has to still be running after a few seconds of its motion.
+# The main screens and the health apps, moving. Each has to still be running after a few seconds of its motion.
 xcrun simctl ui "$id" appearance light
-for screen in healthtoday healthsleep healthconnect stepstoday stepswalk stepsgoal cycletoday cyclelog cyclecalendar dosetoday doselog doseprogress foodtoday foodphoto foodweek gymtoday gymset gymweek classeshome classesplay classesplan trailsfind trailsinfo trailswalk companionhome companionbreathe companionmood meditationhome meditationsession meditationsleep yogahome yogaclass yogabuild pharmacyhome pharmacyrefill pharmacypickup clinichome cliniccheckin clinicvideo; do
+for screen in chartvisit chartstory chartbody callnote callpicture callboard homeday homefloor homenumbers fillpage fillscale fillbody signpaper signwords signtogether healthtoday healthsleep healthconnect stepstoday stepswalk stepsgoal cycletoday cyclelog cyclecalendar dosetoday doselog doseprogress foodtoday foodphoto foodweek gymtoday gymset gymweek classeshome classesplay classesplan trailsfind trailsinfo trailswalk companionhome companionbreathe companionmood meditationhome meditationsession meditationsleep yogahome yogaclass yogabuild pharmacyhome pharmacyrefill pharmacypickup clinichome cliniccheckin clinicvideo; do
   xcrun simctl terminate "$id" com.opensal.example || true
   xcrun simctl launch "$id" com.opensal.example && sleep 2
   xcrun simctl openurl "$id" "opensal://screen/$screen" && sleep 4

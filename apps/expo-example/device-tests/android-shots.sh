@@ -44,9 +44,9 @@ tap() { adb shell uiautomator dump /sdcard/t.xml >/dev/null; set -- $(adb shell 
 adb shell am force-stop com.opensal.example && adb shell am start -W -a android.intent.action.VIEW -d "opensal://gallery/overlays" com.opensal.example && sleep 6
 tap "Save draft" && adb exec-out screencap -p > shots/toast.png
 tap "Open sheet" && adb exec-out screencap -p > shots/sheet.png
-# The health apps, moving. Each has to still be running after a few seconds of its motion.
+# The main screens and the health apps, moving. Each has to still be running after a few seconds of its motion.
 adb shell cmd uimode night no
-for screen in healthtoday healthsleep healthconnect stepstoday stepswalk stepsgoal cycletoday cyclelog cyclecalendar dosetoday doselog doseprogress foodtoday foodphoto foodweek gymtoday gymset gymweek classeshome classesplay classesplan trailsfind trailsinfo trailswalk companionhome companionbreathe companionmood meditationhome meditationsession meditationsleep yogahome yogaclass yogabuild pharmacyhome pharmacyrefill pharmacypickup clinichome cliniccheckin clinicvideo; do
+for screen in chartvisit chartstory chartbody callnote callpicture callboard homeday homefloor homenumbers fillpage fillscale fillbody signpaper signwords signtogether healthtoday healthsleep healthconnect stepstoday stepswalk stepsgoal cycletoday cyclelog cyclecalendar dosetoday doselog doseprogress foodtoday foodphoto foodweek gymtoday gymset gymweek classeshome classesplay classesplan trailsfind trailsinfo trailswalk companionhome companionbreathe companionmood meditationhome meditationsession meditationsleep yogahome yogaclass yogabuild pharmacyhome pharmacyrefill pharmacypickup clinichome cliniccheckin clinicvideo; do
   adb shell am force-stop com.opensal.example
   adb shell am start -W -a android.intent.action.VIEW -d "opensal://screen/$screen" com.opensal.example
   sleep 5
