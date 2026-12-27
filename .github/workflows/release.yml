@@ -85,4 +85,9 @@ jobs:
         run: |
           node scripts/check-release.mjs --notes > notes.md
           case "$TAG" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
-          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md "$kind"
+          # Making the release on github.com is one way to make the tag. Then it only needs its notes.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file notes.md "$kind"
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md "$kind"
+          fi
