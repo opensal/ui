@@ -41,6 +41,8 @@ type SignTogetherScreenProps = {
   onPrint: () => void
   onSendCopies: () => unknown
   onBack: () => void
+  /** Called when the handed over screen closes, signed or not. Handing over is not a lock: whoever holds the screen can close it. Ask for your own sign-in here before the rest of the app shows. */
+  onHandedBack?: () => void
   onMore?: () => void
 }
 type Inner = SignTogetherScreenProps & { next?: SignPerson; onHand: (person: SignPerson) => void }
@@ -48,7 +50,7 @@ type Inner = SignTogetherScreenProps & { next?: SignPerson; onHand: (person: Sig
 /** One document and everyone who signs it, in order. Someone in the room signs on this device, and sees only their own page. */
 function SignTogetherScreen(props: SignTogetherScreenProps) {
   const [ref, wide] = useWide(900), [handed, setHanded] = React.useState<string>(), person = props.people.find((p) => p.id === handed && !p.signed), rest = { ...props, next: nextSigner(props.people), onHand: (p: SignPerson) => setHanded(p.id) }
-  return <div ref={ref} className="@container/main min-w-0 flex-1">{wide ? <Large {...rest} /> : <Phone {...rest} />}{person && <Handover person={person} handover={props.handover} wide={wide} onClose={() => setHanded(undefined)} onSign={(ink) => { setHanded(undefined); return props.onSignHere(person, ink) }} />}</div>
+  return <div ref={ref} className="@container/main min-w-0 flex-1">{wide ? <Large {...rest} /> : <Phone {...rest} />}{person && <Handover person={person} handover={props.handover} wide={wide} onClose={() => { setHanded(undefined); props.onHandedBack?.() }} onSign={(ink) => { setHanded(undefined); props.onHandedBack?.(); return props.onSignHere(person, ink) }} />}</div>
 }
 
 /** Covers the whole app, menus included, so the person holding the device sees nothing but their own page. */

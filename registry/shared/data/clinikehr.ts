@@ -3,7 +3,7 @@
 import type { Coded } from "../clinical"
 import { sameName } from "../clinical"
 import { addDays, type PlainDate } from "../dates"
-import { fail, ok, type AddableType, type AdapterError, type Capabilities, type ClinicalAdapter, type NewRecord, type Page, type Records, type RecordType, type Result } from "./adapter"
+import { fail, isPrivateAddress, ok, type AddableType, type AdapterError, type Capabilities, type ClinicalAdapter, type NewRecord, type Page, type Records, type RecordType, type Result } from "./adapter"
 
 export interface ClinikEhrOptions {
   apiKey: string
@@ -49,6 +49,7 @@ export function clinicInstant(local: string, timeZone: string): string | null {
 
 export function createClinikEhrAdapter({ apiKey, clinicId, onProblem, baseUrl = "https://api.clinikehr.com/v1", fetch: send = (...a) => fetch(...a) }: ClinikEhrOptions): ClinicalAdapter {
   if (typeof document !== "undefined" || globalThis.navigator?.product === "ReactNative") throw new Error("This holds an API key. Run it on your server, and use createHttpAdapter in the browser or app.")
+  if (!isPrivateAddress(baseUrl)) throw new Error("Use https for baseUrl. An API key can't travel in the clear.")
   if (!UUID.test(clinicId)) throw new Error("clinicId is not a clinic's id.")
   const missing = () => fail({ kind: "not_found_or_not_permitted" })
 

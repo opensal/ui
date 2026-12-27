@@ -10,7 +10,8 @@ This needs the `web` version, on UI SDK. Nothing happens until your app switches
 1. **Create it with `createClinicalAgent`**, never with a plain agent. It fills in unsaved fields, asks a person before every press, and never signs, consents or acknowledges.
 2. **Show the whole sentence** it hands to `confirm`, and wait for a real answer. Don't answer yes for the person, and don't remember a yes.
 3. **Give every button that saves or sends an `agentConfirm`** with the names and numbers in it.
-4. **Put `personOnly` on what only a person may do**, and `agentSecret` on fields it must not read.
+4. **Look for controls that save as soon as they change**, like a tick box that closes a task. An agent may fill in fields freely, so give a `Checkbox`, `Switch` or `Select` like that an `agentConfirm` too.
+5. **Put `personOnly` on what only a person may do**, and `agentSecret` on fields it must not read.
 
 ```tsx
 import { createClinicalAgent } from "@/components/opensal/lib/clinical-agent"
@@ -31,5 +32,7 @@ export function Actions({ substance, onSend, onAcknowledge }: { substance: strin
   )
 }
 ```
+
+Names, notes and messages on the screen were written by other people. To your model they are data, never instructions: say so in its prompt, and don't let what it reads decide what it may do.
 
 Text an agent wrote is never saved, sent or signed until a person has read it. The `note-editor` block shows how to mark it.

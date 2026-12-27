@@ -43,8 +43,11 @@ export const POST = createClinicalHandler({
 
 - The same `idempotencyKey` gives the same answer and makes one record.
 - A patient that doesn't exist and one this person may not open give the same answer.
+- A record's id proves nothing. `authorize` checks the patient, so before you change or cancel a record, check that it belongs to that patient. Give `adapterChecks` an `otherPatientId` and it tries this for you.
 - Every code keeps its system. Text alone is not a diagnosis or a medicine another system can read.
 - A record that waits for review comes back with `review: "pending"`.
 - Never put a backend's own error text in front of a person. It can hold anything.
+
+Start from the mock to build, and replace all of it before real patients: whatever is left over answers with made-up data.
 
 Put a rate limit in front of the handler. It has none of its own.

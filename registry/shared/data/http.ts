@@ -1,8 +1,8 @@
 // The browser's or phone's side of server.ts. It holds no keys: it only knows your own server's address.
-import { fail, type ClinicalAdapter, type Operation, type Result } from "./adapter"
+import { fail, isPrivateAddress, type ClinicalAdapter, type Operation, type Result } from "./adapter"
 
 export interface HttpOptions {
-  /** Your own route: "/api/clinical". On a phone, the full https address. */
+  /** Your own route: "/api/clinical". On a phone, the full https address. Anything else throws, and so does another site from a browser. */
   url: string
   /** For a phone, where there is no cookie: the person's own session, read fresh for each call. Never a service key. */
   headers?: () => Record<string, string> | Promise<Record<string, string>>
@@ -10,7 +10,8 @@ export interface HttpOptions {
 }
 
 export function createHttpAdapter({ url, headers, fetch: send = (...a) => fetch(...a) }: HttpOptions): ClinicalAdapter {
-  if (/^http:\/\/(?!localhost|127\.0\.0\.1|10\.0\.2\.2)/i.test(url)) throw new Error("Use https. Patient records can't travel in the clear.")
+  const own = /^(?!\/\/)[^\s\\:?#]*(?:[?#][^\s\\]*)?$/.test(url), browser = typeof document !== "undefined" && typeof location !== "undefined"
+  if (!own && (!isPrivateAddress(url) || (browser && new URL(url).origin !== location.origin))) throw new Error("Use https, and from a browser only your own site. Patient records can't travel in the clear, or to someone else's server.")
   // Everything goes in the body, so no name or id ends up in an address, a log or a history.
   const call = (operation: Operation, count: number) => async (...all: unknown[]): Promise<Result<never>> => {
     const args = all.slice(0, count), signal = (all[count] as { signal?: AbortSignal } | undefined)?.signal

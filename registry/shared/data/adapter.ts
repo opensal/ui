@@ -88,6 +88,11 @@ export interface ClinicalAdapter {
 }
 export type Operation = keyof ClinicalAdapter
 
+/**
+ * Whether records and keys may travel to this address: https, or a server on the same machine while you build. It reads the
+ * address strictly, because a browser also accepts spaces, backslashes and "http:clinic.example", and takes them all as http.
+ */
+export const isPrivateAddress = (url: string) => /^https:\/\/[^\s\\/?#@]+(?:[/?#][^\s\\]*)?$/i.test(url) || /^http:\/\/(?:localhost|127\.0\.0\.1|10\.0\.2\.2|\[::1\])(?::\d+)?(?:[/?#][^\s\\]*)?$/i.test(url)
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value })
 export const fail = (error: AdapterError): { ok: false; error: AdapterError } => ({ ok: false, error })
 

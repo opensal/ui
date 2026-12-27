@@ -42,7 +42,7 @@
     "A goal is only added once the patient says it is theirs."
   ],
   "care-plan": [
-    "A task nobody owns can't be ticked."
+    "A task nobody owns can't be ticked.", "An agent asks a person before it ticks off a task or gives it an owner."
   ],
   "consent": [
     "No answer is possible until the wording has been read to the end, and none is chosen in advance.",

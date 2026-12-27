@@ -42,7 +42,7 @@ function Agents() {
     <Code>{`import { createClinicalAgent } from "@/components/opensal/lib/clinical-agent"\n\ncreateClinicalAgent({\n  // Show the sentence to the person and resolve with their answer.\n  confirm: (sentence, { signal }) => askThePerson(sentence, signal),\n})`}</Code>
     <H2>Mark your own controls</H2>
     <Code>{`<Button agentConfirm="Sends this allergy to the clinic for review">Send for review</Button>\n<Button personOnly>Acknowledge result</Button>\n<Field agentSecret>…</Field>`}</Code>
-    <P>Write `agentConfirm` so a person knows exactly what will happen, with the names and numbers in it. React Native has no agent support yet, so there only a person can press anything.</P>
+    <P>A tick box, switch or select that saves as soon as it changes needs an `agentConfirm` too, because an agent may fill in fields freely. Write `agentConfirm` so a person knows exactly what will happen, with the names and numbers in it. React Native has no agent support yet, so there only a person can press anything.</P>
   </>
 }
 function YourData() {
@@ -54,10 +54,10 @@ function YourData() {
     <H2>Keep keys on your server</H2>
     <P>The browser and the phone only know your own address. Your server decides who may see which patient, in one function.</P>
     <Code>{`// app/api/clinical/route.ts\nexport const POST = createClinicalHandler({\n  authorize: async (request, { patientId }) => {\n    const user = await sessionOf(request)\n    if (!user || (patientId && !(await maySee(user, patientId)))) return null\n    return { adapter: yourAdapter, context: { user: user.id } }\n  },\n})`}</Code>
-    <List items={["It only answers JSON from your own site, up to 64 KB, and only calls it knows.", "Patient ids travel in the body, never in an address, a log or a browser's history.", "A refused patient looks exactly like one that doesn't exist.", "It has no rate limit of its own. Add yours in front."]} />
+    <List items={["It only answers JSON from your own site, up to 64 KB, and only calls it knows.", "Patient ids travel in the body, never in an address, a log or a browser's history.", "A refused patient looks exactly like one that doesn't exist.", "It has no rate limit of its own. Add yours in front.", "authorize checks the patient. Your adapter has to check that a record belongs to that patient before it changes it."]} />
     <H2>Write an adapter</H2>
     <P>Start from `createMockAdapter`, which has made-up patients, and replace one function at a time. Then run the checks in your own tests, against a sandbox.</P>
-    <Code>{`import { adapterChecks } from "@/components/opensal/shared/data/conformance"\n\nfor (const check of adapterChecks({ make: () => yourAdapter, patientId: "a-made-up-patient" })) test(check.name, check.run)`}</Code>
+    <Code>{`import { adapterChecks } from "@/components/opensal/shared/data/conformance"\n\nfor (const check of adapterChecks({ make: () => yourAdapter, patientId: "a-made-up-patient", otherPatientId: "another-one" })) test(check.name, check.run)`}</Code>
     <H2>ClinikEHR</H2>
     <P>`createClinikEhrAdapter` reads and sends allergies, problems and reported medicines, reads prescriptions, notes and visits, and books, moves and cancels visits. What you send waits for a clinician at the clinic. Vitals, lab results, immunizations, goals, care plans and consent aren't in its API yet, so those parts say they are not supported.</P>
     <Code>{`// On your server only\nconst adapter = createClinikEhrAdapter({ apiKey: process.env.CLINIKEHR_API_KEY!, clinicId: clinicOf(user) })`}</Code>

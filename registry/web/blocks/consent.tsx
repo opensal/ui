@@ -53,7 +53,7 @@ function Consent({ items, defaultItem, signer, onAnswer, onWithdraw, wordingFor,
             <fieldset disabled={!c.read} className="flex min-w-0 flex-col gap-3.5">
               <legend aria-live="polite" className="mb-2.5 font-semibold">{c.question}</legend>
               <div className="grid gap-2.5 @xl:grid-cols-2">{[true, false].map((yes) => <ChoiceCard key={String(yes)} data-person-only="" data-agent-confirm="Only a person can do this" className="min-h-13" selected={c.agree === yes} disabled={!c.read} onClick={(_: unknown, details?: { source?: string }) => { if (details?.source !== "agent") c.choose(yes) }}>{yes ? "Yes, I agree" : "No, I do not agree"}</ChoiceCard>)}</div>
-              {c.agree && <Field invalid={!!c.nameError} agentSecret><FieldLabel>Type your full name to sign</FieldLabel><Input autoComplete="off" value={c.name} onValueChange={c.sign} /><FieldError>{c.nameError}</FieldError></Field>}
+              {c.agree && <Field invalid={!!c.nameError} agentSecret><FieldLabel>Type your full name to sign</FieldLabel><Input data-person-only="" data-agent-confirm="Only a person can do this" autoComplete="off" value={c.name} onValueChange={c.sign} /><FieldError>{c.nameError}</FieldError></Field>}
               <div className="flex flex-wrap items-center justify-between gap-4"><span className="text-muted-foreground">{`Signed in as ${signer}. Wording version ${wording.version}`}</span><Button personOnly disabled={!c.ready} onClick={() => c.save(wording)}>Save my answer</Button></div>
             </fieldset>
           </>

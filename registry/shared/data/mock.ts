@@ -49,7 +49,7 @@ export function createMockAdapter({ delay = 0, pageSize = 50, today = todayHere(
   for (const [id, extra] of Object.entries(records)) for (const [type, list] of Object.entries(extra)) { const chart = charts[id]; if (!chart) throw new Error(`The mock has nobody called ${id}. Use one of MOCK_PATIENTS.`); Object.assign(chart, { [type]: [...(copy(list) as object[]), ...(chart[type as RecordType] as object[])] }) }
   let count = 0
   const reply = async <T,>(operation: string, result: Result<T>): Promise<Result<T>> => { if (delay) await new Promise((d) => setTimeout(d, delay)); return drop?.(operation) ? fail({ kind: "unreachable" }) : copy(result) }
-  const on = <T,>(operation: string, id: string, work: (chart: Chart) => Result<T>) => reply(operation, charts[id] ? work(charts[id]) : fail({ kind: "not_found_or_not_permitted" }))
+  const on = <T,>(operation: string, id: string, work: (chart: Chart) => Result<T>) => reply(operation, Object.hasOwn(charts, id) ? work(charts[id]) : fail({ kind: "not_found_or_not_permitted" }))
   /** The same key gives the same answer and does the work once. The same key with other words is a mistake. */
   const once = <T,>(operation: string, id: string, key: string, asked: unknown, work: (chart: Chart) => Result<T>) => on(operation, id, (chart) => {
     if (!key) return fail({ kind: "invalid", message: "A save needs a key." })
@@ -110,6 +110,7 @@ export function createMockAdapter({ delay = 0, pageSize = 50, today = todayHere(
       const [, who, at] = slotId.split("|")
       if (!at) return fail({ kind: "invalid", message: "Pick a time." })
       if (!free(slotId)) return fail({ kind: "conflict", reason: "taken" })
+      if (replaces && !c.visits.some((v) => v.id === replaces)) return fail({ kind: "not_found_or_not_permitted" })
       taken.add(slotId); if (replaces) c.visits = c.visits.filter((v) => v.id !== replaces)
       const visit = { id: `visit-${++count}`, reason: serviceId === "new" ? "New problem" : "Follow-up", at, clinician: who === MOCK.id ? MOCK.name : TEST.name }
       c.visits.push(visit); return ok({ id: visit.id, outcome: "applied" })
@@ -117,6 +118,6 @@ export function createMockAdapter({ delay = 0, pageSize = 50, today = todayHere(
     cancelVisit: (id, visitId) => on("cancelVisit", id, (c) => { if (!c.visits.some((v) => v.id === visitId)) return fail({ kind: "not_found_or_not_permitted" }); c.visits = c.visits.filter((v) => v.id !== visitId); return ok(null) }),
     saveNote: (id, noteId, text, { idempotencyKey }) => once("saveNote", id, idempotencyKey, [noteId, text], (c) => (!c.notes.some((n) => n.id === noteId) ? fail({ kind: "not_found_or_not_permitted" }) : sent.has(noteId) ? fail({ kind: "conflict", reason: "changed" }) : ok({ outcome: "draft" }))),
     sendNote: (id, noteId, text, clinicianId, { idempotencyKey }) => once("sendNote", id, idempotencyKey, [noteId, text, clinicianId], (c) => { if (!c.notes.some((n) => n.id === noteId)) return fail({ kind: "not_found_or_not_permitted" }); sent.add(noteId); return ok({ outcome: "pending_review" }) }),
-    takeBackNote: (id, noteId) => on("takeBackNote", id, () => (sent.delete(noteId) ? ok(null) : fail({ kind: "conflict", reason: "not_pending" }))),
+    takeBackNote: (id, noteId) => on("takeBackNote", id, (c) => (!c.notes.some((n) => n.id === noteId) ? fail({ kind: "not_found_or_not_permitted" }) : sent.delete(noteId) ? ok(null) : fail({ kind: "conflict", reason: "not_pending" }))),
   }
 }

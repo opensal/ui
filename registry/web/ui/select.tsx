@@ -19,6 +19,8 @@ type SelectProps = {
   placeholder?: string
   name?: string
   required?: boolean
+  /** What choosing does, in one sentence, when that saves at once. An agent then has to ask a person first. */
+  agentConfirm?: string
   disabled?: boolean
   /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */
   shape?: Shape
@@ -28,11 +30,11 @@ type SelectProps = {
 }
 
 /** Put it in a Field with a FieldLabel, or give it an aria-label. */
-function Select({ options, value, defaultValue, onValueChange, placeholder = "Choose one", name, required, disabled, shape, className, ...trigger }: SelectProps) {
+function Select({ options, value, defaultValue, onValueChange, placeholder = "Choose one", name, required, agentConfirm, disabled, shape, className, ...trigger }: SelectProps) {
   const pill = usePill(shape)
   return (
     <SelectPrimitive items={options} value={value} defaultValue={defaultValue} onValueChange={(next: string | null) => { if (next !== null) onValueChange?.(next) }} name={name} required={required} disabled={disabled}>
-      <SelectTrigger {...trigger} className={cn(inputStyle, "group/select flex h-10.5 cursor-pointer items-center justify-between gap-2 text-left aria-expanded:border-ring", pill && pillInput, className)}>
+      <SelectTrigger {...trigger} data-agent-confirm={agentConfirm} className={cn(inputStyle, "group/select flex h-10.5 cursor-pointer items-center justify-between gap-2 text-left aria-expanded:border-ring", pill && pillInput, className)}>
         <SelectValue placeholder={placeholder} className="min-w-0 truncate data-placeholder:text-muted-foreground" />
         <Icon icon={ChevronDownIcon} className="group-disabled/select:text-muted-foreground" />
       </SelectTrigger>

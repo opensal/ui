@@ -23,12 +23,14 @@ type SignTogetherScreenProps = Insets & {
   events: SignEvent[]
   onSendCopies: () => unknown
   onBack: () => void
+  /** Called when the handed over screen closes, signed or not. Handing over is not a lock: whoever holds the phone can close it. Ask for your own sign-in here before the rest of the app shows. */
+  onHandedBack?: () => void
   onMore?: () => void
 }
 
 /** One document and everyone who signs it, in order. Someone in the room signs on this phone, and sees only their own page. */
-function SignTogetherScreen({ top = 0, bottom = 0, title, people, handover, onSignHere, onSignMe, events, onSendCopies, onBack, onMore }: SignTogetherScreenProps) {
-  const [handed, setHanded] = React.useState<string>(), [ink, setInk] = React.useState(""), next = nextSigner(people), person = people.find((p) => p.id === handed && !p.signed), close = () => { setHanded(undefined); setInk("") }
+function SignTogetherScreen({ top = 0, bottom = 0, title, people, handover, onSignHere, onSignMe, events, onSendCopies, onBack, onHandedBack, onMore }: SignTogetherScreenProps) {
+  const [handed, setHanded] = React.useState<string>(), [ink, setInk] = React.useState(""), next = nextSigner(people), person = people.find((p) => p.id === handed && !p.signed), close = () => { setHanded(undefined); setInk(""); onHandedBack?.() }
   return (
     <Frame contentClassName="pt-1.5 pb-5" head={<TopBar top={top} title={title} detail={<Text aria-live="polite" className="text-[13px]/4.5 text-muted-foreground">{signSays(people)}</Text>} onBack={onBack} actions={onMore && <RoundButton icon={MoreIcon} label="More" onPress={onMore} />} />}
       foot={<FootBar bottom={bottom}>{!next ? <Button size="lg" agentConfirm="Sends everyone a copy" onPress={onSendCopies} className="flex-1">Send everyone a copy</Button> : next.here ? <Button size="lg" onPress={() => { setInk(""); setHanded(next.id) }} className="flex-1">{`Hand it to ${next.short}`}</Button> : next.me ? <Button size="lg" personOnly onPress={() => onSignMe(next)} className="flex-1">{`Sign as ${next.name}`}</Button> : <Text className="flex-1 py-3.5 text-center text-muted-foreground">Waiting for {next.short}</Text>}</FootBar>}

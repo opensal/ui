@@ -9,6 +9,8 @@ export interface AdapterUnderTest {
   patientId: string
   /** A patient this adapter may not open, if you have one. */
   forbiddenPatientId?: string
+  /** A second made-up patient this adapter may open. With one, the checks also try one patient's records under the other's id. */
+  otherPatientId?: string
 }
 const SAMPLE: { [T in AddableType]: (n: string) => NewRecord<T> } = {
   allergies: (n) => ({ substance: { text: `Check allergy ${n}`, codings: [{ system: "http://example.org/codes", code: `C${n}` }] }, reaction: "Hives", severity: "mild" }),
@@ -22,7 +24,7 @@ function must(condition: unknown, words: string): asserts condition { if (!condi
 const value = <T,>(r: Result<T>, doing: string): T => { must(r.ok, `${doing} failed${r.ok ? "" : `: ${r.error.kind}`}`); return r.value }
 const refused = (r: Result<unknown>) => (r.ok ? "nothing" : r.error.kind)
 
-export function adapterChecks({ make, patientId, forbiddenPatientId }: AdapterUnderTest): { name: string; run: () => Promise<void> }[] {
+export function adapterChecks({ make, patientId, forbiddenPatientId, otherPatientId }: AdapterUnderTest): { name: string; run: () => Promise<void> }[] {
   let count = 0
   const unique = () => `${Date.now().toString(36)}-${++count}`
   const everything = async (a: ClinicalAdapter, type: RecordType) => { const items: { id: string }[] = []; let cursor: string | undefined, pages = 0; do { const page = value(await a.list(patientId, type, { cursor }), `Listing ${type}`); items.push(...page.items); cursor = page.next; must(++pages < 200, `The pages of ${type} never end`) } while (cursor); return items }
@@ -74,6 +76,25 @@ export function adapterChecks({ make, patientId, forbiddenPatientId }: AdapterUn
       must(value(await a.book(patientId, request, { idempotencyKey: key }), "Sending it again").id === first.id, "The same booking was made twice")
       const second = await a.book(patientId, request, { idempotencyKey: unique() }); must(!second.ok && second.error.kind === "conflict" && second.error.reason === "taken", "A taken time was booked again")
       value(await a.cancelVisit(patientId, first.id), "Cancelling")
+    }),
+    check("a record's id is refused under another patient", async (a, can) => {
+      if (!otherPatientId) return
+      const refuse = (r: Result<unknown>, doing: string) => must(refused(r) === "not_found_or_not_permitted", `${doing} worked with another patient's record, or said it exists: ${refused(r)}`)
+      if (can.withdraw) for (const type of TYPES) if (can.add[type] === "pending_review") {
+        const saved = value(await a.add(otherPatientId, type, SAMPLE[type](unique()) as never, { idempotencyKey: unique() }), "Adding")
+        if (saved.record) refuse(await a.withdraw(patientId, type, saved.record.id), "Taking back")
+      }
+      if (can.booking && a.services && a.slots && a.book && a.cancelVisit) {
+        const service = value(await a.services(), "Listing services").services[0], free = value(await a.slots(otherPatientId, { serviceId: service.id, clinicianId: null }), "Listing times").filter((s) => !s.taken)
+        must(free.length > 1, "There are not enough free times to test with"); const theirs = value(await a.book(otherPatientId, { serviceId: service.id, slotId: free[0].id }, { idempotencyKey: unique() }), "Booking")
+        refuse(await a.book(patientId, { serviceId: service.id, slotId: free[1].id, replaces: theirs.id }, { idempotencyKey: unique() }), "Moving a visit"); refuse(await a.cancelVisit(patientId, theirs.id), "Cancelling a visit"); value(await a.cancelVisit(otherPatientId, theirs.id), "Cancelling")
+      }
+      const visible = async (use: boolean, type: RecordType) => (use && can.read[type] ? value(await a.list(otherPatientId, type), `Listing ${type}`).items[0]?.id : undefined), key = () => ({ idempotencyKey: unique() })
+      const lab = await visible(can.acknowledge, "labs"), consent = await visible(can.consent, "consents"), goal = await visible(can.goalsAndTasks, "goals"), note = await visible(can.notes, "notes")
+      if (a.acknowledge && lab) refuse(await a.acknowledge(patientId, lab, "Checked", key()), "Acknowledging")
+      if (a.withdrawConsent && consent) refuse(await a.withdrawConsent(patientId, consent, key()), "Withdrawing consent")
+      if (a.setGoalMet && goal) refuse(await a.setGoalMet(patientId, goal, true), "Marking a goal")
+      if (a.saveNote && note) refuse(await a.saveNote(patientId, note, {} as never, key()), "Saving a note")
     }),
     check("a critical result can't be acknowledged without a note", async (a, can) => {
       if (!can.acknowledge || !a.acknowledge) return

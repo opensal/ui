@@ -51,7 +51,7 @@ function pretendClinic({ scopes = SCOPES, granted = scopes, automatic = false } 
 const everything = async (a, type) => { const all = []; let cursor; do { const r = await a.list(ROWAN, type, { cursor }); assert.ok(r.ok, r.error?.kind); all.push(...r.value.items); cursor = r.value.next } while (cursor); return all }
 
 for (const [name, options] of [["ClinikEHR", {}], ["ClinikEHR, only allowed to read allergies", { scopes: ["patients:read", "allergies:read", "allergies:write"], granted: ["patients:read", "allergies:read"] }]])
-  for (const c of adapterChecks({ make: () => pretendClinic(options).make(), patientId: ROWAN, forbiddenPatientId: ADA })) test(`${name}: ${c.name}`, c.run)
+  for (const c of adapterChecks({ make: () => pretendClinic(options).make(), patientId: ROWAN, forbiddenPatientId: ADA, otherPatientId: ADA })) test(`${name}: ${c.name}`, c.run)
 
 test("the chart shows what the clinic holds: plain names and unreviewed records too, never what was rejected or ruled out", async () => {
   const a = pretendClinic().make(), allergies = await everything(a, "allergies")
