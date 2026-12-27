@@ -1,0 +1,14 @@
+{
+  "name": "opensal",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Adds OpenSal UI components to a React or Expo project, checks them, and keeps your own changes.",
+  "license": "MIT",
+  "author": "Bettar Platforms, Inc.",
+  "repository": { "type": "git", "url": "git+https://github.com/opensal/ui.git", "directory": "cli" },
+  "bugs": { "url": "https://github.com/opensal/ui/issues" },
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "bin": { "opensal": "opensal.mjs" },
+  "files": ["opensal.mjs", "lib", "files.json", "LICENSE"]
+}

@@ -11,3 +11,6 @@ docs/public/items
 docs/public/skills
 docs/public/llms.txt
 docs/public/llms-full.txt
+# Written by `npm run cli:build`.
+cli/files.json
+cli/LICENSE

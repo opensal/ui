@@ -16,7 +16,7 @@ jobs:
   check:
     name: Types, registry and browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -31,6 +31,8 @@ jobs:
         run: npm ci --prefix apps/expo-example && npm run check:phone
       - name: Every item installs into a new app with the shadcn CLI
         run: npm run check:install
+      - name: Every item installs with our own tool, and its server route refuses strangers
+        run: npm run check:tool
       - name: Generated themes are up to date
         run: git diff --exit-code
 
