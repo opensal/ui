@@ -7,7 +7,7 @@ import { GROUPS, openLibrary, TOOLS } from "../mcp/library.mjs"
 import { readProps } from "./build-props.mjs"
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8")), CONFIG = json("registry.config.json"), ITEMS = json("registry/items.json"), NATIVE = json("registry/native-items.json"), RULES = json("registry/rules.json"), PHONE = json("registry/phone-names.json"), KEYWORDS = json("registry/keywords.json"), PARTS = readProps()
-const GROUP = (e) => (/^blocks\//.test(e) ? "Clinical blocks" : /^screens\//.test(e) ? "Specialty screens" : /^apps\//.test(e) ? "Health apps" : /^specialty\//.test(e) ? "Specialty parts" : /^charts\//.test(e) ? "Charts" : /^clinical\//.test(e) ? "Clinical components" : /^(shared\/data|lib)\//.test(e) ? "Data and agents" : "Components")
+const GROUP = (e) => (/^blocks\//.test(e) ? "Clinical blocks" : /^main\//.test(e) ? "Main screens" : /^screens\//.test(e) ? "Specialty screens" : /^apps\//.test(e) ? "Health apps" : /^specialty\//.test(e) ? "Specialty parts" : /^charts\//.test(e) ? "Charts" : /^clinical\//.test(e) ? "Clinical components" : /^(shared\/data|lib)\//.test(e) ? "Data and agents" : "Components")
 const sha = (t) => createHash("sha256").update(t).digest("hex"), sources = {}
 /** What one build of an item puts in a project. Each file is kept once, under its own hash. */
 function build(name) {
@@ -17,20 +17,21 @@ function build(name) {
   return { item: name, dependencies: [...new Set([...it.dependencies, ...(it.devDependencies ?? [])])], files: it.files.map((f) => { const id = sha(f.content); sources[id] = f.content; return { path: f.target, sha256: id } }) }
 }
 const main = (it, entry) => `components/${CONFIG.name}/${[entry].flat()[0]}`
-/** An app's own part of the example app, with only the imports it uses. */
-const DEMO = readFileSync("apps/expo-example/Apps.tsx", "utf8").split(/^(?=\/\/ [a-z-]+-app\n)/m), IMPORTS = DEMO[0].split("\n").filter((l) => l.startsWith("import "))
+/** The example app's files, cut where a comment names an item. */
+const DEMO = ["Apps", "Main"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z]+)+\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
+/** An item's own part of the example app, with only the imports it uses. */
 function appExample(name) {
-  const part = DEMO.find((d) => d.startsWith(`// ${name}\n`))?.split("\nexport const APPS")[0].replace(/^.*\n/, "").trim()
+  const file = DEMO.find((d) => d.parts.some((x) => x.startsWith(`// ${name}\n`))), part = file?.parts.find((d) => d.startsWith(`// ${name}\n`)).split(/\nexport const (?:APPS|MAIN)/)[0].replace(/^.*\n/, "").trim()
   if (!part) return null
   const used = (w) => new RegExp(`\\b${w}\\b`).test(part), at = (l) => l.replace("./src/native/", `@/components/${CONFIG.name}/`).replace("./src/shared/", `@/components/${CONFIG.name}/shared/`)
-  const imports = IMPORTS.flatMap((l) => { const named = /^(import (?:type )?\{ )(.+?)( \} from .+)$/.exec(l); if (!named) return [l]; const keep = named[2].split(", ").filter((n) => used(n.replace(/^type /, ""))); return keep.length ? [at(named[1] + keep.join(", ") + named[3])] : [] })
+  const imports = file.imports.flatMap((l) => { const named = /^(import (?:type )?\{ )(.+?)( \} from .+)$/.exec(l); if (!named) return [l]; const keep = named[2].split(", ").filter((n) => used(n.replace(/^type /, ""))); return keep.length ? [at(named[1] + keep.join(", ") + named[3])] : [] })
   return `${imports.join("\n")}\n\n// What the screen gets around it: room for the status bar and the home bar, and a way to open another screen.\ntype Edges = { top: number; bottom: number; go: (screen: string) => void }\n\n${part}\n`
 }
 const items = ITEMS.map((i) => {
   const twin = NATIVE.find((n) => n.name === i.name), example = `docs/examples/${i.name}.tsx`, base = build(`${i.name}-base`)
   return {
     name: i.name, title: i.title, description: i.description, group: GROUP([i.entry].flat()[0]), keywords: KEYWORDS[i.name] ?? "", rules: RULES[i.name] ?? [], main: main(i, i.entry), parts: PARTS[i.name].parts, functions: PARTS[i.name].functions, types: PARTS[i.name].types, phone: PHONE[i.name] ?? null, pill: !!PARTS[i.name].pill,
-    example: existsSync(example) ? readFileSync(example, "utf8") : null, builds: { web: build(i.name), ...(base && { "web-base": base }), ...(twin && { native: { ...build(`${i.name}-native`), main: main(twin, twin.entry) } }) },
+    example: existsSync(example) ? readFileSync(example, "utf8") : null, builds: { web: build(i.name), ...(base && { "web-base": base }), ...(twin && { native: { ...build(`${i.name}-native`), main: main(twin, twin.entry), ...(/^main\//.test(twin.entry) && { example: appExample(i.name.replace(/-screen$/, "")) }) } }) },
   }
 })
 // Some phone screens have no web item of the same name.

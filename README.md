@@ -26,6 +26,8 @@ OpenSal UI gives you those parts, ready to put together. It is headless: the int
 - **Securely.** Components never fetch, store or log patient data. Your keys stay on your server, and you decide who sees which patient.
 - **With agents.** An AI agent can read a screen and help fill it in. A person says yes before anything is sent, and only a person can sign or consent.
 
+There are fifteen main screens, three designs for each part of a health record: the patient chart, the video visit, the dashboard, the intake form, and signing. Each works from a small phone to a wide monitor, and comes in React Native too. They are free, like everything here.
+
 There are ready-made screens for eight specialties: dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care, and gynecology. Each has a screen for the clinic and one for the patient's phone. Every part of a screen also works alone.
 
 And there are thirteen health apps for the phone, in React Native, with motion: a health hub, steps, cycle, weekly medicine, food, gym, classes, trails, self-care, meditation, yoga, pharmacy, and clinic. Each is three screens that take your data and tell you what was pressed.
@@ -49,6 +51,7 @@ Health software has rules that a general library doesn't know about.
 | Clinical status | Normal, High, Low, Critical, Pending review, Draft and Stale |
 | Charts | Lab trend, vitals trend, blood pressure, medication timeline, growth chart, line, area, bar, donut and sparkline. Each is read out by pointer or arrow keys and turns into a table |
 | Clinical blocks | Patient summary, allergies, problems, medicines, prescriptions, booking, intake, note draft, vitals, lab results, immunizations, goals, care plan and consent |
+| Main screens | Patient chart, video visit, dashboard, form editor, intake form and signing, three designs each |
 | Specialty screens | Dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care and gynecology, and the parts they are made from |
 | `clinical-agent` | The agent bridge, with the clinical limits built in |
 
@@ -91,6 +94,8 @@ There is no function to sign a note, write a prescription or delete from a chart
 ## React Native
 
 The components, the statuses, every chart and the clinical blocks also come as React Native components, with `-native` after the name. The blocks are whole screens, and they follow the same rules as the web because they run on the same code. There is no agent support on React Native yet.
+
+The main screens have a React Native version of what you do on a phone. Building a form and setting up a paper to sign are for the web only.
 
 The thirteen health apps are React Native only. Their pictures, moving figures and animations are drawn in code, so there are no image or video files to load, and they stand still when the phone asks for less motion. Maps, photos, sound and video are yours to add: each screen says where they go.
 

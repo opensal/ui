@@ -26,7 +26,7 @@ export default function Example() {
       seconds={seconds} media={media} onMediaChange={setMedia} caption="The headaches are less often now. Maybe once a week, and mostly in the evening."
       board={BOARD} strokes={strokes} words={words} pointers={pointers}
       onDraw={(s) => setStrokes((all) => [...all, { ...s, id: String(Date.now()), by: "you" }])} onWrite={(w) => setWords((all) => [...all, { ...w, id: String(Date.now()), by: "you" }])}
-      onUndo={() => setStrokes((all) => { const i = all.findLastIndex((s) => s.by === "you"); return all.filter((_, n) => n !== i) })}
+      onUndo={() => setStrokes((all) => { const mine = all.filter((s) => s.by === "you"); return all.filter((s) => s !== mine[mine.length - 1]) })}
       onClearMine={() => { setStrokes((all) => all.filter((s) => s.by !== "you")); setWords((all) => all.filter((w) => w.by !== "you")) }}
       agreed={agreed} onAgreedChange={(item, on) => setAgreed((all) => all.map((a) => (a.id === item.id ? { ...a, on } : a)))} onAddAgreed={(text) => setAgreed((all) => [...all, { id: String(all.length + 1), text, on: true }])}
       helper={{ name: "Interpreter", detail: "Spanish, on the line" }} shared={{ title: "Maya sees this too", detail: "She can point and draw on it from her phone." }}

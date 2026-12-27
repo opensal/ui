@@ -64,6 +64,8 @@ function SignFieldsScreen({ title, document: paper, pages, page, onPageChange, s
 /** A field on the page. Drag it, or move it with the arrow keys. */
 function Field({ field: f, signer: s, scale, onMove, onRemove }: { field: SignField; signer: Signer; scale: number; onMove: (dx: number, dy: number) => void; onRemove: () => void }) {
   const from = React.useRef<{ x: number; y: number } | null>(null), hue = HUES[s.hue]
+  // On a small window the page is small, so the button is drawn larger to stay big enough for a finger.
+  const size = Math.max(32, Math.round(32 / scale)), grow = (32 - size) / 2
   return (
     <div className={cn("absolute text-sm/5", POP)} style={{ left: f.x, top: f.y, width: fieldWidth(f) }}>
       <div className={cn("flex h-12 items-center gap-2 rounded-[16px] border-[1.5px] border-dashed pr-1.5 pl-3 font-semibold", hue.surface, hue.text, EDGE[s.hue])}>
@@ -72,7 +74,7 @@ function Field({ field: f, signer: s, scale, onMove, onRemove }: { field: SignFi
           onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture?.(e.pointerId); from.current = { x: e.clientX, y: e.clientY } }}
           onPointerMove={(e) => { const at = from.current; if (!at) return; const dx = (e.clientX - at.x) / scale, dy = (e.clientY - at.y) / scale; if (Math.abs(dx) + Math.abs(dy) < 3) return; from.current = { x: e.clientX, y: e.clientY }; onMove(dx, dy) }}
           onPointerUp={() => { from.current = null }} onPointerCancel={() => { from.current = null }}>{f.kind}</span>
-        <IconButton icon={CloseIcon} size={15} label={`Take away ${f.kind} for ${s.name}`} onClick={onRemove} className={cn("size-8 hover:bg-card", hue.text)} />
+        <IconButton icon={CloseIcon} size={Math.min(26, Math.round(15 / scale))} label={`Take away ${f.kind} for ${s.name}`} onClick={onRemove} style={{ width: size, height: size, margin: grow }} className={cn("size-8 hover:bg-card", hue.text)} />
       </div>
       <span className={cn("pl-3 text-[13px]/4.5", hue.text)}>{s.name}</span>
     </div>
