@@ -2,7 +2,7 @@ import "server-only"
 
 import { randomBytes } from "node:crypto"
 import type { Benefits, Coverage, InsuredPatient } from "@/components/opensal/shared/insurance/coverage"
-import { SAMPLE_INSURANCE } from "@/components/opensal/shared/insurance/sample"
+import { SAMPLE_INSURANCE } from "./samples/insured"
 import { clinicClock, isoToday } from "@/lib/day"
 import { totalOf, type Claim } from "@/components/opensal/shared/claims/claim"
 

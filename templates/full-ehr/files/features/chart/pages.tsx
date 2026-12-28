@@ -75,8 +75,9 @@ function Quote({ record, when, text }: { record: string; when: string; text: str
   const { chart, note, setNote, toStep } = useChart()
   return <Button variant="secondary" disabled={!!chart.visit.signed} onClick={() => { setNote({ ...note, history: `${note.history}\n\nFrom ${record}, ${when}: “${text}”`.trim() }); toStep(1) }}><Icon icon={CopyIcon} size={18} />Copy into today’s note</Button>
 }
-/** A row of choices that slides sideways when it doesn't fit. */
-export const Slide = ({ children }: { children: React.ReactNode }) => <div className="max-w-full min-w-0 overflow-x-auto rounded-full [scrollbar-width:none] max-sm:flex-1 *:min-w-max">{children}</div>
+const showChosen = (box: HTMLDivElement | null) => { const on = box?.querySelector<HTMLElement>("[aria-pressed=true]"); if (box && on && on.offsetLeft + on.offsetWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - 24 }
+/** A row of choices that slides on a phone. The chosen one is in view when the page opens on it. */
+export const Slide = ({ children }: { children: React.ReactNode }) => <div ref={showChosen} className="max-w-full min-w-0 overflow-x-auto rounded-full [scrollbar-width:none] max-sm:flex-1 *:min-w-max">{children}</div>
 
 // ------------------------------------------------------------ results
 const FLAG = { critical: "font-bold text-destructive", high: "font-semibold text-status-high", low: "font-semibold text-status-low" }

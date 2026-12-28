@@ -1,7 +1,7 @@
 {
   "allergies": "allergy intolerance reaction penicillin",
   "problems": "condition diagnosis icd history",
-  "reported-medicines": "medication meds drugs taking over the counter otc",
+  "reported-medicines": "meds a patient takes at home medication meds drugs taking over the counter otc",
   "prescriptions": "medication meds rx drug refill",
   "patient-summary": "chart overview header patient record snapshot",
   "booking": "appointment schedule slot calendar visit",
