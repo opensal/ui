@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The MCP server is hosted at `https://mcp.opensal.dev`, so agents on the web can use it with nothing to install.
 - The docs and the registry for the shadcn CLI are at [opensal.dev](https://opensal.dev), with headers that let only our own scripts run.
 
 ## 0.1.0 (2026-12-27)
