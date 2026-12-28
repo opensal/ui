@@ -53,8 +53,8 @@ export const claimMap = <Theirs, With = void>(map: ClaimMap<Theirs, With>) => ma
 type Fields<T> = T extends readonly unknown[] ? never : T extends object ? { [K in keyof T & string]-?: K | `${K}.${Fields<NonNullable<T[K]>>}` }[keyof T & string] : never
 /** Every place in a claim, such as "patient.name.last". Your editor suggests them. */
 export type ClaimField = Fields<Claim>
-const read = (from: unknown, path: string) => path.split(".").reduce<unknown>((o, k) => (typeof o === "object" && o !== null && Object.hasOwn(o, k) ? (o as Record<string, unknown>)[k] : undefined), from)
-function write(to: Record<string, unknown>, path: string, value: unknown) {
+export const read = (from: unknown, path: string) => path.split(".").reduce<unknown>((o, k) => (typeof o === "object" && o !== null && Object.hasOwn(o, k) ? (o as Record<string, unknown>)[k] : undefined), from)
+export function write(to: Record<string, unknown>, path: string, value: unknown) {
   const keys = path.split("."), last = keys.pop()!
   // A field name from outside may never reach the prototype.
   if ([...keys, last].some((k) => k === "__proto__" || k === "constructor" || k === "prototype")) throw new Error("No such field")
