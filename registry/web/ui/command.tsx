@@ -39,7 +39,7 @@ function Command({ groups, "aria-label": label = "Search", placeholder = "Search
               <CommandItem key={a.value} value={a.value} label={a.label} keywords={a.keywords} onSelect={() => a.onSelect()} className={cn(menuItem, "group/command cursor-pointer", pill && pillItem)}>
                 {a.icon && <Icon icon={a.icon} size={20} />}
                 <span className="flex-1">{a.label}</span>
-                <Kbd aria-hidden="true" className="hidden group-data-highlighted/command:block">↵</Kbd>
+                <Kbd aria-hidden="true" className="hidden group-data-highlighted/command:block">Enter</Kbd>
               </CommandItem>
             ))}
           </CommandGroup>
