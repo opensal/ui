@@ -45,7 +45,7 @@ There is no contributor agreement to sign.
 For maintainers. One package, `@opensal/ui`, holds the install tool and the MCP server. `cli/` is marked private, and `npm run release:pack` puts together what npm gets in `dist/npm`.
 
 1. Set the version in `cli/package.json`, and in `plugin/.claude-plugin/plugin.json`. Give the changelog a heading for it, like `## 0.1.0 (2026-12-27)`.
-2. Merge that to `main` and wait for CI.
+2. Merge that to `main` with a pull request. CI has to pass first.
 3. Tag the commit `v0.1.0` and push the tag, or make a release with that tag on GitHub. For a trial, use `v0.1.0-rc.1`. It goes to npm as `next`.
 4. The Release workflow runs every check again and builds the package. Then it waits for a maintainer to approve the `npm` environment.
 

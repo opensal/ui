@@ -25,7 +25,7 @@ npx @opensal/ui@latest init
 npx @opensal/ui@latest add button allergies
 ```
 
-The files land in your project and are yours to change. `npx @opensal/ui@latest list` shows every item, and [`cli/`](./cli/README.md) explains the rest.
+The files land in your project and are yours to change. `npx @opensal/ui@latest list` shows every item. See each one working at **[opensal.dev](https://opensal.dev)**. [`cli/`](./cli/README.md) explains the rest.
 
 ## Why OpenSal UI
 
@@ -120,7 +120,7 @@ An MCP server lets Claude Code, Cursor, VS Code and Codex look up every item, it
 claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
 ```
 
-`plugin/skills` has seven short playbooks, such as building a clinical form and connecting your backend. The docs site has the setup for each agent and lets you try the tools: run `npm run docs` and open Coding agents.
+`plugin/skills` has seven short playbooks, such as building a clinical form and connecting your backend. [The docs](https://opensal.dev/#coding-agents) have the setup for each agent and let you try the tools.
 
 ## Agents in your app
 

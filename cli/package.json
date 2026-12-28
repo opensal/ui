@@ -5,6 +5,7 @@
   "description": "The headless EHR UI. Adds OpenSal UI components to your React or Expo project, and runs its MCP server for coding agents.",
   "license": "MIT",
   "author": "Bettar Platforms, Inc.",
+  "homepage": "https://opensal.dev",
   "repository": { "type": "git", "url": "git+https://github.com/opensal/ui.git", "directory": "cli" },
   "bugs": { "url": "https://github.com/opensal/ui/issues" },
   "type": "module",
