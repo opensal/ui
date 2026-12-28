@@ -30,8 +30,9 @@ test("a package with one changed byte doesn't start its server", () => {
   const r = spawnSync(process.execPath, [join(broken, "opensal.mjs"), "mcp"], { encoding: "utf8", input: "" }); assert.equal(r.status, 1); assert.match(r.stderr, /does not match its hash/)
 })
 test("only the job that publishes can, and it runs none of the code it publishes", () => {
-  const flow = readFileSync(".github/workflows/release.yml", "utf8"), [head, build, publish] = flow.split(/^ {2}(?:build|publish|notes):\n/m)
+  const flow = readFileSync(".github/workflows/release.yml", "utf8"), [head, build, publish] = flow.split(/^ {2}(?:build|publish|template|notes):\n/m)
   assert.match(head, /^permissions: \{\}$/m); assert.match(head, /tags: \["v\*"\]/); assert.doesNotMatch(head, /pull_request|workflow_dispatch/); assert.doesNotMatch(build, /id-token|contents: write|secrets\./); assert.match(publish, /environment: npm/); assert.match(publish, /id-token: write/); assert.doesNotMatch(publish, /checkout|npm ci|npm run|npm install/); assert.doesNotMatch(flow, /secrets\.|NODE_AUTH_TOKEN/)
+  const template = flow.split(/^ {2}(?:template|notes):\n/m)[1]; assert.match(template, /needs: publish\n/); assert.match(template, /environment: npm/); assert.match(template, /--ignore-scripts/); assert.doesNotMatch(template, /actions\/checkout|npm ci|npm run|secrets\./)
   for (const [, run] of flow.matchAll(/run: (?:\|\n((?: {10}.*\n)+)|.*)/g)) assert.doesNotMatch(run ?? "", /\$\{\{/)
   const check = (env) => spawnSync(process.execPath, ["scripts/check-release.mjs"], { encoding: "utf8", env: { ...process.env, GITHUB_REF_NAME: undefined, TAG: undefined, ...env } }); assert.equal(check({ GITHUB_REF_NAME: "v99.0.0" }).status, 1); assert.equal(check({}).status, 1)
 })

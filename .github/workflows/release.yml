@@ -38,10 +38,16 @@ jobs:
       - name: Generated files are up to date
         run: git diff --exit-code
       - run: npm pack ./dist/npm
+      - run: npm pack ./dist/templates/full-ehr
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: package
           path: opensal-ui-*.tgz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: template
+          path: opensal-template-full-ehr-*.tgz
           if-no-files-found: error
 
   publish:
@@ -66,6 +72,32 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name package
           case "$TAG" in *-*) channel=next ;; *) channel=latest ;; esac
           npm publish "./opensal-ui-${TAG#v}.tgz" --access public --tag "$channel" --ignore-scripts
+
+  # A template has a version of its own, so a release without a new one changes nothing here. It comes after the tool it needs.
+  template:
+    name: Publish the template to npm
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Publish what the first job built, unless npm has it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name template
+          file=$(ls opensal-template-full-ehr-*.tgz); version=${file#opensal-template-full-ehr-}; version=${version%.tgz}
+          if [ "$(npm view "@opensal/template-full-ehr@$version" version 2> /dev/null)" = "$version" ]; then echo "npm has $version already"; exit 0; fi
+          case "$TAG" in *-*) channel=next ;; *) channel=latest ;; esac
+          npm publish "./$file" --access public --tag "$channel" --ignore-scripts
 
   notes:
     name: Write the GitHub release
