@@ -49,7 +49,7 @@ export function AppFrame({ me, children }: { me: Me; children: React.ReactNode }
               {clinic}
               <SidebarSearch label="Search everything" keys="⌘K" aria-haspopup="dialog" onClick={() => setSearch(true)} className="mb-0" />
               <SidebarNav className="gap-px">{groups.map((g) => <React.Fragment key={g}><SidebarLabel className="pt-3 pb-1">{g}</SidebarLabel>{main.filter((p) => p.group === g).map((p) => <NavLink key={p.href} href={p.href} icon={p.icon} count={p.count} critical={p.critical} current={isAt(path, p.href)} className="min-h-9.5">{p.label}</NavLink>)}</React.Fragment>)}</SidebarNav>
-              <SidebarFooter account={<SidebarAccount mark={<Initials size={36}>{me.initials}</Initials>} name={me.name} detail="Account and settings" icon={SettingsIcon} onClick={() => setAccount(true)} />} />
+              <SidebarFooter account={<SidebarAccount mark={<Initials size={36}>{me.initials}</Initials>} name={me.name} detail="Account and settings" icon={SettingsIcon} onClick={() => setAccount(true)} className={isAt(path, "/account") ? "bg-accent hover:bg-accent" : undefined} />} />
             </Sidebar>
           </div>
           <div id="page" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none max-sm:pb-20.5">{children}</div>

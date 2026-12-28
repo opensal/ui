@@ -7,7 +7,7 @@ export async function chooseClinic(form: FormData) {
   const clinic = form.get("clinic")
   if (!isClinic(clinic)) return
   await startSession(clinic)
-  redirect("/")
+  redirect("/welcome")
 }
 export async function signOut() {
   await endSession()

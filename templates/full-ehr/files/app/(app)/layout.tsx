@@ -1,7 +1,9 @@
+import { source } from "@/data"
 import { AppFrame } from "@/features/frame/app-frame"
+import { ClinicProvider } from "@/features/parts/clinic"
 import { requireSession } from "@/lib/session"
 
 export default async function AppLayout({ children, chart }: { children: React.ReactNode; chart: React.ReactNode }) {
-  const me = await requireSession()
-  return <AppFrame me={{ name: me.name, initials: me.initials, clinic: me.clinic }}>{children}{chart}</AppFrame>
+  const me = await requireSession(), clinic = await source().clinicCard()
+  return <ClinicProvider clinic={clinic}><AppFrame me={{ name: me.name, initials: me.initials, clinic: { ...me.clinic, name: clinic.name } }}>{children}{chart}</AppFrame></ClinicProvider>
 }

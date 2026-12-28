@@ -11,6 +11,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   if (typeof patient !== "string") return <ChoosePerson people={await s.billable(me)} />
   if (!(await s.chart(me, patient))) notFound()
   const [{ invoice, unbilled }, services, { service }] = await Promise.all([s.startInvoice(me, patient), s.services(me), s.billing(me)])
-  return <InvoiceScreen key={patient} invoice={invoice} saved={null} unbilled={unbilled} services={services} service={service} clinicians={CLINICIANS} />
+  return <InvoiceScreen key={patient} invoice={invoice} saved={null} unbilled={unbilled} services={services} service={service} clinicians={(await source().clinicCard()).clinicians} />
 }
-const CLINICIANS = ["Dr. Test", "Dr. Sample", "Nurse Demo"]

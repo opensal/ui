@@ -10,6 +10,7 @@ import { Icon } from "@/components/opensal/ui/icon"
 import { toast } from "@/components/opensal/ui/toast"
 import type { Chart } from "@/data/chart"
 import type { Room } from "@/data/tele"
+import { firstOf, useClinic } from "../parts/clinic"
 import { Note, Picker, Pills, TextArea, TextBox, Toggle, Two, useAnswers, Warning } from "../parts/form"
 import { ChartLineIcon, CopyIcon, EditIcon, FileIcon, InfoIcon, PadlockIcon, PhoneIcon } from "../parts/icons"
 import { Facts } from "../parts/page"
@@ -29,7 +30,7 @@ const address = (code: string) => `${typeof location === "undefined" ? "" : loca
 export const copy = (words: string, said: string) => navigator.clipboard.writeText(words).then(() => toast.success(said), () => toast.error("It wasn’t copied", { description: "Select the words and copy them yourself." }))
 
 export function SendLink({ room, person, onClose }: Props & { room: { id: string; code: string }; person: Who }) {
-  const task = useTask(), a = useAnswers({ how: "Text", words: "Your video visit with Example Clinic is ready. Tap the link to join. You do not need to install anything.", test: true })
+  const clinic = useClinic(), task = useTask(), a = useAnswers({ how: "Text", words: `Your video visit with ${clinic.name} is ready. Tap the link to join. You do not need to install anything.`, test: true })
   return <SidePanel open onClose={onClose} title="Join link" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button disabled={!a.v.words.trim() || task.busy} agentConfirm={`Send ${person.name} the link to the video visit`} onClick={async () => { if (await task.run(() => sendLink(room.id, a.v.how, a.v.words), "Link sent")) onClose() }}>Send link</Button></>}><PersonLine person={person} /><div className="flex items-end gap-2"><TextBox label="Link" value={address(room.code)} onChange={() => {}} readOnly className="flex-1" /><Button variant="secondary" onClick={() => copy(address(room.code), "Join link copied")}><Icon icon={CopyIcon} size={18} />Copy</Button></div><Pills label="How" {...a.text("how")} options={["Text", "Email", "Patient portal"]} /><TextArea label="Message" {...a.text("words")} /><Toggle label="Ask them to test their camera" detail="Takes about one minute" {...a.on("test")} /><Facts items={[{ label: "Opens", value: "15 minutes before the visit" }, { label: "Stops working", value: "1 hour after the visit" }]} /></SidePanel>
 }
 export function Late({ id, person, onClose }: Props & { id: string; person: Who }) {
@@ -63,8 +64,8 @@ export function AskDelete({ id, person, onClose }: Props & { id: string; person:
   return <SidePanel open onClose={onClose} title="Ask to delete the recording" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button disabled={task.busy} agentConfirm={`Ask the clinic owner to delete a recording of ${person.name}`} onClick={async () => { if (await task.run(() => askToDelete(id, `${a.v.why}. ${a.v.more}`), "Request sent to the clinic owner")) onClose() }}>Send request</Button></>}><PersonLine person={person} /><Pills label="Why" {...a.text("why")} options={["The patient asked", "Recorded by mistake", "Other"]} /><TextArea label="Details" {...a.text("more")} /><Note icon={InfoIcon}>The clinic owner decides. The note stays in the chart.</Note></SidePanel>
 }
 export function AddLicense({ onClose }: Props) {
-  const task = useTask(), a = useAnswers({ state: "New Jersey", who: "Dr. Test", number: "", until: "" })
-  return <SidePanel open onClose={onClose} title="Add a license" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button personOnly disabled={!a.v.number.trim() || !a.v.until.trim() || task.busy} onClick={async () => { if (await task.run(() => addLicense(a.v), "License added")) onClose() }}>Add</Button></>}><Two><Picker label="State" {...a.text("state")} options={["New Jersey", "Connecticut", "Pennsylvania"]} /><Picker label="Clinician" {...a.text("who")} options={["Dr. Test", "Dr. Sample"]} /><TextBox label="License number" {...a.text("number")} autoComplete="off" /><TextBox label="Valid until" type="date" {...a.text("until")} /></Two><p className={SMALL}>Check it with the state board. This app does not.</p></SidePanel>
+  const all = useClinic().clinicians.filter((n) => !n.startsWith("Nurse")), task = useTask(), a = useAnswers({ state: "New Jersey", who: firstOf(all), number: "", until: "" })
+  return <SidePanel open onClose={onClose} title="Add a license" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button personOnly disabled={!a.v.number.trim() || !a.v.until.trim() || task.busy} onClick={async () => { if (await task.run(() => addLicense(a.v), "License added")) onClose() }}>Add</Button></>}><Two><Picker label="State" {...a.text("state")} options={["New Jersey", "Connecticut", "Pennsylvania"]} /><Picker label="Clinician" {...a.text("who")} options={all} /><TextBox label="License number" {...a.text("number")} autoComplete="off" /><TextBox label="Valid until" type="date" {...a.text("until")} /></Two><p className={SMALL}>Check it with the state board. This app does not.</p></SidePanel>
 }
 export function CallNow({ onClose }: Props) {
   const router = useRouter(), task = useTask()

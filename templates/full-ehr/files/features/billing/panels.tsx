@@ -7,6 +7,7 @@ import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import { OFF_KINDS, REFUND_WHY, type Charge, type Day, type Draft, type Invoice } from "@/data/billing"
 import { amounts, money, plain, toCents } from "@/data/money"
+import { useClinic } from "../parts/clinic"
 import { Note, Picker, Pills, TextArea, TextBox, Toggle, Two, useAnswers, Warning } from "../parts/form"
 import { CheckIcon, InfoIcon, MailSendIcon } from "../parts/icons"
 import { Facts } from "../parts/page"
@@ -23,7 +24,7 @@ export function MoneyPanel({ title, detail, label, agent, risky, off, run, said,
   return <SidePanel open onClose={onClose} title={title} detail={detail} footer={<>{extra ?? <Button variant="secondary" onClick={onClose}>Cancel</Button>}<Button variant={risky ? "destructive" : "default"} {...(agent ? { agentConfirm: agent } : { personOnly: true })} disabled={off || task.busy} onClick={async () => { if (await task.run(run, said)) onClose() }}>{label}</Button></>}>{children}</SidePanel>
 }
 export function Remind({ invoice: i, onClose }: Of) {
-  const a = useAnswers({ how: "Text", words: `You have a balance of ${money(amounts(i).due)} with Example Clinic. You can pay online or call us at 555-0100.` })
+  const clinic = useClinic(), a = useAnswers({ how: "Text", words: `You have a balance of ${money(amounts(i).due)} with ${clinic.name}. You can pay online or call us at ${clinic.phone}.` })
   return <MoneyPanel title="Send a payment reminder" label="Send" agent={`Send ${i.who.name} a payment reminder`} off={!a.v.words.trim()} said="Reminder sent" run={() => remindToPay(i.id, a.v.how, a.v.words)} onClose={onClose}><Person who={i.who} /><Pills quiet label="How" {...a.text("how")} options={["Text", "Email", "Letter"]} /><TextArea label="Message" {...a.text("words")} maxLength={2000} tall="min-h-25" /></MoneyPanel>
 }
 export function Plan({ invoice: i, onClose }: Of) {
@@ -39,7 +40,7 @@ export function Refund({ invoice: i, onClose }: Of) {
   return <MoneyPanel title="Refund" label="Refund" risky off={!which || !c || c > most} said="Refund started" run={() => refund(i.id, which, c ?? 0, a.v.why)} onClose={onClose}><Person who={i.who} />{!open.length ? <p>There is no payment to give back.</p> : <>{open.length > 1 && <Picker label="Which payment" value={which} onChange={(v) => { setWhich(v); a.set({ amount: plain(left(v)) }) }} options={open.map((p) => ({ value: p.id, label: `${money(p.amount)}, ${p.how}, ${p.at}` }))} />}<TextBox label="Amount" {...a.text("amount")} inputMode="decimal" error={c && c > most ? `At most ${money(most)}` : undefined} /><Picker label="Why" {...a.text("why")} options={[...REFUND_WHY]} /><p className="text-muted-foreground">{card ? "It goes back to the same card in 5 to 10 days." : "Give it back in the same way, and write it down in today’s drawer."}</p></>}</MoneyPanel>
 }
 export function SendInvoice({ invoice: i, before, onClose, onSent }: Of & { /** Saves what is on the screen first, and gives its number. */ before?: () => Promise<string>; onSent?: (id: string) => void }) {
-  const a = useAnswers({ how: "Email", to: i.who.email, words: "Your invoice from Example Clinic is ready. You can see it and pay online with the link below. Questions? Call 555-0100.", link: i.ways.online, pdf: true, remind: true })
+  const clinic = useClinic(), a = useAnswers({ how: "Email", to: i.who.email, words: `Your invoice from ${clinic.name} is ready. You can see it and pay online with the link below. Questions? Call ${clinic.phone}.`, link: i.ways.online, pdf: true, remind: true })
   return <MoneyPanel title="Send the invoice" label="Send invoice" agent={`Send this invoice to ${i.who.name}`} off={!a.v.to.trim() || !a.v.words.trim()} said="Invoice sent" onClose={onClose} run={async () => { const id = before ? await before() : i.id; await sendInvoice(id, { by: a.v.how, to: a.v.to, words: a.v.words, link: a.v.link, pdf: a.v.pdf, remind: a.v.remind }); onSent?.(id) }}><Person who={i.who} /><Pills quiet label="How" value={a.v.how} onChange={(how) => a.set({ how, to: how === "Email" ? i.who.email : how === "Paper mail" ? i.who.address : how === "Patient portal" ? "Their portal" : "" })} options={["Email", "Text", "Patient portal", "Paper mail", "Fax"]} /><TextBox label="To" {...a.text("to")} /><TextArea label="Message" {...a.text("words")} hint="Leave out what the visit was about" maxLength={2000} tall="min-h-25" /><div><Toggle label="Add a secure link to pay" detail="Opens the payment company’s own page" {...a.on("link")} /><Toggle label="Attach a PDF" {...a.on("pdf")} /><Toggle label="Remind them" detail="3 days before, on the day, and 7 days late" {...a.on("remind")} /></div><Facts items={[{ label: "They pay", value: money(amounts(i).due) }]} /></MoneyPanel>
 }
 export function ReminderSet({ invoice: i, onClose }: Of) {

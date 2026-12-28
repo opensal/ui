@@ -4,3 +4,8 @@
 
 @source not "../.opensal";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Larger words, from Account and settings. */
+html[data-words="large"] { font-size: 112.5%; }
+html[data-words="large"] [class*="text-[13px]"] { font-size: 0.9rem; line-height: 1.25rem; }
+html[data-words="large"] [class*="text-[15px]"] { font-size: 0.95rem; }

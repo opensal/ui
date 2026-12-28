@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: "Pay your invoice", referrer: "no-ref
 export default async function Page({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ payment?: string }> }) {
   const { code } = await params, { payment } = await searchParams, page = await source().payPage(code)
   if (!page) notFound()
-  return <PayPage code={code} page={page} payment={typeof payment === "string" ? payment : undefined} />
+  return <PayPage phone={(await source().clinicCard()).phone} code={code} page={page} payment={typeof payment === "string" ? payment : undefined} />
 }

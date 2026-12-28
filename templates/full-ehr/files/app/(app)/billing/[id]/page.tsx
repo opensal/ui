@@ -10,5 +10,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const me = await requireSession(), s = source(), invoice = await s.invoice(me, (await params).id)
   if (!invoice) notFound()
   const [unbilled, services, { service }] = await Promise.all([s.unbilled(me, invoice.patient), s.services(me), s.billing(me)])
-  return <InvoiceScreen key={`${invoice.id}${invoice.status}`} invoice={invoice} saved={invoice.id} unbilled={unbilled} services={services} service={service} clinicians={["Dr. Test", "Dr. Sample", "Nurse Demo"]} pay={(await searchParams).pay !== undefined} />
+  return <InvoiceScreen key={`${invoice.id}${invoice.status}`} invoice={invoice} saved={invoice.id} unbilled={unbilled} services={services} service={service} clinicians={(await source().clinicCard()).clinicians} pay={(await searchParams).pay !== undefined} />
 }

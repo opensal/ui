@@ -13,6 +13,7 @@ import { amounts, dollars, lineTotal, money } from "@/data/money"
 import { shortDay } from "@/lib/day"
 import { Mark } from "../chart/bits"
 import { Slide } from "../chart/pages"
+import { useClinic } from "../parts/clinic"
 import { DetailHead, WhoClip } from "../parts/detail"
 import { Note, SearchBox } from "../parts/form"
 import { AlertCircleIcon, CalendarIcon, CheckIcon, CreditCardIcon, DownloadIcon, FileIcon, ImmunizationIcon, MessageIcon, PlusIcon, PrinterIcon } from "../parts/icons"
@@ -27,7 +28,7 @@ import { TakePayment } from "./pay"
 const TABS = [{ value: "invoices", label: "Invoices" }, { value: "charges", label: "Charges to check" }, { value: "payments", label: "Payments" }, { value: "day", label: "Close the day" }] as const
 type Tab = (typeof TABS)[number]["value"]
 const SHOW = ["All", "Paid", "Open", "Late"] as const
-const PARTS = ["bg-primary", "bg-teal-solid", "bg-amber", "bg-rose-solid"], link = (main?: boolean) => buttonVariants({ variant: main ? "default" : "secondary", className: "rounded-full px-4.5 no-underline" })
+const PARTS = ["bg-primary", "bg-teal", "bg-amber", "bg-rose-solid"], link = (main?: boolean) => buttonVariants({ variant: main ? "default" : "secondary", className: "rounded-full px-4.5 no-underline" })
 const BY: Record<BillingOf["received"][number]["by"], [typeof CreditCardIcon, Hue]> = { card: [CreditCardIcon, "blue"], insurer: [ImmunizationIcon, "green"], check: [CreditCardIcon, "amber"], cash: [CreditCardIcon, "green"] }
 export const Amount = ({ label, value, strong }: { label: React.ReactNode; value: string; strong?: boolean }) => <div className={cn("flex min-h-11.5 items-center justify-between gap-4 border-t border-border py-1.75", strong && "min-h-14")}><span className={strong ? "text-base/6 font-semibold" : "text-muted-foreground"}>{label}</span><b className={cn("tabular-nums", strong ? "text-[26px]/8 font-bold tracking-[-0.6px]" : "font-semibold")}>{value}</b></div>
 
@@ -38,7 +39,7 @@ export function Billing({ billing: b, month, today, start }: { billing: BillingO
   const pick = (id: string) => { setPicked(id); setOpen(true) }, take = (id: string) => { setPicked(id); setShow("All"); setWords(""); setPanel("pay") }
   return (
     <Page>
-      <PageHead title="Billing" detail={`Example Clinic, ${month}`} actions={<><a href="/api/download/invoices" download className={cn(link(), "gap-2 pl-4 max-sm:hidden")}><Icon icon={DownloadIcon} size={18} />Download</a><a href="/billing/new" aria-label="New invoice" className={cn(link(true), "gap-2 pl-4 max-sm:size-12 max-sm:p-0")}><Icon icon={PlusIcon} size={18} /><span className="max-sm:hidden">New invoice</span></a></>} />
+      <PageHead title="Billing" detail={`${useClinic().name}, ${month}`} actions={<><a href="/api/download/invoices" download className={cn(link(), "gap-2 pl-4 max-sm:hidden")}><Icon icon={DownloadIcon} size={18} />Download</a><a href="/billing/new" aria-label="New invoice" className={cn(link(true), "gap-2 pl-4 max-sm:size-12 max-sm:p-0")}><Icon icon={PlusIcon} size={18} /><span className="max-sm:hidden">New invoice</span></a></>} />
       <div className="flex"><Slide><Segmented<Tab> aria-label="Show" size="lg" value={tab} onValueChange={(x) => { setTab(x); setOpen(false) }} options={[...TABS]} className="sm:*:px-3.75" /></Slide></div>
       {tab === "invoices" && <>
         <Section title="Owed to you" className="sm:px-5"><div className="-mt-2 flex flex-wrap items-end justify-between gap-4"><b className="text-[36px]/11 font-bold tracking-[-1px] tabular-nums">{dollars(all)}</b><span className="text-right max-sm:hidden"><span className="text-muted-foreground">Paid in {month}</span><br /><b className="text-xl/6.5 font-bold tabular-nums">{dollars(b.paidThisMonth)}</b></span></div><div role="img" aria-label={`Money owed, by how late it is: ${b.owed.map((o, i) => `${LATE[i]} ${dollars(o)}`).join(", ")}`} className="mt-2.5 mb-3 flex gap-0.5">{b.owed.map((o, i) => <span key={i} className={cn("h-5.5 min-w-1.5 rounded-[9px]", PARTS[i])} style={{ width: `${(o / (all || 1)) * 100}%` }} />)}</div><div className="grid grid-cols-2 gap-x-3 gap-y-2.5 pb-1.5 @2xl/page:grid-cols-4">{b.owed.map((o, i) => <span key={i}><span className="flex items-center gap-1.5 text-[13px]/4.5 text-muted-foreground"><span aria-hidden="true" className={cn("size-3 shrink-0 rounded-[4px]", PARTS[i])} />{LATE[i]}</span><b className="font-semibold tabular-nums">{dollars(o)}</b></span>)}</div></Section>
