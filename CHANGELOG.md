@@ -2,8 +2,11 @@
 
 ## 0.3.0 (not released yet)
 
-- A whole app from one command: `npx @opensal/ui create my-clinic --template full-ehr`. This preview has sign-in and sign-up, a team with invites, the dashboard with check-in, patients, a full chart, the visit from rooming to closing, the calendar, inbox, orders and results, referrals, and forms with a builder and signing. Prescriptions go through a connection you can swap, with a test service behind it. Telehealth, billing, insurance and reports come next. It runs on made-up people and is not for live clinical use.
+- A whole app from one command: `npx @opensal/ui create my-clinic --template full-ehr`. This preview has sign-in and sign-up, a team with invites, the dashboard with check-in, patients, a full chart, the visit from rooming to closing, the calendar, inbox, orders and results, referrals, forms with a builder and signing, telehealth with a video room, billing with invoices and pay links, insurance, reports, and account settings. Video, cards, claims and prescriptions go through connections you can swap, each with a test mode. It runs on made-up people and is not for live clinical use.
 - Templates have a version of their own, and `update` moves your app to a newer one. It combines your changes with ours, marks the lines only you can decide, keeps files you deleted away, and asks you to commit first.
+- The CMS-1500 claim form, version 02/12, with all 33 boxes, a check of each, and maps to and from your own records, an 837P file, FHIR and Stedi.
+- Three components for insurance: every plan of a patient with what it covers and who pays first, the profile insurers ask of a clinician or a clinic, and enrollments for electronic files or a place in a network. `insurance-maps` connects them to your records, Stedi and FHIR.
+- Two more skills for coding agents: starting a whole app, and billing an insurer.
 - A signature component: draw it, type your name in a handwriting style, or use one you saved. Only a person can do any of it.
 - Also new as items of their own: tags, and every icon shape.
 

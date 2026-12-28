@@ -88,6 +88,23 @@ function Phones() {
     <List items={["Agent support.", "The motion on a real iPhone and Android phone. It is checked in a browser so far.", "Tests with VoiceOver and TalkBack on real phones."]} />
   </>
 }
+function WholeApp() {
+  return <>
+    <H1>A whole app</H1>
+    <P>The Full EHR template is a complete Next.js app made with these components: sign-in, dashboard, patients and charts, visits, calendar, inbox, orders, referrals, forms, telehealth, billing, insurance, reports and settings.</P>
+    <Code>{`npx @opensal/ui@latest create my-clinic --template full-ehr\ncd my-clinic\nnpm run dev`}</Code>
+    <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need your own sign-in, your own server for records, and a clinical and a security review.</P>
+    <H2>Make it yours</H2>
+    <List items={["Every file is yours to change. `data/source.ts` lists what the screens ask for: write the same functions for your own records.", "`lib/session.ts` says who is signed in. The sample one refuses to run in production.", "Delete a section you don't need: its folder in `app` and in `features`, and its line in `features/frame/places.ts`."]} />
+    <H2>Real services</H2>
+    <P>Each service is a test that reaches nobody until its keys are in `.env.local`. Settings, Connections, says which is which.</P>
+    <List items={["Video visits with LiveKit: `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.", "Card payments with Stripe: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` for a webhook to `/api/payments/webhook`.", "Claims and coverage with Stedi: `STEDI_API_KEY`. `STEDI_TEST_PAYER=yes` reaches only Stedi's test insurer.", "Prescriptions: write the functions in `data/prescribing.ts` for your service.", "Approvals, enrollments and joining a network are records only for now. They reach no insurer."]} />
+    <H2>New versions</H2>
+    <P>The template has a version of its own. Commit your work, look first, then update.</P>
+    <Code>{`npx @opensal/ui@latest update --dry-run\nnpx @opensal/ui@latest update`}</Code>
+    <P>Your changes and ours are combined. Where both changed the same lines, the file shows both and you choose. A file you deleted stays away.</P>
+  </>
+}
 function Theming() {
   return <>
     <H1>Theming</H1>
@@ -128,5 +145,5 @@ function Accessibility() {
     <List items={["Not yet tried by people who use a screen reader every day.", "Not yet tried with VoiceOver or TalkBack on real phones."]} />
   </>
 }
-export const GUIDES: { id: string; title: string; Page: () => React.ReactNode }[] = [{ id: "start", title: "Start here", Page: Start }, { id: "coding-agents", title: "Coding agents", Page: CodingAgents }, { id: "safety", title: "Safety rules", Page: Safety }, { id: "agents", title: "Agents in your app", Page: Agents }, { id: "your-data", title: "Your data", Page: YourData }, { id: "phones", title: "React Native", Page: Phones }, { id: "theming", title: "Theming", Page: Theming }, { id: "accessibility", title: "Accessibility", Page: Accessibility }]
+export const GUIDES: { id: string; title: string; Page: () => React.ReactNode }[] = [{ id: "start", title: "Start here", Page: Start }, { id: "whole-app", title: "A whole app", Page: WholeApp }, { id: "coding-agents", title: "Coding agents", Page: CodingAgents }, { id: "safety", title: "Safety rules", Page: Safety }, { id: "agents", title: "Agents in your app", Page: Agents }, { id: "your-data", title: "Your data", Page: YourData }, { id: "phones", title: "React Native", Page: Phones }, { id: "theming", title: "Theming", Page: Theming }, { id: "accessibility", title: "Accessibility", Page: Accessibility }]
 export { CONFIG }

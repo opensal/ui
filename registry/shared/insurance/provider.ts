@@ -22,7 +22,7 @@ export type Paper = { id: string; kind: (typeof PAPERS)[number]; name: string; o
 export type Specialty = { /** Ten characters that end in X, from the NUCC list. */ code: string; name: string; main?: boolean }
 export type ProviderProfile = {
   id: string; kind: "person" | "group"; /** The legal name, as the IRS and NPPES have it. */ name: string; person?: PersonName; otherNames?: string; /** What patients call it. */ trade?: string; born?: string; sex?: Sex; credentials?: string
-  npi: string; tax: { id: string; kind: "EIN" | "SSN" }; specialties: Specialty[]; languages?: string; newPatients?: boolean
+  npi: string; tax: { id: string; kind: "EIN" | "SSN"; /** True when `id` is only the last four digits, and your server keeps the rest. Best for a browser. */ hidden?: boolean }; specialties: Specialty[]; languages?: string; newPatients?: boolean
   contact: { name: string; role?: string; email: string; phone: string; fax?: string; address: Address }
   /** Where they stand at CAQH. */ caqh?: { id: string; signed?: string; /** 120 days, and 180 in Illinois. */ every?: number }
   licenses: License[]; places: PracticePlace[]; joined: JoinedPlan[]; liability: Liability[]; past: PastPart[]; hospitals: HospitalRight[]; answers: Partial<Record<Question, { yes: boolean; about?: string }>>; papers: Paper[]
@@ -59,7 +59,7 @@ export function checkProvider(p: ProviderProfile, today: string): ProviderCheck[
   const out: ProviderCheck[] = [], add = (id: string, part: ProviderPart, text: string, why: string | false | undefined | "", soon?: boolean) => out.push({ id, part, text, ok: !why, ...(why && { why }), ...(why && soon && { soon }) }), person = p.kind === "person", main = p.specialties.filter((s) => s.main), full = (a: Address) => !!a.street.trim() && !!a.city.trim() && /^[A-Z]{2}$/.test(a.state) && /^\d{5}(-?\d{4})?$/.test(a.zip)
   add("name", "who", "Legal name is filled in", !p.name.trim() && "The legal name is missing.")
   add("npi", "who", "NPI is valid", !isNpi(p.npi) && "That is not a valid NPI.")
-  add("tax", "billing", "Tax ID fits", digits(p.tax.id).length !== 9 ? "A tax ID has 9 digits." : !person && p.tax.kind === "SSN" && "A clinic uses an EIN, not a Social Security number.")
+  add("tax", "billing", "Tax ID fits", digits(p.tax.id).length !== (p.tax.hidden ? 4 : 9) ? "A tax ID has 9 digits." : !person && p.tax.kind === "SSN" && "A clinic uses an EIN, not a Social Security number.")
   add("specialty", "who", "One main specialty", !p.specialties.length ? "A specialty is missing." : p.specialties.some((s) => !isTaxonomy(s.code)) ? "A specialty code has 10 characters and ends in X." : main.length !== 1 && "Choose one as the main one.")
   add("contact", "who", "Insurers can reach you", !/^\S+@\S+\.\S+$/.test(p.contact.email) ? "The email address is missing." : digits(p.contact.phone).length !== 10 ? "A phone number has 10 digits." : !full(p.contact.address) && "The address isn’t complete.")
   if (person) {

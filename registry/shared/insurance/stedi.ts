@@ -65,6 +65,7 @@ export function stediProvider(p: ProviderProfile) {
 }
 /** For Create Enrollment, one for each file, because Stedi follows each on its own. They start as drafts: only `send` hands them in. */
 export function stediEnrollments(e: FileEnrollment, { providerId, send = false }: { providerId: string; send?: boolean }) {
+  if (e.bundle?.by === "tax" && digits(e.bundle.id).length !== 9) throw new Error("Fill in the whole tax ID first")
   return e.files.map((f) => ({
     provider: { id: providerId }, payer: { idOrAlias: e.insurer.payer }, transactions: { [FILE[f]]: { enroll: true } }, primaryContact: contactOf(e.contact), userEmail: e.email, status: send ? ("STEDI_ACTION_REQUIRED" as const) : ("DRAFT" as const),
     ...(e.ptan && { providerTransactionAccessNumber: e.ptan }), ...(e.from && { requestedEffectiveDate: digits(e.from) }), ...(f === "payments" && e.bundle && { aggregationPreference: e.bundle.by === "npi" ? { npi: digits(e.bundle.id) } : { taxId: digits(e.bundle.id) } }),

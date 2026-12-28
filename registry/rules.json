@@ -50,7 +50,11 @@
     "Withdrawing takes the same effort as agreeing."
   ],
   "cms-1500": ["Only a person can send a claim, and only when every check passes.", "An agent can’t type in a box or use a suggested fix.", "What a box says that the card or the chart doesn’t is shown with its box, and never changed by itself.", "If sending fails, it says that nothing went to the insurer."],
+  "patient-insurance": ["What the insurer said is shown with its date, and as no promise to pay.", "No answer is shown as no answer, never as active.", "Only a person can put a signed permission on file.", "If saving fails, the panel stays open with every word in it."],
+  "provider-insurance": ["Only a person can answer the questions, change where payments go, or say that a profile is right.", "A tax ID is never shown in full.", "It says what ends before it ends, and what is missing in words."],
+  "provider-enrollment": ["Only a person can send an enrollment or finish a step.", "Nothing goes out while something is missing.", "If sending fails, it says that nothing went to the insurer."],
   "claim-maps": ["What goes onto the form comes back from it as the same claim.", "Money is counted in whole cents.", "A map refuses a claim it can’t write in full. It never leaves something out quietly."],
+  "insurance-maps": ["Nothing the insurer said is added up or guessed.", "A FHIR Coverage gives the same plan back.", "Enrollments start as drafts, unless you say send.", "A tax ID from an enrollment keeps only its last four digits."],
   "signature": ["Only a person can draw, type, agree or sign. An agent can do none of it.", "A typed signature has to match the name on the paper.", "Nothing is signed before the person says they mean to sign.", "If saving fails, it says that nothing was signed."],
   "status": [
     "Always a shape and a word, never color alone.",

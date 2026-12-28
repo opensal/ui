@@ -2,6 +2,8 @@ import type { NextConfig } from "next"
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // A signed form for an insurer can have 20 MB.
+  experimental: { serverActions: { bodySizeLimit: "21mb" } },
   // The rule about scripts is in proxy.ts, because it changes with every page.
   headers: async () => [{ source: "/:path*", headers: [
     { key: "X-Content-Type-Options", value: "nosniff" },

@@ -81,7 +81,7 @@ export function Document({ document: d }: { document: Chart["documents"][number]
 }
 export function Coverage() {
   const { chart: c } = useChart(), v = c.coverage
-  return <ReadPanel title="Coverage"><Note hue="green" icon={CheckIcon}><b className="font-semibold">{v.checked}</b></Note><Facts items={[{ label: "Plan", value: v.plan }, { label: "Member number", value: v.member }, { label: "Group", value: v.group || "None" }, { label: "Copay, office visit", value: v.copay }]} /><a href="/insurance?tab=coverage" className="self-start rounded-full font-semibold text-accent-foreground outline-ring focus-visible:outline-2">Ask the insurer again in Insurance</a></ReadPanel>
+  return <ReadPanel title="Coverage"><Note hue="green" icon={CheckIcon}><b className="font-semibold">{v.checked}</b></Note><Facts items={[{ label: "Plan", value: v.plan }, { label: "Member number", value: v.member }, { label: "Group", value: v.group || "None" }, { label: "Copay, office visit", value: v.copay }]} /><a href={`/insurance/patient/${c.id}`} className="self-start rounded-full font-semibold text-accent-foreground outline-ring focus-visible:outline-2">Open the insurance profile</a></ReadPanel>
 }
 
 // ------------------------------------------------------------ the note

@@ -6,6 +6,7 @@ import { chart } from "./samples/chart"
 import { work } from "./samples/work"
 import { billing } from "./samples/billing"
 import { insurance } from "./samples/insurance"
+import { profiles } from "./samples/profiles"
 import { reports } from "./samples/reports"
 import { settings } from "./samples/settings"
 import { tele } from "./samples/tele"
@@ -75,7 +76,7 @@ function rooms(): Room[] {
 export const sample: Source = {
   ...chart,
   ...work,
-  ...tele, ...billing, ...insurance, ...reports, ...settings,
+  ...tele, ...billing, ...insurance, ...profiles, ...reports, ...settings,
   ...team,
   async findPeople(_who, words) { const want = words.toLowerCase().split(/\s+/).filter(Boolean); return (await chart.patients(_who)).filter((p) => want.every((w) => `${p.name} ${p.record} ${/\d/.test(words) ? p.born : ""}`.toLowerCase().includes(w))).slice(0, want.length ? 8 : 4).map(({ id, name, face, age, born, record }) => ({ id, name, face, age, born, record })) },
   async day(who): Promise<Day> {

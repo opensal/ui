@@ -13,16 +13,16 @@ import { insurerPaid, restInvoice, SERVICES } from "./billing"
 import { get } from "./chart"
 
 // The payer number that each plan has with the clearinghouse. In yours it comes from the insurance card or the payer list.
-const PAYERS: Record<string, string> = { "Sample Health PPO": "SAMPLE1", "Sample Health HMO": "SAMPLE2", "Demo Mutual": "SAMPLE3", "Medicare Part B": "SAMPLE4" }
-const PARENTS: Record<string, { name: PersonName; born: string; sex: "M" | "F" }> = { theo: { name: { last: "Demo", first: "Ada" }, born: "1990-06-12", sex: "F" }, ben: { name: { last: "Demo", first: "Kim" }, born: "1988-03-02", sex: "F" } }
+export const PAYERS: Record<string, string> = { "Sample Health PPO": "SAMPLE1", "Sample Health HMO": "SAMPLE2", "Demo Mutual": "SAMPLE3", "Medicare Part B": "SAMPLE4" }
+export const PARENTS: Record<string, { name: PersonName; born: string; sex: "M" | "F" }> = { theo: { name: { last: "Demo", first: "Ada" }, born: "1990-06-12", sex: "F" }, ben: { name: { last: "Demo", first: "Kim" }, born: "1988-03-02", sex: "F" } }
 const NPIS: Record<string, string> = { "Dr. Test": "1234567893", "Dr. Sample": "1987654328" }
 type Stored = Omit<OneClaim, "who" | "known" | "plan" | "payer"> & { patient: string; date: string; needsApproval: boolean; sentAs?: string; round: number }
 type State = { claims: Stored[]; rest: { count: number; amount: number }[]; approvals: (Omit<Approval, "who"> & { patient: string; number?: string })[]; answers: Record<string, CoverageAnswer>; details: Record<string, string>; checked: string; payments: InsurerPayment[]; next: number }
 const TODAYS = ["rowan", "finn", "maya", "iris", "noor", "esme"]
 const step = (title: string, detail: string, state: ClaimStep["state"]): ClaimStep => ({ title, detail, state })
-const nameOf = (n: string): PersonName => { const [first, ...last] = n.split(" "); return { first, last: last.join(" ") } }
+export const nameOf = (n: string): PersonName => { const [first, ...last] = n.split(" "); return { first, last: last.join(" ") } }
 /** "22 Sample Street, Exampletown, NY 10001" */
-const addressOf = (a: string): Address => { const m = /^(.*), (.*), ([A-Z]{2}) (\d{5})$/.exec(a); return m ? { street: m[1], city: m[2], state: m[3], zip: m[4] } : { street: "", city: "", state: "", zip: "" } }
+export const addressOf = (a: string): Address => { const m = /^(.*), (.*), ([A-Z]{2}) (\d{5})$/.exec(a); return m ? { street: m[1], city: m[2], state: m[3], zip: m[4] } : { street: "", city: "", state: "", zip: "" } }
 const CLINIC = { name: "Example Clinic", address: { street: "1 Main Street", city: "Exampletown", state: "NY", zip: "10001" }, npi: "1234567893" }, ON_FILE = "Signature on file"
 type Billed = { what: string; code: string; for: string; amount: number }
 /** Makes the whole claim from the chart. Nobody types what the clinic already knows. */

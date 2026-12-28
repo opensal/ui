@@ -26,6 +26,14 @@ async function day(p) {
   await p.goto(`${U}/calendar`); await button(p, "Book a visit").click(); await p.getByRole("dialog").getByRole("button", { name: /Iris Trial/ }).click(); await button(p, "Book it").waitFor(); await p.getByRole("group", { name: "Free times" }).getByRole("button").first().click(); await button(p, "Book it").click(); await said(p, "Visit booked")
   await p.goto(`${U}/referrals`); await row(/^Iris Trial/).click(); await button(p, "Sort the pages").click(); const add = button(p, "Add: Latex allergy, itching"); await add.click(); await add.waitFor({ state: "detached" }); await p.goto(`${U}/patients/iris?tab=allergies`); await said(p, "Latex")
 }
+/** The way to the money: a claim put right and sent, a plan changed, an enrollment sent, and settings kept. */
+async function money(p) {
+  const press = (n) => button(p, n, { exact: true }).last().click()
+  await p.goto(`${U}/insurance/patient/rowan`); await press("Edit the plan"); await p.getByLabel("Group number").fill("EX-9"); await press("Save"); await p.getByRole("dialog").waitFor({ state: "hidden" }); await p.reload(); await said(p, "EX-9")
+  await p.goto(`${U}/insurance?tab=enrollments`); assert.ok(!(await p.content()).includes("000006789"), "a tax ID stays on the server"); await press("New enrollment"); await press("Next"); await p.getByRole("combobox", { name: "Insurer" }).click(); await p.getByRole("option", { name: "Demo Mutual" }).click(); await p.getByRole("checkbox", { name: "Payment reports" }).click(); await press("Next"); await press("Next"); assert.ok(await button(p, "Send", { exact: true }).last().isDisabled(), "nobody said yes yet"); await p.getByRole("dialog").getByRole("switch").click(); await press("Send"); await p.getByRole("dialog").waitFor({ state: "hidden" })
+  await p.goto(`${U}/account?page=clinic`); await p.getByLabel("Clinic name").fill("Harbor Clinic"); await press("Save changes"); await said(p, "Changes saved"); await p.goto(`${U}/billing`); await said(p, "Harbor Clinic, "); await p.goto(`${U}/account?page=clinic`); await p.getByLabel("Clinic name").fill("Example Clinic"); await press("Save changes"); await said(p, "Changes saved")
+  const pdf = await p.request.get(`${U}/api/invoice/1047`); assert.equal(pdf.headers()["content-type"], "application/pdf"); assert.equal((await p.request.get(`${U}/pay/not-a-code`)).status(), 404)
+}
 /** One whole visit. It also checks what must never be possible: an unsafe order without a reason, and closing while something is open. */
 async function visit(p) {
   const step = (n) => button(p, n).click(), found = p.getByLabel("Test, medication, imaging or referral")
@@ -45,11 +53,11 @@ async function work(browser, size) {
   p.on("pageerror", (e) => wrong.push(String(e))); p.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) wrong.push(m.text()) })
   await signIn(p); await fits(p, `${size}: my day`); await button(p, "Front desk").click(); await fits(p, `${size}: front desk`); await button(p, "The clinic").click(); await fits(p, `${size}: the clinic`)
   await p.goto(`${U}/forms/sign/D-3308`); await p.getByRole("heading", { name: "Consent to a knee injection" }).waitFor(); await fits(p, `${size}: signing`)
-  await p.goto(`${U}/billing`); await said(p, "not in this version yet"); const missing = await p.goto(`${U}/nothing-here`); assert.equal(missing.status(), 404); await said(p, "There is nothing here"); await fits(p, `${size}: nothing here`)
-  for (const path of ["/team", "/team/invite", "/patients", "/calendar", "/inbox", "/orders", "/referrals", "/forms"]) { await p.goto(U + path); await p.getByRole("heading", { level: 1 }).waitFor(); await fits(p, `${size}: ${path}`) }
+  const missing = await p.goto(`${U}/nothing-here`); assert.equal(missing.status(), 404); await said(p, "There is nothing here"); await fits(p, `${size}: nothing here`)
+  for (const path of ["/team", "/team/invite", "/patients", "/calendar", "/inbox", "/orders", "/referrals", "/forms", "/telehealth", "/telehealth/room/maya", "/billing", "/billing?tab=payments", "/billing/new?patient=rowan", "/billing/1047", "/insurance", "/insurance?tab=coverage", "/insurance?tab=providers", "/insurance?tab=enrollments", "/insurance/patient/rowan", "/reports", ...["profile", "security", "notifications", "clinic", "staff", "services", "hours", "templates", "connections", "log"].map((x) => `/account?page=${x}`)]) { await p.goto(U + path); await p.getByRole("heading", { level: 1 }).waitFor(); await fits(p, `${size}: ${path}`) }
   for (const tab of ["summary", "review", "results", "trends", "problems", "medications", "orders", "notes", "allergies", "vaccines", "documents", "appointments", "details", "bills", "visit", "visit&step=2", "visit&step=3", "visit&step=4"]) { await p.goto(`${U}/patients/esme?tab=${tab}`); await p.getByRole("dialog").getByRole("region").first().waitFor(); await fits(p, `${size}: chart, ${tab}`) }
   if (size === "desktop") {
-    await day(p); await visit(p)
+    await day(p); await visit(p); await money(p)
     await p.goto(U); await p.waitForTimeout(500); await p.keyboard.press("Control+k"); await p.getByPlaceholder(/A patient/).fill("esme"); await p.getByRole("dialog").getByText("DEMO-0029").waitFor(); await p.keyboard.press("Escape")
     await button(p, "Front desk").click(); await button(p, "Check in Maya Placeholder").click(); await button(p, "Next: insurance").click(); await said(p, "Check the name and birth date first"); await p.getByRole("switch").first().click()
     for (const n of ["insurance", "forms", "payment", "done"]) await button(p, `Next: ${n}`).click()
