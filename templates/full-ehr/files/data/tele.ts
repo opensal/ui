@@ -1,5 +1,5 @@
 import type { StaffMember } from "@/lib/session"
-import type { Mark } from "./chart"
+import type { Chart, Mark } from "./chart"
 import type { Ticket } from "./video"
 import type { Who } from "./work"
 

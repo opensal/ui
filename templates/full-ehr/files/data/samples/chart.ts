@@ -3,6 +3,7 @@ import "server-only"
 import { prescribing } from "../connections"
 import type { StaffMember } from "@/lib/session"
 import type { Chart, ChartSource, Level, PatientRow, SavedList } from "../chart"
+import { claimFrom } from "./insurance"
 import { placeIsKnown } from "./tele"
 import { CATALOG, WRITTEN } from "./charts"
 import { addForm, addReferral, bookSlot, dropSlot } from "./work"
@@ -90,7 +91,7 @@ export const chart: ChartSource = {
       case "note": open(c); if (v.signed) throw new Error("A signed note can't change"); v.note = { ...(x.byVideo && { byVideo: true }), history: x.history, exam: x.exam, plan: x.plan }; return
       case "level": clinician(who); open(c); v.level = x.level; return
       case "plan-after": open(c); v.comeBack = x.comeBack; v.takeHome = x.takeHome; return
-      case "close": { clinician(who); open(c); if (c.alert || !v.signed || v.orders.length || !v.level || !v.reviewed.vitals || !v.reviewed.allergies || !v.reviewed.medicines || !v.reviewed.diagnoses) throw new Error("Something is still open"); v.closed = clock(); return }
+      case "close": { clinician(who); open(c); if (c.alert || !v.signed || v.orders.length || !v.level || !v.reviewed.vitals || !v.reviewed.allergies || !v.reviewed.medicines || !v.reviewed.diagnoses) throw new Error("Something is still open"); v.closed = clock(); claimFrom(c.id, "Today", v.level, v.note.plan[0]?.code ?? ""); return }
       case "bookmark": { const r = c.records.find((y) => y.id === x.record); if (!r) throw new Error("No such record"); r.bookmarked = x.on; return }
       case "answers-checked": { const d = c.documents.find((y) => y.name === x.document); if (!d) throw new Error("No such document"); d.state = { level: "ok", text: "Checked" }; return }
       case "document": c.documents.unshift({ name: x.name || x.kind, when: `Today, ${clock()}`, state: { level: "ok", text: "On file" } }); return

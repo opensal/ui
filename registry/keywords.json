@@ -16,6 +16,8 @@
   "consent": "agree permission privacy signature",
   "icon-shapes": "icons svg glyph pictogram set",
   "tag": "label chip pill token remove",
+  "cms-1500": "claim form insurance billing hcfa 1500 837p 837 superbill medicare payer clearinghouse",
+  "claim-maps": "claim mapping adapter 837p x12 edi fhir stedi clearinghouse backend provider convert integration",
   "signature": "esignature e-sign sign pad draw type handwriting ink cursive initials",
   "status": "badge chip flag high low critical normal pending severity",
   "save-status": "badge outcome saved queued offline",

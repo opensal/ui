@@ -49,6 +49,8 @@
     "The wording comes from your clinic, with its version. The kit has none.",
     "Withdrawing takes the same effort as agreeing."
   ],
+  "cms-1500": ["Only a person can send a claim, and only when every check passes.", "An agent can’t type in a box or use a suggested fix.", "What a box says that the card or the chart doesn’t is shown with its box, and never changed by itself.", "If sending fails, it says that nothing went to the insurer."],
+  "claim-maps": ["What goes onto the form comes back from it as the same claim.", "Money is counted in whole cents.", "A map refuses a claim it can’t write in full. It never leaves something out quietly."],
   "signature": ["Only a person can draw, type, agree or sign. An agent can do none of it.", "A typed signature has to match the name on the paper.", "Nothing is signed before the person says they mean to sign.", "If saving fails, it says that nothing was signed."],
   "status": [
     "Always a shape and a word, never color alone.",
