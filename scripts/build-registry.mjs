@@ -12,7 +12,7 @@ const HOME = process.env.REGISTRY_HOME ?? homepage
 const pkg = JSON.parse(readFileSync("package.json", "utf8")), VERSION = { ...pkg.dependencies, ...pkg.devDependencies }
 const WEB = "registry/web", OUT = "public/r"
 const ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8"))
-const IMPORT = /from "([^"]+)"/g
+const IMPORT = /(?:from|^import) "([^"]+)"/gm
 // Files in registry/shared serve the web and React Native. They install next to the other folders.
 const locate = (path) => (path.startsWith("shared/") ? join("registry", path) : join(WEB, path))
 const swap = (src, edition) => edition === "base" ? src.replace(/"@ui-sdk\/react\/([a-z-]+)"/g, (whole, part) => existsSync(join(WEB, "base-ui", `${part}.tsx`)) ? `"../base-ui/${part}"` : whole) : src

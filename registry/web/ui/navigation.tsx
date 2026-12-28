@@ -138,7 +138,7 @@ function Sidebar({ className, children, "aria-label": label = "Sidebar" }: { cla
   const state = React.useContext(State), small = !!state?.small
   return (
     <Place.Provider value={{ small }}>
-      <aside id={state?.id} aria-label={label} className={cn("flex h-full shrink-0 flex-col gap-0.5 border-r border-border bg-card p-3 text-sm transition-[width] motion-reduce:transition-none", small ? "w-[65px]" : "w-64 overflow-y-auto", className)}>{children}</aside>
+      <aside id={state?.id} aria-label={label} data-folded={small || undefined} className={cn("flex h-full shrink-0 flex-col gap-0.5 border-r border-border bg-card p-3 text-sm transition-[width] motion-reduce:transition-none", small ? "w-[65px]" : "w-64 overflow-y-auto", className)}>{children}</aside>
     </Place.Provider>
   )
 }

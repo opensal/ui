@@ -47,6 +47,7 @@ export function readLock(root) {
   let lock
   try { lock = JSON.parse(readFileSync(path, "utf8")) } catch { throw new Problem(`${LOCK} can't be read as JSON. Fix it, or bring it back from version control.`) }
   if (!TARGETS.includes(lock?.target) || typeof lock.dir !== "string" || !Array.isArray(lock.items) || typeof lock.files !== "object" || !lock.files || ["css", "typeface"].some((k) => lock[k] !== undefined && typeof lock[k] !== "string")) throw new Problem(`${LOCK} is missing something it needs. Bring it back from version control, or delete it and run \`npx @opensal/ui init\`.`)
+  if (lock.template !== undefined && (typeof lock.template?.name !== "string" || typeof lock.template.version !== "string" || typeof lock.template.files !== "object" || !lock.template.files)) throw new Problem(`${LOCK} has lost what it knew about the template. Bring it back from version control.`)
   inside(root, lock.dir); if (lock.css) inside(root, lock.css)
   return lock
 }
@@ -74,8 +75,8 @@ export function write(root, lock, files, paths, text) {
 }
 
 /** How the files here compare with what was installed. */
-export function compare(root, lock) {
+export function compare(root, lock, template) {
   const out = { same: [], changed: [], missing: [] }
-  for (const [path, id] of Object.entries(lock.files)) { if (!SAFE.test(path)) throw new Problem(`${LOCK} names a file that isn't one of ours: "${path}".`); const at = inside(root, join(lock.dir, path)); (!existsSync(at) ? out.missing : shaOfFile(at) === id ? out.same : out.changed).push(path) }
+  for (const [path, id] of Object.entries(lock.files)) { if (!template && !SAFE.test(path)) throw new Problem(`${LOCK} names a file that isn't one of ours: "${path}".`); const at = inside(root, join(lock.dir, path)); (!existsSync(at) ? out.missing : shaOfFile(at) === id ? out.same : out.changed).push(path) }
   return out
 }

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "../components/opensal/theme.css";
+@import "../components/opensal/typeface.css";
+
+@source not "../.opensal";
+@custom-variant dark (&:where(.dark, .dark *));
