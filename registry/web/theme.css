@@ -114,11 +114,11 @@
   --radius-check-size: 6px;
   --elevation-knob: 0 0 0 1px #2E6AFF;
   --elevation-floating: 0 8px 24px -8px rgba(10,12,18,0.16);
+  --typeface-figtree: "Figtree", "Figtree Variable", system-ui, sans-serif;
   --typeface-hanken-grotesk: "Hanken Grotesk", "Hanken Grotesk Variable", system-ui, sans-serif;
   --typeface-sn-pro: "SN Pro", "SN Pro Variable", system-ui, sans-serif;
   --typeface-geist: "Geist", "Geist Variable", system-ui, sans-serif;
-  --typeface-figtree: "Figtree", "Figtree Variable", system-ui, sans-serif;
-  --typeface: var(--typeface-hanken-grotesk);
+  --typeface: var(--typeface-figtree);
 }
 .dark {
   color-scheme: dark;
@@ -347,10 +347,12 @@
   --font-mono: "Geist Mono", "Geist Mono Variable", ui-monospace, monospace;
 }
 /* One attribute changes the typeface: data-typeface="geist" on the html element, or on any part of a page. */
+/* Digits of one width, so columns of numbers line up and a running clock stands still. */
 @layer base {
+  html { font-variant-numeric: tabular-nums; }
   [data-typeface] { font-family: var(--typeface); }
 }
+:root[data-typeface="figtree"], [data-typeface="figtree"] { --typeface: var(--typeface-figtree); }
 :root[data-typeface="hanken-grotesk"], [data-typeface="hanken-grotesk"] { --typeface: var(--typeface-hanken-grotesk); }
 :root[data-typeface="sn-pro"], [data-typeface="sn-pro"] { --typeface: var(--typeface-sn-pro); }
 :root[data-typeface="geist"], [data-typeface="geist"] { --typeface: var(--typeface-geist); }
-:root[data-typeface="figtree"], [data-typeface="figtree"] { --typeface: var(--typeface-figtree); }

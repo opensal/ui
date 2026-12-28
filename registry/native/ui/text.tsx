@@ -7,7 +7,7 @@ import { cn } from "../lib/utils"
 const TextClassContext = React.createContext<string | undefined>(undefined)
 
 function Text({ className, ...props }: React.ComponentProps<typeof TextPrimitive>) {
-  return <TextPrimitive {...props} className={cn("font-sans text-base/5.5 text-foreground", React.useContext(TextClassContext), className)} />
+  return <TextPrimitive {...props} className={cn("font-sans text-base/5.5 text-foreground tabular-nums", React.useContext(TextClassContext), className)} />
 }
 
 export { Text, TextClassContext }

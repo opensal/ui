@@ -39,6 +39,8 @@ export const Nothing = ({ children }: { children: React.ReactNode }) => <p class
 export function Notice({ hue, icon = AlertCircleIcon, children, action, live }: { hue: Hue; icon?: IconShape; children: React.ReactNode; action?: React.ReactNode; /** Read out when it appears. */ live?: boolean }) {
   return <div role={live ? "status" : undefined} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-[18px] px-4 py-3", HUES[hue].surface)}><Icon icon={icon} size={20} className={HUES[hue].text} /><div className="min-w-0 flex-1 basis-44">{children}</div>{action}</div>
 }
+/** A number or code somebody reads out or copies. */
+export const Code = ({ children }: { children?: React.ReactNode }) => (children ? <span className="font-mono">{children}</span> : null)
 export type Checked = { id: string; text: string; ok: boolean; why?: string; soon?: boolean }
 /** What was checked. Something to fix says why, in words and not only with a color. */
 export function CheckRows<T extends Checked>({ checks, onOpen, columns }: { checks: T[]; onOpen?: (c: T) => void; /** Two beside each other when there is room. */ columns?: boolean }) {
@@ -51,9 +53,9 @@ export const Meter = ({ part, className }: { part: number; className?: string })
 /** Two fields beside each other when the panel has room. */
 export const Fields = ({ children, className }: { children: React.ReactNode; className?: string }) => <div className={cn("grid grid-cols-1 gap-x-3.5 gap-y-3.5 @md/fill:grid-cols-2", className)}>{children}</div>
 export const Group = ({ title, detail, children }: { title: string; detail?: string; children: React.ReactNode }) => <fieldset className="flex min-w-0 flex-col gap-3 border-t border-border pt-4 first:border-t-0 first:pt-0"><legend className="float-left w-full text-base/6 font-semibold">{title}{detail && <span className={cn("block font-normal", SMALL)}>{detail}</span>}</legend>{children}</fieldset>
-type TextProps = { label: string; value?: string; onChange: (v: string) => void; hint?: string; error?: string | false; /** An agent can fill it in and never read it back. */ secret?: boolean; wide?: boolean }
-export function TextField({ label, value = "", onChange, hint, error, secret, wide, ...input }: TextProps & Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "className">) {
-  return <Field invalid={!!error} agentSecret={secret} className={cn("min-w-0", wide && "@md/fill:col-span-2")}><FieldLabel>{label}</FieldLabel><Input maxLength={120} autoComplete="off" {...input} value={value} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
+type TextProps = { label: string; value?: string; onChange: (v: string) => void; hint?: string; error?: string | false; /** An agent can fill it in and never read it back. */ secret?: boolean; wide?: boolean; /** Letters and digits somebody copies: in the mono typeface, where a capital I and a small l differ. */ code?: boolean }
+export function TextField({ label, value = "", onChange, hint, error, secret, wide, code, ...input }: TextProps & Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "className">) {
+  return <Field invalid={!!error} agentSecret={secret} className={cn("min-w-0", wide && "@md/fill:col-span-2")}><FieldLabel>{label}</FieldLabel><Input maxLength={120} autoComplete="off" {...input} className={code ? "font-mono" : undefined} value={value} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
 }
 export const DayField = (p: TextProps & { min?: string; max?: string }) => <TextField type="date" {...p} />
 export function LongField({ label, value = "", onChange, hint, error, placeholder }: TextProps & { placeholder?: string }) {

@@ -93,13 +93,13 @@ One component can also have its own: `<Button shape="rounded">`.
 
 ## Four typefaces
 
-It is Hanken Grotesk, with Geist Mono for record and lot numbers, and `init` loads both on the web. SN Pro, Geist and Figtree are one setting away, now or later:
+It is Figtree, with Geist Mono for record and lot numbers, and `init` loads both on the web. Hanken Grotesk, SN Pro and Geist are one setting away, now or later:
 
 ```bash
 npx @opensal/ui@latest init --typeface geist
 ```
 
-To switch while a page is open, load the fonts and set `data-typeface="figtree"` on the `html` element. See them side by side under [Theming](https://opensal.dev/#theming).
+To switch while a page is open, load the fonts and set `data-typeface="geist"` on the `html` element. See them side by side under [Theming](https://opensal.dev/#theming).
 
 ## Your data
 

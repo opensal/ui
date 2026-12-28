@@ -4,7 +4,7 @@ import { Circle, G, Path, Rect, Svg, Text as SvgText, TSpan } from "react-native
 
 import type { Ink, Mark, Scene } from "../../shared/chart"
 import { Status } from "../clinical/status"
-import { useFont } from "../lib/use-font"
+import { DIGITS, useFont } from "../lib/use-font"
 import { useTheme } from "../lib/use-theme"
 import { cn } from "../lib/utils"
 import { Button } from "../ui/button"
@@ -27,7 +27,7 @@ function Marks({ marks, theme }: { marks: Mark[]; theme: Theme }) {
     )
     if (m.kind === "rect") return <Rect key={i} x={m.x} y={m.y} width={m.width} height={m.height} rx={m.r} fill={colorOf(theme, m.fill)} stroke={colorOf(theme, m.stroke)} strokeDasharray={m.dash} />
     if (m.kind === "circle") return <Circle key={i} cx={m.x} cy={m.y} r={m.r} fill={colorOf(theme, m.fill)} stroke={colorOf(theme, m.stroke)} strokeWidth={2} />
-    return <SvgText key={i} x={m.x} y={m.y} textAnchor={m.anchor ?? "start"} fontFamily={font} fontSize={m.size ?? 12} fontWeight={m.bold ? "600" : "400"} fill={colorOf(theme, m.ink ?? "muted-foreground")}>{m.text + (m.digits ?? "") + (m.strong ? " " : "")}{m.strong && <TSpan fontWeight="600">{m.strong}</TSpan>}</SvgText>
+    return <SvgText key={i} x={m.x} y={m.y} textAnchor={m.anchor ?? "start"} fontFamily={font} {...DIGITS} fontSize={m.size ?? 12} fontWeight={m.bold ? "600" : "400"} fill={colorOf(theme, m.ink ?? "muted-foreground")}>{m.text + (m.digits ?? "") + (m.strong ? " " : "")}{m.strong && <TSpan fontWeight="600">{m.strong}</TSpan>}</SvgText>
   })
 }
 

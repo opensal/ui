@@ -6,6 +6,7 @@
 - Templates have a version of their own, and `update` moves your app to a newer one. It combines your changes with ours, marks the lines only you can decide, keeps files you deleted away, and asks you to commit first.
 - The CMS-1500 claim form, version 02/12, with all 33 boxes, a check of each, and maps to and from your own records, an 837P file, FHIR and Stedi.
 - Three components for insurance: every plan of a patient with what it covers and who pays first, the profile insurers ask of a clinician or a clinic, and enrollments for electronic files or a place in a network. `insurance-maps` connects them to your records, Stedi and FHIR.
+- The typeface is now Figtree, on the web and in React Native, with every digit the same width so columns line up. Hanken Grotesk, SN Pro and Geist stay ready to choose. A project that already has a typeface keeps it until you run `init --typeface figtree`. Figtree draws a capital I and a small l the same, so member numbers, license numbers and other codes are in Geist Mono.
 - Two more skills for coding agents: starting a whole app, and billing an insurer.
 - A signature component: draw it, type your name in a handwriting style, or use one you saved. Only a person can do any of it.
 - Also new as items of their own: tags, and every icon shape.

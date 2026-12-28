@@ -29,7 +29,7 @@ Options
   --target <${TARGETS.join("|")}>  web: AI agents can read and operate it. web-base: no agent support.
                                     native: Expo. Chosen once, by init.
   --dir <folder>                    Where the files go. Chosen once, by init.
-  --typeface <name>                 hanken-grotesk (used if you say nothing), sn-pro, geist or figtree.
+  --typeface <name>                 figtree (used if you say nothing), hanken-grotesk, sn-pro or geist.
                                     Change it any time with init. none: you load your own.
   --css <file>                      Your main CSS file, if it isn't found
   --dry-run                         Say what would happen, and change nothing
@@ -78,8 +78,8 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   if (options.css && !existsSync(inside(root, options.css))) throw new Problem(`There is no ${options.css} here.`)
   if (!css && needsTheme) throw new Problem(`No CSS file with \`@import "tailwindcss";\` was found. The components need Tailwind CSS 4. If you have it, say which file with --css.`)
   const typeface = needsTheme ? chooseTypeface(files.typefaces, lock, options.typeface) : undefined, font = needsTheme ? typefaceFiles(files.typefaces, typeface, lock.target) : { packages: [] }, fontAt = join(lock.dir, FONT_FILE)
-  // Written when the typeface is chosen or changed. Like every file, it is left alone once somebody has edited it.
-  const there = existsSync(inside(root, fontAt)), fontText = font.text ?? (there ? "/* You load your own typeface. */\n" : undefined), was = there && shaOfFile(inside(root, fontAt)), change = needsTheme && fontText && (typeface !== lock.typeface || !there) && was !== sha(fontText)
+  // Written when the typeface is chosen or changed, and brought up to date with the tool. Like every file, it is left alone once somebody has edited it.
+  const there = existsSync(inside(root, fontAt)), fontText = font.text ?? (there ? "/* You load your own typeface. */\n" : undefined), was = there && shaOfFile(inside(root, fontAt)), change = needsTheme && fontText && (typeface !== lock.typeface || !there || was === lock.files[FONT_FILE]) && was !== sha(fontText), newFace = typeface !== lock.typeface || !there
   const fontIsYours = change && there && was !== lock.files[FONT_FILE] && !options.overwrite, setFont = change && !fontIsYours
   const style = css && needsTheme ? cssWith(root, css, lock.dir, ["theme.css", ...(font.text ? [FONT_FILE] : [])]) : undefined, need = missingPackages(project, [...wanted.packages, ...font.packages]), steps = commands(project.manager, need)
   if (style && !/@import\b/.test(readFileSync(inside(root, css), "utf8"))) throw new Problem(`${css} has no @import for Tailwind CSS.`)
@@ -88,7 +88,7 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   if (gone.length) say(`This version has no ${gone.join(", ")}, so ${gone.length === 1 ? "it is" : "they are"} off the list. The files stay.\n`)
   if (dry) {
     say(`Nothing was changed. This would:\n- write ${count(paths.length, "file")} in ${lock.dir}${paths.length ? `\n${listed(paths, lock.dir)}` : ""}`)
-    if (setFont) say(`- set the typeface to ${files.typefaces.all[typeface]?.name ?? "your own"}, in ${slash(fontAt)}`)
+    if (setFont && newFace) say(`- set the typeface to ${files.typefaces.all[typeface]?.name ?? "your own"}, in ${slash(fontAt)}`)
     for (const line of style?.lines ?? []) say(`- add \`${line}\` to ${css}`)
     if (combined.length) say(`- combine your changes with ours in ${count(combined.length, "file")}\n${listed(combined.map(([p]) => p), lock.dir)}`)
     for (const s of steps) say(`- run \`${s.join(" ")}\``)
@@ -105,12 +105,14 @@ async function install(root, names, options, { needsTheme = true } = {}) {
     writeLock(root, { ...lock, ...(options.css && { css }), ...(typeface && { typeface: fontIsYours ? lock.typeface ?? typeface : typeface }), version: files.version, items, files: record })
     say(`${names.length ? `Added ${names.map((n) => files.find(n).name).join(", ")}: ` : ""}${count(paths.length, "file")} written in ${lock.dir}${todo.same.length ? `, ${todo.same.length} already there` : ""}.`)
     if (style) say(`Added the colors and type to ${css}.`)
-    if (setFont && typeface !== "none") say(`The typeface is ${files.typefaces.all[typeface].name}.${lock.version && lock.typeface === undefined && options.typeface === undefined ? ` It is the one this project started with. New projects get ${files.typefaces.all[files.typefaces.default].name}: \`npx @opensal/ui init --typeface ${files.typefaces.default}\` moves this one too.` : ""}`)
-    if (setFont && typeface !== "none" && lock.target === "native") say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
+    if (setFont && newFace && typeface !== "none") say(`The typeface is ${files.typefaces.all[typeface].name}.${lock.version && lock.typeface === undefined && options.typeface === undefined ? ` It is the one this project started with. New projects get ${files.typefaces.all[files.typefaces.default].name}: \`npx @opensal/ui init --typeface ${files.typefaces.default}\` moves this one too.` : ""}`)
+    if (setFont && newFace && typeface !== "none" && lock.target === "native") say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
   }
   if (combined.length && !dry) say(`\nYour changes and ours are combined in:\n${listed([...done], lock.dir)}`)
   if (clashes.length) say(`\n${dry ? "In" : "You have to choose in"} ${clashes.length === 1 ? "this file" : "these files"}${dry ? " you would have to choose" : ""}, because both changed the same lines. Look for <<<<<<<:\n${listed(clashes, lock.dir)}`)
   if (todo.behind.length && !options.overwrite) say(`\nYou changed ${todo.behind.length === 1 ? "this file, and there is" : "these files, and there are"} newer or different text for ${todo.behind.length === 1 ? "it. It was" : "them. They were"} left alone:\n${listed(todo.behind, lock.dir)}\nCompare them yourself, or use --overwrite to lose your changes.`)
+  // An edited file from before the default changed says which fonts to load, and not which one to use.
+  if (there && !setFont && !fontIsYours && lock.target !== "native" && typeface && typeface !== "none" && typeface !== files.typefaces.default && !readFileSync(inside(root, fontAt), "utf8").includes("--typeface")) say(`\nNew projects use another typeface now. To keep ${files.typefaces.all[typeface].name}, add this to ${slash(fontAt)}:\n:root {\n  --typeface: var(--typeface-${typeface});\n}`)
   if (fontIsYours) say(`\nYou changed ${slash(fontAt)}, so the typeface was left as it is. Change it there, or use --overwrite to lose your changes.`)
   if (todo.unused.length) say(`\nNo item uses ${todo.unused.length === 1 ? "this file" : "these files"} any more. Delete ${todo.unused.length === 1 ? "it" : "them"} if you don't:\n${listed(todo.unused, lock.dir)}`)
   if (style?.own) say(`\n${css} also sets colors of its own, like --background. The ones further down win, so take out what you don't want.`)

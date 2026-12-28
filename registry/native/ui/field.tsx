@@ -65,7 +65,7 @@ function Input({ className, shape, ...props }: React.ComponentProps<typeof TextI
       accessibilityHint={field?.hint}
       placeholderTextColor={mutedForeground}
       {...props}
-      className={cn("h-12 w-full rounded-control border border-input bg-card px-3 py-0 font-sans text-base text-foreground focus:border-ring", pill && "rounded-full px-4.5", field?.invalid && "border-destructive", props.editable === false && "border-border bg-muted text-status-draft", className)}
+      className={cn("h-12 w-full rounded-control border border-input bg-card px-3 py-0 font-sans text-base text-foreground tabular-nums focus:border-ring", pill && "rounded-full px-4.5", field?.invalid && "border-destructive", props.editable === false && "border-border bg-muted text-status-draft", className)}
     />
   )
 }

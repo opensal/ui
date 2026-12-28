@@ -11,7 +11,7 @@ for (const [fg, bg, min] of t.contrast) ["light", "dark"].forEach((mode, i) => {
 if (bad.length) { console.error("Contrast failed\n" + bad.join("\n")); process.exit(1) }
 const names = [...Object.keys(t.color), ...t.web], vars = (i) => names.map((n) => `  --${n}: ${all[n][i]};`).join("\n")
 const shadows = Object.keys(t.shadow), depth = (i, pad = "  ") => shadows.map((n) => `${pad}--elevation-${n}: ${t.shadow[n][i]};`).join("\n"), sizes = Object.keys(t.radius).filter((n) => n !== "control")
-// Fontsource packages call their family "Hanken Grotesk Variable", so both names are asked for.
+// Fontsource packages call their family "Figtree Variable", so both names are asked for.
 const faces = Object.entries(t.font.typefaces), stack = (name, rest) => `"${name}", "${name} Variable", ${rest}`
 writeFileSync("registry/web/theme.css", `/* Generated from tokens/tokens.json. Do not edit. */
 :root {
@@ -37,7 +37,9 @@ ${shadows.map((n) => `  --shadow-${n}: var(--elevation-${n});`).join("\n")}
   --font-mono: ${stack(t.font.mono, "ui-monospace, monospace")};
 }
 /* One attribute changes the typeface: data-typeface="geist" on the html element, or on any part of a page. */
+/* Digits of one width, so columns of numbers line up and a running clock stands still. */
 @layer base {
+  html { font-variant-numeric: tabular-nums; }
   [data-typeface] { font-family: var(--typeface); }
 }
 ${faces.map(([id]) => `:root[data-typeface="${id}"], [data-typeface="${id}"] { --typeface: var(--typeface-${id}); }`).join("\n")}
