@@ -17,7 +17,7 @@ export const run = (cwd, cmd, ...args) => new Promise((done, fail) => {
   child.on("close", (code) => code === 0 ? done(out) : fail(new Error(`${cmd} ${args.join(" ")} failed\n${out}`)))
 })
 export const serve = async (root, port) => {
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" }
+  const types = { ".woff2": "font/woff2", ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" }
   const server = createServer((q, r) => {
     const path = join(root, new URL(q.url, "http://x").pathname), file = path.endsWith("/") ? path + "index.html" : path
     if (!existsSync(file)) return r.writeHead(404).end()
@@ -60,8 +60,8 @@ export async function newWebApp(edition) {
   return { app, put }
 }
 
-/** Checks types, builds it, opens it in Chrome, and compares the colors with the design in light and dark. */
-export async function showWebApp({ app, put }, edition, browser) {
+/** Checks types, builds it, opens it in Chrome, and compares the colors with the design in light and dark. With `face`, that typeface has to be loaded and used. */
+export async function showWebApp({ app, put }, edition, browser, face) {
   put("src/main.tsx", APP.replace("/*AGENT*/", edition === "sdk" ? `import { createClinicalAgent } from "@/components/${NS}/lib/clinical-agent"\nObject.assign(window, { createClinicalAgent })` : ""))
   await run(app, "npx", "tsc", "--noEmit"); await run(app, "npx", "vite", "build")
 
@@ -78,8 +78,9 @@ export async function showWebApp({ app, put }, edition, browser) {
   await page.addStyleTag({ content: "* { transition: none !important }" })
   for (const [dark, vars] of [[false, T.light], [true, T.dark]]) assert.deepEqual(await look(dark), { page: rgb(vars.background), button: rgb(vars.primary), card: rgb(vars.card), pill: true, radius: T.light.radius })
   assert.ok(await page.getByText("Critical", { exact: true }).isVisible()); await page.getByLabel("Allergic to").fill("Penicillin")
+  if (face) assert.deepEqual(await page.evaluate(async (name) => { await document.fonts.ready; const button = getComputedStyle(document.querySelector("button:not([role])")).fontFamily; return { asked: button.includes(name), loaded: [...document.fonts].some((f) => f.status === "loaded" && f.family.replace(/["']/g, "") === `${name} Variable`) } }, face), { asked: true, loaded: true }, `${face} is loaded and used`)
   assert.deepEqual(errors, [])
-  site.close()
+  await page.close(); site.close()
 }
 
 /** The example app without any of our files, and without the packages the items have to bring. */

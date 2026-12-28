@@ -35,6 +35,13 @@ test("an agent can write a screen without opening the source: shapes, hooks and 
   for (const part of ['"demo-0042"', "critical potassium", "records?:", "drop?:"]) assert.ok(view("data-mock").includes(part), part); assert.ok(view("data-server").includes("authorize"))
   assert.deepEqual(library.search_items({ query: "dark mode" }).data.skills, ["set-up-opensal"]); assert.equal(library.search_items({ query: "patient page" }).data.skills[0], "build-a-patient-chart")
 })
+test("an agent knows the typeface, the choices, and to leave it alone unless asked", async () => {
+  const add = (more) => library.get_add_command({ names: ["button"], ...more }), plain = add(), geist = add({ typeface: "geist" })
+  assert.doesNotMatch(plain.data.command, /typeface/); assert.match(plain.text, /typeface is Hanken Grotesk[\s\S]*leave it alone unless the person asks[\s\S]*SN Pro[\s\S]*Geist[\s\S]*Figtree/); assert.deepEqual(plain.data.typefaces, { default: "hanken-grotesk", choices: ["hanken-grotesk", "sn-pro", "geist", "figtree"] })
+  assert.match(geist.data.command, /--target web --typeface geist$/); assert.match(geist.text, /whole project to Geist/); assert.equal(geist.data.typefaces.chosen, "geist"); assert.match(add({ typeface: "comic-sans" }).error, /There are hanken-grotesk, sn-pro, geist, figtree/)
+  const server = readFileSync("mcp/server.mjs", "utf8"), { font } = JSON.parse(readFileSync("tokens/tokens.json", "utf8")); assert.match(server, /INSTRUCTIONS = "[^\n]*Hanken Grotesk by default/); assert.deepEqual(JSON.parse(/typeface: z\.enum\((\[.*?\])\)/.exec(server)[1]), Object.keys(font.typefaces)); assert.equal(font.default, "hanken-grotesk")
+  const skill = library.get_skill({ name: "set-up-opensal" }).text; for (const { name } of Object.values(font.typefaces)) assert.ok(skill.includes(name), name); for (const query of ["font", "typeface", "change the font"]) assert.ok(library.search_items({ query }).data.skills.includes("set-up-opensal"), query)
+})
 test("an agent is told that controls are pills, and never to set it unless asked", async () => {
   for (const name of ["button", "input", "allergies", "calendar"].filter((n) => names.includes(n))) { const v = library.view_item({ name }); assert.match(v.text, /Pill by default/, name); assert.equal(v.data.shape, "pill", name) }
   assert.doesNotMatch(library.view_item({ name: "separator" }).text, /Pill by default/); assert.match(readFileSync("mcp/server.mjs", "utf8"), /INSTRUCTIONS = "[^\n]*pills by default/); assert.match(library.get_skill({ name: "set-up-opensal" }).text, /Controls are pills, with nothing to set/)

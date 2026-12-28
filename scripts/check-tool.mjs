@@ -21,7 +21,8 @@ async function web(target, browser) {
   const edition = target === "web" ? "sdk" : "base", made = await newWebApp(edition), { app } = made, names = allFor(target)
   await tool(app, "add", ...names, "--target", target); await tool(app, "status", "--strict")
   const has = Object.keys(JSON.parse(readFileSync(join(app, "package.json"), "utf8")).dependencies); assert.equal(has.some((d) => d.startsWith("@ui-sdk/")), edition === "sdk")
-  await showWebApp(made, edition, browser)
+  await showWebApp(made, edition, browser, "Hanken Grotesk")
+  for (const [id, name] of [["sn-pro", "SN Pro"], ["geist", "Geist"], ["figtree", "Figtree"]]) { await tool(app, "init", "--typeface", id); await showWebApp(made, edition, browser, name) }
   for (const backend of ["clinikehr", "own-api", "mock"]) {
     await tool(app, "connect", backend); await run(app, "npx", "tsc", "--noEmit"); await run(app, "npx", "vite", "build", "--ssr", "src/server/clinical.ts", "--outDir", `server-${backend}`)
     const file = join(app, `server-${backend}/clinical.js`); assert.ok(existsSync(file)); const { clinicalHandler } = await import(pathToFileURL(file).href), was = { mode: process.env.NODE_ENV, key: process.env.CLINIKEHR_API_KEY }
@@ -31,7 +32,7 @@ async function web(target, browser) {
     rmSync(join(app, "src/server"), { recursive: true })
   }
   await tool(app, "status", "--strict"); rmSync(app, { recursive: true, force: true })
-  console.log(`${target}: ${names.length} items installed, typed, built and shown correctly, and the server route refuses strangers`)
+  console.log(`${target}: ${names.length} items installed, typed, built and shown correctly in all four typefaces, and the server route refuses strangers`)
 }
 async function phone() {
   const app = await newPhoneApp(), names = allFor("native")

@@ -6,7 +6,7 @@ import { join } from "node:path"
 import { GROUPS, openLibrary, TOOLS } from "../mcp/library.mjs"
 import { readProps } from "./build-props.mjs"
 
-const json = (f) => JSON.parse(readFileSync(f, "utf8")), CONFIG = json("registry.config.json"), ITEMS = json("registry/items.json"), NATIVE = json("registry/native-items.json"), RULES = json("registry/rules.json"), PHONE = json("registry/phone-names.json"), KEYWORDS = json("registry/keywords.json"), PARTS = readProps()
+const json = (f) => JSON.parse(readFileSync(f, "utf8")), CONFIG = json("registry.config.json"), ITEMS = json("registry/items.json"), NATIVE = json("registry/native-items.json"), RULES = json("registry/rules.json"), PHONE = json("registry/phone-names.json"), KEYWORDS = json("registry/keywords.json"), PARTS = readProps(), FONT = json("tokens/tokens.json").font
 const GROUP = (e) => (/^blocks\//.test(e) ? "Clinical blocks" : /^main\//.test(e) ? "Main screens" : /^screens\//.test(e) ? "Specialty screens" : /^apps\//.test(e) ? "Health apps" : /^specialty\//.test(e) ? "Specialty parts" : /^charts\//.test(e) ? "Charts" : /^clinical\//.test(e) ? "Clinical components" : /^(shared\/data|lib)\//.test(e) ? "Data and agents" : "Components")
 const sha = (t) => createHash("sha256").update(t).digest("hex"), sources = {}
 /** What one build of an item puts in a project. Each file is kept once, under its own hash. */
@@ -39,7 +39,7 @@ for (const n of NATIVE.filter((n) => !ITEMS.some((i) => i.name === n.name))) ite
 
 for (const i of items) if (i.phone && !items.find((x) => x.name === i.phone)?.builds.native) throw new Error(`${i.name} points to ${i.phone}, which has no phone version`)
 const SKILLS = "plugin/skills", skills = existsSync(SKILLS) ? readdirSync(SKILLS).sort().map((name) => { const text = readFileSync(join(SKILLS, name, "SKILL.md"), "utf8"); return { name, description: /^description: (.+)$/m.exec(text)[1], text } }) : []
-const catalog = { name: "OpenSal UI", registry: { namespace: CONFIG.name, homepage: CONFIG.homepage, released: CONFIG.released }, items, skills, sources }
+const catalog = { name: "OpenSal UI", registry: { namespace: CONFIG.name, homepage: CONFIG.homepage, released: CONFIG.released }, typefaces: { default: FONT.default, mono: FONT.mono, all: FONT.typefaces }, items, skills, sources }
 const full = { version: sha(JSON.stringify(catalog)).slice(0, 12), ...catalog }, write = (file, text) => { mkdirSync(join(file, ".."), { recursive: true }); writeFileSync(file, text) }
 write("dist/mcp/catalog.json", JSON.stringify(full))
 write("docs/generated/catalog.json", JSON.stringify(full))

@@ -35,10 +35,12 @@ test("every item has a page with a working example, its props and its rules, and
   assert.deepEqual(errors, []); await p.close()
 })
 const TIGHT = ITEMS.filter((i) => /^(blocks|charts)\//.test([i.entry].flat()[0]) || ["data-table", "date-range-picker", "lab-trend"].includes(i.name)).map((i) => i.name)
-for (const shape of ["", "rounded-"]) test(`${shape ? "with small corners, " : ""}a component answers to the room it has, not to the window`, async () => {
+for (const [shape, face, how] of [["", "", ""], ["rounded-", "", "with small corners, "], ["", "sn-pro", "in SN Pro, "], ["", "geist", "in Geist, "], ["", "figtree", "in Figtree, "]]) test(`${how}a component answers to the room it has, not to the window`, async () => {
   const wrong = []
   const { p, errors } = await open("only-allergies", { viewport: { width: 1440, height: 1200 } })
+  if (face) await p.evaluate((id) => { document.documentElement.dataset.typeface = id }, face)
   for (const name of TIGHT) {
+    await p.evaluate(() => document.fonts.ready)
     await p.evaluate((n) => { location.hash = `#only-${n}` }, shape + name); await p.waitForTimeout(150); await p.locator("main > *").first().waitFor()
     for (const width of [340, 480, 620, 760, 900, 1040, 1180]) {
       const cut = await p.evaluate(async (w) => {
@@ -54,6 +56,15 @@ for (const shape of ["", "rounded-"]) test(`${shape ? "with small corners, " : "
     }
   }
   assert.deepEqual(wrong, []); assert.deepEqual(errors, []); await p.close()
+})
+test("the site is in Hanken Grotesk, one switch changes all of it, and only the typefaces in use are downloaded", async () => {
+  const { p, errors } = await open("theming"), used = (l) => l.evaluate((e) => getComputedStyle(e).fontFamily.split(",")[0].replace(/"/g, "")), loaded = () => p.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")).sort() })
+  const title = p.getByRole("heading", { level: 1 }), sample = (name) => p.getByRole("region", { name, exact: true }).getByText("Il1 O0 5S 8B")
+  assert.equal(await used(title), "Hanken Grotesk"); for (const name of ["Hanken Grotesk", "SN Pro", "Geist", "Figtree"]) assert.equal(await used(sample(name)), name)
+  // Four different widths prove four different typefaces, not one name that fell back.
+  await loaded(); const widths = await Promise.all(["Hanken Grotesk", "SN Pro", "Geist", "Figtree"].map((n) => sample(n).evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return Math.round(r.getBoundingClientRect().width * 10) }))); assert.equal(new Set(widths).size, 4)
+  await p.getByRole("group", { name: "Typeface" }).getByRole("button", { name: "Geist" }).click(); assert.equal(await used(title), "Geist"); await p.reload(); assert.equal(await used(title), "Geist", "it is remembered"); await p.evaluate(() => { location.hash = "#card" }); await p.getByRole("heading", { level: 1, name: "Card" }).waitFor(); assert.equal(await used(p.getByTestId("example").locator("h2, h3, p").first()), "Geist")
+  await p.reload(); assert.ok(!(await loaded()).some((f) => ["SN Pro", "Figtree"].includes(f)), "a page downloads only what it shows"); assert.deepEqual(errors, []); await p.close()
 })
 test("an example is pills until the shape switch says otherwise, and a fixed width keeps it", async () => {
   const { p, errors } = await open("allergies"), b = p.getByTestId("example").getByRole("button", { name: "Add allergy" }), round = (l) => l.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.offsetHeight / 2)

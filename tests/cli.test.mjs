@@ -26,9 +26,9 @@ const good = (r) => { assert.equal(r.code, 0, r.said); return r.said }, bad = (r
 
 test("an item brings its files, the colors and a list of packages, and adding it again changes nothing", () => {
   const p = project(VITE), said = good(p.add("button")); assert.match(said, /Added button/); assert.match(said, /npm install --save-exact .*@ui-sdk\/react@/)
-  assert.equal(p.text("src/index.css"), `@import "tailwindcss";\n@import "./components/opensal/theme.css";\n\nbody { margin: 0 }\n`); assert.match(p.text("src/components/opensal/theme.css"), /--primary:[\s\S]*body \{/)
+  assert.equal(p.text("src/index.css"), `@import "tailwindcss";\n@import "./components/opensal/theme.css";\n@import "./components/opensal/typeface.css";\n\nbody { margin: 0 }\n`); assert.match(p.text("src/components/opensal/theme.css"), /--primary:[\s\S]*body \{/)
   const once = p.all(); assert.match(good(p.add("button")), /0 files written/); assert.deepEqual(p.all(), once)
-  for (const [f, id] of Object.entries(JSON.parse(once["opensal.json"]).files)) assert.equal(once[`src/components/opensal/${f}`], ALL.sources[id], f)
+  for (const [f, id] of Object.entries(JSON.parse(once["opensal.json"]).files)) assert.equal(once[`src/components/opensal/${f}`], f === "typeface.css" ? once["src/components/opensal/typeface.css"] : ALL.sources[id], f)
 })
 test("a dry run says everything and changes nothing", () => {
   const p = project(VITE), before = p.all(), said = good(p.run("add", "allergies", "--dry-run")); assert.deepEqual(p.all(), before); for (const w of [/Nothing was changed/, /blocks\/allergies\.tsx/, /theme\.css";` to src\/index\.css/, /run `npm install/]) assert.match(said, w)
@@ -84,7 +84,26 @@ test("the server route refuses everyone as it is written, holds no key, and neve
   bad(project(VITE).run("connect", "constructor"), /Say what to connect to/); bad(project(VITE).run("connect"), /Say what to connect to/)
 })
 test("a project that only had the server route still gets the colors when it adds a component", () => {
-  const p = project({ "package.json": {} }); good(p.run("connect", "mock", "--no-install")); bad(p.add("button"), /No CSS file/); p.put("web/main.css", `@import "tailwindcss";`); good(p.run("add", "button", "--no-install", "--css", "web/main.css")); assert.equal(p.text("web/main.css"), `@import "tailwindcss";\n@import "../components/opensal/theme.css";\n`); good(p.add("card"))
+  const p = project({ "package.json": {} }); good(p.run("connect", "mock", "--no-install")); bad(p.add("button"), /No CSS file/); p.put("web/main.css", `@import "tailwindcss";`); good(p.run("add", "button", "--no-install", "--css", "web/main.css")); assert.equal(p.text("web/main.css"), `@import "tailwindcss";\n@import "../components/opensal/theme.css";\n@import "../components/opensal/typeface.css";\n`); good(p.add("card"))
+})
+test("the typeface is Hanken Grotesk, another one is a word away, and later commands keep the choice", () => {
+  const p = project(VITE), file = "src/components/opensal/typeface.css", kept = () => JSON.parse(p.text("opensal.json")).typeface
+  assert.match(good(p.run("init", "--no-install")), /The typeface is Hanken Grotesk\.[\s\S]*@fontsource-variable\/hanken-grotesk@[\s\S]*@fontsource-variable\/geist-mono@/); assert.match(p.text(file), /@import "@fontsource-variable\/hanken-grotesk";/); assert.doesNotMatch(p.text(file), /:root/)
+  for (const id of ["sn-pro", "geist", "figtree"]) { assert.match(good(p.run("init", "--typeface", id, "--no-install")), new RegExp(`fontsource-variable/${id}@`)); assert.equal(kept(), id); assert.ok(p.text(file).includes(`@import "@fontsource-variable/${id}";`) && p.text(file).includes(`--typeface: var(--typeface-${id});`)); assert.ok(p.text("src/components/opensal/theme.css").includes(`--typeface-${id}:`)) }
+  good(p.add("button")); good(p.run("update", "--no-install")); assert.equal(kept(), "figtree"); assert.equal(p.run("status", "--strict").code, 0); assert.equal(p.text("src/index.css").match(/typeface\.css/g).length, 1)
+  bad(p.run("init", "--typeface", "comic"), /not one of hanken-grotesk, sn-pro, geist, figtree, or none/); bad(p.run("init", "--typeface", "constructor"), /not one of/)
+  const said = good(p.run("init", "--typeface", "none", "--no-install")); assert.doesNotMatch(said, /fontsource/); assert.doesNotMatch(p.text(file), /@import|:root/); const own = project(VITE); good(own.run("init", "--typeface", "none", "--no-install")); assert.ok(!existsSync(own.at(file))); assert.doesNotMatch(own.text("src/index.css"), /typeface/)
+})
+test("a typeface file somebody edited is theirs", () => {
+  const p = project(VITE), file = "src/components/opensal/typeface.css"; good(p.run("init", "--no-install")); p.put(file, `${p.text(file)}/* ours */\n`); assert.match(good(p.run("status")), /Changed by you:[\s\S]*typeface\.css/)
+  assert.match(good(p.run("init", "--typeface", "geist", "--no-install")), /You changed src\/components\/opensal\/typeface\.css/); assert.match(p.text(file), /hanken-grotesk";[\s\S]*ours/); assert.equal(JSON.parse(p.text("opensal.json")).typeface, "hanken-grotesk"); good(p.run("init", "--typeface", "geist", "--no-install", "--overwrite")); assert.match(p.text(file), /geist";/); assert.doesNotMatch(p.text(file), /ours/)
+})
+test("a project set up before there was a choice keeps SN Pro, and is told how to move", () => {
+  const p = project(VITE), file = "src/components/opensal/typeface.css"; good(p.add("button")); const { typeface: _, ...lock } = JSON.parse(p.text("opensal.json")); delete lock.files["typeface.css"]; lock.version = "0.1.0+old"; p.put("opensal.json", lock); rmSync(p.at(file)); p.put("src/index.css", VITE["src/index.css"].replace("\n", '\n@import "./components/opensal/theme.css";\n'))
+  assert.match(good(p.run("update", "--no-install")), /The typeface is SN Pro\. It is the one this project started with[\s\S]*--typeface hanken-grotesk/); assert.match(p.text(file), /sn-pro";/); assert.match(good(p.run("init", "--typeface", "hanken-grotesk", "--no-install")), /The typeface is Hanken Grotesk/)
+})
+test("in Expo the typeface is a theme value, and the tool shows what builds it into the app", () => {
+  const p = project(EXPO), said = good(p.run("init", "--typeface", "geist", "--no-install")); assert.match(p.text("components/opensal/typeface.css"), /--font-sans: "Geist";/); assert.match(said, /expo-google-fonts\/geist@/); assert.match(said, /"expo-font"[\s\S]*geist\/600SemiBold\/Geist_600SemiBold\.ttf[\s\S]*GeistMono_400Regular\.ttf/); assert.doesNotMatch(good(p.add("button")), /expo-font"/)
 })
 test("mistakes get plain words that say what to do", () => {
   const p = project(VITE); bad(p.add("buton"), /closest are button/); bad(p.add("pateint-summary"), /patient-summary/); bad(p.add("constructor"), /no item called/); bad(p.add("../../x"), /no item called/); bad(p.run("add"), /Say what to add/); bad(p.run("frob"), /no "frob" command/); bad(p.run("add", "button", "--frob"), /Unknown option/); bad(p.run("status"), /isn't set up/); bad(p.run("update"), /Nothing is installed/); bad(p.run("list", "zzzz"), /Nothing matches/)

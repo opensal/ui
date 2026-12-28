@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-28)
 
+- The typeface is now Hanken Grotesk, on the web and in React Native. Every digit in it is the same width, so columns of numbers line up.
+- SN Pro, Geist and Figtree are ready to choose: `npx @opensal/ui init --typeface geist`, at the start or any time later. In a page, `data-typeface="geist"` switches it. For your own font, use `--typeface none` and set `--typeface`.
+- `init` now loads the typeface for you on the web. In Expo it adds the font packages and shows what to put in `app.json`. A project set up with 0.1.0 keeps SN Pro until you change it.
+- The MCP server and the set-up skill tell coding agents which typeface is the default, what the choices are, and to keep yours unless you ask. `get_add_command` takes `typeface`.
+- Text inside React Native charts follows your typeface too, instead of always asking for SN Pro.
 - The MCP server is hosted at `https://mcp.opensal.dev`, so agents on the web can use it with nothing to install.
 - The docs and the registry for the shadcn CLI are at [opensal.dev](https://opensal.dev), with headers that let only our own scripts run.
 

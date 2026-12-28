@@ -1,6 +1,7 @@
 import * as React from "react"
 import { CodingAgents } from "./coding-agents"
 import { CONFIG, DOCS } from "./content"
+import { TypefaceSamples, TypefaceSwitch } from "./typeface"
 import { Code, H1, H2, List, P } from "./ui"
 
 const Table = ({ head, rows }: { head: string[]; rows: string[][] }) => <div className="overflow-x-auto"><table className="w-full max-w-3xl text-left text-base/6"><thead><tr>{head.map((h) => <th key={h} scope="col" className="border-b border-border-strong py-2.5 pr-6 font-semibold">{h}</th>)}</tr></thead><tbody>{rows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} className="border-b border-border py-2.5 pr-6 align-top">{c}</td>)}</tr>)}</tbody></table></div>
@@ -14,7 +15,7 @@ function Start() {
     <H2>Try it now</H2>
     <P>In your React or Expo project, run these.</P>
     <Code>{`npx @opensal/ui@latest init\nnpx @opensal/ui@latest add button allergies`}</Code>
-    <P>The first adds the colors to your CSS file. The second adds two items, with every file and package they need. The files are yours to change, and the tool leaves the ones you changed alone when you update.</P>
+    <P>The first adds the colors and the typeface to your CSS file. The second adds two items, with every file and package they need. The files are yours to change, and the tool leaves the ones you changed alone when you update.</P>
     <P>Do you use the shadcn CLI? Every web item is in a registry too, like `npx shadcn@latest add https://opensal.dev/r/button.json`. That way there is no update command, and nothing checks the files.</P>
     <P>To connect records, `npx @opensal/ui@latest connect mock` writes a server route with made-up patients. Use `clinikehr` or `own-api` in place of `mock` when you are ready. Those refuse everyone until you say who may see what.</P>
     <H2>What you will need</H2>
@@ -101,6 +102,19 @@ function Theming() {
     <Code>{`<Button shape="rounded">Save note</Button>`}</Code>
     <List items={["A text area is too tall for round ends, so it takes the same curve at its corners.", "Cards, notes and dialogs are the same in both shapes.", "Menus and lists that open get rounder corners, to follow the rows inside them.", "A status keeps its own shape and word. Only the ends change."]} />
     <P>Try it on any example with the Shape switch.</P>
+    <H2>Typeface</H2>
+    <P>The typeface is Hanken Grotesk, with Geist Mono for record and lot numbers. On the web, `init` loads both for you. SN Pro, Geist and Figtree are ready too.</P>
+    <TypefaceSamples />
+    <P>Try one on this whole site:</P>
+    <TypefaceSwitch />
+    <P>To choose one for your project, or to change it later:</P>
+    <Code>{`npx @opensal/ui@latest init --typeface geist`}</Code>
+    <P>The choice is kept in `opensal.json`, so updates leave it alone. A coding agent on our MCP server knows the choices, and keeps yours unless you ask.</P>
+    <P>To switch while the page is open, or for one part of it, load the fonts you need and set one attribute.</P>
+    <Code>{`<html data-typeface="figtree">`}</Code>
+    <List items={["For a font of your own, use `--typeface none`, load it, and set `--typeface` on `:root`.", "With `next/font`, that is `--typeface: var(--font-yours)`.", "In Hanken Grotesk every digit is the same width, so columns of numbers line up. The others do it with `tabular-nums`, which our tables, results and charts already use.", "In Figtree a capital I and a small l look the same. Choose another one where people read codes."]} />
+    <H2>Typeface on a phone</H2>
+    <P>Phones build fonts into the app. `init` adds the packages, sets `--font-sans`, and shows what to put in `app.json`. Then make a new build of your app.</P>
     <H2>Your brand</H2>
     <P>Change `primary`, `accent` and `ring` freely. Think twice before changing the status colors: they are tuned to stay apart for people who don't see red and green the same way, and critical should stay the loudest.</P>
   </>
