@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The docs and the registry for the shadcn CLI are built for opensal.dev, with headers that let only our own scripts run.
+- The docs and the registry for the shadcn CLI are at [opensal.dev](https://opensal.dev), with headers that let only our own scripts run.
 
 ## 0.1.0 (2026-12-27)
 

@@ -33,6 +33,6 @@ You need Node 22 or later, and React 19 with Tailwind CSS 4, or Expo with Uniwin
 
 ## More
 
-The source, the full guide and the place to report a problem are at [github.com/opensal/ui](https://github.com/opensal/ui). Never post real patient data there.
+Every component, with a working example, is at [opensal.dev](https://opensal.dev). The source and the place to report a problem are at [github.com/opensal/ui](https://github.com/opensal/ui). Never post real patient data there.
 
 MIT, © 2026 Bettar Platforms, Inc.

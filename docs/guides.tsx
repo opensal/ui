@@ -15,6 +15,7 @@ function Start() {
     <P>In your React or Expo project, run these.</P>
     <Code>{`npx @opensal/ui@latest init\nnpx @opensal/ui@latest add button allergies`}</Code>
     <P>The first adds the colors to your CSS file. The second adds two items, with every file and package they need. The files are yours to change, and the tool leaves the ones you changed alone when you update.</P>
+    <P>Do you use the shadcn CLI? Every web item is in a registry too, like `npx shadcn@latest add https://opensal.dev/r/button.json`. That way there is no update command, and nothing checks the files.</P>
     <P>To connect records, `npx @opensal/ui@latest connect mock` writes a server route with made-up patients. Use `clinikehr` or `own-api` in place of `mock` when you are ready. Those refuse everyone until you say who may see what.</P>
     <H2>What you will need</H2>
     <List items={["React 19 and Tailwind CSS 4.", "For phones, Expo with Uniwind, which brings Tailwind classes to React Native.", "Your own backend. Components take data and callbacks. They never fetch or store patient data."]} />
