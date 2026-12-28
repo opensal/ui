@@ -14,7 +14,7 @@ import { PLACES } from "./places"
 
 const ROW = "flex w-full items-center gap-3 rounded-[18px] px-2 text-foreground no-underline outline-ring hover:bg-background focus-visible:outline-2"
 // Add your own actions here. Each one is a page to open.
-const DO = [{ label: "Book a visit", href: "/calendar" }, { label: "Add a patient", href: "/patients" }]
+const DO = [{ label: "Team", href: "/team" }, { label: "Invite someone", href: "/team/invite" }, { label: "Book a visit", href: "/calendar" }, { label: "Add a patient", href: "/patients" }]
 
 /** Finds a person, a page or something to do. */
 export function Search({ onClose }: { onClose: () => void }) {

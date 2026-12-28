@@ -33,3 +33,7 @@ export async function startSession(clinic: ClinicId) {
 export async function endSession() {
   ;(await cookies()).delete(COOKIE)
 }
+/** Asks for the password again before something big. The sample takes any words. */
+export async function checkPassword(who: StaffMember, password: string) {
+  return sampleAllowed() && !!who.id && password.length > 0
+}

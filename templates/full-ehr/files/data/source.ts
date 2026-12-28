@@ -1,5 +1,6 @@
 import type { Signature } from "@/components/opensal/shared/signature"
 import type { StaffMember } from "@/lib/session"
+import type { TeamSource } from "./team"
 import type { Day, Paper, Person } from "./types"
 
 /**
@@ -7,7 +8,7 @@ import type { Day, Paper, Person } from "./types"
  * The first argument is always who is asking. Check there that they may see or do this, and write it in your access log.
  * Throw when something fails: the screen then says it wasn't saved.
  */
-export interface Source {
+export interface Source extends TeamSource {
   day(who: StaffMember): Promise<Day>
   /** A few people whose name, record number or birth date holds these words. Only people this person may see. Empty words give the ones seen last. */
   findPeople(who: StaffMember, words: string): Promise<Person[]>
