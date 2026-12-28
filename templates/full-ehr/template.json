@@ -1,7 +1,7 @@
 {
   "name": "full-ehr",
   "title": "Full EHR",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A whole electronic health record app on OpenSal UI and Next.js, with sample data.",
   "ui": "0.3.0",
   "items": [
@@ -10,6 +10,8 @@
     "button",
     "card",
     "checkbox",
+    "claim-maps",
+    "cms-1500",
     "data",
     "dialog",
     "empty-state",
@@ -17,7 +19,11 @@
     "home-day-screen",
     "icon",
     "icon-shapes",
+    "insurance-maps",
     "navigation",
+    "patient-insurance",
+    "provider-enrollment",
+    "provider-insurance",
     "segmented",
     "select",
     "signature",
@@ -28,6 +34,7 @@
   ],
   "after": "This is a preview with made-up people. It is not for real patients yet.",
   "notes": {
-    "0.2.0": "Sign up, team and invites. Patients, the whole chart and the visit. Calendar, inbox, orders and results, referrals, and forms with a form builder. A connection for electronic prescribing, with a test service behind it."
+    "0.2.0": "Sign up, team and invites. Patients, the whole chart and the visit. Calendar, inbox, orders and results, referrals, and forms with a form builder. A connection for electronic prescribing, with a test service behind it.",
+    "0.3.0": "Telehealth with a video room, billing and invoices, insurance with the CMS-1500, insurance profiles and enrollments, reports, and account settings. Connections for video, cards and claims, each with a test mode. The clinic’s name and address now come from one place. To keep an older look, compare features/parts/clinic.tsx."
   }
 }

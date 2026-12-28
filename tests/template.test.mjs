@@ -24,7 +24,7 @@ function release(version, change = {}, more = {}) {
 }
 function make(name = `app${n++}`, ...args) { const r = tool(box, "create", name, "--template", REAL, "--no-install", ...args); assert.ok(r.ok, r.text); return join(box, name) }
 const git = (app, ...args) => assert.equal(spawnSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args], { cwd: app }).status, 0)
-const PLACES = "features/frame/places.ts", FRAME = "features/frame/app-frame.tsx", README = "README.md", COMING = "features/frame/coming.tsx"
+const PLACES = "features/frame/places.ts", FRAME = "features/frame/app-frame.tsx", README = "README.md", COMING = "features/parts/logo.tsx"
 
 test("a new project has every file, its packages with exact versions, and passes its own check", () => {
   const app = make("My Clinic"), pkg = JSON.parse(read(app, "package.json"))

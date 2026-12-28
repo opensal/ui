@@ -6,6 +6,7 @@ import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import { toast } from "@/components/opensal/ui/toast"
 import { LIST_PROBLEMS, LIST_RULES, type PatientRow } from "@/data/chart"
+import { useClinic } from "../parts/clinic"
 import { CheckIcon, InfoIcon, UploadIcon, UsersIcon } from "../parts/icons"
 import { Note, Picker, Pills, TextArea, TextBox, Toggle, useAnswers } from "../parts/form"
 import { SidePanel } from "../parts/side-panel"
@@ -19,7 +20,7 @@ export function MakeList({ onClose }: { onClose: () => void }) {
 
 /** Writes to everybody on a list, after a last look at who and what. */
 export function MessageList({ first, lists, onClose }: { first: string; lists: { value: string; label: string; count: number }[]; onClose: () => void }) {
-  const task = useTask(), a = useAnswers({ list: first, words: "You are due for care at Example Clinic. Tap to book a visit.", book: true }), [look, setLook] = React.useState(false), to = lists.find((l) => l.value === a.v.list) ?? lists[0], people = `${to.count} ${to.count === 1 ? "person" : "people"}`
+  const clinic = useClinic(), task = useTask(), a = useAnswers({ list: first, words: `You are due for care at ${clinic.name}. Tap to book a visit.`, book: true }), [look, setLook] = React.useState(false), to = lists.find((l) => l.value === a.v.list) ?? lists[0], people = `${to.count} ${to.count === 1 ? "person" : "people"}`
   const send = async () => { let n = 0; if (await task.run(async () => { n = await messageList(a.v.list, a.v.words) })) { toast.success(`Messages queued for ${n} ${n === 1 ? "person" : "people"}`); onClose() } }
   return <SidePanel open onClose={onClose} title="Message a list" detail="You see a preview before it goes" footer={look ? <><Button variant="secondary" onClick={() => setLook(false)}>Back</Button><Button agentConfirm={`Send this message to ${people}`} disabled={task.busy} onClick={send}>Send to {people}</Button></> : <><Button variant="secondary" onClick={onClose}>Cancel</Button><Button disabled={!to.count || !a.v.words.trim()} onClick={() => setLook(true)}>Review and send</Button></>}>
     {look ? <><p>This is what each of them gets, by text or email.</p><div className="max-w-[86%] rounded-[22px] bg-muted px-4 py-3"><p className="whitespace-pre-line">{a.v.words}</p>{a.v.book && <p className="pt-1.5 font-semibold text-accent-foreground">Book a visit</p>}</div></> : <><Pills quiet label="Who" {...a.text("list")} options={lists} /><Note icon={UsersIcon}><b className="font-semibold">{people}.</b> Anybody who asked not to be messaged is left out.</Note><TextArea label="Message" {...a.text("words")} maxLength={2000} hint="Don’t write anything about their health. Other people may see the message." /><Toggle label="Let them book from the message" {...a.on("book")} /></>}

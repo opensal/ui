@@ -6,17 +6,17 @@ import { JOB_IDS, REACH, RIGHT_IDS, RULES, type DayHours, type Invite, type Reac
 import { email, many, one, some, text, yes } from "@/lib/check"
 import { checkPassword, requireSession } from "@/lib/session"
 
-const REACHES = Object.keys(REACH) as Reach[], PLACES = ["Main Street", "Riverside"]
+const REACHES = Object.keys(REACH) as Reach[], placesNow = async () => (await source().clinicCard()).places.map((p) => p.name)
 const done = () => revalidatePath("/team")
 
 export async function sendInvite(i: Invite) {
-  const me = await requireSession(), places = many(i.places, PLACES)
+  const me = await requireSession(), places = many(i.places, await placesNow())
   if (!places.length) throw new Error("Bad request")
   await source().invite(me, { job: one(i.job, JOB_IDS), name: some(i.name, 100), email: email(i.email), phone: text(i.phone, 30), start: some(i.start, 40), until: text(i.until, 40), mentor: text(i.mentor, 100), rights: many(i.rights, RIGHT_IDS), reach: one(i.reach, REACHES), sensitive: yes(i.sensitive), places, npi: text(i.npi, 10), license: { state: text(i.license.state, 40), number: text(i.license.number, 40), ends: text(i.license.ends, 40) }, credentials: text(i.credentials, 40), specialty: text(i.specialty, 60), prescribes: yes(i.prescribes), words: text(i.words, 1000), by: one(i.by, ["email", "text"]) }); done()
 }
 export async function sendInvites(list: { name: string; email: string; job: string }[], places: string[], start: string) {
   if (!Array.isArray(list) || !list.length || list.length > 50) throw new Error("Bad request")
-  const me = await requireSession(), at = many(places, PLACES), when = some(start, 40), { rightsOf } = await import("@/data/team")
+  const me = await requireSession(), at = many(places, await placesNow()), when = some(start, 40), { rightsOf } = await import("@/data/team")
   const all = list.map((p) => { const job = one(p.job, JOB_IDS); return { job, name: some(p.name, 100), email: email(p.email), phone: "", start: when, until: "", mentor: "", rights: rightsOf(job), reach: (job === "desk" || job === "billing" ? "names" : "all") as Reach, sensitive: false, places: at, npi: "", license: { state: "", number: "", ends: "" }, credentials: "", specialty: "", prescribes: job === "clinician", words: "", by: "email" as const } })
   for (const i of all) await source().invite(me, i)
   done()

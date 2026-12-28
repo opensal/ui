@@ -18,7 +18,7 @@ import { findOrders } from "./actions"
 import { LabRows, Mark, Row, Rows, signLabel, useChange, useLeft, Waiting } from "./bits"
 import { STEPS, useChart } from "./context"
 import { NotYet, Slide } from "./pages"
-import { EXAM } from "./pages-care"
+import { examOf } from "./pages-care"
 
 /** Today's visit, in four steps, with what is left to do beside it. */
 export function Visit() {
@@ -83,7 +83,7 @@ function vitalErrors(v: Record<(typeof VITALS)[number][0], string>) {
 
 // ------------------------------------------------------------ 2. note
 function WriteNote() {
-  const { chart: c, me, open, go, toStep, note, setNote, saveNote } = useChart(), v = c.visit, off = !!v.signed || !!v.closed, set = (part: Partial<typeof note>) => setNote({ ...note, ...part }), record = c.records.find((r) => r.what === "Visit note" && r.when === "Today")
+  const { chart: c, me, open, go, toStep, note, setNote, saveNote } = useChart(), v = c.visit, off = !!v.signed || !!v.closed, set = (part: Partial<typeof note>) => setNote({ ...note, ...part }), EXAM = examOf(note), record = c.records.find((r) => r.what === "Visit note" && r.when === "Today")
   return (
     <>
       {v.signed && <Note hue="green" icon={CheckIcon} action={record && <Button variant="secondary" onClick={() => open({ name: "addendum", record })}>Addendum</Button>}><b className="font-semibold">Note signed</b> at {v.signed.when} by {v.signed.by}. To change it, add an addendum.</Note>}

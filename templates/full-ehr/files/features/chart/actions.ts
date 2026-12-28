@@ -37,7 +37,7 @@ function clean(c: ChartChange): ChartChange {
     case "details": return { do: c.do, ...fields(c, { name: "some", phone: "text", email: "text", address: "text", contact: "text", language: "some" }) }
     case "pharmacy": return { do: c.do, name: some(c.name) }
     case "may-know": return { do: c.do, person: some(c.person), on: yes(c.on) }
-    case "note": return { do: c.do, history: text(c.history, 20000), exam: Object.fromEntries(EXAMS.map((e) => [e, { state: one(c.exam?.[e]?.state, ["normal", "not-normal", "not-examined"]), found: text(c.exam[e].found, 2000) }])) as NoteDraft["exam"], plan: list(c.plan, 30, (p) => { const x = fields(p, { name: "some", code: "text", text: "words" }); return x }) }
+    case "note": return { do: c.do, ...(c.byVideo && { byVideo: yes(c.byVideo) }), history: text(c.history, 20000), exam: Object.fromEntries(EXAMS.map((e) => [e, { state: one(c.exam?.[e]?.state, ["normal", "not-normal", "not-examined"]), found: text(c.exam[e].found, 2000) }])) as NoteDraft["exam"], plan: list(c.plan, 30, (p) => { const x = fields(p, { name: "some", code: "text", text: "words" }); return x }) }
     case "level": return { do: c.do, level: one(c.level, LEVELS) }
     case "plan-after": return { do: c.do, comeBack: some(c.comeBack), takeHome: text(c.takeHome, 5000) }
     case "close": return { do: c.do }

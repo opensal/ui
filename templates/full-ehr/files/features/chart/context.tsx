@@ -13,7 +13,8 @@ export const STEPS = ["Rooming", "Note", "Plan", "Wrap-up"]
 
 /** Every panel of the chart, and what it is about. */
 export type Panel =
-  | { name: "act" | "share" | "order" | "sign-orders" | "sets" | "outside" | "pharmacy" | "vaccine" | "history" | "team-note" | "team" | "details" | "access" | "upload" | "records" | "may-know" | "sign-note" | "template" | "phrase" | "draft" | "letter" | "handout" | "summary" | "close" | "task" | "message" | "call" | "book" | "form" | "answers" | "refer" | "coverage" | "reminder" }
+  | { name: "act" | "share" | "order" | "sign-orders" | "sets" | "outside" | "pharmacy" | "vaccine" | "history" | "team-note" | "team" | "details" | "access" | "upload" | "records" | "may-know" | "sign-note" | "template" | "phrase" | "draft" | "letter" | "handout" | "summary" | "close" | "task" | "message" | "call" | "form" | "answers" | "refer" | "coverage" | "reminder" }
+  | { name: "book"; /** The kind of visit to start with. */ what?: string }
   | { name: "warning"; item: CatalogItem }
   | { name: "code"; order: Order }
   | { name: "refill" | "refuse" | "dose" | "stop"; medicine: Medicine }

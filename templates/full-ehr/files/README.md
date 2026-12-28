@@ -17,7 +17,7 @@ Open http://localhost:3000 and sign in. In the sample app any password and any s
 | `app` | The addresses: one folder for each page |
 | `features` | The screens, one folder for each section |
 | `data` | What the screens ask for (`source.ts`), and the made-up answers (`sample.ts`) |
-| `lib` | Who is signed in |
+| `lib` | Who is signed in, and checks of what a browser sends |
 | `components/opensal` | The OpenSal UI components |
 | `.opensal` | The original of every file, so updates can tell your changes from ours. Commit it |
 
@@ -26,6 +26,19 @@ Open http://localhost:3000 and sign in. In the sample app any password and any s
 1. **Records.** Write your own `Source` with the functions in `data/source.ts`, and return it from `data/index.ts`. Every function gets the signed-in person: check there what they may see.
 2. **Sign-in.** Replace `lib/session.ts`. The sample one refuses to run in production.
 3. **Sections you don't need.** Delete the folder in `app` and in `features`, and its line in `features/frame/places.ts`.
+
+## Connect real services
+
+Copy `.env.example` to `.env.local` and fill in what you have. Each service is a test until then, and Account and settings, Connections, says which is which.
+
+| For | Service | What to set |
+|---|---|---|
+| Video visits | LiveKit | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` |
+| Card payments | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` for a webhook to `/api/payments/webhook` |
+| Claims and coverage | Stedi | `STEDI_API_KEY`, and `STEDI_TEST_PAYER=yes` to reach only Stedi's test insurer |
+| Prescriptions | Yours | Write the functions in `data/prescribing.ts` |
+
+To use another company, write the same few functions in `data/connections.ts`. Three things are kept as records only, and reach nobody yet: approvals, enrollments with a real clearinghouse, and joining an insurer's network.
 
 ## New versions
 

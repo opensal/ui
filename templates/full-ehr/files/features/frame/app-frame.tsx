@@ -36,24 +36,26 @@ export function AppFrame({ me, children }: { me: Me; children: React.ReactNode }
     window.addEventListener("keydown", press)
     return () => window.removeEventListener("keydown", press)
   }, [])
+  // The video room covers everything, so nothing behind it can be reached.
+  const covered = path.startsWith("/telehealth/room/")
   const groups = [...new Set(PLACES.map((p) => p.group))], main = PLACES.filter((p) => p.href !== "/account"), clinic = <SidebarAccount mark={<Logo />} name={me.clinic.name} detail={me.clinic.place} icon={SwitchIcon} onClick={() => setAccount(true)} />
   return (
     <div onClick={go} className="contents">
       <SidebarProvider foldBelow={1100}>
         <div className="flex min-h-svh items-stretch bg-background">
           <a href="#page" className="sr-only z-60 rounded-full bg-primary px-4.5 py-2.5 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Go to the page</a>
-          <div className="sticky top-0 hidden h-svh sm:block">
+          <div inert={covered} className="sticky top-0 hidden h-svh sm:block">
             <Sidebar className="not-data-folded:w-66.5 data-folded:w-18 data-folded:px-3.75">
               {clinic}
               <SidebarSearch label="Search everything" keys="⌘K" aria-haspopup="dialog" onClick={() => setSearch(true)} className="mb-0" />
               <SidebarNav className="gap-px">{groups.map((g) => <React.Fragment key={g}><SidebarLabel className="pt-3 pb-1">{g}</SidebarLabel>{main.filter((p) => p.group === g).map((p) => <NavLink key={p.href} href={p.href} icon={p.icon} count={p.count} critical={p.critical} current={isAt(path, p.href)} className="min-h-9.5">{p.label}</NavLink>)}</React.Fragment>)}</SidebarNav>
-              <SidebarFooter account={<SidebarAccount mark={<Initials size={36}>{me.initials}</Initials>} name={me.name} detail="Account and settings" icon={SettingsIcon} onClick={() => setAccount(true)} />} />
+              <SidebarFooter account={<SidebarAccount mark={<Initials size={36}>{me.initials}</Initials>} name={me.name} detail="Account and settings" icon={SettingsIcon} onClick={() => setAccount(true)} className={isAt(path, "/account") ? "bg-accent hover:bg-accent" : undefined} />} />
             </Sidebar>
           </div>
           <div id="page" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none max-sm:pb-20.5">{children}</div>
         </div>
       </SidebarProvider>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-card px-2 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] sm:hidden">
+      <nav aria-label="Main" inert={covered} className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-card px-2 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] sm:hidden">
         {PLACES.filter((p) => PHONE.includes(p.href)).sort((a, b) => PHONE.indexOf(a.href) - PHONE.indexOf(b.href)).map((p) => { const on = isAt(path, p.href); return <a key={p.href} href={p.href} aria-current={on ? "page" : undefined} className={cn(TAB, on && "font-semibold text-accent-foreground")}><span className={cn(SPOT, on && "bg-accent")}><Icon icon={p.icon} size={22} />{!!p.count && <i aria-hidden="true" className="absolute top-0.75 right-2.5 size-2 rounded-full bg-primary" />}</span>{p.short ?? p.label}{!!p.count && <span className="sr-only">, {p.count} waiting</span>}</a> })}
         <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} className={cn(TAB, !PHONE.some((h) => isAt(path, h)) && "font-semibold text-accent-foreground")}><span className={cn(SPOT, !PHONE.some((h) => isAt(path, h)) && "bg-accent")}><Icon icon={MenuIcon} size={22} /></span>More</button>
       </nav>

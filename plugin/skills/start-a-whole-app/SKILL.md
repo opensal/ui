@@ -1,0 +1,18 @@
+---
+name: start-a-whole-app
+description: Use when somebody wants a complete EHR app to begin from, or wants to update an app made with the Full EHR template.
+---
+
+# Start a whole app
+
+`npx @opensal/ui@latest create my-clinic --template full-ehr` makes a Next.js app with sign-in, a dashboard, patients and charts, visits, calendar, inbox, orders, referrals, forms, telehealth, billing, insurance, reports and settings. It runs on made-up people. It is not for real patients until its owner has added a real sign-in and real records, and had a clinical and a security review. Say so when you hand it over.
+
+1. **Read its README first.** It says what each folder is for.
+2. **Records.** Write a `Source` with the functions in `data/source.ts` and return it from `data/index.ts`. The first argument is always who is asking. Check there what they may see.
+3. **Sign-in.** Replace `lib/session.ts`. The sample one refuses to run in production. Leave it that way.
+4. **Services.** Video, cards and claims are tests until their keys are in `.env.local`. Never ask for a key in a chat, never print one, and never commit that file.
+5. **Take out what isn't needed.** Delete the folder in `app` and in `features`, and its line in `features/frame/places.ts`.
+
+## Update it
+
+Commit first. `npx @opensal/ui@latest update --dry-run` shows what would change, and `update` does it. It combines the person's changes with ours. Where both changed the same lines, the file has both between `<<<<<<<` and `>>>>>>>`. Read both, keep what the person meant, and ask when you can't tell. Then run `npx @opensal/ui@latest status --strict`.
