@@ -51,7 +51,7 @@ export function ChartPanel({ panel: p }: { panel: Panel }): React.ReactNode {
     case "task": return <Talk.Task />
     case "message": return <Talk.Message />
     case "call": return <Talk.Call />
-    case "book": return <Talk.Book />
+    case "book": return <Talk.Book what={p.what} />
     case "appointment": return <Talk.Appointment appointment={p.appointment} />
     case "form": return <Talk.SendForm />
     case "answers": return <Talk.Answers />

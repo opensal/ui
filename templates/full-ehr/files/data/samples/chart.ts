@@ -3,6 +3,7 @@ import "server-only"
 import { prescribing } from "../connections"
 import type { StaffMember } from "@/lib/session"
 import type { Chart, ChartSource, Level, PatientRow, SavedList } from "../chart"
+import { placeIsKnown } from "./tele"
 import { CATALOG, WRITTEN } from "./charts"
 import { addForm, addReferral, bookSlot, dropSlot } from "./work"
 
@@ -38,6 +39,7 @@ export const chart: ChartSource = {
   async acknowledge(who, id, did) { clinician(who); const c = get(id); c.alert = null; c.visit.critical = { by: who.name, when: clock(), did } },
   async signNote(who, id) {
     clinician(who); const c = get(id); open(c); if (c.visit.signed) throw new Error("Already signed")
+    if (!placeIsKnown(id)) throw new Error("Ask where they are first")
     c.visit.signed = { by: who.name, when: clock() }
     c.records = c.records.filter((r) => !r.open)
     c.records.unshift({ id: newId("r"), when: "Today", what: "Visit note", by: who.name, about: c.reason, kind: "Visits", text: `${c.visit.note.history}\n\n${c.visit.note.plan.map((p, i) => `${i + 1}. ${p.name}: ${p.text}`).join("\n")}` })
@@ -85,7 +87,7 @@ export const chart: ChartSource = {
       case "details": Object.assign(c, { name: x.name, phone: x.phone, email: x.email, address: x.address, contact: x.contact, language: x.language }); return
       case "pharmacy": c.pharmacy = x.name; return
       case "may-know": c.mayKnow = x.on ? [...new Set([...c.mayKnow, x.person])] : c.mayKnow.filter((p) => p !== x.person); return
-      case "note": open(c); if (v.signed) throw new Error("A signed note can't change"); v.note = { history: x.history, exam: x.exam, plan: x.plan }; return
+      case "note": open(c); if (v.signed) throw new Error("A signed note can't change"); v.note = { ...(x.byVideo && { byVideo: true }), history: x.history, exam: x.exam, plan: x.plan }; return
       case "level": clinician(who); open(c); v.level = x.level; return
       case "plan-after": open(c); v.comeBack = x.comeBack; v.takeHome = x.takeHome; return
       case "close": { clinician(who); open(c); if (c.alert || !v.signed || v.orders.length || !v.level || !v.reviewed.vitals || !v.reviewed.allergies || !v.reviewed.medicines || !v.reviewed.diagnoses) throw new Error("Something is still open"); v.closed = clock(); return }

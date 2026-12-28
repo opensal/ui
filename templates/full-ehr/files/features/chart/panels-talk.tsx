@@ -58,8 +58,8 @@ export function FreeTimes({ staff, day, from, onPick }: { staff: string; day: st
   const now = got.find((d) => d.day === day) ?? got[0]
   return <><Pills label="Day" value={now.day} onChange={(d) => onPick(d, null)} options={got.map((d) => ({ value: d.day, label: shortDay(d.day).replace(",", "") }))} /><Pills label="Free times" value={from === null || now.day !== day ? "" : String(from)} onChange={(t) => onPick(now.day, Number(t))} options={now.times.map((t) => ({ value: String(t), label: clockOf(t) }))} /></>
 }
-export function Book() {
-  const { chart: c } = useChart(), a = useAnswers({ what: "Office visit", with: "Dr. Test", why: c.reason, forms: true, remind: true }), [day, setDay] = React.useState(""), [from, setFrom] = React.useState<number | null>(null)
+export function Book({ what = "Office visit" }: { what?: string }) {
+  const { chart: c } = useChart(), a = useAnswers({ what, with: "Dr. Test", why: c.reason, forms: true, remind: true }), [day, setDay] = React.useState(""), [from, setFrom] = React.useState<number | null>(null)
   return <TaskPanel title="Book a visit" label="Book it" agent={`Book a visit for ${c.name}`} off={from === null} said="Visit booked. The patient was told." change={{ do: "book", what: a.v.what, with: a.v.with, why: a.v.why, day, from: from ?? 0 }}><Pills label="Kind of visit" {...a.text("what")} options={["Office visit", "Video visit", "Yearly physical", "Procedure", "Nurse visit"]} /><Two><Picker label="With" value={a.v.with} onChange={(w) => { a.set({ with: w }); setFrom(null) }} options={["Dr. Test", "Dr. Sample", "Nurse Demo"]} /><TextBox label="Why" {...a.text("why")} /></Two><FreeTimes staff={a.v.with} day={day} from={from} onPick={(d, t) => { setDay(d); setFrom(t) }} /><Facts items={[{ label: "Coverage", value: c.coverage.plan }, { label: "Copay", value: c.coverage.copay }]} /><Toggle label="Send forms before the visit" detail="Health check, 3 days before" {...a.on("forms")} /><Toggle label="Remind by text" detail="2 days before and 2 hours before" {...a.on("remind")} /></TaskPanel>
 }
 export function Appointment({ appointment: x }: { appointment: Chart["appointments"][number] }) {

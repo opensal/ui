@@ -16,7 +16,7 @@ export type Order = { id: string; name: string; kind: OrderKind; detail: string;
 export type Rx = { how: string; count: string; refills: string; words: string; generic: boolean }
 export type CatalogItem = { id: string; name: string; kind: OrderKind; detail: string; code: string; /** Why this is not safe for this person, if it isn't. */ warning?: string; rx?: Rx; halts?: Order["halts"] }
 export type Exam = "general" | "heart" | "lungs" | "joints"
-export type NoteDraft = { history: string; exam: Record<Exam, { state: "normal" | "not-normal" | "not-examined"; found: string }>; plan: { name: string; code: string; text: string }[] }
+export type NoteDraft = { /** On video nobody can listen or touch, so the exam has other words. */ byVideo?: boolean; history: string; exam: Record<Exam, { state: "normal" | "not-normal" | "not-examined"; found: string }>; plan: { name: string; code: string; text: string }[] }
 export const REVIEWS = ["vitals", "allergies", "medicines", "problems", "diagnoses"] as const
 export type Review = (typeof REVIEWS)[number]
 /** The short questions of rooming, and the answers they allow. */
@@ -75,7 +75,7 @@ export type ChartChange =
   | { do: "details"; name: string; phone: string; email: string; address: string; contact: string; language: string }
   | { do: "pharmacy"; name: string }
   | { do: "may-know"; person: string; on: boolean }
-  | { do: "note"; history: string; exam: NoteDraft["exam"]; plan: NoteDraft["plan"] }
+  | { do: "note"; byVideo?: boolean; history: string; exam: NoteDraft["exam"]; plan: NoteDraft["plan"] }
   | { do: "level"; level: string }
   | { do: "plan-after"; comeBack: string; takeHome: string }
   | { do: "close" }

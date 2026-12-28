@@ -19,6 +19,7 @@ import { Results, Review, Summary, Trends } from "./pages"
 import { Allergies, History, Medications, Notes, Orders, Problems, Vaccines } from "./pages-care"
 import { Appointments, Bills, Details, Documents, Messages } from "./pages-more"
 import { Visit } from "./visit"
+import { CallBubble } from "../telehealth/on-call"
 
 type Other = { id: string; name: string; face: Chart["face"] }
 const RECENT = "opensal-charts"
@@ -57,6 +58,7 @@ export function ChartSheet({ chart, me, people, tab: first, step: firstStep, ove
             <div className="flex min-w-0 flex-1 flex-col"><Tabs />
               <div ref={page} tabIndex={-1} aria-label={TABS[tab]} role="region" className="@container/page relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3.5 pt-3 pb-6 outline-none *:shrink-0 sm:px-4.5 sm:pt-3.5 min-[68.75rem]:px-6 min-[68.75rem]:pt-4 min-[68.75rem]:pb-7"><Current tab={tab} /></div></div>
           </div>
+          <CallBubble onBack={close} />
           {panel && <ChartPanel key={JSON.stringify(panel)} panel={panel} />}
         </DialogContent>
       </Dialog>
