@@ -23,13 +23,14 @@ const open = async (route, options) => { const p = await browser.newPage({ viewp
 test("every item has a page with a working example, its props and its rules, and every link inside the site goes somewhere", async () => {
   const { p, errors } = await open(""), routes = new Set(["", ...GUIDES, ...ITEMS.map((i) => i.name), ...APPS])
   for (const route of routes) {
-    await p.evaluate((r) => { location.hash = `#${r}` }, route); await p.waitForFunction((r) => (r ? document.title !== "OpenSal UI" : document.title === "OpenSal UI"), route); await p.getByRole("heading", { level: 1 }).waitFor()
+    // The last page can still be there for a moment, so wait for the title to change.
+    await p.evaluate((r) => { const before = document.title, moved = location.hash.slice(1) !== r; window.arrived = () => (r ? document.title !== "OpenSal UI" : document.title === "OpenSal UI") && (!moved || document.title !== before || !r); location.hash = `#${r}` }, route); await p.waitForFunction(() => window.arrived()); await p.getByRole("heading", { level: 1 }).waitFor()
     assert.equal(await p.getByRole("heading", { level: 1 }).count(), 1, route); assert.ok(!(await p.locator("main").innerText()).includes("isn’t here"), route); assert.ok(!(await p.locator("main").innerText()).includes("\\`"), `${route} shows a stray backslash`)
     if (APPS.includes(route)) {
       const pictures = p.getByTestId("example").locator("img"); assert.equal(await pictures.count(), 3, route); assert.ok(await pictures.evaluateAll(async (all) => { await Promise.all(all.map((i) => i.decode())); return all.every((i) => i.naturalWidth === 780) }), `${route} shows its screens`)
       assert.ok(await p.getByRole("heading", { name: "Props" }).count(), `${route} lists its props`); await p.getByRole("tab", { name: "Code" }).click(); await p.getByText("What the screen gets around it").first().waitFor()
     }
-    if (ITEMS.some((i) => i.name === route) && !NO_PICTURE.has(route)) { const shown = p.getByTestId("example"); await shown.locator(":scope > *").first().waitFor(); assert.equal(await p.getByText("This example could not be shown.").count(), 0, route); assert.ok((await shown.locator(":scope > *").first().boundingBox())?.height > 0, `${route} shows nothing`) }
+    if (ITEMS.some((i) => i.name === route) && !NO_PICTURE.has(route)) { const shown = p.getByTestId("example"); await shown.locator(":scope > *").first().waitFor(); assert.equal(await p.getByText("This example could not be shown.").count(), 0, route); await p.waitForFunction(() => document.querySelector('[data-testid="example"] > *')?.getBoundingClientRect().height > 0).catch(() => assert.fail(`${route} shows nothing`)) }
     const links = await p.locator('main a[href^="#"]').evaluateAll((a) => a.map((x) => x.getAttribute("href").slice(1))); for (const l of links) assert.ok(routes.has(l), `${route} links to ${l}`)
   }
   assert.deepEqual(errors, []); await p.close()
