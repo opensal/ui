@@ -13,11 +13,12 @@ You need Node 22 or later, and React 19 with Tailwind CSS 4, or Expo with Uniwin
 
 | Command | What it does |
 |---|---|
+| `npx @opensal/ui create <folder> --template full-ehr` | Starts a whole app from a template, in a new folder. A preview, with made-up people |
 | `npx @opensal/ui init` | Finds out what kind of project it is, writes the colors, loads the typeface and adds two lines to your CSS file |
 | `npx @opensal/ui init --typeface <name>` | Changes the typeface, at the start or later: `hanken-grotesk` (what you get if you say nothing), `sn-pro`, `geist`, `figtree`, or `none` to load your own |
 | `npx @opensal/ui add <item...>` | Adds items with every file and package they need |
 | `npx @opensal/ui connect <clinikehr\|own-api\|mock>` | Writes the server route for records. It refuses everyone until you say who may see what |
-| `npx @opensal/ui update` | Moves every item to the version of the tool you run |
+| `npx @opensal/ui update` | Moves every item to the version of the tool you run. In an app made from a template it also brings the newest template, and combines your changes with it |
 | `npx @opensal/ui status` | Lists what is installed and which files you changed. With `--strict` it fails if anything differs, for your own checks |
 | `npx @opensal/ui list [words]` | Finds items |
 | `npx @opensal/ui mcp` | The MCP server for coding agents. In Claude Code: `claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp` |
