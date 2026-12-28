@@ -35,9 +35,11 @@ function collect(entry, edition) {
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true })
 const index = [], write = (item) => { writeFileSync(join(OUT, `${item.name}.json`), JSON.stringify(item, null, 2) + "\n"); index.push({ name: item.name, type: item.type, title: item.title, description: item.description }) }
 const css = readFileSync(join(WEB, "theme.css"), "utf8"), block = (sel) => Object.fromEntries([...css.split(sel + " {")[1].split("}")[0].matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]))
+// data-typeface="geist" on the html element changes the typeface.
+const FACES = Object.fromEntries(Object.keys(JSON.parse(readFileSync("tokens/tokens.json", "utf8")).font.typefaces).map((id) => [`:root[data-typeface="${id}"], [data-typeface="${id}"]`, { "--typeface": `var(--typeface-${id})` }]))
 write({ $schema: "https://ui.shadcn.com/schema/registry-item.json", name: "theme", type: "registry:theme", title: "Theme", description: "Colors, radius and type for light and dark.", cssVars: { theme: block("@theme inline"), light: block(":root"), dark: block(".dark") },
   // Without this the page around the components stays white in dark mode.
-  css: { "@layer base": { ":root": { "color-scheme": "light" }, ".dark": { "color-scheme": "dark" }, body: { "@apply bg-background font-sans text-foreground": {} } } } })
+  css: { "@layer base": { ":root": { "color-scheme": "light" }, ".dark": { "color-scheme": "dark" }, body: { "@apply bg-background font-sans text-foreground": {} }, "[data-typeface]": { "font-family": "var(--typeface)" } }, ...FACES } })
 for (const edition of ["sdk", "base"]) for (const it of ITEMS) {
   // An item that never touches UI SDK is the same in both editions, so it is listed once.
   if (edition === "base" && (it.sdkOnly || !collect(it.entry, "sdk").deps.has("@ui-sdk/react"))) continue
@@ -53,8 +55,8 @@ for (const edition of ["sdk", "base"]) for (const it of ITEMS) {
   })
 }
 const NATIVE = "registry/native", PHONE = JSON.parse(readFileSync("registry/native-items.json", "utf8"))
-// Comes with every app, or its version is chosen by Expo.
-const PLATFORM = { "react-native": null, "react-native-svg": "react-native-svg", "react-native-reanimated": "react-native-reanimated", "react-native-worklets": "react-native-worklets" }
+// Comes with every app or is set up before the first item, or its version is chosen by Expo.
+const PLATFORM = { "react-native": null, uniwind: null, "react-native-svg": "react-native-svg", "react-native-reanimated": "react-native-reanimated", "react-native-worklets": "react-native-worklets" }
 const phone = JSON.parse(readFileSync("apps/expo-example/package.json", "utf8")).dependencies
 for (const it of PHONE) {
   const files = new Map(), deps = new Set(), queue = [it.entry].flat(), at = (path) => (path.startsWith("shared/") ? join("registry", path) : join(NATIVE, path))

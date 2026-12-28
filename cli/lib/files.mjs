@@ -7,7 +7,7 @@ import { inside, Problem } from "./project.mjs"
 export const LOCK = "opensal.json"
 export const sha = (text) => createHash("sha256").update(text).digest("hex")
 /** Git on Windows may change line endings. That is not somebody's edit. */
-const shaOfFile = (path) => sha(readFileSync(path, "utf8").replaceAll("\r\n", "\n"))
+export const shaOfFile = (path) => sha(readFileSync(path, "utf8").replaceAll("\r\n", "\n"))
 const SAFE = /^(?:[\w-]+\/)*[\w-]+\.(?:tsx?|css)$/, PACKAGE = /^(?:@[a-z0-9-]+\/)?[a-z0-9-]+(?:@[\w.+-]+)?$/
 export const TARGETS = ["web", "web-base", "native"]
 
@@ -38,7 +38,7 @@ export function openFiles(path = new URL("../files.json", import.meta.url)) {
     if (target !== "native" && names.length) files.set("theme.css", all.theme)
     return { files, packages: [...packages].sort() }
   }
-  return { version: all.version, items: all.items, text, find, search, build, collect }
+  return { version: all.version, items: all.items, typefaces: all.typefaces, text, find, search, build, collect }
 }
 
 export function readLock(root) {
@@ -46,7 +46,7 @@ export function readLock(root) {
   if (!existsSync(path)) return undefined
   let lock
   try { lock = JSON.parse(readFileSync(path, "utf8")) } catch { throw new Problem(`${LOCK} can't be read as JSON. Fix it, or bring it back from version control.`) }
-  if (!TARGETS.includes(lock?.target) || typeof lock.dir !== "string" || !Array.isArray(lock.items) || typeof lock.files !== "object" || !lock.files || (lock.css !== undefined && typeof lock.css !== "string")) throw new Problem(`${LOCK} is missing something it needs. Bring it back from version control, or delete it and run \`npx @opensal/ui init\`.`)
+  if (!TARGETS.includes(lock?.target) || typeof lock.dir !== "string" || !Array.isArray(lock.items) || typeof lock.files !== "object" || !lock.files || ["css", "typeface"].some((k) => lock[k] !== undefined && typeof lock[k] !== "string")) throw new Problem(`${LOCK} is missing something it needs. Bring it back from version control, or delete it and run \`npx @opensal/ui init\`.`)
   inside(root, lock.dir); if (lock.css) inside(root, lock.css)
   return lock
 }
@@ -63,7 +63,7 @@ export function plan(root, lock, files) {
     if (!existsSync(at)) out.add.push(path)
     else { const now = shaOfFile(at); if (now === id) out.same.push(path); else if (now === base) out.update.push(path); else (base === id ? out.yours : out.behind).push(path) }
   }
-  out.unused = Object.keys(lock.files).filter((p) => !files.has(p))
+  out.unused = Object.keys(lock.files).filter((p) => !files.has(p) && p !== "typeface.css")
   return out
 }
 

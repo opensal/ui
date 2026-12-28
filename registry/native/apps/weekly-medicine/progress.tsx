@@ -38,7 +38,7 @@ function WeeklyMedicineProgressScreen({ weights, unit = "kg", doses, effects, vi
   return (
     <AppScreen {...edges} hue="teal" title="Your progress" subtitle={`${weights.length} weeks`} aside={onShare && <RoundButton icon={ShareIcon} label="Share" onPress={onShare} />} bar={bar} hero={<>
       <View className="mt-2.5 flex-row items-baseline justify-between"><Text className="text-[50px]/[54px] font-bold tracking-[-1.8px] tabular-nums">{(weights[0] + (weights[week] - weights[0]) * part).toFixed(1)}<Text className="text-xl/6 font-bold tracking-[0px]">{` ${unit}`}</Text></Text><Text className="text-sm/5 font-semibold text-teal-foreground">{week === last ? "This week" : `Week ${week + 1}, on ${doses[at]?.label}`}</Text></View>
-      <Stage height={200} className="mt-3.5">
+      <Stage height={200} className="mt-4">
         <Svg width={350} height={200} role="img" aria-label={`Weight went from ${weights[0]} to ${weights[last]} ${unit} over ${weights.length} weeks`} style={{ overflow: "visible" }}>
           {doses.map((d, i) => { const from = i ? edge(ends[i - 1]) + 2 : 0, to = edge(ends[i]) - (i < doses.length - 1 ? 2 : 0); return <Rect key={i} x={from} y={180} width={to - from} height={20} rx={10} fill={i === doses.length - 1 ? theme.tealSolid : theme.tealSoft} /> })}
           {ends.slice(0, -1).map((n) => <Path key={n} d={`M${edge(n)} 12V176`} stroke={theme.teal} strokeWidth={1.5} strokeDasharray="3 5" />)}

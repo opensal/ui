@@ -4,8 +4,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import { parseArgs } from "node:util"
 import { BACKENDS, route } from "./lib/connect.mjs"
-import { compare, LOCK, openFiles, plan, readLock, TARGETS, write, writeLock } from "./lib/files.mjs"
+import { compare, LOCK, openFiles, plan, readLock, sha, shaOfFile, TARGETS, write, writeLock } from "./lib/files.mjs"
 import { commands, missingPackages, run } from "./lib/packages.mjs"
+import { chooseTypeface, expoFonts, FONT_FILE, typefaceFiles } from "./lib/typeface.mjs"
 import { inside, Problem, readProject, slash } from "./lib/project.mjs"
 
 const HELP = `OpenSal UI: adds components to your project. The files are yours to change.
@@ -24,6 +25,8 @@ Options
   --target <${TARGETS.join("|")}>  web: AI agents can read and operate it. web-base: no agent support.
                                     native: Expo. Chosen once, by init.
   --dir <folder>                    Where the files go. Chosen once, by init.
+  --typeface <name>                 hanken-grotesk (used if you say nothing), sn-pro, geist or figtree.
+                                    Change it any time with init. none: you load your own.
   --css <file>                      Your main CSS file, if it isn't found
   --dry-run                         Say what would happen, and change nothing
   --overwrite                       Also replace files you changed. Your changes in them are lost.
@@ -32,12 +35,12 @@ Options
   --version, --help`
 const say = (text = "") => console.log(text), count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`, listed = (paths, dir) => paths.map((p) => `  ${slash(join(dir, p))}`).join("\n")
 
-/** Puts one line in the main CSS file, after the imports that are there. */
-function cssWith(root, css, dir) {
-  const text = readFileSync(inside(root, css), "utf8"), to = slash(relative(dirname(css), join(dir, "theme.css"))), line = `@import "${to.startsWith(".") ? to : `./${to}`}";`
-  if (text.includes(line)) return undefined
+/** Puts a line for each of our CSS files in the main CSS file, after the imports that are there. */
+function cssWith(root, css, dir, files) {
+  const text = readFileSync(inside(root, css), "utf8"), lines = files.map((f) => slash(relative(dirname(css), join(dir, f)))).map((to) => `@import "${to.startsWith(".") ? to : `./${to}`}";`).filter((l) => !text.includes(l)), line = lines.join("\n")
+  if (!lines.length) return undefined
   const all = [...text.matchAll(/^[ \t]*@import\b[^;]*;[^\n]*(?:\n|$)/gm)], last = all.at(-1), at = last.index + last[0].length, before = text.slice(0, at)
-  return { line, text: `${before}${before.endsWith("\n") ? "" : "\n"}${line}\n${text.slice(at)}`, own: /--(?:color-)?(?:background|primary)\s*:/.test(text) }
+  return { lines, text: `${before}${before.endsWith("\n") ? "" : "\n"}${line}\n${text.slice(at)}`, own: /--(?:color-)?(?:background|primary)\s*:/.test(text) }
 }
 
 function setUp(project, options) {
@@ -66,26 +69,36 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   const css = options.css ? slash(options.css) : lock.css ?? project.css
   if (options.css && !existsSync(inside(root, options.css))) throw new Problem(`There is no ${options.css} here.`)
   if (!css && needsTheme) throw new Problem(`No CSS file with \`@import "tailwindcss";\` was found. The components need Tailwind CSS 4. If you have it, say which file with --css.`)
-  const style = css && needsTheme ? cssWith(root, css, lock.dir) : undefined, need = missingPackages(project, wanted.packages), steps = commands(project.manager, need)
+  const typeface = needsTheme ? chooseTypeface(files.typefaces, lock, options.typeface) : undefined, font = needsTheme ? typefaceFiles(files.typefaces, typeface, lock.target) : { packages: [] }, fontAt = join(lock.dir, FONT_FILE)
+  // Written when the typeface is chosen or changed. Like every file, it is left alone once somebody has edited it.
+  const there = existsSync(inside(root, fontAt)), fontText = font.text ?? (there ? "/* You load your own typeface. */\n" : undefined), was = there && shaOfFile(inside(root, fontAt)), change = needsTheme && fontText && (typeface !== lock.typeface || !there) && was !== sha(fontText)
+  const fontIsYours = change && there && was !== lock.files[FONT_FILE] && !options.overwrite, setFont = change && !fontIsYours
+  const style = css && needsTheme ? cssWith(root, css, lock.dir, ["theme.css", ...(font.text ? [FONT_FILE] : [])]) : undefined, need = missingPackages(project, [...wanted.packages, ...font.packages]), steps = commands(project.manager, need)
   if (style && !/@import\b/.test(readFileSync(inside(root, css), "utf8"))) throw new Problem(`${css} has no @import for Tailwind CSS.`)
 
   if (lock.version && lock.version !== files.version && lock.items.length) say(`Items here are from another version, so all ${count(lock.items.length, "item")} move to this one together.\n`)
   if (gone.length) say(`This version has no ${gone.join(", ")}, so ${gone.length === 1 ? "it is" : "they are"} off the list. The files stay.\n`)
   if (dry) {
     say(`Nothing was changed. This would:\n- write ${count(paths.length, "file")} in ${lock.dir}${paths.length ? `\n${listed(paths, lock.dir)}` : ""}`)
-    if (style) say(`- add \`${style.line}\` to ${css}`)
+    if (setFont) say(`- set the typeface to ${files.typefaces.all[typeface]?.name ?? "your own"}, in ${slash(fontAt)}`)
+    for (const line of style?.lines ?? []) say(`- add \`${line}\` to ${css}`)
     for (const s of steps) say(`- run \`${s.join(" ")}\``)
   } else {
     write(root, lock, wanted.files, paths, files.text)
+    if (setFont) { mkdirSync(inside(root, lock.dir), { recursive: true }); writeFileSync(inside(root, fontAt), fontText) }
     if (style) writeFileSync(inside(root, css), style.text)
     // A file you changed keeps the version it came from, so the next update still knows it is yours.
     const kept = new Set(options.overwrite ? [] : [...todo.yours, ...todo.behind]), record = {}
     for (const [p, id] of wanted.files) { if (!kept.has(p)) record[p] = id; else if (Object.hasOwn(lock.files, p)) record[p] = lock.files[p] }
-    writeLock(root, { ...lock, ...(options.css && { css }), version: files.version, items, files: record })
+    if (setFont) record[FONT_FILE] = sha(fontText); else if (Object.hasOwn(lock.files, FONT_FILE)) record[FONT_FILE] = lock.files[FONT_FILE]
+    writeLock(root, { ...lock, ...(options.css && { css }), ...(typeface && { typeface: fontIsYours ? lock.typeface ?? typeface : typeface }), version: files.version, items, files: record })
     say(`${names.length ? `Added ${names.map((n) => files.find(n).name).join(", ")}: ` : ""}${count(paths.length, "file")} written in ${lock.dir}${todo.same.length ? `, ${todo.same.length} already there` : ""}.`)
-    if (style) say(`Added the colors to ${css}.`)
+    if (style) say(`Added the colors and type to ${css}.`)
+    if (setFont && typeface !== "none") say(`The typeface is ${files.typefaces.all[typeface].name}.${lock.version && lock.typeface === undefined && options.typeface === undefined ? ` It is the one this project started with. New projects get ${files.typefaces.all[files.typefaces.default].name}: \`npx @opensal/ui init --typeface ${files.typefaces.default}\` moves this one too.` : ""}`)
+    if (setFont && typeface !== "none" && lock.target === "native") say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
   }
   if (todo.behind.length && !options.overwrite) say(`\nYou changed ${todo.behind.length === 1 ? "this file, and there is" : "these files, and there are"} newer or different text for ${todo.behind.length === 1 ? "it. It was" : "them. They were"} left alone:\n${listed(todo.behind, lock.dir)}\nCompare them yourself, or use --overwrite to lose your changes.`)
+  if (fontIsYours) say(`\nYou changed ${slash(fontAt)}, so the typeface was left as it is. Change it there, or use --overwrite to lose your changes.`)
   if (todo.unused.length) say(`\nNo item uses ${todo.unused.length === 1 ? "this file" : "these files"} any more. Delete ${todo.unused.length === 1 ? "it" : "them"} if you don't:\n${listed(todo.unused, lock.dir)}`)
   if (style?.own) say(`\n${css} also sets colors of its own, like --background. The ones further down win, so take out what you don't want.`)
   if (need.differ.length) say(`\nYou have other versions of packages than the ones these were tested with. They were left alone:\n${need.differ.map((d) => `  ${d.name}: you have ${d.has}, tested with ${d.version}`).join("\n")}`)
@@ -99,7 +112,7 @@ async function install(root, names, options, { needsTheme = true } = {}) {
 
 async function main(argv) {
   let parsed
-  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
+  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, typeface: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
   const { values: options, positionals: [command, ...rest] } = parsed, root = process.cwd()
   if (options.version) return say(openFiles().version)
   if (options.help || !command || command === "help") return say(HELP)

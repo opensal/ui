@@ -11,6 +11,8 @@ for (const [fg, bg, min] of t.contrast) ["light", "dark"].forEach((mode, i) => {
 if (bad.length) { console.error("Contrast failed\n" + bad.join("\n")); process.exit(1) }
 const names = [...Object.keys(t.color), ...t.web], vars = (i) => names.map((n) => `  --${n}: ${all[n][i]};`).join("\n")
 const shadows = Object.keys(t.shadow), depth = (i, pad = "  ") => shadows.map((n) => `${pad}--elevation-${n}: ${t.shadow[n][i]};`).join("\n"), sizes = Object.keys(t.radius).filter((n) => n !== "control")
+// Fontsource packages call their family "Hanken Grotesk Variable", so both names are asked for.
+const faces = Object.entries(t.font.typefaces), stack = (name, rest) => `"${name}", "${name} Variable", ${rest}`
 writeFileSync("registry/web/theme.css", `/* Generated from tokens/tokens.json. Do not edit. */
 :root {
   color-scheme: light;
@@ -18,6 +20,8 @@ ${vars(0)}
   --radius: ${t.radius.control}px;
 ${sizes.map((n) => `  --radius-${n}-size: ${t.radius[n]}px;`).join("\n")}
 ${depth(0)}
+${faces.map(([id, f]) => `  --typeface-${id}: ${stack(f.name, "system-ui, sans-serif")};`).join("\n")}
+  --typeface: var(--typeface-${t.font.default});
 }
 .dark {
   color-scheme: dark;
@@ -29,9 +33,14 @@ ${names.map((n) => `  --color-${n}: var(--${n});`).join("\n")}
   --radius-control: var(--radius);
 ${sizes.map((n) => `  --radius-${n}: var(--radius-${n}-size);`).join("\n")}
 ${shadows.map((n) => `  --shadow-${n}: var(--elevation-${n});`).join("\n")}
-  --font-sans: ${t.font.sans};
-  --font-mono: ${t.font.mono};
+  --font-sans: var(--typeface);
+  --font-mono: ${stack(t.font.mono, "ui-monospace, monospace")};
 }
+/* One attribute changes the typeface: data-typeface="geist" on the html element, or on any part of a page. */
+@layer base {
+  [data-typeface] { font-family: var(--typeface); }
+}
+${faces.map(([id]) => `:root[data-typeface="${id}"], [data-typeface="${id}"] { --typeface: var(--typeface-${id}); }`).join("\n")}
 `)
 const phone = Object.keys(all)
 const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase()), obj = (i) => phone.map((n) => `    ${camel(n)}: "${all[n][i]}",`).join("\n")
@@ -46,7 +55,7 @@ ${obj(1)}
   radius: ${JSON.stringify(t.radius)},
 } as const
 `)
-const nativeVars = (i) => phone.map((n) => `      --color-${n}: ${all[n][i]};`).join("\n"), family = (s) => /'([^']+)'/.exec(s)[1]
+const nativeVars = (i) => phone.map((n) => `      --color-${n}: ${all[n][i]};`).join("\n")
 writeFileSync("registry/native/theme.css", `/* Generated from tokens/tokens.json. Do not edit. */
 @layer theme {
   :root {
@@ -63,8 +72,8 @@ ${depth(1, "      ")}
 @theme inline static {
 ${Object.keys(t.radius).map((n) => `  --radius-${n}: ${t.radius[n]}px;`).join("\n")}
 ${shadows.map((n) => `  --shadow-${n}: var(--elevation-${n});`).join("\n")}
-  --font-sans: "${family(t.font.sans)}";
-  --font-mono: "${family(t.font.mono)}";
+  --font-sans: "${t.font.typefaces[t.font.default].name}";
+  --font-mono: "${t.font.mono}";
 }
 @theme static {
 ${phone.map((n) => `  --color-${n}: ${all[n][0]};`).join("\n")}

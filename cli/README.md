@@ -13,7 +13,8 @@ You need Node 22 or later, and React 19 with Tailwind CSS 4, or Expo with Uniwin
 
 | Command | What it does |
 |---|---|
-| `npx @opensal/ui init` | Finds out what kind of project it is, writes the colors and adds one line to your CSS file |
+| `npx @opensal/ui init` | Finds out what kind of project it is, writes the colors, loads the typeface and adds two lines to your CSS file |
+| `npx @opensal/ui init --typeface <name>` | Changes the typeface, at the start or later: `hanken-grotesk` (what you get if you say nothing), `sn-pro`, `geist`, `figtree`, or `none` to load your own |
 | `npx @opensal/ui add <item...>` | Adds items with every file and package they need |
 | `npx @opensal/ui connect <clinikehr\|own-api\|mock>` | Writes the server route for records. It refuses everyone until you say who may see what |
 | `npx @opensal/ui update` | Moves every item to the version of the tool you run |

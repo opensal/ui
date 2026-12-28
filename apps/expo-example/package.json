@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@expo-google-fonts/geist-mono": "0.4.3",
-    "@expo-google-fonts/sn-pro": "0.4.0",
+    "@expo-google-fonts/hanken-grotesk": "0.4.3",
     "@rn-primitives/checkbox": "1.5.2",
     "@rn-primitives/label": "1.5.2",
     "@rn-primitives/slot": "1.5.2",

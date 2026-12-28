@@ -27,6 +27,8 @@ const SAFETY = [
   ["Use made-up people", "Demos and tests use names like Rowan Sample and DEMO-0042, never a real record."],
   ["Don't claim what you haven't got", "Using these components does not make a product compliant with any law, standard or certification."],
 ]
+/** The typefaces, with the one a project gets if nobody asks for another. */
+export const typefaceNote = ({ all, default: d, mono }) => `The typeface is ${all[d].name}, with ${mono} for record and lot numbers. The install tool loads both, so leave it alone unless the person asks. They can have ${Object.entries(all).filter(([id]) => id !== d).map(([id, f]) => `${f.name} (\`${id}\`: ${f.about[0].toLowerCase()}${f.about.slice(1)})`).join(", ")}. Never set \`font-family\` or a font class of your own.`
 /** Said on every item it changes, so an agent never has to guess. */
 const PILL = "Pill by default, on the web and on phones. There is nothing to set. Only if the person asks for small corners, wrap the app in `ShapeProvider shape=\"rounded\"` from `shared/shape`."
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -80,11 +82,12 @@ export function openLibrary(catalog) {
       if (!code) return { error: `${item.name} does not bring a file called "${String(path).slice(0, 80)}". Its files are ${build.files.map((f) => f.path).join(", ")}.` }
       return { text: `\`${hit.path}\`\n\n\`\`\`tsx\n${code.trim()}\n\`\`\`\n\nThe other files it brings:\n\n${table(build.files.filter((f) => f !== hit).map((f) => [`\`${f.path}\``]))}`, data: { path: hit.path, sha256: hit.sha256, files: build.files.map((f) => f.path) } }
     },
-    get_add_command({ names, target = "web" }) {
+    get_add_command({ names, target = "web", typeface }) {
+      const faces = catalog.typefaces; if (typeface && !Object.hasOwn(faces.all, typeface)) return { error: `There is no typeface called "${String(typeface).slice(0, 40)}". There are ${Object.keys(faces.all).join(", ")}.` }
       const chosen = []
       for (const n of names) { const item = find(n); if (!item) return missing(n); const build = item.builds[target] ?? (target === "web-base" ? item.builds.web : undefined); if (!build) return without(item, target); chosen.push(build) }
-      const command = `npx @opensal/ui@latest add ${[...new Set(names.map((n) => find(n).name))].join(" ")} --target ${target}`, packages = [...new Set(chosen.flatMap((b) => b.dependencies))].sort(), files = new Set(chosen.flatMap((b) => b.files.map((f) => f.path))).size
-      return { text: [`\`\`\`bash\n${command}\n\`\`\``, `It adds ${plural(files, "file")} under \`components/${catalog.registry.namespace}/\` and installs ${packages.map((p) => `\`${p}\``).join(", ") || "no packages"}. Items bring what they need, so shared files are written once.`, target === "native" ? "The project needs Expo with Uniwind and Tailwind CSS 4." : "The project needs React 19 and Tailwind CSS 4."].filter(Boolean).join("\n\n"), data: { command, packages } }
+      const command = `npx @opensal/ui@latest add ${[...new Set(names.map((n) => find(n).name))].join(" ")} --target ${target}${typeface ? ` --typeface ${typeface}` : ""}`, packages = [...new Set(chosen.flatMap((b) => b.dependencies))].sort(), files = new Set(chosen.flatMap((b) => b.files.map((f) => f.path))).size
+      return { text: [`\`\`\`bash\n${command}\n\`\`\``, `It adds ${plural(files, "file")} under \`components/${catalog.registry.namespace}/\` and installs ${packages.map((p) => `\`${p}\``).join(", ") || "no packages"}. Items bring what they need, so shared files are written once.`, target === "native" ? "The project needs Expo with Uniwind and Tailwind CSS 4." : "The project needs React 19 and Tailwind CSS 4.", typeface ? `It also sets the typeface of the whole project to ${faces.all[typeface].name}${typeface === faces.default ? "" : ", and later commands keep it"}.` : typefaceNote(faces)].filter(Boolean).join("\n\n"), data: { command, packages, typefaces: { default: faces.default, choices: Object.keys(faces.all), ...(typeface && { chosen: typeface }) } } }
     },
     which_adapter({ backend, platform = "web" }) {
       const pick = {

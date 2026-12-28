@@ -91,6 +91,16 @@ import { ShapeProvider } from "@/components/opensal/shared/shape"
 
 One component can also have its own: `<Button shape="rounded">`.
 
+## Four typefaces
+
+It is Hanken Grotesk, with Geist Mono for record and lot numbers, and `init` loads both on the web. SN Pro, Geist and Figtree are one setting away, now or later:
+
+```bash
+npx @opensal/ui@latest init --typeface geist
+```
+
+To switch while a page is open, load the fonts and set `data-typeface="figtree"` on the `html` element. See them side by side under [Theming](https://opensal.dev/#theming).
+
 ## Your data
 
 Blocks don't know where records live. `data` is the interface between them and your backend, with React hooks for the web and React Native. You write one plain object, an adapter, and declare what it can do. A form only appears where your backend can take it.

@@ -12,13 +12,13 @@ const INPUT = {
   search_items: { query: z.string().min(1).max(120), target: target.optional(), limit: z.number().int().min(1).max(25).optional() },
   view_item: { name },
   view_source: { name, target: target.optional(), file: z.string().max(160).optional().describe("A path from the item's file list") },
-  get_add_command: { names: z.array(name).min(1).max(20), target: target.optional() },
+  get_add_command: { names: z.array(name).min(1).max(20), target: target.optional(), typeface: z.enum(["hanken-grotesk", "sn-pro", "geist", "figtree"]).optional().describe("Only when the person asks for another typeface. A new project gets hanken-grotesk, and one that chose before keeps its own") },
   which_adapter: { backend: z.enum(["clinikehr", "own_api", "fhir", "none_yet"]), platform: z.enum(["web", "native"]).optional() },
   clinikehr_rules: {},
   safety_checklist: { names: z.array(name).max(20).optional() },
   get_skill: { name: z.string().max(60).optional() },
 }
-const INSTRUCTIONS = "OpenSal UI is a headless EHR UI: React and React Native components for building a health app on any backend. Search for an item, view it before using it, then get the add command. Finish a clinical screen with safety_checklist. Controls are pills by default, on the web and on phones. Leave `shape` and `ShapeProvider` out unless the person asks for small corners, and don't round corners with your own classes. The library is in early development and is not for live clinical use."
+const INSTRUCTIONS = "OpenSal UI is a headless EHR UI: React and React Native components for building a health app on any backend. Search for an item, view it before using it, then get the add command. Finish a clinical screen with safety_checklist. Controls are pills by default, on the web and on phones. Leave `shape` and `ShapeProvider` out unless the person asks for small corners, and don't round corners with your own classes. The typeface is Hanken Grotesk by default. SN Pro, Geist and Figtree are the other choices: pass `typeface` to get_add_command only when the person asks, and never set a font family yourself. The library is in early development and is not for live clinical use."
 
 /** Builds a fresh server for each connection or request, all from one catalog. */
 export async function serverFactory(catalog) {

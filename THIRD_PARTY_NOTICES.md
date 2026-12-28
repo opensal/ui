@@ -10,6 +10,6 @@ OpenSal UI uses these projects. Each keeps its own license.
 | [clsx](https://github.com/lukeed/clsx) and [tailwind-merge](https://github.com/dcastil/tailwind-merge) | Joining class names | MIT |
 | [d3-scale](https://github.com/d3/d3-scale) and [d3-shape](https://github.com/d3/d3-shape) | Chart maths | ISC |
 | [RN Primitives](https://github.com/roninoss/rn-primitives) and [React Native SVG](https://github.com/software-mansion/react-native-svg) | React Native components | MIT |
-| [SN Pro](https://fonts.google.com/specimen/SN+Pro) and [Geist Mono](https://github.com/vercel/geist-font) | Recommended typefaces. Copies are in the Expo example only | OFL-1.1 |
+| [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), [SN Pro](https://github.com/supernotes/sn-pro), [Geist and Geist Mono](https://github.com/vercel/geist-font) and [Figtree](https://github.com/erikdkennedy/figtree) | The typefaces to choose from. The install tool adds the one you pick from npm. The docs site and the Expo example carry copies | OFL-1.1 |
 
 The registry format, token names and copy-the-source approach come from [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT). Building two editions by swapping UI SDK imports for Base UI adapters follows the approach of [Panelo UI](https://github.com/raycanvas-ai/paneloui) (MIT, © 2026 Raycanvas).

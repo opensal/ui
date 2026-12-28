@@ -114,6 +114,11 @@
   --radius-check-size: 6px;
   --elevation-knob: 0 0 0 1px #2E6AFF;
   --elevation-floating: 0 8px 24px -8px rgba(10,12,18,0.16);
+  --typeface-hanken-grotesk: "Hanken Grotesk", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --typeface-sn-pro: "SN Pro", "SN Pro Variable", system-ui, sans-serif;
+  --typeface-geist: "Geist", "Geist Variable", system-ui, sans-serif;
+  --typeface-figtree: "Figtree", "Figtree Variable", system-ui, sans-serif;
+  --typeface: var(--typeface-hanken-grotesk);
 }
 .dark {
   color-scheme: dark;
@@ -338,6 +343,14 @@
   --radius-check: var(--radius-check-size);
   --shadow-knob: var(--elevation-knob);
   --shadow-floating: var(--elevation-floating);
-  --font-sans: 'SN Pro', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-sans: var(--typeface);
+  --font-mono: "Geist Mono", "Geist Mono Variable", ui-monospace, monospace;
 }
+/* One attribute changes the typeface: data-typeface="geist" on the html element, or on any part of a page. */
+@layer base {
+  [data-typeface] { font-family: var(--typeface); }
+}
+:root[data-typeface="hanken-grotesk"], [data-typeface="hanken-grotesk"] { --typeface: var(--typeface-hanken-grotesk); }
+:root[data-typeface="sn-pro"], [data-typeface="sn-pro"] { --typeface: var(--typeface-sn-pro); }
+:root[data-typeface="geist"], [data-typeface="geist"] { --typeface: var(--typeface-geist); }
+:root[data-typeface="figtree"], [data-typeface="figtree"] { --typeface: var(--typeface-figtree); }

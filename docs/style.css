@@ -1,7 +1,11 @@
 @import "tailwindcss" source("..");
 @import "../registry/web/theme.css";
 @custom-variant dark (&:where(.dark, .dark *));
+@font-face { font-family: "Hanken Grotesk"; src: url("@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* The other choices. A browser only downloads the one in use. */
 @font-face { font-family: "SN Pro"; src: url("@fontsource-variable/sn-pro/files/sn-pro-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 html { scroll-padding-top: 5rem; }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }

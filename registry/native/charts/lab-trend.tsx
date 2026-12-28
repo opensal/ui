@@ -3,6 +3,7 @@ import { View } from "react-native"
 import { Circle, Path, Rect, Svg, Text as SvgText } from "react-native-svg"
 
 import { decimalsOf, PHONE_LAYOUT, trendGeometry, trendSummary, type PointStatus, type TrendPoint, type TrendRange } from "../../shared/lab-trend"
+import { useFont } from "../lib/use-font"
 import { useTheme } from "../lib/use-theme"
 import { Text } from "../ui/text"
 
@@ -21,10 +22,10 @@ const shortMonth = (d: Date) => d.toLocaleDateString(undefined, { month: "short"
 
 /** The chart alone, sized to its container. Put it in a Card with a sentence that says what it shows. */
 function LabTrend({ name, unit, points, range, spacing, formatDate = shortMonth, style, ...props }: LabTrendProps) {
-  const c = useTheme(), g = trendGeometry(points, { width: WIDTH, height: HEIGHT, layout: PHONE_LAYOUT, range, spacing }), digits = decimalsOf(points, range)
+  const c = useTheme(), font = useFont(), g = trendGeometry(points, { width: WIDTH, height: HEIGHT, layout: PHONE_LAYOUT, range, spacing }), digits = decimalsOf(points, range)
   if (!g) return <Text className="py-8 text-center">No readings recorded</Text>
   const color: Record<PointStatus, string> = { normal: c.foreground, high: c.statusHigh, low: c.statusLow, critical: c.destructive }
-  const label = { fontSize: 13, fontFamily: "SN Pro", fill: c.mutedForeground }
+  const label = { fontSize: 13, fontFamily: font, fill: c.mutedForeground }
   return (
     <View {...props} accessible role="img" accessibilityLabel={trendSummary(points, { name, unit, range })} style={[{ width: "100%", aspectRatio: WIDTH / HEIGHT }, style]}>
       <Svg width="100%" height="100%" viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>

@@ -2,6 +2,7 @@ import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { Status } from "@/components/opensal/clinical/status"
 import { ArrowRightIcon, CheckIcon, CopyIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from "@/components/opensal/shared/icons"
+import { restoreFace } from "./typeface"
 import { ShapeProvider, type Shape } from "@/components/opensal/shared/shape"
 import { Alert } from "@/components/opensal/ui/alert"
 import { Button } from "@/components/opensal/ui/button"
@@ -187,4 +188,5 @@ function Site() {
 let saved: string | null = null
 try { saved = localStorage.getItem("theme") } catch { /* Private windows have none. */ }
 if (/^\?dark/.test(location.search) || (!/^\?light/.test(location.search) && (saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches))) document.documentElement.classList.add("dark")
+restoreFace()
 createRoot(document.getElementById("root")!).render(<Site />)

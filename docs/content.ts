@@ -3,10 +3,14 @@ import items from "../registry/items.json"
 import native from "../registry/native-items.json"
 import phoneNames from "../registry/phone-names.json"
 import rules from "../registry/rules.json"
+import tokens from "../tokens/tokens.json"
 import props from "./generated/props.json"
 
 export interface Prop { name: string; type: string; required: boolean; about: string }
 export interface Doc { name: string; title: string; description: string; group: string; file: string; parts: { name: string; about: string; props: Prop[] }[]; functions: { name: string; signature: string; about: string }[]; types: { name: string; text: string }[]; native?: string; phone?: string; /** Pictures of a phone app's screens. It has no web version. */ screens?: { picture: string; name: string }[]; wide: boolean; /** Has a pill shape. */ pill: boolean }
+
+/** The typefaces a project can choose from. */
+export const FACES = { default: tokens.font.default, all: tokens.font.typefaces }
 
 /** Blocks whose phone version has another name, or shows more than one. */
 const NATIVE: Record<string, string> = phoneNames

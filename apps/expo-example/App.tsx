@@ -9,7 +9,7 @@ import { Screens } from "./Screens"
 import { ShapeProvider } from "./src/shared/shape"
 
 // On a phone, the expo-font plugin in app.json builds the fonts into the app. A browser loads them here.
-const WEB_FONTS: Record<string, number> = Platform.OS === "web" ? { "SN Pro": require("./assets/fonts/sn-pro.ttf"), "Geist Mono": require("./assets/fonts/geist-mono.ttf") } : {}
+const WEB_FONTS: Record<string, number> = Platform.OS === "web" ? { "Hanken Grotesk": require("./assets/fonts/hanken-grotesk.ttf"), "Geist Mono": require("./assets/fonts/geist-mono.ttf") } : {}
 
 /** "opensal://gallery/charts/600" on a phone, or "/?gallery/charts" in a browser, opens a gallery screen, scrolled that far. Add "?shape=rounded" to see any screen with small corners. */
 const routeOf = (url?: string | null) => { const [, kind, screen, offset] = url?.match(/(gallery|screen)\/([a-z]+)(?:\/(\d+))?/) ?? []; return screen ? { kind, screen, offset: Number(offset ?? 0), rounded: url!.includes("shape=rounded") } : null }
