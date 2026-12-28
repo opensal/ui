@@ -18,7 +18,7 @@ export default function Example() {
   ])
   const [waiting, setWaiting] = React.useState<FloorPerson[]>([
     { id: "maya", name: "Maya Placeholder", for: "Dr. Test", minutes: 14, drawing: PEOPLE.maya }, { id: "iris", name: "Iris Trial", for: "Dr. Test", minutes: 9, drawing: PEOPLE.iris },
-    { id: "theo", name: "Theo Demo and mum", for: "Dr. Sample", minutes: 6, drawing: PEOPLE.theo }, { id: "noor", name: "Noor Example", for: "Nurse Demo", minutes: 2, drawing: PEOPLE.noor },
+    { id: "theo", name: "Theo and mum", for: "Dr. Sample", minutes: 6, drawing: PEOPLE.theo }, { id: "noor", name: "Noor Example", for: "Nurse Demo", minutes: 2, drawing: PEOPLE.noor },
   ])
   return (
     <HomeFloorScreen

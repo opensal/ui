@@ -57,14 +57,14 @@ for (const [shape, face, how] of [["", "", ""], ["rounded-", "", "with small cor
   }
   assert.deepEqual(wrong, []); assert.deepEqual(errors, []); await p.close()
 })
-test("the site is in Hanken Grotesk, one switch changes all of it, and only the typefaces in use are downloaded", async () => {
+test("the site is in Figtree, one switch changes all of it, and only the typefaces in use are downloaded", async () => {
   const { p, errors } = await open("theming"), used = (l) => l.evaluate((e) => getComputedStyle(e).fontFamily.split(",")[0].replace(/"/g, "")), loaded = () => p.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")).sort() })
   const title = p.getByRole("heading", { level: 1 }), sample = (name) => p.getByRole("region", { name, exact: true }).getByText("Il1 O0 5S 8B")
-  assert.equal(await used(title), "Hanken Grotesk"); for (const name of ["Hanken Grotesk", "SN Pro", "Geist", "Figtree"]) assert.equal(await used(sample(name)), name)
+  assert.equal(await used(title), "Figtree"); for (const name of ["Hanken Grotesk", "SN Pro", "Geist", "Figtree"]) assert.equal(await used(sample(name)), name)
   // Four different widths prove four different typefaces, not one name that fell back.
   await loaded(); const widths = await Promise.all(["Hanken Grotesk", "SN Pro", "Geist", "Figtree"].map((n) => sample(n).evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return Math.round(r.getBoundingClientRect().width * 10) }))); assert.equal(new Set(widths).size, 4)
   await p.getByRole("group", { name: "Typeface" }).getByRole("button", { name: "Geist" }).click(); assert.equal(await used(title), "Geist"); await p.reload(); assert.equal(await used(title), "Geist", "it is remembered"); await p.evaluate(() => { location.hash = "#card" }); await p.getByRole("heading", { level: 1, name: "Card" }).waitFor(); assert.equal(await used(p.getByTestId("example").locator("h2, h3, p").first()), "Geist")
-  await p.reload(); assert.ok(!(await loaded()).some((f) => ["SN Pro", "Figtree"].includes(f)), "a page downloads only what it shows"); assert.deepEqual(errors, []); await p.close()
+  await p.reload(); assert.ok(!(await loaded()).some((f) => ["SN Pro", "Hanken Grotesk"].includes(f)), "a page downloads only what it shows"); assert.deepEqual(errors, []); await p.close()
 })
 test("an example is pills until the shape switch says otherwise, and a fixed width keeps it", async () => {
   const { p, errors } = await open("allergies"), b = p.getByTestId("example").getByRole("button", { name: "Add allergy" }), round = (l) => l.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= e.offsetHeight / 2)

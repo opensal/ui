@@ -21,7 +21,7 @@ async function web(target, browser) {
   const edition = target === "web" ? "sdk" : "base", made = await newWebApp(edition), { app } = made, names = allFor(target)
   await tool(app, "add", ...names, "--target", target); await tool(app, "status", "--strict")
   const has = Object.keys(JSON.parse(readFileSync(join(app, "package.json"), "utf8")).dependencies); assert.equal(has.some((d) => d.startsWith("@ui-sdk/")), edition === "sdk")
-  await showWebApp(made, edition, browser, "Hanken Grotesk")
+  await showWebApp(made, edition, browser, "Figtree")
   for (const [id, name] of [["sn-pro", "SN Pro"], ["geist", "Geist"], ["figtree", "Figtree"]]) { await tool(app, "init", "--typeface", id); await showWebApp(made, edition, browser, name) }
   for (const backend of ["clinikehr", "own-api", "mock"]) {
     await tool(app, "connect", backend); await run(app, "npx", "tsc", "--noEmit"); await run(app, "npx", "vite", "build", "--ssr", "src/server/clinical.ts", "--outDir", `server-${backend}`)

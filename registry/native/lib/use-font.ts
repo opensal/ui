@@ -4,3 +4,6 @@ import { useCSSVariable } from "uniwind"
 export function useFont() {
   return String(useCSSVariable("--font-sans") ?? "").split(",")[0].replace(/["']/g, "").trim() || undefined
 }
+
+/** Digits of one width for text inside an SVG, which can't take the `tabular-nums` class either. Spread it on the text. */
+export const DIGITS = { fontFeatureSettings: "'tnum'", style: { fontVariant: ["tabular-nums" as const] } }

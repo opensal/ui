@@ -17,7 +17,7 @@ export function typefaceFiles(typefaces, id, target) {
   if (id === OWN) return { packages: [], text: undefined }
   const face = typefaces.all[id], { mono } = typefaces, phone = target === "native", top = `/* The typeface. Change it with \`npx @opensal/ui init --typeface ${id === "geist" ? "figtree" : "geist"}\`. The choices are ${Object.keys(typefaces.all).join(", ")}. */\n`
   if (phone) return { packages: [face.native, mono.native], text: `${top}@theme inline static {\n  --font-sans: "${face.name}";\n}\n` }
-  return { packages: [face.web, mono.web], text: `${top}@import "${named(face.web)}";\n@import "${named(mono.web)}";\n${id === typefaces.default ? "" : `\n:root {\n  --typeface: var(--typeface-${id});\n}\n`}` }
+  return { packages: [face.web, mono.web], text: `${top}@import "${named(face.web)}";\n@import "${named(mono.web)}";\n\n:root {\n  --typeface: var(--typeface-${id});\n}\n` }
 }
 /** The part of app.json that builds the fonts into an Expo app. */
 export function expoFonts(typefaces, id) {

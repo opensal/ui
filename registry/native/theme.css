@@ -387,7 +387,7 @@
   --radius-check: 6px;
   --shadow-knob: var(--elevation-knob);
   --shadow-floating: var(--elevation-floating);
-  --font-sans: "Hanken Grotesk";
+  --font-sans: "Figtree";
   --font-mono: "Geist Mono";
 }
 @theme static {
