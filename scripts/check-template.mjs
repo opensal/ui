@@ -17,7 +17,8 @@ async function signIn(p) {
   await p.getByLabel("Work email").fill("dr.test@example.com"); await p.getByLabel("Password").fill("made-up"); await button(p, "Continue").click()
   await p.getByLabel("Number 1").click(); await p.keyboard.type("402118"); await button(p, "Continue").click(); await button(p, /Main Street/).click(); await p.waitForURL((u) => !u.pathname.startsWith("/sign-in")); await p.goto(U); await p.getByRole("heading", { name: /Good morning/ }).waitFor()
 }
-async function fits(p, where) { const wide = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert.ok(wide <= 0, `${where} is ${wide} pixels too wide`) }
+async function fits(p, where) { await p.evaluate(() => document.fonts.ready); const wide = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); const from = wide > 0 && await p.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).slice(0, 6).map((e) => `${e.tagName} ${e.textContent.trim().slice(0, 40)}`).join("; "))
+  assert.ok(wide <= 0, `${where} is ${wide} pixels too wide: ${from}`) }
 /** The inbox, the calendar and the records, and that one thing never waits in two places. */
 async function day(p) {
   const row = (name) => button(p, name).first(), gone = (name) => p.waitForFunction((n) => ![...document.querySelectorAll("button[aria-label]")].some((b) => b.getAttribute("aria-label").startsWith(n)), name)

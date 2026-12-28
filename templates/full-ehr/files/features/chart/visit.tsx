@@ -26,7 +26,7 @@ export function Visit() {
   return (
     <>
       {c.visit.closed && <Note hue="green" icon={CheckIcon} action={<a href="/insurance" className={buttonVariants({ variant: "secondary", className: "rounded-full px-4.5 no-underline" })}>See the claim</a>}><b className="font-semibold">Visit closed</b> at {c.visit.closed}. The claim is ready to check.</Note>}
-      <div className="flex flex-wrap items-center justify-between gap-2.5"><Segmented aria-label="Steps of the visit" size="lg" value={String(step)} onValueChange={(s) => toStep(Number(s))} options={STEPS.map((s, i) => ({ value: String(i), label: `${i + 1}. ${s}` }))} className="max-sm:w-full sm:*:px-3.75" /><p className="text-muted-foreground max-sm:hidden">{c.reason}</p></div>
+      <div className="flex flex-wrap items-center justify-between gap-2.5"><Segmented aria-label="Steps of the visit" size="lg" value={String(step)} onValueChange={(s) => toStep(Number(s))} options={STEPS.map((s, i) => ({ value: String(i), label: `${i + 1}. ${s}` }))} className="max-sm:w-full max-[23rem]:*:px-1.5 max-[23rem]:*:text-[13px] sm:*:px-3.75" /><p className="text-muted-foreground max-sm:hidden">{c.reason}</p></div>
       <div className="grid grid-cols-1 items-start gap-4 @4xl/page:grid-cols-[minmax(0,1fr)_316px]"><div className="flex min-w-0 flex-col gap-4"><Now key={step} /></div><Left /></div>
     </>
   )

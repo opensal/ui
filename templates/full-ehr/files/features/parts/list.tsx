@@ -27,7 +27,7 @@ export function RecordList<T>({ label, rows, columns, grid, id, name, selected, 
     </div>
   )
 }
-export const Clip = ({ title, detail, start }: { title: React.ReactNode; detail?: React.ReactNode; start?: React.ReactNode }) => <span className="flex items-center gap-3">{start}<span className="min-w-0 flex-1"><b className="block truncate font-semibold">{title}</b>{detail && <span className="block truncate text-[13px]/4.5 text-muted-foreground">{detail}</span>}</span></span>
+export const Clip = ({ title, detail, start }: { title: React.ReactNode; detail?: React.ReactNode; start?: React.ReactNode }) => <span className="flex items-center gap-3">{start}<span className="min-w-0 flex-1"><b className="block truncate font-semibold max-[23rem]:whitespace-normal">{title}</b>{detail && <span className="block truncate text-[13px]/4.5 text-muted-foreground">{detail}</span>}</span></span>
 
 /** A list with the details of one record beside it. On a tablet the details slide over, and on a phone they are a page of their own. */
 export function ListAndDetail({ list, detail, open, onClose, back, label, width = "min-[68.75rem]:grid-cols-[minmax(0,1fr)_404px]" }: { list: React.ReactNode; detail: React.ReactNode; open: boolean; onClose: () => void; /** The name of the list, for the way back. */ back: string; label: string; width?: string }) {
@@ -42,4 +42,4 @@ export function ListAndDetail({ list, detail, open, onClose, back, label, width 
   )
 }
 /** The buttons at the end of the details. */
-export const Actions = ({ children }: { children: React.ReactNode }) => <div className="mt-auto flex gap-2.5 *:h-11 *:flex-1 *:px-3.5">{children}</div>
+export const Actions = ({ children }: { children: React.ReactNode }) => <div className="mt-auto flex flex-wrap gap-2.5 *:h-11 *:flex-1 *:px-3.5">{children}</div>
