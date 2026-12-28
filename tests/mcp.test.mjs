@@ -76,3 +76,12 @@ test("the plain files say the same as the server, and every link in them opens",
   const index = readFileSync("docs/public/llms.txt", "utf8"), links = [...index.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]); assert.equal(links.length, catalog.items.length + catalog.skills.length); for (const l of links) assert.ok(existsSync(`docs/public/${l}`), l)
   for (const i of catalog.items) assert.equal(readFileSync(`docs/public/items/${i.name}.md`, "utf8"), library.view_item({ name: i.name }).text); const all = readFileSync("docs/public/llms-full.txt", "utf8"); for (const s of catalog.skills) assert.ok(all.includes(s.text.split("---\n")[2].trim()), s.name)
 })
+test("the hosted server answers at its address, sends people to the docs, and stops a flood without keeping anything", async (t) => {
+  const { default: worker } = await import("../mcp/worker.mjs"); let left = 20, keys = new Set(); const env = { PER_MINUTE: { limit: async ({ key }) => { keys.add(key); return { success: left-- > 0 } } } }
+  const go = (path, init = {}) => worker.fetch(new Request(`https://mcp.opensal.dev${path}`, { ...init, headers: { "cf-connecting-ip": "1.2.3.4", ...init.headers } }), env)
+  const c = new Client({ name: "test", version: "1.0.0" }); await c.connect(new StreamableHTTPClientTransport(new URL("https://mcp.opensal.dev"), { fetch: async (url, init) => { const r = new Request(url, init), h = new Headers(r.headers); h.set("cf-connecting-ip", "1.2.3.4"); return worker.fetch(new Request(r, { headers: h }), env) } })); t.after(() => c.close())
+  assert.match(say(await c.callTool({ name: "search_items", arguments: { query: "blood test result" } })), /`lab-results`/); assert.deepEqual([...keys], ["1.2.3.4"], "only the address Cloudflare gives is counted")
+  const person = await go("/", { headers: { accept: "text/html" } }); assert.equal(person.status, 302); assert.equal(person.headers.get("location"), "https://opensal.dev/#coding-agents"); assert.equal((await go("/admin")).status, 404)
+  left = 0; const refused = await go("/", { method: "POST", body: "{}" }); assert.equal(refused.status, 429); assert.equal(refused.headers.get("retry-after"), "60")
+  assert.doesNotMatch(readFileSync("mcp/worker.mjs", "utf8") + readFileSync("mcp/http.mjs", "utf8"), /console\.|\.put\(|\bfetch\((?!request)/); assert.match(readFileSync("wrangler.mcp.jsonc", "utf8"), /"observability": \{ "enabled": false \}/)
+})

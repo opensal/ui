@@ -14,3 +14,4 @@ docs/public/llms-full.txt
 # Written by `npm run cli:build`.
 cli/files.json
 cli/LICENSE
+.wrangler

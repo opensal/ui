@@ -114,10 +114,14 @@ They are styled with Tailwind CSS 4 classes, and move with React Native Reanimat
 
 ## Coding agents
 
-An MCP server lets Claude Code, Cursor, VS Code and Codex look up every item, its props, a working example and the safety rules it keeps. It runs on your own computer, only reads, and takes no keys or patient details.
+An MCP server lets Claude Code, Cursor, VS Code and Codex look up every item, its props, a working example and the safety rules it keeps. It only reads, and takes no keys or patient details. Run it on your own computer, or use the hosted one at `https://mcp.opensal.dev`.
 
 ```bash
+# On your computer
 claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
+
+# Or hosted
+claude mcp add --transport http opensal-ui https://mcp.opensal.dev
 ```
 
 `plugin/skills` has seven short playbooks, such as building a clinical form and connecting your backend. [The docs](https://opensal.dev/#coding-agents) have the setup for each agent and let you try the tools.

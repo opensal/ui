@@ -63,9 +63,17 @@ export function CodingAgents() {
     <H1>Coding agents</H1>
     <P>Claude Code, Cursor, VS Code and Codex can look things up in OpenSal UI while they build your app: every item, its props, a working example and the safety rules it keeps. Then they don't have to guess.</P>
     <H2>Set it up</H2>
-    <P>This is an MCP server that runs on your own computer. It only reads, and it takes no keys or patient details. You need Node 22 or later.</P>
+    <P>This is an MCP server. It only reads, and it takes no keys or patient details. Run it on your own computer, or use ours. They are the same.</P>
+    <H2>On your computer</H2>
+    <P>You need Node 22 or later. Your agent starts the server by itself.</P>
     <Setup />
-    <P>To check it, ask your agent: "What does OpenSal UI have for a lab result?"</P>
+    <H2>Hosted</H2>
+    <P>There is nothing to install, and it works in agents on the web. Add this address as a custom connector, with no sign-in.</P>
+    <Code label="Address">{`https://mcp.opensal.dev`}</Code>
+    <P>In Claude Code, run this.</P>
+    <Code label="Hosted setup for Claude Code">{`claude mcp add --transport http opensal-ui https://mcp.opensal.dev`}</Code>
+    <P>What your agent asks goes to our server, which doesn't store it. Never put a patient's details in a question.</P>
+    <P>To check either one, ask your agent: "What does OpenSal UI have for a lab result?"</P>
     <H2>Try it here</H2>
     <P>These are the same tools on the same catalog, run in this page. You see exactly what your agent would read.</P>
     <TryIt />
