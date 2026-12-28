@@ -84,7 +84,8 @@ export type ChartChange =
   | { do: "document"; name: string; kind: string }
   | { do: "message"; about: string; words: string; mayReply: boolean }
   | { do: "call"; how: string; words: string; again: boolean }
-  | { do: "book"; what: string; with: string; why: string; when: string }
+  | { do: "book"; what: string; with: string; why: string; day: string; from: number }
+  | { do: "refer"; kind: string; to: string; soon: string; visits: string; ask: string }
   | { do: "cancel-visit"; when: string; why: string; offer: boolean }
   /** Something that leaves the chart: a copy, a letter, a task, a form, a request for records. */
   | { do: "send"; what: "copy" | "letter" | "task" | "form" | "records" | "handout" | "results" | "reminder" | "summary"; to: string; words: string }

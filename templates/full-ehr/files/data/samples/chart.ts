@@ -4,6 +4,7 @@ import { prescribing } from "../connections"
 import type { StaffMember } from "@/lib/session"
 import type { Chart, ChartSource, Level, PatientRow, SavedList } from "../chart"
 import { CATALOG, WRITTEN } from "./charts"
+import { addForm, addReferral, bookSlot, dropSlot } from "./work"
 
 const NEEDS: Record<string, [Level, string]> = { rowan: ["critical", "Critical result"], finn: ["pending", "Refill asked"], maya: ["pending", "Waiting on video"], iris: ["high", "Form not in"], theo: ["high", "Letter missing"], esme: ["high", "Screening due"], noor: ["high", "Vaccine due"], ben: ["high", "Call back"] }
 const normal = { state: "normal" as const, found: "" }
@@ -15,8 +16,8 @@ const place = globalThis as typeof globalThis & { sampleCharts?: State }
 const state = () => (place.sampleCharts ??= { charts: start(), seen: {}, lists: [], next: 1 })
 const CLOCK = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }), clock = () => CLOCK.format(new Date())
 const newId = (p: string) => `${p}${Date.now().toString(36)}${state().next++}`
-const get = (id: string) => { const c = Object.hasOwn(state().charts, id) ? state().charts[id] : undefined; if (!c) throw new Error("No such chart"); return c }
-const clinician = (who: StaffMember) => { if (who.role !== "clinician") throw new Error("Only a clinician can do this") }
+export const get = (id: string) => { const c = Object.hasOwn(state().charts, id) ? state().charts[id] : undefined; if (!c) throw new Error("No such chart"); return c }
+export const clinician = (who: StaffMember) => { if (who.role !== "clinician") throw new Error("Only a clinician can do this") }
 const open = (c: Chart) => { if (c.visit.closed) throw new Error("The visit is closed") }
 const LEVELS: Record<string, Level> = { Stable: "ok", Watch: "high", "Needs a plan": "pending" }
 
@@ -93,9 +94,10 @@ export const chart: ChartSource = {
       case "document": c.documents.unshift({ name: x.name || x.kind, when: `Today, ${clock()}`, state: { level: "ok", text: "On file" } }); return
       case "message": c.messages.push({ from: who.name, when: `Today, ${clock()}`, text: x.words, ours: true }); return
       case "call": c.records.unshift({ id: newId("r"), when: "Today", what: "Phone call", by: who.name, about: x.how, kind: "Visits", text: x.words || x.how }); return
-      case "book": c.appointments.push({ when: x.when, what: x.what, with: x.with, state: "Booked" }); if (c.next === "Nothing booked") c.next = x.when; return
-      case "cancel-visit": c.appointments = c.appointments.filter((a) => a.when !== x.when); return
-      case "send": return
+      case "book": { const when = bookSlot(id, x); c.appointments.push({ when, what: x.what, with: x.with, state: "Booked" }); if (c.next === "Nothing booked") c.next = when; return }
+      case "refer": clinician(who); addReferral(id, x); return
+      case "cancel-visit": dropSlot(id, x.when); c.appointments = c.appointments.filter((a) => a.when !== x.when); return
+      case "send": if (x.what === "form") addForm(id, x.words); return
     }
   },
 }

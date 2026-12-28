@@ -15,13 +15,13 @@ export function useNarrow(below = 1100) {
 
 export type Column<T> = { head: string; cell: (row: T) => React.ReactNode; /** The smallest window it shows in. */ from?: "tablet" | "computer"; end?: boolean }
 const FROM = { tablet: "max-sm:hidden", computer: "max-[68.74rem]:hidden" }
-type ListProps<T> = { label: string; rows: T[]; columns: Column<T>[]; /** The column widths, as one grid class for each size. */ grid: string; id: (row: T) => string; /** What a screen reader says for the row. */ name: (row: T) => string; selected?: string | null; onSelect?: (row: T) => void; empty?: string; plain?: boolean; tall?: string }
+type ListProps<T> = { label: string; rows: T[]; columns: Column<T>[]; /** The column widths, as one grid class for each size. */ grid: string; id: (row: T) => string; /** What a screen reader says for the row. */ name: (row: T) => string; selected?: string | null; onSelect?: (row: T) => void; empty?: string; plain?: boolean; /** Leaves the heads out. */ bare?: boolean; tall?: string }
 /** Rows of records with heads above them. A row is one button. Under a tablet's width the columns that don't fit are left out: the details have them. */
-export function RecordList<T>({ label, rows, columns, grid, id, name, selected, onSelect, empty = "Nothing here yet.", plain, tall = "min-h-14" }: ListProps<T>) {
+export function RecordList<T>({ label, rows, columns, grid, id, name, selected, onSelect, empty = "Nothing here yet.", plain, bare, tall = "min-h-14" }: ListProps<T>) {
   const line = cn("grid w-full items-center gap-3.5 *:min-w-0", plain ? "px-2.5" : "px-3.5 max-sm:px-3", grid)
   return (
     <div className={cn("min-w-0", !plain && "rounded-[24px] border border-border bg-card p-1.5")}>
-      <div aria-hidden="true" className={cn(line, "min-h-9 text-[13px]/4.5 text-muted-foreground max-sm:hidden")}>{columns.map((c) => <span key={c.head} className={cn(c.from && FROM[c.from], c.end && "text-right")}>{c.head}</span>)}</div>
+      {!bare && <div aria-hidden="true" className={cn(line, "min-h-9 text-[13px]/4.5 text-muted-foreground max-sm:hidden")}>{columns.map((c) => <span key={c.head} className={cn(c.from && FROM[c.from], c.end && "text-right")}>{c.head}</span>)}</div>}
       <ul aria-label={label}>{rows.map((r, i) => { const on = selected === id(r), before = i > 0 && selected === id(rows[i - 1]), cells = columns.map((c) => <span key={c.head} className={cn(c.from && FROM[c.from], c.end && "flex justify-end text-right")}>{c.cell(r)}</span>), look = cn(line, tall, "relative rounded-[18px] text-left max-sm:min-h-17.5", i > 0 && !on && !before && "before:absolute before:inset-x-3 before:top-0 before:border-t before:border-border"); return <li key={id(r)}>{onSelect ? <button type="button" aria-label={name(r)} aria-pressed={on} onClick={() => onSelect(r)} className={cn(look, "cursor-pointer outline-ring hover:bg-background focus-visible:outline-2", on && "bg-accent hover:bg-accent")}>{cells}</button> : <div className={look}>{cells}</div>}</li> })}</ul>
       {!rows.length && <p className="px-4 py-6.5 text-center text-muted-foreground">{empty}</p>}
     </div>

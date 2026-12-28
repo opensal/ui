@@ -1,0 +1,101 @@
+import "server-only"
+
+import type { FormRow, FormTemplate, Letter, OrderRow, Referral } from "../work"
+
+// Made-up work for made-up people. `patient` is the id of a chart in charts.ts.
+type By<T> = Omit<T, "patient"> & { patient: string }
+/** Day of the week, who with, minutes after midnight, length, patient, what for, and whether they confirmed. */
+export const VISITS: [number, string, number, number, string, string, boolean][] = [
+  [0, "dt", 540, 30, "finn", "Blood pressure check", true],
+  [0, "dt", 570, 45, "rowan", "Diabetes and blood pressure", false],
+  [0, "dt", 630, 30, "maya", "Video, headaches", true],
+  [0, "dt", 675, 45, "iris", "First visit", true],
+  [0, "dt", 810, 30, "esme", "Iron results", false],
+  [0, "dt", 855, 45, "noor", "Medicare wellness", true],
+  [1, "dt", 540, 30, "finn", "Video, blood pressure", true],
+  [1, "dt", 600, 45, "esme", "Results", false],
+  [1, "dt", 780, 60, "iris", "Long visit", true],
+  [1, "dt", 870, 30, "maya", "Video, follow-up", true],
+  [2, "dt", 570, 45, "noor", "Follow-up", false],
+  [2, "dt", 660, 30, "maya", "Lab review", true],
+  [2, "dt", 915, 45, "rowan", "Knee injection", true],
+  [3, "dt", 540, 30, "esme", "Results", false],
+  [3, "dt", 600, 45, "rowan", "Potassium recheck", true],
+  [4, "dt", 570, 45, "finn", "Physical", true],
+  [4, "dt", 660, 30, "noor", "Video, results", false],
+  [0, "ds", 555, 45, "theo", "Asthma check", true],
+  [0, "ds", 630, 30, "ben", "School hearing form", true],
+  [0, "ds", 720, 30, "ben", "Video, ear pain", false],
+  [0, "ds", 840, 45, "theo", "School form", true],
+  [1, "ds", 540, 45, "theo", "Vaccines", true],
+  [1, "ds", 660, 60, "ben", "Hearing check", false],
+  [2, "ds", 780, 45, "theo", "Growth check", true],
+  [3, "ds", 810, 45, "ben", "Ear check", true],
+  [4, "ds", 840, 45, "theo", "Asthma plan", false],
+  [0, "nd", 570, 30, "finn", "Blood draw", true],
+  [0, "nd", 600, 45, "rowan", "EKG and repeat potassium", true],
+  [0, "nd", 780, 30, "noor", "Flu vaccine", false],
+  [0, "nd", 930, 30, "maya", "Blood draw", true],
+  [1, "nd", 540, 30, "esme", "Fasting blood draw", true],
+  [2, "nd", 570, 30, "noor", "Blood draw", false],
+  [3, "nd", 660, 30, "finn", "Foot check", true],
+]
+export const LETTERS: (By<Letter>)[] = [
+  {id: "in0", folder: "result", patient: "rowan", title: "Potassium 6.2, metabolic panel", at: "9:05", mark: {level: "critical", text: "Critical"}, words: "Not hemolyzed. Called to the clinic at 9:05 and read back by Nurse Demo.", by: "Example Lab", background: "Takes lisinopril and ibuprofen. Kidney disease, stage 3a. In room 2 now.", result: {value: "6.2", unit: "mmol/L", range: "3.5 to 5.1", before: "5.3 on Nov 10"}},
+  {id: "in1", folder: "result", patient: "esme", title: "Ferritin 11, iron studies", at: "Sun", mark: {level: "low", text: "Low"}, words: "Iron saturation 11%.", by: "Example Lab", background: "On ferrous sulfate every other day since November. Hematology January 6.", result: {value: "11", unit: "ng/mL", range: "15 to 150", before: "9 on Oct 14"}},
+  {id: "in2", folder: "result", patient: "theo", title: "Hemoglobin 13.1, blood count", at: "Sat", mark: {level: "ok", text: "Normal"}, words: "All cell counts are in range.", by: "Example Lab", background: "Asthma, well controlled.", result: {value: "13.1", unit: "g/dL", range: "12.0 to 17.5", before: "12.8 on Oct 14"}},
+  {id: "in3", folder: "message", patient: "esme", title: "Can I eat before the test?", at: "9:30", mark: {level: "pending", text: "New"}, words: "Hello, my blood test is tomorrow at 9. Can I eat before the test?", by: "", background: "Fasting blood draw, Tuesday 9:00, Nurse Demo.", draft: "Please don’t eat after midnight. Water is fine, and take your iron tablet after the test."},
+  {id: "in4", folder: "message", patient: "noor", title: "I may be ten minutes late", at: "9:12", mark: {level: "pending", text: "New"}, words: "I may be ten minutes late for 2:15, sorry.", by: "", background: "Medicare yearly wellness visit, today at 2:15.", draft: "No problem, thank you for telling us. See you soon."},
+  {id: "in5", folder: "message", patient: "theo", title: "Thank you for last week", at: "8:50", mark: {level: "plain", text: "Read"}, words: "Thank you for last week. Theo slept well.", by: "", background: "Flu vaccine December 23. No reaction noted.", draft: "Glad to hear it. Call us if a fever starts."},
+  {id: "in6", folder: "refill", patient: "finn", title: "Amlodipine 5 mg, 90 tablets", at: "8:40", mark: {level: "pending", text: "6 days left"}, words: "Refill asked by Example Pharmacy, Main Street.", by: "Last filled Dec 4. Last visit today.", background: "Blood pressure 128/80 today. Potassium 4.3. At goal.", medicine: "Amlodipine 5 mg"},
+  {id: "in7", folder: "refill", patient: "maya", title: "Propranolol 40 mg, 60 tablets", at: "8:15", mark: {level: "pending", text: "2 weeks left"}, words: "Refill asked in the patient portal.", by: "Last filled Dec 3. Video visit today at 10:30.", background: "She asks to stop this medicine. Talk first.", medicine: "Propranolol 40 mg"},
+  {id: "in8", folder: "call", patient: "ben", title: "Mom calling, ear still hurts", at: "9:20", mark: {level: "high", text: "Call back"}, words: "Ear still hurts after four days of drops. No fever. Wants to know if she should come in.", by: "Taken by Frankie Desk", background: "Ofloxacin drops since December 24. Video visit today at 12:00."},
+  {id: "in9", folder: "finish", patient: "esme", title: "Office visit, December 24", at: "Thu", mark: {level: "high", text: "Note not signed"}, words: "The note is written. Diagnosis and visit level are missing.", by: "", background: "The claim waits on this visit."},
+  {id: "in10", folder: "finish", patient: "finn", title: "Phone visit, December 23", at: "Wed", mark: {level: "pending", text: "Level missing"}, words: "The note is signed. Visit level is missing.", by: "", background: "The claim waits on this visit."},
+  {id: "in11", folder: "cosign", patient: "rowan", title: "EKG, 12-lead", at: "9:12", mark: {level: "pending", text: "To co-sign"}, words: "Ordered by Nurse Demo under the high potassium protocol.", by: "Nurse Demo", background: "Potassium 6.2 today."},
+  {id: "in12", folder: "copy", patient: "theo", title: "Asthma visit, Dr. Sample", at: "Sun", mark: {level: "plain", text: "For your information"}, words: "Copy of the December 23 visit. No action asked.", by: "Dr. Sample", background: "You covered for Dr. Sample on December 18."},
+  {id: "in13", folder: "staff", patient: "maya", title: "She is early and on video", at: "9:26", mark: {level: "plain", text: "Read"}, words: "Maya is in the video waiting room. Camera and sound work.", by: "Frankie Desk", background: "Video visit at 10:30.", draft: "Thank you. I will join at 10:30."},
+  {id: "in14", folder: "letter", patient: "esme", title: "Hematology, visit booked", at: "Sat", mark: {level: "ok", text: "Booked"}, words: "Thank you for sending Esme. We will see her on January 6 at 10:00.", by: "Dr. Trial", background: "Referred November 23 for iron that does not improve."},
+  {id: "in15", folder: "task", patient: "ben", title: "Call Ben’s mom about his ear", at: "8:40", mark: {level: "high", text: "Due today"}, words: "Please call to see if the ear is better after four days of drops.", by: "Nurse Demo", background: "Handed over at 8:40."},
+]
+export const ORDERS: (By<OrderRow>)[] = [
+  {id: "or0", group: "review", patient: "rowan", title: "Metabolic panel", by: "Dr. Test", at: "Today, 9:05", mark: {level: "critical", text: "Critical"}, for: "E87.5 High potassium", value: "6.2", unit: "mmol/L potassium", range: "3.5 to 5.1", comment: "Not hemolyzed. Called 9:05, read back by Nurse Demo.", drawn: "Drawn today 7:50, reported 9:02", lines: [{name: "Potassium", value: "6.2", range: "3.5 to 5.1", mark: {level: "critical", text: "Critical"}}, {name: "Creatinine", value: "1.24", range: "0.50 to 1.00", mark: {level: "high", text: "High"}}, {name: "eGFR", value: "50", range: "60 or more", mark: {level: "low", text: "Low"}}, {name: "Carbon dioxide", value: "21", range: "22 to 29", mark: {level: "low", text: "Low"}}, {name: "Sodium", value: "138", range: "136 to 145", mark: null}]},
+  {id: "or1", group: "review", patient: "rowan", title: "Hemoglobin A1c", by: "Dr. Test", at: "Today, 9:05", mark: {level: "high", text: "High"}, for: "E11.22 Type 2 diabetes with kidney disease", value: "7.8", unit: "%", range: "4.0 to 5.6", comment: "Lower than 7.9% in November.", drawn: "Drawn today 7:50, reported 9:02", lines: [{name: "Hemoglobin A1c", value: "7.8", range: "4.0 to 5.6", mark: {level: "high", text: "High"}}, {name: "Average glucose", value: "177", range: "70 to 126", mark: {level: "high", text: "High"}}]},
+  {id: "or2", group: "review", patient: "esme", title: "Iron studies", by: "Dr. Test", at: "Sun, 4:10", mark: {level: "low", text: "Low"}, for: "D50.9 Iron deficiency anemia", value: "11", unit: "ng/mL ferritin", range: "15 to 150", comment: "No change after 3 months of tablets.", drawn: "Drawn Dec 24, reported Dec 27", lines: [{name: "Ferritin", value: "11", range: "15 to 150", mark: {level: "low", text: "Low"}}, {name: "Iron saturation", value: "11", range: "20 to 50", mark: {level: "low", text: "Low"}}]},
+  {id: "or3", group: "review", patient: "theo", title: "Complete blood count", by: "Dr. Sample", at: "Sat, 2:30", mark: {level: "ok", text: "Normal"}, for: "J45.30 Asthma", value: "13.1", unit: "g/dL hemoglobin", range: "12.0 to 17.5", comment: "All in range.", drawn: "Drawn Dec 23, reported Dec 26", lines: [{name: "Hemoglobin", value: "13.1", range: "12.0 to 17.5", mark: null}, {name: "White cells", value: "7.0", range: "4.0 to 11.0", mark: null}, {name: "Platelets", value: "238", range: "150 to 400", mark: null}]},
+  {id: "or4", group: "waiting", patient: "noor", title: "Lipid panel", by: "Dr. Sample", at: "Sent Sat", mark: {level: "pending", text: "At the lab"}, for: "E78.5 High cholesterol", next: "Expected today by 5 PM", canCancel: true},
+  {id: "or5", group: "waiting", patient: "rowan", title: "Right knee X-ray", by: "Dr. Test", at: "Dec 30, 2:30", mark: {level: "plain", text: "Booked"}, for: "M17.11 Osteoarthritis, right knee", next: "Example Imaging, before the injection", canCancel: true},
+  {id: "or6", group: "waiting", patient: "esme", title: "Pelvic ultrasound", by: "Dr. Test", at: "Jan 4", mark: {level: "plain", text: "Booked"}, for: "N92.0 Heavy periods", next: "Example Imaging, 9:00", canCancel: true},
+  {id: "or7", group: "waiting", patient: "ben", title: "Hearing test", by: "Dr. Sample", at: "Dec 1", mark: {level: "high", text: "Not booked"}, for: "H60.331 Ear infection", next: "Ordered 27 days ago. Nobody has booked it.", canCancel: true},
+  {id: "or8", group: "refill", patient: "finn", title: "Amlodipine 5 mg, refill", by: "Dr. Test", at: "6 days left", mark: {level: "pending", text: "Refill asked"}, for: "I10 High blood pressure", next: "Example Pharmacy, 90 tablets", medicine: "Amlodipine 5 mg"},
+  {id: "or9", group: "refill", patient: "maya", title: "Propranolol 40 mg, refill", by: "Dr. Test", at: "2 weeks left", mark: {level: "pending", text: "Refill asked"}, for: "G43.009 Migraine", next: "She asks to stop it", medicine: "Propranolol 40 mg"},
+]
+export const REFERRALS: (By<Referral>)[] = [
+  {id: "re0", way: "sent", patient: "rowan", where: "To kidney clinic, Dr. Fixture", at: "Today", mark: {level: "pending", text: "No reply yet"}, why: "Kidney disease 3a, potassium rising", soon: "Within 2 weeks", approval: "Not needed for this plan", visits: "3 visits asked", steps: [{title: "Sent with 3 papers", detail: "Today 9:20, by Dr. Test", state: "done"}, {title: "Received", detail: "9:24", state: "done"}, {title: "Visit booked", detail: "They will call her within 2 days", state: "now"}, {title: "She is seen", detail: "", state: "later"}, {title: "Letter back in chart", detail: "", state: "later"}]},
+  {id: "re1", way: "sent", patient: "esme", where: "To hematology, Dr. Trial", at: "Jan 6", mark: {level: "ok", text: "Booked"}, why: "Low iron that does not improve", soon: "Routine", approval: "A-1190, until Mar 31", visits: "4 visits approved, 0 used", steps: [{title: "Sent with 2 papers", detail: "Nov 23", state: "done"}, {title: "Received", detail: "Nov 23", state: "done"}, {title: "Visit booked", detail: "Jan 6, 10:00", state: "done"}, {title: "She is seen", detail: "", state: "now"}, {title: "Letter back in chart", detail: "", state: "later"}]},
+  {id: "re2", way: "sent", patient: "theo", where: "To asthma nurse", at: "Dec 18", mark: {level: "high", text: "Letter missing"}, why: "Asthma action plan", soon: "Routine", approval: "Not needed for this plan", visits: "1 visit", steps: [{title: "Sent with 1 paper", detail: "Dec 2", state: "done"}, {title: "Received", detail: "Dec 2", state: "done"}, {title: "Visit booked", detail: "Dec 18", state: "done"}, {title: "He was seen", detail: "Dec 18", state: "done"}, {title: "Letter is late", detail: "Asked for it twice", state: "now"}]},
+  {id: "re3", way: "came", patient: "iris", where: "Records from Example Family Clinic", at: "42 pages", mark: {level: "pending", text: "To sort"}, why: "She moved to this clinic", soon: "Before 11:15 today", approval: "Release signed Dec 20", visits: "42 pages", steps: [{title: "She signed the release", detail: "Dec 20", state: "done"}, {title: "We asked for them", detail: "Dec 20", state: "done"}, {title: "They came by fax", detail: "Dec 24, 42 pages", state: "done"}, {title: "Sort into her chart", detail: "2 allergies to check", state: "now"}], pages: [{id: "a1", kind: "allergy", what: "Amoxicillin allergy, rash", page: "Page 3", done: false}, {id: "a2", kind: "allergy", what: "Latex allergy, itching", page: "Page 3", done: false}, {id: "v", kind: "vaccine", what: "6 vaccines", page: "Pages 8 and 9", done: false}, {id: "l", kind: "labs", what: "Lab results, 2024 to 2026", page: "Pages 10 to 22", done: false}, {id: "n", kind: "notes", what: "Visit notes", page: "Pages 23 to 42", done: false}]},
+  {id: "re4", way: "came", patient: "ben", where: "From Sample School nurse", at: "Today", mark: {level: "pending", text: "New"}, why: "Hearing check after ear pain", soon: "Routine", approval: "Not needed", visits: "1 visit", steps: [{title: "It arrived", detail: "Today 8:15", state: "done"}, {title: "Accept or send back", detail: "", state: "now"}, {title: "Book him", detail: "", state: "later"}, {title: "Send our letter back", detail: "", state: "later"}]},
+]
+export const FORMS: (By<FormRow>)[] = [
+  {id: "fo0", kind: "document", name: "Consent to knee injection", patient: "rowan", at: "Sent today", done: 50, mark: {level: "pending", text: "1 of 2 signed"}, next: "sign", paper: "D-3308"},
+  {id: "fo1", kind: "form", name: "Yearly health check", patient: "rowan", at: "Today 8:47", done: 100, mark: {level: "pending", text: "2 to check"}, next: "check"},
+  {id: "fo2", kind: "form", name: "New patient intake", patient: "iris", at: "Sent Dec 26", done: 0, mark: {level: "high", text: "Not started"}, next: "send"},
+  {id: "fo3", kind: "document", name: "Telehealth consent", patient: "ben", at: "Sent today", done: 0, mark: {level: "pending", text: "Parent to sign"}, next: "send"},
+  {id: "fo4", kind: "document", name: "Release of records", patient: "iris", at: "Dec 20", done: 100, mark: {level: "ok", text: "All signed"}, next: "read"},
+  {id: "fo5", kind: "document", name: "Payment agreement", patient: "finn", at: "Oct 14", done: 100, mark: {level: "ok", text: "All signed"}, next: "read"},
+  {id: "fo6", kind: "form", name: "Medicare wellness questions", patient: "noor", at: "Today 7:55", done: 100, mark: {level: "ok", text: "Finished"}, next: "check"},
+  {id: "fo7", kind: "document", name: "School medication form", patient: "theo", at: "Dec 23", done: 50, mark: {level: "pending", text: "You sign next"}, next: "sign"},
+]
+export const LIBRARY: (Omit<FormTemplate, "questions">)[] = [
+  {id: "li0", kind: "form", name: "New patient intake", detail: "Form, 34 questions, 12 minutes", times: 34},
+  {id: "li1", kind: "form", name: "Yearly health check", detail: "Form, 18 questions, 6 minutes", times: 21},
+  {id: "li2", kind: "form", name: "Medicare wellness questions", detail: "Form, 26 questions, 10 minutes", times: 9},
+  {id: "li3", kind: "form", name: "Mood questionnaire", detail: "Form, 9 questions, scored", times: 17},
+  {id: "li4", kind: "document", name: "General consent to treat", detail: "Document, patient signs", times: 41},
+  {id: "li5", kind: "document", name: "Procedure consent", detail: "Document, patient and clinician sign", times: 12},
+  {id: "li6", kind: "document", name: "Telehealth consent", detail: "Document, patient signs", times: 28},
+  {id: "li7", kind: "document", name: "Release of records", detail: "Document, patient signs", times: 8},
+  {id: "li8", kind: "document", name: "Payment agreement", detail: "Document, 2 people sign", times: 6},
+  {id: "li9", kind: "document", name: "School or work note", detail: "Document, clinician signs", times: 15},
+]

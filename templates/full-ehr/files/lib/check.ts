@@ -13,3 +13,7 @@ export function fields<R extends Record<string, Rule>>(v: unknown, rules: R) {
   const from = v as Record<string, unknown>
   return Object.fromEntries(Object.entries(rules).map(([k, r]) => [k, r === "yes" ? yes(from[k]) : r === "some" ? some(from[k], 300) : text(from[k], r === "words" ? 20000 : 300)])) as { [K in keyof R]: R[K] extends "yes" ? boolean : string }
 }
+/** A day, such as 2026-12-28. */
+export function date(v: unknown) { const t = text(v, 10), d = new Date(`${t}T12:00:00Z`); if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== t) throw new Error("Bad request"); return t }
+/** A time of the day, in minutes after midnight. */
+export function minutes(v: unknown) { if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v >= 1440) throw new Error("Bad request"); return v }

@@ -5,9 +5,11 @@ import * as React from "react"
 import { Button, buttonVariants } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import type { Chart } from "@/data/chart"
+import { clockOf, shortDay, type FreeDay } from "@/data/work"
 import { AlertCircleIcon, CalendarIcon, CheckIcon, PhoneIcon, SignatureIcon } from "../parts/icons"
 import { Note, Picker, Pills, TextArea, TextBox, Toggle, Two, useAnswers, Warning } from "../parts/form"
 import { Facts, Line } from "../parts/page"
+import { freeTimes } from "./actions"
 import { LabRows, useChange } from "./bits"
 import { useChart } from "./context"
 import { TaskPanel } from "./task-panel"
@@ -46,10 +48,19 @@ export function Call() {
   const { chart: c } = useChart(), a = useAnswers({ how: "", words: "", again: false })
   return <TaskPanel title="Phone call" label="Save the call" agent="Save this call in the chart" off={!a.v.how} said="Call saved in the chart" change={{ do: "call", ...a.v }}><Facts items={[{ label: "Phone", value: c.phone }, { label: "Emergency contact", value: c.contact }]} /><a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className={buttonVariants({ className: "self-start rounded-full pr-4.5 pl-3.5 no-underline" })}><Icon icon={PhoneIcon} size={18} />Call now</a><Pills label="What happened" {...a.text("how")} options={["Talked", "Left a message", "No answer"]} /><TextArea label="What was said" {...a.text("words")} placeholder="Advice given, and what they will do" tall="min-h-27" /><Toggle label="Call back tomorrow" detail="Adds a task for you" {...a.on("again")} /></TaskPanel>
 }
-const DAYS = ["Mon, Jan 4", "Tue, Jan 5", "Wed, Jan 6", "Thu, Jan 7", "Fri, Jan 8"], TIMES = ["9:00", "9:30", "10:15", "1:30", "2:15", "3:45"]
+/** The next free times of somebody, a day at a time. */
+export function FreeTimes({ staff, day, from, onPick }: { staff: string; day: string; from: number | null; onPick: (day: string, from: number | null) => void }) {
+  const [got, setGot] = React.useState<FreeDay[] | null>(null), [failed, setFailed] = React.useState(false)
+  React.useEffect(() => { let on = true; setGot(null); freeTimes(staff).then((x) => { if (on) { setGot(x); setFailed(false) } }, () => { if (on) setFailed(true) }); return () => { on = false } }, [staff])
+  if (failed) return <p className="text-destructive">The free times didn’t open. Try again.</p>
+  if (!got) return <p className="text-muted-foreground">Looking for free times</p>
+  if (!got.length) return <p className="text-muted-foreground">Nothing is free in the next weeks.</p>
+  const now = got.find((d) => d.day === day) ?? got[0]
+  return <><Pills label="Day" value={now.day} onChange={(d) => onPick(d, null)} options={got.map((d) => ({ value: d.day, label: shortDay(d.day).replace(",", "") }))} /><Pills label="Free times" value={from === null || now.day !== day ? "" : String(from)} onChange={(t) => onPick(now.day, Number(t))} options={now.times.map((t) => ({ value: String(t), label: clockOf(t) }))} /></>
+}
 export function Book() {
-  const { chart: c } = useChart(), a = useAnswers({ what: "Office visit", with: "Dr. Test", why: c.reason, day: "", time: "", forms: true, remind: true })
-  return <TaskPanel title="Book a visit" label="Book it" agent={`Book a visit for ${c.name}`} off={!a.v.day || !a.v.time} said="Visit booked. The patient was told." change={{ do: "book", what: a.v.what, with: a.v.with, why: a.v.why, when: `${a.v.day}, ${a.v.time}` }}><Pills label="Kind of visit" {...a.text("what")} options={["Office visit", "Video visit", "Yearly physical", "Procedure", "Nurse visit"]} /><Two><Picker label="With" {...a.text("with")} options={["Dr. Test", "Dr. Sample", "Nurse Demo"]} /><TextBox label="Why" {...a.text("why")} /></Two><Pills label="January 2027" {...a.text("day")} options={DAYS.map((d) => ({ value: d, label: d.replace(", Jan", "") }))} /><Pills label="Free times" {...a.text("time")} options={TIMES} /><Facts items={[{ label: "Coverage", value: c.coverage.plan }, { label: "Copay", value: c.coverage.copay }]} /><Toggle label="Send forms before the visit" detail="Health check, 3 days before" {...a.on("forms")} /><Toggle label="Remind by text" detail="2 days before and 2 hours before" {...a.on("remind")} /></TaskPanel>
+  const { chart: c } = useChart(), a = useAnswers({ what: "Office visit", with: "Dr. Test", why: c.reason, forms: true, remind: true }), [day, setDay] = React.useState(""), [from, setFrom] = React.useState<number | null>(null)
+  return <TaskPanel title="Book a visit" label="Book it" agent={`Book a visit for ${c.name}`} off={from === null} said="Visit booked. The patient was told." change={{ do: "book", what: a.v.what, with: a.v.with, why: a.v.why, day, from: from ?? 0 }}><Pills label="Kind of visit" {...a.text("what")} options={["Office visit", "Video visit", "Yearly physical", "Procedure", "Nurse visit"]} /><Two><Picker label="With" value={a.v.with} onChange={(w) => { a.set({ with: w }); setFrom(null) }} options={["Dr. Test", "Dr. Sample", "Nurse Demo"]} /><TextBox label="Why" {...a.text("why")} /></Two><FreeTimes staff={a.v.with} day={day} from={from} onPick={(d, t) => { setDay(d); setFrom(t) }} /><Facts items={[{ label: "Coverage", value: c.coverage.plan }, { label: "Copay", value: c.coverage.copay }]} /><Toggle label="Send forms before the visit" detail="Health check, 3 days before" {...a.on("forms")} /><Toggle label="Remind by text" detail="2 days before and 2 hours before" {...a.on("remind")} /></TaskPanel>
 }
 export function Appointment({ appointment: x }: { appointment: Chart["appointments"][number] }) {
   const { chart: c, open, close, go } = useChart(), { busy } = useChange(), [cancel, setCancel] = React.useState(false), a = useAnswers({ why: "Patient asked", offer: true }), past = /done|complete|seen/i.test(x.state)

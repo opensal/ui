@@ -27,7 +27,7 @@ export const Facts = ({ items, className }: { items: { label: string; value: Rea
 /** A tinted tile with one number. It is a link when there is something to open. */
 export function Tile({ icon, hue, label, value, unit, href }: { icon: IconShape; hue: Hue; label: string; value: string; unit?: string; href?: string }) {
   const look = cn("block rounded-[22px] px-4.5 py-3.5 text-foreground no-underline outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring", HUES[hue].surface)
-  const body = <><span className={cn("flex items-center gap-2 font-semibold", HUES[hue].text)}><Icon icon={icon} size={19} /><span className="min-w-0 flex-1 truncate">{label}</span></span><span className="mt-1 block"><span className="text-[34px]/9.5 font-bold tracking-[-1px] tabular-nums">{value}</span>{unit && <span className="text-[13px]/4.5"> {unit}</span>}</span></>
+  const body = <><span className={cn("flex items-center gap-2 font-semibold", HUES[hue].text)}><Icon icon={icon} size={19} /><span className="min-w-0 flex-1 truncate max-sm:whitespace-normal">{label}</span></span><span className="mt-1 block"><span className="text-[34px]/9.5 font-bold tracking-[-1px] tabular-nums">{value}</span>{unit && <span className="text-[13px]/4.5"> {unit}</span>}</span></>
   return href ? <a href={href} className={look}>{body}</a> : <div className={look}>{body}</div>
 }
 export const Tiles = ({ children }: { children: React.ReactNode }) => <div className="grid grid-cols-2 gap-2.5 @4xl/page:grid-cols-4 @4xl/page:gap-3.5">{children}</div>

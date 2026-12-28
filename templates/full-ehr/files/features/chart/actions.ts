@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { source } from "@/data"
 import { prescribing } from "@/data/connections"
 import { LIST_PROBLEMS, LIST_RULES, REVIEWS, SCREENING, type SavedList, type ChartChange, type Exam, type NoteDraft, type OrderKind, type Screening } from "@/data/chart"
-import { fields, one, some, text, yes } from "@/lib/check"
+import { date, fields, minutes, one, some, text, yes } from "@/lib/check"
 import { requireSession } from "@/lib/session"
 
 const KINDS: OrderKind[] = ["Lab", "Imaging", "Medication", "Procedure", "Vaccine", "Referral"], EXAMS: Exam[] = ["general", "heart", "lungs", "joints"], LEVELS = ["99212", "99213", "99214", "99215"]
@@ -46,7 +46,8 @@ function clean(c: ChartChange): ChartChange {
     case "document": return { do: c.do, ...fields(c, { name: "text", kind: "some" }) }
     case "message": return { do: c.do, ...fields(c, { about: "text", mayReply: "yes" }), words: some(c.words, 5000) }
     case "call": return { do: c.do, ...fields(c, { how: "some", words: "words", again: "yes" }) }
-    case "book": return { do: c.do, ...fields(c, { what: "some", with: "some", why: "text", when: "some" }) }
+    case "book": return { do: c.do, ...fields(c, { what: "some", with: "some", why: "text" }), day: date(c.day), from: minutes(c.from) }
+    case "refer": return { do: c.do, ...fields(c, { kind: "some", to: "some", soon: "some", visits: "some", ask: "words" }) }
     case "cancel-visit": return { do: c.do, ...fields(c, { when: "some", why: "some", offer: "yes" }) }
     case "send": return { do: c.do, what: one(c.what, ["copy", "letter", "task", "form", "records", "handout", "results", "reminder", "summary"]), ...fields(c, { to: "text", words: "words" }) }
     default: throw new Error(`Bad request: ${String(kind).slice(0, 20)}`)
@@ -58,6 +59,9 @@ export async function signNote(patient: string) { await source().signNote(await 
 export async function signOrders(patient: string, orders: string[]) { await source().signOrders(await requireSession(), some(patient), list(orders, 50, (o) => some(o))); done() }
 export async function addToRecord(patient: string, record: string, words: string) { await source().addToRecord(await requireSession(), some(patient), some(record), some(words, 10000)); done() }
 export async function findOrders(patient: string, words: string, kind: OrderKind | null) { return source().orderables(await requireSession(), some(patient), text(words, 100), kind === null ? null : one(kind, KINDS)) }
+/** One chart, for a panel on another page. */
+export async function loadChart(patient: string) { const me = await requireSession(), chart = await source().chart(me, some(patient)); return chart && { chart, me: { name: me.name, npi: me.npi, clinician: me.role === "clinician" } } }
+export async function freeTimes(staff: string) { return source().freeTimes(await requireSession(), some(staff)) }
 export async function draftOf(patient: string) { return source().draftNote(await requireSession(), some(patient)) }
 export async function checkRegistry(patient: string) { return source().checkRegistry(await requireSession(), some(patient)) }
 export async function whoOpened(patient: string) { return source().accessLog(await requireSession(), some(patient)) }

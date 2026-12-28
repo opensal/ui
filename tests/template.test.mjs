@@ -14,6 +14,8 @@ const real = JSON.parse(readFileSync(join(REAL, "template.json"), "utf8"))
 const tool = (cwd, ...args) => { const r = spawnSync(process.execPath, [TOOL, ...args], { cwd, encoding: "utf8", env: { ...process.env, npm_config_user_agent: "" } }); return { ok: r.status === 0, text: r.stdout + r.stderr } }
 const at = (app, p) => join(app, p), read = (app, p) => readFileSync(at(app, p), "utf8"), save = (app, p, t) => writeFileSync(at(app, p), t)
 let n = 0
+/** The version after the one we have now. */
+const NEXT = real.version.replace(/\d+$/, (n) => String(Number(n) + 1))
 /** Another version of the template: change is { path: (text) => text, or null to drop it }. */
 function release(version, change = {}, more = {}) {
   const files = { ...real.files }, sources = { ...real.sources }
@@ -33,17 +35,17 @@ test("a new project has every file, its packages with exact versions, and passes
 })
 test("it never writes over a folder that has something in it", () => { const d = join(box, "full"); mkdirSync(d); save(d, "mine.txt", "x"); const r = tool(box, "create", "full", "--template", REAL, "--no-install"); assert.ok(!r.ok); assert.match(r.text, /already has files/); assert.equal(read(d, "mine.txt"), "x") })
 test("an update brings new files, keeps yours, combines both, and marks what only you can decide", () => {
-  const app = make(), next = release("0.1.1", {
+  const app = make(), next = release(NEXT, {
     [PLACES]: (t) => t.replace('label: "Reports"', 'label: "Reports and numbers"'), [README]: (t) => `${t}\nNew words.\n`, [FRAME]: (t) => t.replace('aria-label="Main"', 'aria-label="Main menu"'), [COMING]: (t) => `${t}\n// newer\n`,
     "app/error.tsx": () => null, "app/not-found.tsx": () => null, "features/new.ts": () => "export const fresh = 1\n",
     "package.json": (t) => { const p = JSON.parse(t); p.dependencies.zod = "4.3.0"; p.dependencies.next = "99.0.0"; return JSON.stringify(p, null, 2) + "\n" },
-  }, { notes: { "0.1.1": "Read this once." } })
+  }, { notes: { [NEXT]: "Read this once." } })
   save(app, PLACES, `// Our clinic\n${read(app, PLACES).replace('label: "Reports"', 'label: "Our reports"').replace('label: "Billing"', 'label: "Money"')}`)
   save(app, FRAME, `${read(app, FRAME)}\n// our own line\n`); rmSync(at(app, COMING)); save(app, "app/not-found.tsx", `${read(app, "app/not-found.tsx")}\n// ours\n`)
   const pkg = JSON.parse(read(app, "package.json")); pkg.dependencies.next = "16.0.1"; pkg.dependencies.ours = "1.0.0"; save(app, "package.json", JSON.stringify(pkg, null, 2) + "\n"); save(app, "features/ours.ts", "export const ours = 1\n")
   const before = read(app, PLACES), dry = tool(app, "update", "--template", next, "--dry-run"); assert.ok(dry.ok, dry.text); assert.match(dry.text, /Nothing was changed/); assert.equal(read(app, PLACES), before); assert.ok(!existsSync(at(app, "features/new.ts")))
   git(app, "init", "-q"); const dirty = tool(app, "update", "--template", next); assert.ok(!dirty.ok); assert.match(dirty.text, /aren't committed/); git(app, "add", "."); git(app, "commit", "-qm", "start")
-  const r = tool(app, "update", "--template", next, "--no-install"); assert.ok(r.ok, r.text); assert.match(r.text, /0\.1\.0 to 0\.1\.1/); assert.match(r.text, /Read this once/)
+  const r = tool(app, "update", "--template", next, "--no-install"); assert.ok(r.ok, r.text); assert.ok(r.text.includes(`${real.version} to ${NEXT}`), r.text); assert.match(r.text, /Read this once/)
   assert.match(read(app, README), /New words/); assert.equal(read(app, "features/new.ts"), "export const fresh = 1\n"); assert.ok(!existsSync(at(app, "app/error.tsx")), "a file nobody touched goes with the template")
   assert.match(read(app, "app/not-found.tsx"), /ours/, "a file you changed stays"); assert.ok(!existsSync(at(app, COMING)), "a file you deleted stays away"); assert.equal(read(app, "features/ours.ts"), "export const ours = 1\n")
   const both = read(app, FRAME); assert.match(both, /Main menu/); assert.match(both, /our own line/); assert.ok(!hasClash(both))
@@ -52,7 +54,7 @@ test("an update brings new files, keeps yours, combines both, and marks what onl
   const s = tool(app, "status", "--strict"); assert.ok(!s.ok); assert.match(s.text, /still have to choose/)
   const lines = clash.split("\n"), from = lines.findIndex((l) => l.startsWith("<<<<<<<")), to = lines.findIndex((l) => l.startsWith(">>>>>>>")), mid = lines.findIndex((l) => l.startsWith("=======")); save(app, PLACES, [...lines.slice(0, from), ...lines.slice(from + 1, mid), ...lines.slice(to + 1)].join("\n"))
   assert.ok(!/still have to choose/.test(tool(app, "status").text)); git(app, "add", "."); git(app, "commit", "-qm", "updated")
-  const again = tool(app, "update", "--template", next, "--no-install"); assert.ok(again.ok, again.text); assert.match(again.text, /already 0\.1\.1/); assert.equal(spawnSync("git", ["status", "--porcelain"], { cwd: app, encoding: "utf8" }).stdout, "", "the second time there is nothing to do")
+  const again = tool(app, "update", "--template", next, "--no-install"); assert.ok(again.ok, again.text); assert.ok(again.text.includes(`already ${NEXT}`), again.text); assert.equal(spawnSync("git", ["status", "--porcelain"], { cwd: app, encoding: "utf8" }).stdout, "", "the second time there is nothing to do")
 })
 test("a component you changed is combined with its new version too", () => {
   const app = make(), file = "components/opensal/ui/button.tsx", lock = JSON.parse(read(app, "opensal.json")), new_ = read(app, file), old = new_.replace(/^import \* as React.*\n/m, (l) => `${l}// an older line\n`)
@@ -62,9 +64,9 @@ test("a component you changed is combined with its new version too", () => {
 })
 test("templates that are wrong, changed on the way, or for another version of the tool are refused", () => {
   const app = make(), before = read(app, "opensal.json"), refused = (folder, why) => { const r = tool(app, "update", "--template", folder, "--no-install"); assert.ok(!r.ok); assert.match(r.text, why); assert.equal(read(app, "opensal.json"), before) }
-  const bent = release("0.1.1"), t = JSON.parse(readFileSync(join(bent, "template.json"), "utf8")); t.sources[t.files[README]] = "something else"; writeFileSync(join(bent, "template.json"), JSON.stringify(t)); refused(bent, /isn't what it should be/)
-  for (const path of ["../out.txt", "/etc/out", "a/../../out", ".git/hooks/pre-commit", "node_modules/x.js", ".opensal/originals/x.txt", "C:\\out.txt"]) refused(release("0.1.1", { [path]: () => "x" }), /not a safe file name/)
-  refused(release("0.0.9"), /older one/); refused(release("0.1.1", {}, { ui: "0.9.0" }), /was made with @opensal\/ui 0\.9\.0/); refused(release("0.1.1", {}, { name: "other" }), /made from full-ehr/); refused(release("0.1.1", {}, { format: 2 }), /newer version of the tool/)
+  const bent = release(NEXT), t = JSON.parse(readFileSync(join(bent, "template.json"), "utf8")); t.sources[t.files[README]] = "something else"; writeFileSync(join(bent, "template.json"), JSON.stringify(t)); refused(bent, /isn't what it should be/)
+  for (const path of ["../out.txt", "/etc/out", "a/../../out", ".git/hooks/pre-commit", "node_modules/x.js", ".opensal/originals/x.txt", "C:\\out.txt"]) refused(release(NEXT, { [path]: () => "x" }), /not a safe file name/)
+  refused(release("0.0.9"), /older one/); refused(release(NEXT, {}, { ui: "0.9.0" }), /was made with @opensal\/ui 0\.9\.0/); refused(release(NEXT, {}, { name: "other" }), /made from full-ehr/); refused(release(NEXT, {}, { format: 2 }), /newer version of the tool/)
   for (const name of ["x; rm -rf y", "../../x y", "Full", "full-ehr@1", "full-ehr@$(id)"]) { const r = tool(box, "create", "bad", "--template", name, "--no-install"); assert.ok(!r.ok, name); assert.ok(!existsSync(join(box, "bad"))) }
 })
 test("combining texts never loses a line that only one side changed", () => {

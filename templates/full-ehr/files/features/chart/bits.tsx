@@ -20,8 +20,8 @@ export const Mark = ({ mark }: { mark: MarkOf }) => { const kind = KIND[mark.lev
 
 /** Changes this chart on the server. True when it worked. */
 export function useChange() {
-  const { chart } = useChart(), task = useTask()
-  return { busy: task.busy, change: (what: ChartChange, said?: string) => task.run(() => change(chart.id, what), said), run: task.run }
+  const { chart, reload } = useChart(), task = useTask()
+  return { busy: task.busy, change: (what: ChartChange, said?: string) => task.run(async () => { await change(chart.id, what); await reload?.() }, said), run: task.run }
 }
 
 /** A card whose lines need no box of their own. */

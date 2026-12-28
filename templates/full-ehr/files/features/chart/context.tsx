@@ -35,6 +35,8 @@ type ChartState = {
   open: (panel: Panel) => void; close: () => void
   /** The note as it is on the screen. It is saved when you say so, when you sign, and when you leave the step. */
   note: Chart["visit"]["note"]; setNote: React.Dispatch<React.SetStateAction<Chart["visit"]["note"]>>; saveNote: () => Promise<void>
+  /** Reads the chart again. Only needed outside the chart itself: there the page does it. */
+  reload?: () => Promise<void>
 }
 const Context = React.createContext<ChartState | null>(null)
 export const ChartProvider = Context.Provider
