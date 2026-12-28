@@ -18,6 +18,27 @@ async function signIn(p) {
   await p.getByLabel("Number 1").click(); await p.keyboard.type("402118"); await button(p, "Continue").click(); await button(p, /Main Street/).click(); await p.waitForURL((u) => !u.pathname.startsWith("/sign-in")); await p.goto(U); await p.getByRole("heading", { name: /Good morning/ }).waitFor()
 }
 async function fits(p, where) { const wide = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); assert.ok(wide <= 0, `${where} is ${wide} pixels too wide`) }
+/** The inbox, the calendar and the records, and that one thing never waits in two places. */
+async function day(p) {
+  const row = (name) => button(p, name).first(), gone = (name) => p.waitForFunction((n) => ![...document.querySelectorAll("button[aria-label]")].some((b) => b.getAttribute("aria-label").startsWith(n)), name)
+  await p.goto(`${U}/inbox`); await row(/^Finn Mockup, Amlodipine/).click(); await button(p, "Approve", { exact: true }).click(); await button(p, "Approve and send").click(); await gone("Finn Mockup, Amlodipine")
+  await row(/^Esme Fixture, Can I eat/).click(); await button(p, "Send reply").click(); await gone("Esme Fixture, Can I eat"); await p.goto(`${U}/orders`); await said(p, "Refill sent")
+  await p.goto(`${U}/calendar`); await button(p, "Book a visit").click(); await p.getByRole("dialog").getByRole("button", { name: /Iris Trial/ }).click(); await button(p, "Book it").waitFor(); await p.getByRole("group", { name: "Free times" }).getByRole("button").first().click(); await button(p, "Book it").click(); await said(p, "Visit booked")
+  await p.goto(`${U}/referrals`); await row(/^Iris Trial/).click(); await button(p, "Sort the pages").click(); const add = button(p, "Add: Latex allergy, itching"); await add.click(); await add.waitFor({ state: "detached" }); await p.goto(`${U}/patients/iris?tab=allergies`); await said(p, "Latex")
+}
+/** One whole visit. It also checks what must never be possible: an unsafe order without a reason, and closing while something is open. */
+async function visit(p) {
+  const step = (n) => button(p, n).click(), found = p.getByLabel("Test, medication, imaging or referral")
+  await p.goto(U); await p.getByRole("link", { name: "Open visit" }).click(); await p.getByRole("dialog").waitFor(); assert.ok(await button(p, "Close visit").isDisabled())
+  await p.getByLabel("Blood pressure").fill("92/148"); await step("Save vitals"); await said(p, "Write it like 120/80"); await p.getByLabel("Blood pressure").fill("148/92"); await step("Save vitals"); await p.getByText(/^Saved \d/).first().waitFor()
+  for (const n of ["Mark allergies reviewed", "Mark medications reviewed"]) { await step(n); await button(p, n).waitFor({ state: "detached" }) }
+  await step(/Critical result acknowledged/); assert.ok(await button(p, "Acknowledge result").isDisabled(), "a critical result needs words"); await p.getByLabel("What you did, and who you told").fill("Repeat ordered, patient told."); await step("Acknowledge result"); await p.getByText("Nobody has acknowledged it").first().waitFor({ state: "detached" })
+  await step("2. Note"); await p.getByLabel("History").fill("Written by a person."); await step("Sign the note"); await said(p, "Once signed"); await button(p, "Sign the note").last().click(); await said(p, "Note signed")
+  await step("3. Plan"); await found.fill("ibuprofen 600"); await button(p, /^Ibuprofen 600/).click(); assert.ok(await button(p, "Order it anyway").isDisabled(), "a warning needs a reason"); await step("Do not order")
+  await step("Sign 4 orders"); await button(p, "Sign orders", { exact: true }).click(); await said(p, "4 signed")
+  await step("4. Wrap-up"); await button(p, "Confirm", { exact: true }).click(); await button(p, "Confirm", { exact: true }).waitFor({ state: "detached" }); await step("99214"); await step("Use this level"); await button(p, "Use this level").waitFor({ state: "detached" }); await step("Close visit"); await button(p, "Close visit").last().click(); await said(p, "Visit closed")
+  await step("Close the chart"); await button(p, "Close the chart").waitFor({ state: "detached" }); await p.getByRole("heading", { name: "Good morning" }).waitFor()
+}
 async function work(browser, size) {
   const context = await browser.newContext({ viewport: SIZES[size], reducedMotion: "reduce", hasTouch: size !== "desktop" }), p = await context.newPage(), wrong = []
   // A blocked script or style shows up here too, so this also checks the page's security policy.
@@ -25,7 +46,10 @@ async function work(browser, size) {
   await signIn(p); await fits(p, `${size}: my day`); await button(p, "Front desk").click(); await fits(p, `${size}: front desk`); await button(p, "The clinic").click(); await fits(p, `${size}: the clinic`)
   await p.goto(`${U}/forms/sign/D-3308`); await p.getByRole("heading", { name: "Consent to a knee injection" }).waitFor(); await fits(p, `${size}: signing`)
   await p.goto(`${U}/billing`); await said(p, "not in this version yet"); const missing = await p.goto(`${U}/nothing-here`); assert.equal(missing.status(), 404); await said(p, "There is nothing here"); await fits(p, `${size}: nothing here`)
+  for (const path of ["/team", "/team/invite", "/patients", "/calendar", "/inbox", "/orders", "/referrals", "/forms"]) { await p.goto(U + path); await p.getByRole("heading", { level: 1 }).waitFor(); await fits(p, `${size}: ${path}`) }
+  for (const tab of ["summary", "review", "results", "trends", "problems", "medications", "orders", "notes", "allergies", "vaccines", "documents", "appointments", "details", "bills", "visit", "visit&step=2", "visit&step=3", "visit&step=4"]) { await p.goto(`${U}/patients/esme?tab=${tab}`); await p.getByRole("dialog").getByRole("region").first().waitFor(); await fits(p, `${size}: chart, ${tab}`) }
   if (size === "desktop") {
+    await day(p); await visit(p)
     await p.goto(U); await p.waitForTimeout(500); await p.keyboard.press("Control+k"); await p.getByPlaceholder(/A patient/).fill("esme"); await p.getByRole("dialog").getByText("DEMO-0029").waitFor(); await p.keyboard.press("Escape")
     await button(p, "Front desk").click(); await button(p, "Check in Maya Placeholder").click(); await button(p, "Next: insurance").click(); await said(p, "Check the name and birth date first"); await p.getByRole("switch").first().click()
     for (const n of ["insurance", "forms", "payment", "done"]) await button(p, `Next: ${n}`).click()

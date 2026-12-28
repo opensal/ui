@@ -20,4 +20,4 @@ export const PLACES: Place[] = [
 ]
 /** The four that are always in reach on a phone. */
 export const PHONE = ["/", "/calendar", "/patients", "/inbox"]
-export const isAt = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`))
+export const isAt = (path: string, href: string): boolean => (href === "/account" && isAt(path, "/team") ? true : href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`))

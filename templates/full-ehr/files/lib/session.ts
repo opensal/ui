@@ -4,7 +4,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { cache } from "react"
 
-export type StaffMember = { id: string; name: string; initials: string; role: "clinician" | "nurse" | "front-desk"; clinic: { id: string; name: string; place: string } }
+export type StaffMember = { id: string; name: string; initials: string; role: "clinician" | "nurse" | "front-desk"; /** The national number of a clinician, for orders and prescriptions. */ npi?: string; clinic: { id: string; name: string; place: string } }
 
 /*
  * THE SAMPLE SIGN-IN. IT PROTECTS NOTHING: anybody who opens the page is let in as Dr. Test.
@@ -20,7 +20,7 @@ export const sampleAllowed = () => process.env.NODE_ENV !== "production" || proc
 /** Who is signed in, or null. */
 export const getSession = cache(async (): Promise<StaffMember | null> => {
   const id = (await cookies()).get(COOKIE)?.value
-  return sampleAllowed() && isClinic(id) ? { id: "dr-test", name: "Dr. Test", initials: "DT", role: "clinician", clinic: CLINICS[id] } : null
+  return sampleAllowed() && isClinic(id) ? { id: "dr-test", name: "Dr. Test", initials: "DT", role: "clinician", npi: "1234567893", clinic: CLINICS[id] } : null
 })
 /** Who is signed in. Sends everybody else to the sign-in page. Call it in every page and every action. */
 export async function requireSession() {
@@ -32,4 +32,8 @@ export async function startSession(clinic: ClinicId) {
 }
 export async function endSession() {
   ;(await cookies()).delete(COOKIE)
+}
+/** Asks for the password again before something big. The sample takes any words. */
+export async function checkPassword(who: StaffMember, password: string) {
+  return sampleAllowed() && !!who.id && password.length > 0
 }
