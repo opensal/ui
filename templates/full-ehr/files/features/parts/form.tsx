@@ -23,7 +23,7 @@ export function TextBox({ label, value, onChange, hint, error, secret, className
   return <Field invalid={!!error} agentSecret={secret} className={className}><FieldLabel>{label}</FieldLabel><Input maxLength={200} {...input} value={value} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
 }
 export function TextArea({ label, value, onChange, hint, error, secret, className, tall, ...input }: TextProps & { tall?: string; placeholder?: string; maxLength?: number; readOnly?: boolean }) {
-  return <Field invalid={!!error} agentSecret={secret} className={className}><FieldLabel>{label}</FieldLabel><Textarea maxLength={5000} {...input} className={tall} value={value} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
+  return <Field invalid={!!error} agentSecret={secret} className={className}><FieldLabel>{label}</FieldLabel><Textarea maxLength={5000} {...input} className={tall} value={value} onValueChange={(v: string) => onChange(v)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
 }
 type Option = string | { value: string; label: string }
 const asOption = (o: Option) => (typeof o === "string" ? { value: o, label: o } : o)

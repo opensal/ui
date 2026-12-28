@@ -21,7 +21,7 @@ export function Dashboard({ day }: { day: Day }) {
   const [view, setView] = React.useState<View>("day")
   return (
     <Page>
-      <PageHead title={day.greeting} detail={day.date} actions={<><a href="/patients" className={buttonVariants({ variant: "secondary", className: "rounded-full pr-4.5 pl-3.5 no-underline max-sm:hidden" })}><Icon icon={UserAddIcon} size={18} />Add a patient</a><a href="/calendar" aria-label="Book a visit" className={buttonVariants({ className: "rounded-full pr-4.5 pl-3.5 no-underline max-sm:size-12 max-sm:p-0" })}><Icon icon={CalendarIcon} size={18} /><span className="max-sm:hidden">Book a visit</span></a></>} />
+      <PageHead title={day.greeting} detail={day.date} actions={<><a href="/patients?add" className={buttonVariants({ variant: "secondary", className: "rounded-full pr-4.5 pl-3.5 no-underline max-sm:hidden" })}><Icon icon={UserAddIcon} size={18} />Add a patient</a><a href="/calendar" aria-label="Book a visit" className={buttonVariants({ className: "rounded-full pr-4.5 pl-3.5 no-underline max-sm:size-12 max-sm:p-0" })}><Icon icon={CalendarIcon} size={18} /><span className="max-sm:hidden">Book a visit</span></a></>} />
       <div className="flex"><Segmented<View> aria-label="Whose day" value={view} onValueChange={setView} options={[...VIEWS]} size="lg" className="max-sm:w-full sm:*:px-3.75 max-sm:*:h-10.5" /></div>
       {view === "day" ? <DayView day={day} /> : view === "desk" ? <DeskView day={day} /> : <ClinicView clinic={day.clinic} />}
     </Page>

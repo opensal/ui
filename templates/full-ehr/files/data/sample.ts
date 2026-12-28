@@ -2,6 +2,7 @@ import "server-only"
 
 import { isSignature, type Signature } from "@/components/opensal/shared/signature"
 import { DOCTOR_STROKES, PATIENT_STROKES } from "./sample-ink"
+import { chart } from "./samples/chart"
 import { team } from "./samples/team"
 import type { Source } from "./source"
 import type { Arrival, Day, Leaving, Paper, Person, Room, Visit } from "./types"
@@ -66,8 +67,9 @@ function rooms(): Room[] {
 }
 
 export const sample: Source = {
+  ...chart,
   ...team,
-  async findPeople(_who, words) { const want = words.toLowerCase().split(/\s+/).filter(Boolean); return Object.values(PEOPLE).filter((p) => want.every((w) => `${p.name} ${p.record} ${/\d/.test(words) ? p.born : ""}`.toLowerCase().includes(w))).slice(0, 4) },
+  async findPeople(_who, words) { const want = words.toLowerCase().split(/\s+/).filter(Boolean); return (await chart.patients(_who)).filter((p) => want.every((w) => `${p.name} ${p.record} ${/\d/.test(words) ? p.born : ""}`.toLowerCase().includes(w))).slice(0, want.length ? 8 : 4).map(({ id, name, face, age, born, record }) => ({ id, name, face, age, born, record })) },
   async day(who): Promise<Day> {
     const s = state(), roomOf = (id: string) => Object.keys(s.rooms).find((r) => s.rooms[r] === id)
     const visits = VISITS.map((v): Visit => { const room = roomOf(v.id); return room ? { ...v, room: `Room ${room}`, state: "roomed", stateText: "Roomed" } : s.checkedIn[v.id] && v.state === "booked" ? { ...v, state: "waiting", stateText: "Waiting" } : v })

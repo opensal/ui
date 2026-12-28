@@ -5,3 +5,11 @@ export function yes(v: unknown) { if (typeof v !== "boolean") throw new Error("B
 export function one<T extends string>(v: unknown, of: readonly T[]): T { if (!of.includes(v as T)) throw new Error("Bad request"); return v as T }
 export function many<T extends string>(v: unknown, of: readonly T[]): T[] { if (!Array.isArray(v) || v.length > of.length) throw new Error("Bad request"); return [...new Set(v.map((x) => one(x, of)))] }
 export function email(v: unknown) { const t = some(v, 254).toLowerCase(); if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(t)) throw new Error("Bad request"); return t }
+
+/** Checks an object against a list of its fields. Anything that isn't in the list is left out. */
+type Rule = "text" | "words" | "some" | "yes"
+export function fields<R extends Record<string, Rule>>(v: unknown, rules: R) {
+  if (typeof v !== "object" || v === null) throw new Error("Bad request")
+  const from = v as Record<string, unknown>
+  return Object.fromEntries(Object.entries(rules).map(([k, r]) => [k, r === "yes" ? yes(from[k]) : r === "some" ? some(from[k], 300) : text(from[k], r === "words" ? 20000 : 300)])) as { [K in keyof R]: R[K] extends "yes" ? boolean : string }
+}

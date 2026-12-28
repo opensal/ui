@@ -15,7 +15,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LOOK }} /></head>
-      <body>{children}<Toaster /></body>
+      <body>{children}<Toaster className="bottom-26 sm:right-auto sm:bottom-7 sm:left-1/2 sm:w-auto sm:max-w-93 sm:-translate-x-1/2" /></body>
     </html>
   )
 }

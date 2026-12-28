@@ -3,6 +3,8 @@ import type { SignedMark } from "@/components/opensal/shared/signature"
 /** A made-up face stands in for a photo. */
 export type FaceName = "rowan" | "maya" | "finn" | "theo" | "esme" | "iris" | "noor"
 export type Person = { id: string; name: string; face: FaceName; age: number; born: string; record: string; address: string; phone: string; contact: string }
+/** One person in a search: just enough to be sure it is the right one. */
+export type Found = { id: string; name: string; face: FaceName; age: string; born: string; record: string }
 export type Coverage = { plan: string; member: string; status: string; copay: string; owes: string }
 export type VisitState = "done" | "roomed" | "waiting" | "booked"
 export type Visit = { id: string; person: Person; time: string; reason: string; room: string; form: string; state: VisitState; stateText: string }
