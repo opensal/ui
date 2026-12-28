@@ -49,6 +49,7 @@
     "The wording comes from your clinic, with its version. The kit has none.",
     "Withdrawing takes the same effort as agreeing."
   ],
+  "signature": ["Only a person can draw, type, agree or sign. An agent can do none of it.", "A typed signature has to match the name on the paper.", "Nothing is signed before the person says they mean to sign.", "If saving fails, it says that nothing was signed."],
   "status": [
     "Always a shape and a word, never color alone.",
     "Critical is the only solid fill."

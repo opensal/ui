@@ -33,6 +33,8 @@ jobs:
         run: npm run check:install
       - name: Every item installs with our own tool, and its server route refuses strangers
         run: npm run check:tool
+      - name: Every template makes an app that builds and works
+        run: npm run check:template
       - name: Generated themes are up to date
         run: git diff --exit-code
 

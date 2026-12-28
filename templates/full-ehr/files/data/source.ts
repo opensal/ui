@@ -1,0 +1,25 @@
+import type { Signature } from "@/components/opensal/shared/signature"
+import type { StaffMember } from "@/lib/session"
+import type { Day, Paper, Person } from "./types"
+
+/**
+ * Everything the screens ask for. Write your own to use real records.
+ * The first argument is always who is asking. Check there that they may see or do this, and write it in your access log.
+ * Throw when something fails: the screen then says it wasn't saved.
+ */
+export interface Source {
+  day(who: StaffMember): Promise<Day>
+  /** A few people whose name, record number or birth date holds these words. Only people this person may see. Empty words give the ones seen last. */
+  findPeople(who: StaffMember, words: string): Promise<Person[]>
+  checkIn(who: StaffMember, visit: string, to: string): Promise<void>
+  bringIn(who: StaffMember, visit: string, room: string): Promise<void>
+  checkOut(who: StaffMember, visit: string): Promise<void>
+  /** Null when there is no such paper, or this person may not see it. Never say which. */
+  paper(who: StaffMember, id: string): Promise<Paper | null>
+  initialPaper(who: StaffMember, id: string): Promise<void>
+  /** Keep the signature with the time on your server, who was signed in, and what the paper said at that moment. */
+  signPaper(who: StaffMember, id: string, signer: string, signature: Signature): Promise<void>
+  finishPaper(who: StaffMember, id: string): Promise<void>
+  /** The signature this person saved, or null. Only ever their own. */
+  savedSignature(who: StaffMember): Promise<{ signature: Signature; detail: string } | null>
+}

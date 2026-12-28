@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (not released yet)
+
+- A whole app from one command: `npx @opensal/ui create my-clinic --template full-ehr`. The first preview has the app frame, sign-in, the dashboard with check-in, and signing. It runs on made-up people and is not for live clinical use.
+- Templates have a version of their own, and `update` moves your app to a newer one. It combines your changes with ours, marks the lines only you can decide, keeps files you deleted away, and asks you to commit first.
+- A signature component: draw it, type your name in a handwriting style, or use one you saved. Only a person can do any of it.
+- Also new as items of their own: tags, and every icon shape.
+
 ## 0.2.0 (2026-12-28)
 
 - The typeface is now Hanken Grotesk, on the web and in React Native. Every digit in it is the same width, so columns of numbers line up.

@@ -6,6 +6,8 @@ import { parseArgs } from "node:util"
 import { BACKENDS, route } from "./lib/connect.mjs"
 import { compare, LOCK, openFiles, plan, readLock, sha, shaOfFile, TARGETS, write, writeLock } from "./lib/files.mjs"
 import { commands, missingPackages, run } from "./lib/packages.mjs"
+import { hasClash } from "./lib/merge.mjs"
+import { applyUpdate, checkTool, combine, keepOriginal, older, openTemplate, originalOf, planUpdate, recordOf, start, uncommitted } from "./lib/template.mjs"
 import { chooseTypeface, expoFonts, FONT_FILE, typefaceFiles } from "./lib/typeface.mjs"
 import { inside, Problem, readProject, slash } from "./lib/project.mjs"
 
@@ -13,15 +15,17 @@ const HELP = `OpenSal UI: adds components to your project. The files are yours t
 
 npx @opensal/ui <command>
 
+  create <folder>           Start a whole app from a template: --template full-ehr
   init                      Set this project up: colors, type and a place for the files
   add <item...>             Add items, and everything they need
   connect <backend>         Add the server route for records: ${Object.keys(BACKENDS).join(", ")}
-  update                    Bring every item to this version of the tool
+  update                    Bring every item to this version of the tool, and a template to its newest one
   status                    What is installed, and which files you changed
   list [words]              Find items, like \`npx @opensal/ui list blood pressure\`
   mcp                       The MCP server. Your coding agent runs this, not you
 
 Options
+  --template <name>         With create: full-ehr, or full-ehr@0.1.0 for one version. With update: the version to move to
   --target <${TARGETS.join("|")}>  web: AI agents can read and operate it. web-base: no agent support.
                                     native: Expo. Chosen once, by init.
   --dir <folder>                    Where the files go. Chosen once, by init.
@@ -31,6 +35,7 @@ Options
   --dry-run                         Say what would happen, and change nothing
   --overwrite                       Also replace files you changed. Your changes in them are lost.
   --no-install                      Don't add npm packages. The commands are shown instead.
+  --allow-dirty             With update: go on although you have changes that aren't committed
   --strict                          With status: fail if a file was changed or is missing
   --version, --help`
 const say = (text = "") => console.log(text), count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`, listed = (paths, dir) => paths.map((p) => `  ${slash(join(dir, p))}`).join("\n")
@@ -59,13 +64,16 @@ function setUp(project, options) {
 }
 
 async function install(root, names, options, { needsTheme = true } = {}) {
-  const files = openFiles(), project = readProject(root), { lock, isNew } = setUp(project, options), dry = options["dry-run"]
+  const files = openFiles(), project = readProject(root), { lock, isNew } = setUp(project, options), dry = options["dry-run"], originals = !!lock.template, version = `@opensal/ui ${files.version.split("+")[0]}`
   for (const n of names) files.build(n, lock.target)
   const gone = lock.items.filter((n) => !files.find(n))
   const items = [...new Set([...lock.items.filter((n) => !gone.includes(n)), ...names.map((n) => files.find(n).name)])], wanted = files.collect(items, lock.target)
   if (!items.length && lock.target === "native") wanted.files.set("theme.css", files.collect(["button"], "native").files.get("theme.css"))
   if (!items.length && lock.target !== "native") wanted.files.set("theme.css", files.collect(["button"], "web").files.get("theme.css"))
   const todo = plan(root, lock, wanted.files), replace = options.overwrite ? [...todo.yours, ...todo.behind] : [], paths = [...todo.add, ...todo.update, ...replace]
+  // In a project made from a template, a file you changed is combined with its new version. Elsewhere it is left alone.
+  const combined = originals && !options.overwrite ? todo.behind.map((p) => { const was = lock.files[p], at = inside(root, join(lock.dir, p)); return [p, was && combine(p, originalOf(root, slash(join(lock.dir, p)), was), readFileSync(at, "utf8").replaceAll("\r\n", "\n"), files.text(wanted.files.get(p)), version)] }).filter(([, made]) => made) : [], done = new Set(combined.map(([p]) => p)), clashes = combined.filter(([, made]) => made.clashes).map(([p]) => p)
+  todo.behind = todo.behind.filter((p) => !done.has(p))
   const css = options.css ? slash(options.css) : lock.css ?? project.css
   if (options.css && !existsSync(inside(root, options.css))) throw new Problem(`There is no ${options.css} here.`)
   if (!css && needsTheme) throw new Problem(`No CSS file with \`@import "tailwindcss";\` was found. The components need Tailwind CSS 4. If you have it, say which file with --css.`)
@@ -82,9 +90,12 @@ async function install(root, names, options, { needsTheme = true } = {}) {
     say(`Nothing was changed. This would:\n- write ${count(paths.length, "file")} in ${lock.dir}${paths.length ? `\n${listed(paths, lock.dir)}` : ""}`)
     if (setFont) say(`- set the typeface to ${files.typefaces.all[typeface]?.name ?? "your own"}, in ${slash(fontAt)}`)
     for (const line of style?.lines ?? []) say(`- add \`${line}\` to ${css}`)
+    if (combined.length) say(`- combine your changes with ours in ${count(combined.length, "file")}\n${listed(combined.map(([p]) => p), lock.dir)}`)
     for (const s of steps) say(`- run \`${s.join(" ")}\``)
   } else {
     write(root, lock, wanted.files, paths, files.text)
+    for (const [p, made] of combined) writeFileSync(inside(root, join(lock.dir, p)), made.text)
+    if (originals) for (const [p, id] of wanted.files) if (!todo.yours.includes(p) && !todo.behind.includes(p)) keepOriginal(root, slash(join(lock.dir, p)), files.text(id))
     if (setFont) { mkdirSync(inside(root, lock.dir), { recursive: true }); writeFileSync(inside(root, fontAt), fontText) }
     if (style) writeFileSync(inside(root, css), style.text)
     // A file you changed keeps the version it came from, so the next update still knows it is yours.
@@ -97,6 +108,8 @@ async function install(root, names, options, { needsTheme = true } = {}) {
     if (setFont && typeface !== "none") say(`The typeface is ${files.typefaces.all[typeface].name}.${lock.version && lock.typeface === undefined && options.typeface === undefined ? ` It is the one this project started with. New projects get ${files.typefaces.all[files.typefaces.default].name}: \`npx @opensal/ui init --typeface ${files.typefaces.default}\` moves this one too.` : ""}`)
     if (setFont && typeface !== "none" && lock.target === "native") say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
   }
+  if (combined.length && !dry) say(`\nYour changes and ours are combined in:\n${listed([...done], lock.dir)}`)
+  if (clashes.length) say(`\n${dry ? "In" : "You have to choose in"} ${clashes.length === 1 ? "this file" : "these files"}${dry ? " you would have to choose" : ""}, because both changed the same lines. Look for <<<<<<<:\n${listed(clashes, lock.dir)}`)
   if (todo.behind.length && !options.overwrite) say(`\nYou changed ${todo.behind.length === 1 ? "this file, and there is" : "these files, and there are"} newer or different text for ${todo.behind.length === 1 ? "it. It was" : "them. They were"} left alone:\n${listed(todo.behind, lock.dir)}\nCompare them yourself, or use --overwrite to lose your changes.`)
   if (fontIsYours) say(`\nYou changed ${slash(fontAt)}, so the typeface was left as it is. Change it there, or use --overwrite to lose your changes.`)
   if (todo.unused.length) say(`\nNo item uses ${todo.unused.length === 1 ? "this file" : "these files"} any more. Delete ${todo.unused.length === 1 ? "it" : "them"} if you don't:\n${listed(todo.unused, lock.dir)}`)
@@ -104,15 +117,37 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   if (need.differ.length) say(`\nYou have other versions of packages than the ones these were tested with. They were left alone:\n${need.differ.map((d) => `  ${d.name}: you have ${d.has}, tested with ${d.version}`).join("\n")}`)
   if (isNew && project.alias === undefined) say(`\nThe examples import from "@/components/opensal". This project has no "@/*" path, so add one to tsconfig.json or use relative imports.`)
   if (!dry && steps.length) {
+    if (options.quiet) return { project, lock }
     if (options["no-install"]) say(`\nStill to run:\n${steps.map((s) => `  ${s.join(" ")}`).join("\n")}`)
     else for (const [i, s] of steps.entries()) { say(`\n> ${s.join(" ")}`); if (!(await run(s, root))) throw new Problem(`That didn't work. The files are in place. Fix the problem above, then run:\n${steps.slice(i).map((x) => `  ${x.join(" ")}`).join("\n")}`) }
   }
   return { project, lock }
 }
 
+const packagesOf = (files, lock) => [...files.collect(lock.items, lock.target).packages, ...typefaceFiles(files.typefaces, lock.typeface, lock.target).packages]
+
+/** Moves a project made from a template to a newer version of it, and its components with it. */
+async function updateTemplate(root, options) {
+  const lock = readLock(root), had = lock.template, files = openFiles(), dry = options["dry-run"], asked = options.template ?? had.name, template = openTemplate(asked)
+  if (template.name !== had.name) throw new Problem(`This project was made from ${had.name}, and that is ${template.name}.`)
+  if (older(template.version, had.version)) throw new Problem(`This project has ${had.name} ${had.version}, and that is an older one, ${template.version}. Bring the old version back from Git instead.`)
+  checkTool(template, files.version)
+  if (!dry && !options["allow-dirty"] && uncommitted(root)) throw new Problem("You have changes that aren't committed. Commit them first, so you can go back if you don't like the result. Use --allow-dirty to go on anyway.")
+  const todo = planUpdate(root, had, template), names = (list) => list.map((x) => (Array.isArray(x) ? x[0] : x)), show = (title, list) => list.length && say(`\n${title}\n${listed(names(list), ".")}`)
+  say(had.version === template.version ? `${template.title} is already ${template.version}.` : `${template.title}: ${had.version} to ${template.version}${dry ? ". Nothing was changed. This would:" : "."}`)
+  if (!dry) { applyUpdate(root, had, template, todo); writeLock(root, { ...lock, template: recordOf(template) }) }
+  show("New files:", todo.add); show("Files you never changed, now the new version:", todo.update); show("Your changes and ours, combined:", todo.combine)
+  show("You have to choose, because both changed the same lines. Look for <<<<<<<:", todo.clash); show("No longer part of the template, and you never changed them, so they are removed:", todo.remove)
+  show("Left alone. The template changed or dropped them, and so did you:", todo.left); show("You deleted these, so they stay away. The template has a new version of them:", todo.deleted)
+  if (todo.kept.length) say(`\nYours stayed in package.json. The template asks for something else:\n${todo.kept.map((k) => `  ${k.name}: you have ${JSON.stringify(k.yours)}, the template ${JSON.stringify(k.theirs)}`).join("\n")}`)
+  for (const [v, note] of Object.entries(template.notes ?? {})) if (older(had.version, v) && !older(template.version, v)) say(`\nAbout ${v}: ${note}`)
+  say(""); await install(root, template.items.filter((n) => !lock.items.includes(n)), { ...options, template: undefined })
+  if (!dry && had.version !== template.version) say(`\nCheck it with your own tests, then commit it.`)
+}
+
 async function main(argv) {
   let parsed
-  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, typeface: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
+  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, typeface: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
   const { values: options, positionals: [command, ...rest] } = parsed, root = process.cwd()
   if (options.version) return say(openFiles().version)
   if (options.help || !command || command === "help") return say(HELP)
@@ -120,9 +155,26 @@ async function main(argv) {
     const server = new URL("./mcp.mjs", import.meta.url); if (!existsSync(server)) throw new Problem("In a clone of the repository, run `node mcp/stdio.mjs` instead.")
     return void (await import(server.href))
   }
+  if (command === "create") {
+    if (rest.length !== 1) throw new Problem("Say which folder to make, like `npx @opensal/ui create my-clinic --template full-ehr`.")
+    if (options["dry-run"]) throw new Problem("create only ever writes in a new folder, so it has no dry run.")
+    const template = openTemplate(options.template ?? "full-ehr"), files = openFiles(); checkTool(template, files.version)
+    if (options.target && !["web", "web-base"].includes(options.target)) throw new Problem("Templates are for the web: --target web or web-base.")
+    for (const n of template.items) files.build(n, options.target ?? "web")
+    const to = start(rest[0], template); writeLock(to, { version: "", target: options.target ?? "web", dir: "components/opensal", items: [], files: {}, template: recordOf(template) })
+    say(`${template.title} ${template.version} in ${rest[0]}: ${count(template.files.size, "file")}.`)
+    await install(to, template.items, { typeface: options.typeface, "no-install": true, quiet: true })
+    const manager = /^(pnpm|yarn|bun)\//.exec(process.env.npm_config_user_agent ?? "")?.[1] ?? "npm", project = readProject(to), need = missingPackages(project, packagesOf(files, readLock(to)))
+    // The packages go in package.json first, so one install brings everything.
+    const pkg = JSON.parse(readFileSync(join(to, "package.json"), "utf8")), add = (key, list) => { for (const p of list) { const at = p.lastIndexOf("@"); (pkg[key] ??= {})[p.slice(0, at)] = p.slice(at + 1) } pkg[key] = Object.fromEntries(Object.entries(pkg[key] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) }
+    add("dependencies", need.add); add("devDependencies", need.dev); writeFileSync(join(to, "package.json"), JSON.stringify(pkg, null, 2) + "\n")
+    if (!options["no-install"]) { say(`\n> ${manager} install`); if (!(await run([manager, "install"], to))) throw new Problem(`That didn't work. The files are in ${rest[0]}. Fix the problem above, then run \`${manager} install\` there.`) }
+    return say(`\nNext:\n  cd ${rest[0]}\n${options["no-install"] ? `  ${manager} install\n` : ""}  ${manager} run dev\n\nCommit it to Git now, with the .opensal folder. \`npx @opensal/ui@latest update\` needs both to bring you new versions.${template.after ? `\n${template.after}` : ""}`)
+  }
+  if (options.template && command !== "update") throw new Problem("--template goes with create or update.")
   if (command === "init") { if (rest.length) throw new Problem("init takes no names. To add items, use `npx @opensal/ui add`."); await install(root, [], options); if (!options["dry-run"]) say("\nNext, `npx @opensal/ui add button`, or `npx @opensal/ui list` to see everything."); return }
   if (command === "add") { if (!rest.length) throw new Problem("Say what to add, like `npx @opensal/ui add button`. `npx @opensal/ui list` shows everything."); return void (await install(root, rest, options)) }
-  if (command === "update") { if (rest.length) throw new Problem("update takes no names. Items share files, so they move together."); if (!readLock(root)?.items.length) throw new Problem("Nothing is installed here yet. Use `npx @opensal/ui add`."); return void (await install(root, [], options)) }
+  if (command === "update") { if (rest.length) throw new Problem("update takes no names. Items share files, so they move together."); if (!readLock(root)?.items.length) throw new Problem("Nothing is installed here yet. Use `npx @opensal/ui add`."); if (readLock(root).template) return void (await updateTemplate(root, options)); if (options.template) throw new Problem("This project wasn't made from a template."); return void (await install(root, [], options)) }
   if (command === "connect") {
     const [backend] = rest, project = readProject(root); if (rest.length > 1) throw new Problem("Connect one backend at a time.")
     const file = route(project, setUp(project, options).lock.dir, backend), at = inside(root, file.path)
@@ -141,6 +193,9 @@ async function main(argv) {
     say(`${count(lock.items.length, "item")} (${lock.target}) in ${lock.dir}${lock.items.length ? `: ${lock.items.join(", ")}` : ""}`); say(`${count(now.same.length, "file")} as installed.`)
     if (now.changed.length) say(`\nChanged by you:\n${listed(now.changed, lock.dir)}`)
     if (now.missing.length) say(`\nMissing. \`npx @opensal/ui update\` brings them back:\n${listed(now.missing, lock.dir)}`)
+    if (lock.template) { const own = compare(root, { dir: ".", files: lock.template.files }, true); say(`\nMade from ${lock.template.name} ${lock.template.version}: ${count(own.same.length, "file")} as installed.${own.changed.length ? ` Changed by you:\n${listed(own.changed, ".")}` : ""}`) }
+    const open = [...now.changed.map((p) => slash(join(lock.dir, p))), ...Object.keys(lock.template?.files ?? {})].filter((p) => existsSync(inside(root, p)) && hasClash(readFileSync(inside(root, p), "utf8").replaceAll("\r\n", "\n")))
+    if (open.length) { say(`\nYou still have to choose between two changes here. Look for <<<<<<<:\n${listed(open, ".")}`); if (options.strict) process.exitCode = 1 }
     if (lock.version !== files.version) say(`\nThis version of the tool has other files than the ones installed. \`npx @opensal/ui update --dry-run\` shows what would change.`)
     if (options.strict && (now.changed.length || now.missing.length)) process.exitCode = 1
     return
