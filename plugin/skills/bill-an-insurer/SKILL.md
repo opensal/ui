@@ -12,6 +12,8 @@ Four items cover the way to the money. Each works on its own.
 3. **`provider-enrollment`** asks insurers for electronic claims, coverage checks and payment reports. Payment reports always need it.
 4. **`cms-1500`** is the claim. Start one from the two profiles with `startClaim`, and add the visit.
 
+All four come in React and in React Native. On a phone and a tablet they are whole screens, and your app opens its own camera or file picker: `onPicture`, `onPaper` and `onPickFile` give back what somebody chose, or nothing.
+
 `insurance-maps` and `claim-maps` turn these into what a service takes. Do that on the server, where the keys are, and run the same checks there again.
 
 ```ts

@@ -116,7 +116,7 @@ There is no function to sign a note, write a prescription or delete from a chart
 
 The components, the statuses, every chart and the clinical blocks also come as React Native components. In an Expo project, the same commands add those. The blocks are whole screens, and they follow the same rules as the web because they run on the same code. There is no agent support on React Native yet.
 
-The main screens have a React Native version of what you do on a phone. Building a form and setting up a paper to sign are for the web only.
+The main screens have a React Native version of what you do on a phone. Building a form and setting up a paper to sign are for the web only. The CMS-1500 claim form and the three insurance components have one too, for a phone and a tablet.
 
 The thirteen health apps are React Native only. Their pictures, moving figures and animations are drawn in code, so there are no image or video files to load, and they stand still when the phone asks for less motion. Maps, photos, sound and video are yours to add: each screen says where they go.
 

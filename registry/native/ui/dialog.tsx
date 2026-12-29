@@ -46,7 +46,7 @@ function Dialog({ open, onOpenChange, title, description, children, footer }: Ov
 function Sheet({ open, onOpenChange, title, children, footer, bottomInset = 0 }: OverlayProps) {
   return (
     <Overlay open={open} onOpenChange={onOpenChange} place="justify-end">
-      <View role="dialog" aria-modal aria-label={title} accessibilityViewIsModal className="max-h-[92%] rounded-t-panel bg-popover">
+      <View role="dialog" aria-modal aria-label={title} accessibilityViewIsModal className="max-h-[92%] w-full max-w-170 self-center rounded-t-panel bg-popover">
         <View aria-hidden className="mt-2 h-1.25 w-9 self-center rounded-[3px] bg-border-strong" />
         <View className="flex-row items-center justify-between py-2 pr-2 pl-5">
           <Text role="heading" className="shrink text-xl/6.5 font-semibold">{title}</Text>

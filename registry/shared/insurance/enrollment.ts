@@ -1,6 +1,7 @@
 // Asking an insurer for something a clinician needs: to send and get electronic files, or to join its network.
 import { isDay, isNpi } from "../claims/claim"
 import type { Address } from "../claims/claim"
+import { newId } from "./words"
 
 /** The electronic files between a clinic and an insurer, with the number of each. */
 export const FILES = {
@@ -55,3 +56,18 @@ export function checkEnrollment(e: Enrollment, { today, needsPtan }: { today: st
   add("details", !/^\S+@\S+\.\S+$/.test(e.email), "Say who hears about news."); add("details", e.ptan ? !/^[A-Za-z0-9]{4,10}$/.test(e.ptan) : !!needsPtan, e.ptan ? "A PTAN has 4 to 10 letters and digits." : "This insurer needs your PTAN.")
   return out
 }
+
+// ------------------------------------------------------------ starting one
+/** Somebody who can be enrolled. `tax` can be only the last four digits: then your server fills in the rest. It is never shown in full. */
+export type Enrollable = { id: string; name: string; npi: string; tax: string; person?: boolean; contact: EnrollmentContact; ptan?: string }
+/** What an insurer wants. `files` are the ones that need an enrollment: the others work without one. */
+export type EnrollingInsurer = { name: string; payer: string; files: FileKind[]; network?: boolean; medicare?: boolean; needsPtan?: boolean; /** Moves every NPI of the tax ID at once. */ movesAll?: boolean; /** Can start on a day you ask for. */ dates?: boolean; /** Such as "1 to 2 days". */ takes?: string }
+/** A new draft. With `start` it begins at one insurer. */
+export function freshEnrollment(providers: Enrollable[], insurers: EnrollingInsurer[], today: string, email: string, start?: { payer: string; kind: Enrollment["kind"] }): Enrollment {
+  const p = providers[0], i = insurers.find((x) => x.payer === start?.payer), base = { id: newId(), provider: enrolled(p), insurer: { name: i?.name ?? "", payer: i?.payer ?? "" }, state: "draft" as const, contact: p?.contact ?? { name: "", email: "", phone: "", address: { street: "", city: "", state: "", zip: "" } }, email, ...(p?.ptan && i?.needsPtan && { ptan: p.ptan }), made: today, tasks: [], papers: [], steps: [{ state: "draft" as const, on: today }] }
+  return start?.kind === "network" ? { ...base, kind: "network", reason: "new", ready: [] } : { ...base, kind: "files", files: [] }
+}
+/** Who an enrollment is for. It keeps only the last four digits of the tax ID. */
+export const enrolled = (p?: Enrollable) => ({ id: p?.id ?? "", name: p?.name ?? "", npi: p?.npi ?? "", tax: p?.tax.replace(/\D/g, "").slice(-4) ?? "" })
+/** A refused one, as a new draft with the same answers. */
+export function askAgain(e: Enrollment, today: string): Enrollment { const { why: _, sent: _s, ...rest } = e; return { ...rest, id: newId(), state: "draft", made: today, tasks: [], papers: [], steps: [{ state: "draft", on: today }], ...(e.kind === "network" && { signed: undefined }) } as Enrollment }

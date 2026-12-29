@@ -15,13 +15,9 @@ import { Sheet, SheetContent } from "../ui/sheet"
 import { Switch } from "../ui/switch"
 
 export const SMALL = "text-[13px]/4.5 text-muted-foreground", PRESS = "cursor-pointer outline-ring outline-offset-2 focus-visible:outline-2"
-export const usDate = (d?: string, none = "Not filled in") => (d && /^\d{4}-\d\d-\d\d$/.test(d) ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : none)
-export const usd = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: cents % 100 ? 2 : 0 })
-export const oneLine = (a?: Address) => (a?.street || a?.city ? [a.street, a.city, [a.state, a.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "")
-export const toCents = (s: string) => { const n = s.replace(/[$,\s]/g, ""); return /^\d{1,9}(\.\d{1,2})?$/.test(n) ? Math.round(Number(n) * 100) : null }
+export { newId, oneLine, toCents, usd, usDate } from "../../shared/insurance/words"
 /** Opens a link only when it is a web address, or one on this page. */
 export const safeHref = (h?: string) => (h && /^(https:\/\/|\/(?!\/)|blob:|#)/i.test(h) ? h : undefined)
-export const newId = () => `n${crypto.randomUUID().slice(0, 8)}`
 
 /** One part of a profile: a heading, and what is in it. */
 export function Part({ title, detail, action, children, className }: { title: string; detail?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
