@@ -28,7 +28,7 @@ function FlowLines({ from, through, to, paused = false, label, className }: Flow
   usePlaying(box, paused, (ms) => { time.current = (time.current + ms) % LOOP; draw(time.current) })
   const node = "absolute border border-border bg-card transition-colors duration-300 data-hit:border-primary data-hit:bg-accent motion-reduce:transition-none"
   return (
-    <div ref={box} role="img" aria-label={label} style={{ height: tall ? 344 + Math.ceil(to.length / 2) * 74 + 4 : high }} className={cn("relative w-full text-base/6 text-foreground", !width && "invisible", className)}>
+    <div ref={box} role="img" aria-label={label} style={{ height: tall ? 344 + Math.ceil(to.length / 2) * 74 + 4 : high }} className={cn("relative w-full text-base/6 text-foreground", !width && "invisible overflow-hidden", className)}>
       <svg aria-hidden="true" className="absolute inset-0 size-full"><g className="stroke-border-strong" fill="none" strokeWidth="2"><path data-way="" d={first} />{to.map((e, i) => <path key={e.label} data-way="" d={line(i)} />)}</g>{[first, ...to].map((_, i) => <circle key={i} r="5" className="fill-primary" />)}</svg>
       <div className="absolute flex size-33 items-center justify-center rounded-[38px] bg-blue-surface" style={tall ? { left: mid - 66, top: 0 } : { left: 0, top: center - 66 }}>{from}</div>
       <div data-middle="" className={cn(node, "flex min-h-19.5 w-45 flex-col justify-center rounded-3xl px-4 py-3.5 text-center")} style={tall ? { left: mid - 90, top: 190 } : { left: mid - 90, top: center - 39 }}><b className="text-[17px]/6 font-semibold">{through.label}</b>{through.detail && <span className="text-muted-foreground">{through.detail}</span>}</div>

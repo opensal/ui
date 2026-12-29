@@ -147,6 +147,11 @@ for (const [width, height] of [[340, 700], [390, 844], [820, 1100], [1100, 800],
   if (touch) { await p.goto(`${url}/docs`); await p.getByRole("button", { name: "Pages" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Booking" }).click(); await p.getByRole("heading", { level: 1, name: "Booking" }).waitFor() }
   await p.close()
 })
+test("before its script has run, every page already fits a phone", async () => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, isMobile: true, hasTouch: true }), p = await c.newPage(), wrong = []
+  for (const path of PATHS) { await p.goto(url + path); const wide = await p.evaluate(() => document.scrollingElement.scrollWidth); if (wide > 390) wrong.push(`${path} is ${wide} wide`) }
+  assert.deepEqual(wrong, []); await c.close()
+})
 test("the menus open from the keyboard, and Escape gives the place back", async () => {
   const { p, errors } = await open("/"), library = p.getByRole("button", { name: "Library" }); await library.focus(); await p.keyboard.press("Enter"); await p.getByRole("link", { name: /^Charts/ }).first().waitFor(); await p.keyboard.press("Escape"); await p.waitForFunction(() => document.activeElement?.textContent === "Library"); assert.equal(await library.getAttribute("aria-expanded"), "false")
   await library.click(); await p.getByRole("link", { name: /^Health apps/ }).first().click(); await p.waitForURL(/\/react-native#health-apps/); assert.deepEqual(errors, []); await p.close()
