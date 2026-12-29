@@ -34,4 +34,6 @@ export const tidy = (path: string) => (path.length > 1 ? path.replace(/\/+$/, ""
 /** Set for the one copy of these docs that lives in a single page. There, a page's address goes after the #. */
 export const ONE_PAGE = import.meta.env.VITE_ONE_PAGE === "1"
 /** A file of this site, wherever the site is. */
-export const asset = (file: string) => `${import.meta.env.BASE_URL}${file}`
+/** The single-page copy can carry its small pictures in one file instead of hundreds. */
+const PACKED = (globalThis as { pictures?: Record<string, string> }).pictures
+export const asset = (file: string) => (ONE_PAGE && PACKED?.[file]) || `${import.meta.env.BASE_URL}${file}`

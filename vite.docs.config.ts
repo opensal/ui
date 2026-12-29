@@ -9,7 +9,7 @@ const onePage = process.env.VITE_ONE_PAGE === "1"
 export default defineConfig(({ isSsrBuild }) => ({
   root: "docs",
   base: onePage ? "./" : "/",
-  build: isSsrBuild ? { outDir: "../dist/docs-server", emptyOutDir: true, copyPublicDir: false } : { outDir: onePage ? "../dist/docs-one-page" : "../dist/docs", emptyOutDir: true, manifest: true, chunkSizeWarningLimit: 1500 },
+  build: isSsrBuild ? { outDir: "../dist/docs-server", emptyOutDir: true, copyPublicDir: false } : { outDir: onePage ? "../dist/docs-one-page" : "../dist/docs", emptyOutDir: true, manifest: !onePage, chunkSizeWarningLimit: 1500, ...(onePage && { assetsInlineLimit: 1e6, rollupOptions: { output: { inlineDynamicImports: true, entryFileNames: "app.js", assetFileNames: "[name][extname]" } } }) },
   ssr: { noExternal: true },
   resolve: { alias: [{ find: /^@\/components\/opensal\/shared\//, replacement: `${resolve("registry/shared")}/` }, { find: /^@\/components\/opensal\//, replacement: `${resolve("registry/web")}/` }] },
   plugins: [react(), tailwindcss()],
