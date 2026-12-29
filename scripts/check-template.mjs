@@ -14,8 +14,15 @@ const button = (p, name, more) => p.getByRole("button", { name, ...more }), said
 
 async function signIn(p) {
   await p.goto(`${U}/calendar`); await p.waitForURL(/\/sign-in/)
-  await p.getByLabel("Work email").fill("dr.test@example.com"); await p.getByLabel("Password").fill("made-up"); await button(p, "Continue").click()
+  // In development the page can be pressed before its script is ready, so this tries again until the next step shows.
+  for (let i = 0; !(await p.getByLabel("Number 1").count()); i++) { assert.ok(i < 8, "sign-in never reached the code"); await p.getByLabel("Work email").fill("dr.test@example.com"); await p.getByLabel("Password").fill("made-up"); await button(p, "Continue").click(); await p.getByLabel("Number 1").waitFor({ timeout: 8000 }).catch(() => {}) }
   await p.getByLabel("Number 1").click(); await p.keyboard.type("402118"); await button(p, "Continue").click(); await button(p, /Main Street/).click(); await p.waitForURL((u) => !u.pathname.startsWith("/sign-in")); await p.goto(U); await p.getByRole("heading", { name: /Good morning/ }).waitFor()
+}
+/** Pressing Continue before the page's script has loaded must never put a password in the address, where history and logs keep it. */
+async function noScript(browser) {
+  const p = await browser.newPage({ javaScriptEnabled: false })
+  for (const path of ["/sign-in", "/sign-up"]) { await p.goto(U + path); await p.locator("[name=password]").fill("made-up-password"); await p.locator("[name=password]").press("Enter"); await p.waitForTimeout(500); assert.ok(!p.url().includes("made-up"), `${path}: the password is in the address`) }
+  await p.close()
 }
 async function fits(p, where) { await p.evaluate(() => document.fonts.ready); const wide = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); const from = wide > 0 && await p.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).slice(0, 6).map((e) => `${e.tagName} ${e.textContent.trim().slice(0, 40)}`).join("; "))
   assert.ok(wide <= 0, `${where} is ${wide} pixels too wide: ${from}`) }
@@ -69,8 +76,8 @@ async function work(browser, size) {
   }
   assert.deepEqual(wrong, [], size); await context.close()
 }
-async function served(app, env, use) {
-  const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], { cwd: app, stdio: "ignore", env: { ...process.env, ...env } })
+async function served(app, env, use, how = "start") {
+  const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", how, "-p", String(PORT)], { cwd: app, stdio: "ignore", env: { ...process.env, ...env } })
   try { for (let i = 0; ; i++) { try { await fetch(U, { redirect: "manual" }); break } catch { assert.ok(i < 60, "the app did not start"); await new Promise((d) => setTimeout(d, 500)) } } await use() } finally { child.kill(); await new Promise((d) => child.once("exit", d)) }
 }
 
@@ -81,7 +88,14 @@ try {
     await run(box, process.execPath, tool, "create", "my-clinic", "--template", resolve("dist/templates/full-ehr"), "--target", target); await run(app, "npm", "run", "typecheck"); await run(app, "npx", "tsc", "--noEmit", "--noUnusedLocals", "--noUnusedParameters"); await run(app, "npm", "run", "build")
     // The sample sign-in and the made-up people must never answer in a real deployment by accident.
     await served(app, { NODE_ENV: "production", OPENSAL_SAMPLE: "" }, async () => { const p = await browser.newPage(); await p.goto(`${U}/sign-in`); if (await p.getByLabel("Work email").count()) { await p.getByLabel("Work email").fill("dr.test@example.com"); await p.getByLabel("Password").fill("x"); await button(p, "Continue").click(); await p.waitForTimeout(800) } await p.goto(U); assert.equal(await p.getByText("Rowan Sample").count(), 0, "production shows no sample without being asked to"); await p.close() })
-    await served(app, { NODE_ENV: "production", OPENSAL_SAMPLE: "yes" }, async () => { for (const size of Object.keys(SIZES)) await work(browser, size) })
+    await served(app, { NODE_ENV: "production", OPENSAL_SAMPLE: "yes" }, async () => { await noScript(browser); for (const size of Object.keys(SIZES)) await work(browser, size) })
+    // `npm run dev` is the first thing somebody runs. It is stricter about routes than a build, so it is checked too.
+    await served(app, { NODE_ENV: "development" }, async () => {
+      const p = await browser.newPage(), dialog = p.getByRole("dialog"); p.setDefaultTimeout(60_000)
+      for (const path of ["/sign-up", "/join/none", "/visit/none", "/pay/none"]) await p.goto(`${U}${path}`)
+      await p.goto(`${U}/sign-in`); await p.getByLabel("Work email").waitFor(); await p.waitForLoadState("networkidle"); await signIn(p)
+      await p.getByRole("link", { name: "Open visit" }).first().click(); await dialog.waitFor(); await p.keyboard.press("Escape"); await dialog.waitFor({ state: "detached" }); assert.equal(new URL(p.url()).pathname, "/", "closing a chart goes back to the page behind it"); await p.close()
+    }, "dev")
     await run(app, process.execPath, tool, "status", "--strict"); rmSync(box, { recursive: true, force: true }); console.log(`full-ehr, ${target}: made, typed, built, and used at ${Object.keys(SIZES).length} sizes`)
   }
 } finally { await browser.close() }

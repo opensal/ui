@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-12-29)
+
+- The Full EHR template is 0.3.3: `npm run dev` shows the sign-in page again. Next.js 16.5 is stricter about routes while you develop, and answered "There is nothing here" for sign-in, sign-up and the pages patients open. Built apps were not affected. Run `npx @opensal/ui@latest update` in an app you already made.
+- Every template is now checked with `npm run dev` too, so this can't come back.
+- Pressing Continue on the template's sign-in or sign-up page before its script had loaded could put the email and password in the page's address. Forms no longer do that, and a check with scripts turned off proves it. Please update an app you already made.
+
 ## 0.4.0 (2026-12-29)
 
 - The CMS-1500 claim form and the three insurance components now come in React Native: `cms-1500`, `patient-insurance`, `provider-insurance` and `provider-enrollment`. They are whole screens for a phone and a tablet, with the same checks and the same words as on the web.
