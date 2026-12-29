@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { Select as SelectPrimitive, SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectTrigger, SelectValue } from "@ui-sdk/react/select"
 
 import { CheckIcon, ChevronDownIcon } from "../../shared/icons"

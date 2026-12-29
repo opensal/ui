@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { clockText, dayFigure, type DayStage } from "../../shared/specialty/surgery"
 import { Figure } from "../charts/figure"
 import { cn } from "../lib/utils"

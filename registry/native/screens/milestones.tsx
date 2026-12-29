@@ -1,5 +1,4 @@
 import * as React from "react"
-import { View } from "react-native"
 
 import type { SaveOptions, SaveResult } from "../../shared/clinical"
 import { MILESTONE_ANSWERS, type MilestoneAnswer } from "../../shared/specialty/at-home"

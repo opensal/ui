@@ -1,5 +1,5 @@
 import * as React from "react"
-import { BellIcon, CalendarIcon, ChevronDownIcon, CopyIcon, EditIcon, InboxIcon, InfoIcon, LabResultIcon, NoteIcon, PrinterIcon, ReferenceRangeIcon, ReferralIcon, TestTubeIcon, TrashIcon, UsersIcon } from "../../registry/shared/icons"
+import { BellIcon, ChevronDownIcon, CopyIcon, EditIcon, InfoIcon, LabResultIcon, NoteIcon, PrinterIcon, ReferenceRangeIcon, TestTubeIcon, TrashIcon, UsersIcon } from "../../registry/shared/icons"
 import { Status } from "../../registry/web/clinical/status"
 import { Accordion, AccordionItem } from "../../registry/web/ui/accordion"
 import { Breadcrumb } from "../../registry/web/ui/breadcrumb"

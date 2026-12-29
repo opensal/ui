@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 
 import { goalPart, useGoalEntry, type Goal, type NewGoal } from "../../shared/blocks/care"

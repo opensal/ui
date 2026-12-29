@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { Dialog as BaseDialog } from "@base-ui/react/dialog"
 
 type DialogProps = Omit<BaseDialog.Root.Props, "onOpenChange"> & { onOpenChange?: (open: boolean) => void }

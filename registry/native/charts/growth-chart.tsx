@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { growthScene, type GrowthData } from "../../shared/charts/growth"
 import { Text } from "../ui/text"
 import { Chart, type ChartProps } from "./chart"

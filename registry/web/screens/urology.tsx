@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { BladderDiary, type BladderDiaryProps } from "../specialty/bladder-diary"
 import { FlowTest, type FlowTestProps } from "../specialty/flow-test"
 import { ResultTrend, type ResultTrendProps } from "../specialty/result-trend"

@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { columns, monthYear, type Ink, type Mark, type Scene } from "../../shared/chart"
 import { decimalsOf, trendGeometry, trendSummary, WEB_LAYOUT, type PointStatus, type TrendPoint, type TrendRange } from "../../shared/lab-trend"
 import { STATUS } from "../../shared/status"

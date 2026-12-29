@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (2026-12-28)
+
+- `npm run build` works again in a new Vite app. Many components, `select` among them, had an import that nothing used, and the settings of a new Vite app refuse that. Run `npx @opensal/ui@latest update` to get the clean files. Nothing looks or works differently.
+- Every component is now checked with the settings of a new Vite app, so this can't come back.
+- The Full EHR template is 0.3.1, with the same small clean-up.
+
 ## 0.3.0 (2026-12-28)
 
 - A whole app from one command: `npx @opensal/ui create my-clinic --template full-ehr`. This preview has sign-in and sign-up, a team with invites, the dashboard with check-in, patients, a full chart, the visit from rooming to closing, the calendar, inbox, orders and results, referrals, forms with a builder and signing, telehealth with a video room, billing with invoices and pay links, insurance, reports, and account settings. Video, cards, claims and prescriptions go through connections you can swap, each with a test mode. It runs on made-up people and is not for live clinical use.

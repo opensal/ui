@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { HOW_OFTEN, useMedicineEntry, type NewMedicine } from "../../shared/blocks/record"
 import { medicineDetail, medicineName, type ReportedMedicine, type SaveOptions, type SaveResult } from "../../shared/clinical"
 import { CapsuleIcon } from "../../shared/icons"

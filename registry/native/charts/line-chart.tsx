@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { seriesInk } from "../../shared/chart"
 import { lineScene, type LineData } from "../../shared/charts/line"
 import { Chart, type ChartProps } from "./chart"

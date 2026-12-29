@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { LockIcon } from "../../shared/icons"
 import { Status } from "../clinical/status"
 import { Button } from "../ui/button"

@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 
 import { HOW_OFTEN, useMedicineEntry, type NewMedicine } from "../../shared/blocks/record"

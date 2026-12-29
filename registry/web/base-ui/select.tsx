@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { Select as BaseSelect } from "@base-ui/react/select"
 
 type SelectProps = Omit<BaseSelect.Root.Props<string>, "onValueChange"> & { onValueChange?: (value: string | null) => void }

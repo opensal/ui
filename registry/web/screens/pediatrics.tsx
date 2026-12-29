@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { FactList, type FactListProps } from "../specialty/fact-list"
 import { GrowthTrack, type GrowthTrackProps } from "../specialty/growth-track"
 import { Milestones, type MilestonesProps } from "../specialty/milestones"

@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 
 import { useQuestionnaire, type QuestionnaireOptions } from "../../shared/specialty/at-home"

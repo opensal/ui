@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { gumFigure, listWords, spotsOver } from "../../shared/specialty/gums"
 import { toothNumber, type GumDepth, type Numbering } from "../../shared/specialty/teeth"
 import { Figure } from "../charts/figure"

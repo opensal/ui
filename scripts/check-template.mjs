@@ -78,7 +78,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/
 try {
   for (const target of wants) {
     const box = mkdtempSync(join(tmpdir(), "opensal-app-")), app = join(box, "my-clinic"), tool = resolve("cli/opensal.mjs")
-    await run(box, process.execPath, tool, "create", "my-clinic", "--template", resolve("dist/templates/full-ehr"), "--target", target); await run(app, "npm", "run", "typecheck"); await run(app, "npm", "run", "build")
+    await run(box, process.execPath, tool, "create", "my-clinic", "--template", resolve("dist/templates/full-ehr"), "--target", target); await run(app, "npm", "run", "typecheck"); await run(app, "npx", "tsc", "--noEmit", "--noUnusedLocals", "--noUnusedParameters"); await run(app, "npm", "run", "build")
     // The sample sign-in and the made-up people must never answer in a real deployment by accident.
     await served(app, { NODE_ENV: "production", OPENSAL_SAMPLE: "" }, async () => { const p = await browser.newPage(); await p.goto(`${U}/sign-in`); if (await p.getByLabel("Work email").count()) { await p.getByLabel("Work email").fill("dr.test@example.com"); await p.getByLabel("Password").fill("x"); await button(p, "Continue").click(); await p.waitForTimeout(800) } await p.goto(U); assert.equal(await p.getByText("Rowan Sample").count(), 0, "production shows no sample without being asked to"); await p.close() })
     await served(app, { NODE_ENV: "production", OPENSAL_SAMPLE: "yes" }, async () => { for (const size of Object.keys(SIZES)) await work(browser, size) })

@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { donutScene, type DonutData } from "../../shared/charts/donut"
 import { Chart, type ChartProps } from "./chart"
 

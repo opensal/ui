@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { Status } from "../clinical/status"
 import { cn } from "../lib/utils"
 import { Tick, VisitCard, type VisitCardProps } from "./visit"

@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { barScene, type BarData } from "../../shared/charts/bar"
 import { Chart, type ChartProps } from "./chart"
 

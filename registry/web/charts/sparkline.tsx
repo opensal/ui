@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { plotScene, sparkScene, type PlotData } from "../../shared/charts/plot"
 import { Status } from "../clinical/status"
 import { cn } from "../lib/utils"

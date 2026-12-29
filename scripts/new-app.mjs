@@ -52,7 +52,7 @@ export async function newWebApp(edition) {
   const app = mkdtempSync(join(tmpdir(), `${NS}-${edition}-`)), put = (path, text) => writeFileSync(join(app, path), typeof text === "string" ? text : JSON.stringify(text, null, 2))
   mkdirSync(join(app, "src"))
   put("package.json", { name: "install-check", private: true, type: "module", dependencies: pick(dependencies, "react", "react-dom"), devDependencies: pick(devDependencies, "vite", "typescript", "tailwindcss", "@tailwindcss/vite", "@vitejs/plugin-react", "@types/react", "@types/react-dom", "@types/node") })
-  put("tsconfig.json", { compilerOptions: { target: "ES2022", lib: ["ES2022", "DOM", "DOM.Iterable"], module: "ESNext", moduleResolution: "bundler", jsx: "react-jsx", strict: true, noEmit: true, skipLibCheck: true, types: ["vite/client", "node"], paths: { "@/*": ["./src/*"] } }, include: ["src"] })
+  put("tsconfig.json", { compilerOptions: { target: "ES2022", lib: ["ES2022", "DOM", "DOM.Iterable"], module: "ESNext", moduleResolution: "bundler", jsx: "react-jsx", strict: true, noUnusedLocals: true, noUnusedParameters: true, verbatimModuleSyntax: true, erasableSyntaxOnly: true, noFallthroughCasesInSwitch: true, noEmit: true, skipLibCheck: true, types: ["vite/client", "node"], paths: { "@/*": ["./src/*"] } }, include: ["src"] })
   put("vite.config.js", `import tailwindcss from "@tailwindcss/vite"\nimport react from "@vitejs/plugin-react"\nexport default { base: "./", plugins: [react(), tailwindcss()], resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } } }\n`)
   put("index.html", `<!doctype html><html lang="en"><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>`)
   put("src/index.css", `@import "tailwindcss";\n`)
@@ -92,7 +92,7 @@ export async function newPhoneApp() {
   // Leave what a new Expo app with Uniwind has. The items have to bring the rest.
   for (const list of [json.dependencies, json.devDependencies]) for (const name of Object.keys(list)) if (/^(@rn-primitives|@types\/d3|d3-|clsx|tailwind-merge|class-variance|react-native-svg)/.test(name)) delete list[name]
   writeFileSync(join(app, "package.json"), JSON.stringify(json, null, 2)); rmSync(join(app, "package-lock.json"))
-  writeFileSync(join(app, "tsconfig.json"), JSON.stringify({ extends: "expo/tsconfig.base", compilerOptions: { strict: true, paths: { "@/*": ["./*"] } } }))
+  writeFileSync(join(app, "tsconfig.json"), JSON.stringify({ extends: "expo/tsconfig.base", compilerOptions: { strict: true, noUnusedLocals: true, noUnusedParameters: true, paths: { "@/*": ["./*"] } } }))
   await run(app, "npm", "install", "--no-audit", "--no-fund")
   return app
 }

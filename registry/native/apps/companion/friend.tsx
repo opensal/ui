@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 
 import { PEBBLE, PEBBLE_ASLEEP } from "../../../shared/art/pebble"

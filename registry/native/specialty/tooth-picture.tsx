@@ -1,4 +1,3 @@
-import * as React from "react"
 import { G, Path, Svg } from "react-native-svg"
 
 import { isUpper, toothShape, type Tooth } from "../../shared/specialty/teeth"

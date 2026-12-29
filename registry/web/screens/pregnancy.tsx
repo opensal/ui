@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { DueList, type DueListProps } from "../specialty/due-list"
 import { FactList, type FactListProps } from "../specialty/fact-list"
 import { BellyHeight, PregnancyTimeline, VisitTable, type BellyHeightProps, type PregnancyTimelineProps, type VisitTableProps } from "../specialty/pregnancy"

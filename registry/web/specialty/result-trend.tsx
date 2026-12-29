@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { resultFigure, type ResultPoint, type ResultRange } from "../../shared/specialty/results"
 import { Figure } from "../charts/figure"
 import { Status } from "../clinical/status"

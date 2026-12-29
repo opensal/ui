@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { flowFigure, flowPeak, type FlowPoint } from "../../shared/specialty/urology"
 import { Figure } from "../charts/figure"
 import { Status } from "../clinical/status"

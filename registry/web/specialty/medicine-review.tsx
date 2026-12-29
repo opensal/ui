@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { AlertCircleIcon } from "../../shared/icons"
 import { MEDICINE_ANSWERS, type MedicineAnswer } from "../../shared/specialty/problems"
 import { Icon } from "../ui/icon"
