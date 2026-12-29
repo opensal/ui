@@ -1,9 +1,45 @@
-// Finishes dist/docs for opensal.dev: the docs, the registry under /r, and the headers every page is served with.
-import { cpSync, readFileSync, writeFileSync } from "node:fs"
+// Finishes dist/docs for opensal.dev: HTML for every page, the registry under /r, the sitemap, and the headers every page is served with.
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { dirname, join, resolve } from "node:path"
+import { pathToFileURL } from "node:url"
 
 const OUT = "dist/docs", { homepage } = JSON.parse(readFileSync("registry.config.json", "utf8"))
 if (JSON.parse(readFileSync("public/r/button.json", "utf8")).registryDependencies.some((d) => !d.startsWith(`${homepage}/r/`))) throw new Error("The registry was built for another address. Run `npm run registry` first.")
 cpSync("public/r", `${OUT}/r`, { recursive: true })
+
+// ---- HTML for every page, so a search engine and a slow phone get the words without running anything ----
+const { draw, docAt, PATHS, seo, SITE } = await import(pathToFileURL(resolve("dist/docs-server/server.js"))), shell = readFileSync(`${OUT}/index.html`, "utf8"), manifest = JSON.parse(readFileSync(`${OUT}/.vite/manifest.json`, "utf8"))
+if (SITE !== homepage) throw new Error("docs/seo.ts and registry.config.json name different addresses")
+const text = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+/** The scripts a page asks for next, so the browser can fetch them at once. */
+function scripts(path) {
+  const doc = docAt(path), wants = path === "/" ? ["home/home.tsx"] : path === "/templates/full-ehr" ? ["pages/template.tsx"] : doc ? ["pages/item.tsx", `generated/pages/${doc.kind}-${doc.name}.json`, ...(doc.kind === "web" ? [`examples/${doc.name}.tsx`] : [])] : path === "/docs" ? ["pages/start.tsx"] : path === "/docs/coding-agents" ? ["pages/coding-agents.tsx"] : path === "/releases" ? ["pages/releases.tsx"] : ["/components", "/react-native"].includes(path) ? ["pages/gallery.tsx"] : ["pages/guides.tsx"]
+  const main = new Set(manifest["index.html"].imports), files = new Set(), add = (key) => { const m = manifest[key]; if (!m || main.has(key) || files.has(m.file)) return; files.add(m.file); (m.imports ?? []).forEach(add) }
+  wants.forEach(add); return [...files].filter((f) => f.endsWith(".js"))
+}
+function head(path) {
+  const s = seo(path), url = SITE + path, picture = SITE + s.picture
+  return [`<title>${text(s.title)}</title>`, `<meta name="description" content="${text(s.description)}" />`, `<link rel="canonical" href="${url}" />`, `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+    `<meta property="og:type" content="${s.type}" />`, `<meta property="og:site_name" content="OpenSal UI" />`, `<meta property="og:title" content="${text(s.title.replace(/ \| OpenSal UI$/, ""))}" />`, `<meta property="og:description" content="${text(s.description)}" />`, `<meta property="og:url" content="${url}" />`, `<meta property="og:image" content="${picture}" />`, `<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`, `<meta property="og:image:alt" content="${text(s.title)}" />`, `<meta name="twitter:card" content="summary_large_image" />`,
+    ...(s.text ? [`<link rel="alternate" type="text/markdown" href="${s.text}" />`] : []),
+    // Facts for a search engine. The browser never runs this, and "<" is written so it can't end the tag.
+    `<script type="application/ld+json">${JSON.stringify(s.data).replace(/</g, "\\u003c")}</script>`,
+    ...scripts(path).map((f) => `<link rel="modulepreload" href="/${f}" />`)].join("\n    ")
+}
+const fill = (headHtml, page) => shell.replace(/<!--head-->[\s\S]*?<!--\/head-->/, () => headHtml).replace("<!--page-->", () => page), write = (file, body) => { mkdirSync(dirname(join(OUT, file)), { recursive: true }); writeFileSync(join(OUT, file), body) }
+for (const path of PATHS) {
+  const { html, missing } = await draw(path)
+  if (missing) throw new Error(`${path} has no page`)
+  if (!existsSync(`${OUT}${seo(path).picture}`)) throw new Error(`${path} has no picture to share. Run \`npm run docs:pictures\`.`)
+  // /components/allergies is served from components/allergies.html, with no slash at the end.
+  write(path === "/" ? "index.html" : `${path.slice(1)}.html`, fill(head(path), html))
+}
+write("404.html", fill('<title>Page not found | OpenSal UI</title>\n    <meta name="robots" content="noindex" />', (await draw("/404")).html))
+write("preview.html", fill('<title>Example | OpenSal UI</title>\n    <meta name="robots" content="noindex" />', ""))
+rmSync(`${OUT}/.vite`, { recursive: true })
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PATHS.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}\n</urlset>\n`)
+write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
+
 // Only our own scripts run. Styles written on an element are allowed, because charts and drawings place things that way.
 const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 writeFileSync(`${OUT}/_headers`, `/*
@@ -17,11 +53,11 @@ writeFileSync(`${OUT}/_headers`, `/*
 /r/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex
 /items/*
   Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex
 /llms*
   Access-Control-Allow-Origin: *
 `)
-writeFileSync(`${OUT}/404.html`, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found | OpenSal UI</title><body style="font:16px/1.5 system-ui;margin:15vh auto;max-width:32rem;padding:0 1.5rem"><h1>Page not found</h1><p>There is nothing at this address. <a href="/">Go to the docs</a>.</p></body></html>\n`)
-writeFileSync(`${OUT}/robots.txt`, "User-agent: *\nAllow: /\n")
-console.log(`site: docs, registry and headers for ${homepage} in ${OUT}`)
+console.log(`site: ${PATHS.length} pages, the registry, the sitemap and headers for ${homepage} in ${OUT}`)

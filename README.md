@@ -99,7 +99,7 @@ It is Figtree, with Geist Mono for record and lot numbers, and `init` loads both
 npx @opensal/ui@latest init --typeface geist
 ```
 
-To switch while a page is open, load the fonts and set `data-typeface="geist"` on the `html` element. See them side by side under [Theming](https://opensal.dev/#theming).
+To switch while a page is open, load the fonts and set `data-typeface="geist"` on the `html` element. See them side by side under [Theming](https://opensal.dev/docs/theming).
 
 ## Your data
 
@@ -134,7 +134,7 @@ claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
 claude mcp add --transport http opensal-ui https://mcp.opensal.dev
 ```
 
-`plugin/skills` has nine short playbooks, such as building a clinical form and connecting your backend. [The docs](https://opensal.dev/#coding-agents) have the setup for each agent and let you try the tools.
+`plugin/skills` has nine short playbooks, such as building a clinical form and connecting your backend. [The docs](https://opensal.dev/docs/coding-agents) have the setup for each agent and let you try the tools.
 
 ## Agents in your app
 

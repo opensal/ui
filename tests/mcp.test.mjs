@@ -45,7 +45,8 @@ test("an agent knows the typeface, the choices, and to leave it alone unless ask
 test("an agent is told that controls are pills, and never to set it unless asked", async () => {
   for (const name of ["button", "input", "allergies", "calendar"].filter((n) => names.includes(n))) { const v = library.view_item({ name }); assert.match(v.text, /Pill by default/, name); assert.equal(v.data.shape, "pill", name) }
   assert.doesNotMatch(library.view_item({ name: "separator" }).text, /Pill by default/); assert.match(readFileSync("mcp/server.mjs", "utf8"), /INSTRUCTIONS = "[^\n]*pills by default/); assert.match(library.get_skill({ name: "set-up-opensal" }).text, /Controls are pills, with nothing to set/)
-  for (const i of catalog.items) assert.doesNotMatch(i.example ?? "", /shape="|ShapeProvider/, `${i.name}'s example sets a shape`)
+  // The look bar is the one part whose job is to change the shape.
+  for (const i of catalog.items.filter((x) => x.name !== "look-bar")) assert.doesNotMatch(i.example ?? "", /shape="|ShapeProvider/, `${i.name}'s example sets a shape`)
 })
 test("every item can be viewed, read and added in every version it says it has, and names what exists", () => {
   for (const i of catalog.items) {
@@ -88,7 +89,7 @@ test("the hosted server answers at its address, sends people to the docs, and st
   const go = (path, init = {}) => worker.fetch(new Request(`https://mcp.opensal.dev${path}`, { ...init, headers: { "cf-connecting-ip": "1.2.3.4", ...init.headers } }), env)
   const c = new Client({ name: "test", version: "1.0.0" }); await c.connect(new StreamableHTTPClientTransport(new URL("https://mcp.opensal.dev"), { fetch: async (url, init) => { const r = new Request(url, init), h = new Headers(r.headers); h.set("cf-connecting-ip", "1.2.3.4"); return worker.fetch(new Request(r, { headers: h }), env) } })); t.after(() => c.close())
   assert.match(say(await c.callTool({ name: "search_items", arguments: { query: "blood test result" } })), /`lab-results`/); assert.deepEqual([...keys], ["1.2.3.4"], "only the address Cloudflare gives is counted")
-  const person = await go("/", { headers: { accept: "text/html" } }); assert.equal(person.status, 302); assert.equal(person.headers.get("location"), "https://opensal.dev/#coding-agents"); assert.equal((await go("/admin")).status, 404)
+  const person = await go("/", { headers: { accept: "text/html" } }); assert.equal(person.status, 302); assert.equal(person.headers.get("location"), "https://opensal.dev/docs/coding-agents"); assert.equal((await go("/admin")).status, 404)
   left = 0; const refused = await go("/", { method: "POST", body: "{}" }); assert.equal(refused.status, 429); assert.equal(refused.headers.get("retry-after"), "60")
   assert.doesNotMatch(readFileSync("mcp/worker.mjs", "utf8") + readFileSync("mcp/http.mjs", "utf8"), /console\.|\.put\(|\bfetch\((?!request)/); assert.match(readFileSync("wrangler.mcp.jsonc", "utf8"), /"observability": \{ "enabled": false \}/)
 })

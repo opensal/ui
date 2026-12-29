@@ -1,0 +1,53 @@
+// Makes the pictures the docs keep: one of every item for the gallery, and one for every page to show when its link is shared.
+// Run `npm run docs:build` first. Name some items or pages to make only those: `npm run docs:pictures -- allergies /docs`.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { createServer } from "node:http"
+import { extname, join, resolve } from "node:path"
+import { pathToFileURL } from "node:url"
+import { chromium } from "playwright-core"
+
+const ROOT = "dist/docs", TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2" }, ONLY = process.argv.slice(2)
+const server = createServer((q, r) => { const p = decodeURIComponent(new URL(q.url, "http://x").pathname), kept = join("docs/public", p), f = extname(p) ? (existsSync(kept) ? kept : join(ROOT, p)) : `${ROOT}/index.html`; if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f)) }).listen(0)
+await new Promise((d) => server.once("listening", d))
+const url = `http://localhost:${server.address().port}`, browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
+const { docAt, headline, PATHS, seo } = await import(pathToFileURL(resolve("dist/docs-server/server.js"))), items = JSON.parse(readFileSync("registry/items.json", "utf8"))
+for (const d of ["tiles", "og"]) mkdirSync(`docs/public/${d}`, { recursive: true })
+
+// ---- The gallery ----
+const W = 640, H = 488, OPEN = { menu: "button", popover: "button", select: "[role=combobox]", combobox: "input", tooltip: "button", toast: "button" }, SMALL = new Set(["ui"]), WHOLE = new Set(["data-table", "opening-cards", "slider"])
+const widthOf = (entry) => (/^(main|screens)\//.test(entry) ? 1200 : /^(blocks|specialty|site)\//.test(entry) ? 680 : /cms-1500|insurance(?!-maps)|enrollment|data-table|navigation/.test(entry) ? 980 : 460)
+for (const { name, entry } of items.filter((i) => (!ONLY.length || ONLY.includes(i.name)) && existsSync(`docs/examples/${i.name}.tsx`))) for (const colorScheme of ["light", "dark"]) {
+  const small = SMALL.has([entry].flat()[0].split("/")[0]) && !WHOLE.has(name), width = widthOf([entry].flat()[0]), page = await browser.newPage({ viewport: { width, height: Math.round(width * 1.1) }, deviceScaleFactor: 2, reducedMotion: "reduce" })
+  await page.goto(`${url}/preview?${colorScheme}#${name}`); await page.locator("main > *").first().waitFor(); await page.evaluate(() => document.fonts.ready)
+  await page.addStyleTag({ content: "html,body{background:transparent!important} main{align-items:flex-start!important}" + (small ? " main>*{width:auto!important}" : "") })
+  if (OPEN[name]) { await page.locator(OPEN[name]).first()[name === "tooltip" ? "hover" : "click"]().catch(() => undefined); await page.waitForTimeout(350) }
+  await page.waitForTimeout(name === "data" ? 2500 : 350); const png = (await page.screenshot({ omitBackground: true })).toString("base64")
+  const webp = await page.evaluate(async ({ data, W, H, small }) => {
+    const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode()
+    const c = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }), g = c.getContext("2d"); g.drawImage(image, 0, 0)
+    // The part with something on it.
+    const px = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = 0, y0 = c.height, y1 = 0
+    for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (px[(y * c.width + x) * 4 + 3] > 8) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 2); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 2) }
+    const w = x1 - x0, h = y1 - y0, scale = Math.min(1.25, (W * 0.84) / w, small ? Math.max(0.8, (H * 0.86) / h) : 9), dw = w * scale, dh = h * scale, tall = dh > H * 0.8, o = Object.assign(document.createElement("canvas"), { width: W, height: H }), k = o.getContext("2d")
+    k.imageSmoothingQuality = "high"; k.drawImage(c, x0, y0, w, h, (W - dw) / 2, tall ? 44 : (H - dh) / 2, dw, dh)
+    return o.toDataURL("image/webp", 0.82).split(",")[1]
+  }, { data: png, W, H, small })
+  writeFileSync(`docs/public/tiles/${name}-${colorScheme}.webp`, Buffer.from(webp, "base64")); await page.close()
+}
+
+// ---- Shared links ----
+const TONES = ["blue", "rose", "teal", "green", "amber", "violet"], css = /href="(\/assets\/[^"]+\.css)"/.exec(readFileSync(`${ROOT}/index.html`, "utf8"))[1]
+const MARK = '<svg width="54" height="54" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="var(--primary)"/><path d="M8 12.5h20M8 24h20" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><path d="M7 21l6-3 5 2 5-9 6 4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+const safe = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;"), page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+await page.goto(`${url}/preview#none`)
+for (const path of PATHS.filter((p) => !ONLY.length || ONLY.includes(p))) {
+  const doc = docAt(path), shot = doc?.kind === "native" ? doc.screens?.[0].picture ?? doc.phone : null, web = doc && (doc.kind === "web" ? doc.name : doc.twin?.split("/").pop()), tile = web && existsSync(`docs/public/tiles/${web}-light.webp`) ? web : null
+  const tone = TONES[[...path].reduce((n, c) => n + c.charCodeAt(0), 0) % 6], phone = (n, x, y) => `<div style="position:absolute;left:${x}px;top:${y}px;width:264px;border:9px solid var(--device);border-radius:46px;overflow:hidden;background:var(--background)"><img src="/phones/${n}-light.webp" style="display:block;width:100%"></div>`
+  const picture = shot ? phone(shot, 118, 70) : tile ? `<img src="/tiles/${tile}-light.webp" style="position:absolute;left:-10px;top:104px;width:520px">` : ["/react-native", "/docs/react-native"].includes(path) ? phone("healthtoday", 26, 70) + phone("cycletoday", 262, 130) : `<img src="/home/${{ "/": "chart", "/templates/full-ehr": "dash", "/docs/full-ehr-app": "calendar", "/components": "telehealth" }[path] ?? "billing"}-light.webp" style="position:absolute;left:44px;top:80px;width:900px;border-radius:18px">`
+  const kind = !doc ? path.startsWith("/docs") ? "Docs" : "Open source" : doc.kind === "web" ? "React" : "React Native"
+  await page.setContent(`<html class="light"><link rel="stylesheet" href="${css}"><body style="margin:0;font-family:Figtree;background:var(--background);color:var(--foreground)"><div style="position:relative;width:1200px;height:630px;overflow:hidden"><div style="position:absolute;left:64px;top:60px;display:flex;align-items:center;gap:18px;font-size:32px;font-weight:600;letter-spacing:-.5px">${MARK}OpenSal UI</div><h1 style="position:absolute;left:64px;bottom:136px;width:560px;margin:0;font-size:62px;line-height:68px;font-weight:600;letter-spacing:-2px;text-wrap:balance">${safe(headline(path))}</h1><p style="position:absolute;left:64px;bottom:62px;margin:0;font-size:27px;color:var(--muted-foreground)">${kind} · MIT license · opensal.dev</p><div style="position:absolute;right:0;top:0;width:500px;height:630px;overflow:hidden;background:var(--${tone}-surface)">${picture}</div></div></body></html>`, { waitUntil: "load" })
+  await page.evaluate(async () => { await document.fonts.load("600 62px Figtree"); await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())) })
+  writeFileSync(`docs/public${seo(path).picture}`, await page.screenshot({ type: "jpeg", quality: 72 }))
+}
+for (const [file, size] of [["favicon.png", 96], ["touch-icon.png", 180]]) { await page.setViewportSize({ width: size, height: size }); await page.setContent(`<body style="margin:0;background:#2E6AFF"><img src="/favicon.svg" style="display:block;width:${size}px">`); await page.locator("img").evaluate((i) => i.decode()); writeFileSync(`docs/public/${file}`, await page.screenshot()) }
+await browser.close(); server.close(); console.log(`pictures: ${ONLY.length ? ONLY.join(", ") : `${items.length} items and ${PATHS.length} pages`}`)

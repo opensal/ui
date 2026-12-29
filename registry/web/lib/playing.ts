@@ -19,7 +19,8 @@ export function usePlaying(ref: React.RefObject<HTMLElement | SVGElement | null>
   React.useEffect(() => {
     if (still || held || !ref.current) return
     let seen = false, frame = 0, last = 0
-    const step = (now: number) => { if (last) run.current(Math.min(now - last, 60)); last = now; frame = requestAnimationFrame(step) }
+    // A frame can still arrive just after the part is gone.
+    const step = (now: number) => { if (!ref.current) return; if (last) run.current(Math.min(now - last, 60)); last = now; frame = requestAnimationFrame(step) }
     const look = () => { const go = seen && !document.hidden; if (go && !frame) { last = 0; frame = requestAnimationFrame(step) } else if (!go && frame) { cancelAnimationFrame(frame); frame = 0 } }
     const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; look() }, { threshold: 0.15 })
     eye.observe(ref.current); document.addEventListener("visibilitychange", look)

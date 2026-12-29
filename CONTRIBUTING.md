@@ -28,6 +28,7 @@ npm run check
 - Buttons that sign, record consent or acknowledge a result take `personOnly`. Buttons that save or send take `agentConfirm`, with a sentence that says what happens.
 - A missing value shows as missing, never as zero.
 - Check light and dark, a 390 px wide screen, and the keyboard.
+- If a component looks different, run `npm run docs:build` and `npm run docs:pictures -- its-name`, and commit its new pictures. The docs gallery and shared links use them.
 - Add a test that fails without your change.
 
 ## Sign off your commits

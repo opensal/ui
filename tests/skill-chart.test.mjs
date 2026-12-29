@@ -17,7 +17,7 @@ before(async () => {
   writeFileSync(`${DIR}/app.tsx`, code.replace(as, `const adapter = createMockAdapter({ drop: (o) => o === (window as never as { lose?: string }).lose, records: { "demo-0042": { labs: [{ id: "old", name: "Blood count", date: "2026-12-04", taken: "Taken 4 Dec", results: [{ id: "h", name: "Hemoglobin", value: "13.8", unit: "g/dL", range: { low: 12, high: 16 } }] }] } } })`))
   writeFileSync(`${DIR}/main.tsx`, `import { createRoot } from "react-dom/client"\nimport App from "./app"\nimport "../style.css"\ncreateRoot(document.getElementById("root")!).render(<App />)\n`)
   writeFileSync(`${DIR}/index.html`, `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Chart</title></head><body><div id="root"></div><script type="module" src="./main.tsx"></script></body></html>`)
-  try { await build({ ...base, configFile: false, logLevel: "error", root: DIR, publicDir: false, build: { outDir: resolve(OUT), emptyOutDir: true, chunkSizeWarningLimit: 4000 } }) } finally { rmSync(DIR, { recursive: true, force: true }) }
+  try { await build({ ...base({ isSsrBuild: false }), configFile: false, logLevel: "error", root: DIR, publicDir: false, build: { outDir: resolve(OUT), emptyOutDir: true, chunkSizeWarningLimit: 4000 } }) } finally { rmSync(DIR, { recursive: true, force: true }) }
   app = await start(OUT)
 })
 after(async () => { await app?.stop() })

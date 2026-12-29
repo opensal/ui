@@ -1,7 +1,12 @@
 # Changelog
 
-## 0.4.1 (2026-12-29)
+## 0.5.0 (2026-12-29)
 
+- Thirteen parts for a website or a docs page, on the web: `site-bar`, `site-footer`, `opening-cards`, `timed-tabs`, `flow-lines`, `device-frame`, `look-bar`, `library-tile`, `code-block`, `example-frame`, `on-this-page`, `page-links` and `split-button`. The ones that move stop for a pause button, a hidden page and anyone who asked for less motion.
+- [opensal.dev](https://opensal.dev) is new, and built from these parts. Every component has a page with an address of its own, its words are there before any script runs, and old links still arrive.
+- Most props now say what they do, in the docs and to a coding agent.
+- A new agent icon, `AgentIcon`, drawn for OpenSal UI: a calm face with a heartbeat along the top. It takes the place of the sparkle wherever an agent or AI wrote something.
+- A search result in `command` can have a second line, with `detail`. A choice in `segmented` can have an `icon`.
 - The Full EHR template is 0.3.3: `npm run dev` shows the sign-in page again. Next.js 16.5 is stricter about routes while you develop, and answered "There is nothing here" for sign-in, sign-up and the pages patients open. Built apps were not affected. Run `npx @opensal/ui@latest update` in an app you already made.
 - Every template is now checked with `npm run dev` too, so this can't come back.
 - Pressing Continue on the template's sign-in or sign-up page before its script had loaded could put the email and password in the page's address. Forms no longer do that, and a check with scripts turned off proves it. Please update an app you already made.

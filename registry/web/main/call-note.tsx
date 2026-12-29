@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { MicrophoneIcon, MicrophoneOffIcon, PencilIcon, SparklesIcon } from "../../shared/app-icons"
+import { MicrophoneIcon, MicrophoneOffIcon, PencilIcon, AgentIcon } from "../../shared/app-icons"
 import { FileIcon, LinkIcon, SettingsIcon, ChevronLeftIcon } from "../../shared/icons"
 import { RecordIcon, ScreenShareIcon, UserAddIcon, WifiIcon } from "../../shared/main-icons"
 import { callTime, type CallFact, type CallMessage, type CallPerson, type HeardLine, type NotePart } from "../../shared/main/call"
@@ -90,7 +90,7 @@ function Heard({ heard, onAddHeard, part, phone, className }: Pick<Inner, "heard
   if (!heard.length) return null
   return (
     <section aria-label="Heard in the call" className={cn("rounded-[24px] bg-violet-surface px-4 pt-3.5 pb-1.5", className)}>
-      <div className="flex items-center gap-2 font-semibold text-violet-foreground"><Icon icon={SparklesIcon} />Heard in the call</div><p className="mt-0.5 mb-2 text-[13px]/4.5">Written by AI. Add only what is right.</p>
+      <div className="flex items-center gap-2 font-semibold text-violet-foreground"><Icon icon={AgentIcon} />Heard in the call</div><p className="mt-0.5 mb-2 text-[13px]/4.5">Written by AI. Add only what is right.</p>
       {heard.map((h) => <div key={h.id} className={cn("flex items-center gap-2 border-t border-violet-soft", phone ? "min-h-13.25" : "min-h-12.25")}><span className="min-w-0 flex-1">{h.text}</span>{h.added ? <Status kind="normal" className={RISE}>Added</Status> : <PillButton personOnly aria-label={`Add to your note: ${h.text}`} onClick={() => onAddHeard(h, part)} className={cn("px-3 text-violet-foreground hover:bg-violet-soft hover:text-violet-foreground", phone ? "h-11" : "h-9")}>Add</PillButton>}</div>)}
     </section>
   )

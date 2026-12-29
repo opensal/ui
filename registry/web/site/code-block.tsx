@@ -44,16 +44,18 @@ type CodeBlockProps = {
   numbers?: boolean
   /** Lines to mark, counting from 1. */
   mark?: number[]
-  /** Shows only this many lines until somebody asks for the rest. */
+  /** Shows only this many lines until somebody asks for the rest. 0 shows only the button. */
   fold?: number
   /** Plain words or a command: no colors, and long lines wrap. */
   plain?: boolean
+  /** Shown before each line, like `$` for a command. It is never copied. */
+  prompt?: string
   className?: string
 }
 /** Code with a copy button, and tabs, line numbers or a fold when you ask for them. */
-function CodeBlock({ code, label = "Code", numbers, mark = [], fold, plain, className }: CodeBlockProps) {
+function CodeBlock({ code, label = "Code", numbers, mark = [], fold, plain, prompt, className }: CodeBlockProps) {
   const files = typeof code === "string" ? [{ name: "", code }] : code, [at, setAt] = React.useState(0), [open, setOpen] = React.useState(false), id = React.useId(), tabs = React.useRef<(HTMLButtonElement | null)[]>([])
-  const now = files[Math.min(at, files.length - 1)] as CodeFile, text = now.code.trim(), lines = text.split("\n"), folded = !!fold && lines.length > fold && !open, shown = folded ? lines.slice(0, fold).join("\n") : text, ruled = numbers || mark.length > 0
+  const now = files[Math.min(at, files.length - 1)] as CodeFile, text = now.code.trim(), lines = text.split("\n"), folded = fold !== undefined && lines.length > fold && !open, shown = folded ? lines.slice(0, fold).join("\n") : text, ruled = numbers || mark.length > 0
   const go = (to: number) => { setAt(to); tabs.current[to]?.focus() }
   const copy = <CopyButton text={now.copy ?? text} label="Copy code" />
   return (
@@ -63,11 +65,11 @@ function CodeBlock({ code, label = "Code", numbers, mark = [], fold, plain, clas
           {files.length > 1 ? <div role="tablist" aria-label={label} className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">{files.map((f, i) => <button key={f.name} ref={(e) => { tabs.current[i] = e }} type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p`} aria-selected={i === at} tabIndex={i === at ? 0 : -1} onClick={() => setAt(i)} onKeyDown={(e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go((i + d + files.length) % files.length) } }} className="relative h-9 shrink-0 cursor-pointer rounded-full px-3.5 font-semibold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-selected:bg-muted aria-selected:text-foreground pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1">{f.name}</button>)}</div> : <span className="px-3.5 font-semibold">{files[0].name}</span>}
           {copy}
         </div>
-      ) : <div className="absolute top-2 right-2 z-10 rounded-full bg-card">{copy}</div>}
-      <pre id={`${id}-p`} role={files.length > 1 ? "tabpanel" : undefined} aria-label={label} tabIndex={0} className={cn("max-h-140 overflow-auto px-5 pt-3 pb-4.5 font-mono text-[13.5px]/6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring", files.length === 1 && !files[0].name && "pt-4 pr-14", plain && "break-words whitespace-pre-wrap", folded && "overflow-hidden pb-0")}>
-        {ruled ? <code className="block w-max min-w-full">{shown.split("\n").map((l, i) => <span key={i} className={cn("-mx-5 block px-5", mark.includes(i + 1) && "bg-accent")}><span aria-hidden="true" className="inline-block w-8 text-muted-foreground select-none">{i + 1}</span>{plain ? l : paint(l)}{"\n"}</span>)}</code> : <code>{plain ? shown : paint(shown)}</code>}
+      ) : !(folded && !fold) && <div className="absolute top-0 right-0 z-10 rounded-bl-card bg-card p-2">{copy}</div>}
+      <pre id={`${id}-p`} role={files.length > 1 ? "tabpanel" : undefined} aria-label={label} tabIndex={0} className={cn("max-h-140 overflow-auto px-5 pt-3 pb-4.5 font-mono text-[13.5px]/6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring", files.length === 1 && !files[0].name && "pt-4 pr-14", plain && "break-words whitespace-pre-wrap", folded && (fold ? "overflow-hidden pb-0" : "hidden"))}>
+        {ruled ? <code className="block w-max min-w-full">{shown.split("\n").map((l, i) => <span key={i} className={cn("-mx-5 block px-5", mark.includes(i + 1) && "bg-accent")}><span aria-hidden="true" className="inline-block w-8 text-muted-foreground select-none">{i + 1}</span>{plain ? l : paint(l)}{"\n"}</span>)}</code> : <code>{prompt ? shown.split("\n").map((l, i) => <React.Fragment key={i}>{i > 0 && "\n"}<span aria-hidden="true" className="text-muted-foreground select-none">{prompt} </span>{l}</React.Fragment>) : plain ? shown : paint(shown)}</code>}
       </pre>
-      {fold && lines.length > fold ? <div className={cn("flex justify-center border-t border-border p-2.5", folded && "relative -mt-3 bg-card")}><Button size="sm" variant="secondary" aria-expanded={open} aria-controls={`${id}-p`} onClick={() => setOpen(!open)}>{open ? "Fold code" : "View code"}<Icon icon={ChevronDownIcon} size={16} className={cn("transition-transform motion-reduce:transition-none", open && "rotate-180")} /></Button></div> : null}
+      {fold !== undefined && lines.length > fold ? <div className={cn("flex justify-center border-t border-border p-2.5", folded && (fold ? "relative -mt-3 bg-card" : "border-t-0"))}><Button size="sm" variant="secondary" aria-expanded={open} aria-controls={`${id}-p`} onClick={() => setOpen(!open)}>{open ? "Fold code" : "View code"}<Icon icon={ChevronDownIcon} size={16} className={cn("transition-transform motion-reduce:transition-none", open && "rotate-180")} /></Button></div> : null}
     </div>
   )
 }

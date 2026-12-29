@@ -14,7 +14,7 @@ function SiteFooter({ columns, children, tools, className }: SiteFooterProps) {
       <nav aria-label="Everything on this site" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
         {columns.map((c) => <div key={c.title}><h2 className="pb-1.5 font-semibold">{c.title}</h2><ul>{c.links.map((l) => <li key={l.label}><a href={l.href} className="flex min-h-9 w-fit items-center text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11">{l.label}</a></li>)}</ul></div>)}
       </nav>
-      <div className="mt-11 flex flex-wrap items-center justify-between gap-4"><div className="max-w-xl text-muted-foreground">{children}</div>{tools}</div>
+      <div className="mt-11 flex flex-wrap items-center justify-between gap-4"><div className="max-w-2xl text-pretty text-muted-foreground">{children}</div>{tools}</div>
     </footer>
   )
 }

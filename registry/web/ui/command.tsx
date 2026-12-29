@@ -9,7 +9,7 @@ import { Icon } from "./icon"
 import { Kbd } from "./kbd"
 import { floating, menuItem, pillItem } from "./menu-style"
 
-type CommandAction = { value: string; label: string; icon?: IconShape; keywords?: string[]; onSelect: () => void }
+type CommandAction = { value: string; label: string; icon?: IconShape; /** A second line, saying what it is. */ detail?: string; keywords?: string[]; onSelect: () => void }
 type CommandProps = {
   groups: { label: string; actions: CommandAction[] }[]
   "aria-label"?: string
@@ -35,9 +35,9 @@ function Command({ groups, "aria-label": label = "Search", placeholder = "Search
           <CommandGroup key={g.label}>
             <CommandGroupLabel className={cn("px-2.5 pt-2.5 pb-1 text-[13px]/4.5 text-muted-foreground", pill && "px-3.5")}>{g.label}</CommandGroupLabel>
             {g.actions.map((a) => (
-              <CommandItem key={a.value} value={a.value} label={a.label} keywords={a.keywords} onSelect={() => a.onSelect()} className={cn(menuItem, "group/command cursor-pointer", pill && pillItem)}>
-                {a.icon && <Icon icon={a.icon} size={20} />}
-                <span className="flex-1">{a.label}</span>
+              <CommandItem key={a.value} value={a.value} label={a.label} keywords={a.keywords} onSelect={() => a.onSelect()} className={cn(menuItem, "group/command cursor-pointer", pill && pillItem, a.detail && "gap-3 rounded-[18px] py-2")}>
+                {a.icon && (a.detail ? <span className="flex size-9.5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"><Icon icon={a.icon} size={19} /></span> : <Icon icon={a.icon} size={20} />)}
+                {a.detail ? <span className="min-w-0 flex-1"><b className="block text-base/6 font-semibold">{a.label}</b><span className="block truncate text-[15px]/5 font-normal text-muted-foreground">{a.detail}</span></span> : <span className="flex-1">{a.label}</span>}
                 <Kbd aria-hidden="true" className="hidden group-data-highlighted/command:block">Enter</Kbd>
               </CommandItem>
             ))}

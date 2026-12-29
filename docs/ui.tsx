@@ -1,35 +1,36 @@
 import * as React from "react"
-import { Button } from "@/components/opensal/ui/button"
+import { CheckCircleIcon } from "@/components/opensal/shared/main-icons"
+import { CheckIcon } from "@/components/opensal/shared/icons"
+import { CodeBlock } from "@/components/opensal/site/code-block"
 import { Icon } from "@/components/opensal/ui/icon"
-import { CheckIcon, CopyIcon } from "@/components/opensal/shared/icons"
 import { cn } from "../registry/web/lib/utils"
 
-const TOKEN = /((?<!:)\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(import|from|export|default|function|const|return|if|await|async|new|type|as|true|false|null|undefined)\b|(<\/?[A-Z][\w.]*)/g
-/** Enough color to read code by. It only ever makes text, never markup. */
-function paint(code: string) {
-  const out: React.ReactNode[] = []; let at = 0
-  for (const m of code.matchAll(TOKEN)) {
-    if (m.index > at) out.push(code.slice(at, m.index))
-    const tone = m[1] ? "text-muted-foreground" : m[2] ? "text-status-normal" : m[3] ? "text-status-low" : "text-accent-foreground"
-    out.push(<span key={m.index} className={tone}>{m[0]}</span>); at = m.index + m[0].length
-  }
-  return [...out, code.slice(at)]
-}
-export function Code({ children, className, label = "Code", plain, wrap }: { children: string; className?: string; label?: string; plain?: boolean; wrap?: boolean }) {
-  const [done, setDone] = React.useState(false)
+export const Code = ({ children, className, label = "Code", plain }: { children: string; className?: string; label?: string; plain?: boolean }) => <CodeBlock code={children} label={label} plain={plain} className={className} />
+/** One command, for each package manager. */
+export const Run = ({ children, label = "Command" }: { children: string; label?: string }) => <CodeBlock label={label} plain prompt="$" code={[["npm", "npx"], ["pnpm", "pnpm dlx"], ["yarn", "yarn dlx"], ["bun", "bunx"]].map(([name, with_]) => ({ name, code: children.replace(/^npx/gm, with_) }))} />
+/** Words with `code` in them. */
+export const Words = ({ children }: { children: string }) => <>{children.split("`").map((t, i) => (i % 2 ? <code key={i} className="rounded-check bg-muted px-1.25 py-0.5 font-mono text-[0.9em]">{t}</code> : t))}</>
+export const H2 = ({ children, id, className }: { children: string; id?: string; className?: string }) => <h2 id={id ?? slug(children)} className={cn("scroll-mt-24 pt-8 text-[23px]/7.25 font-semibold tracking-[-0.5px] md:text-[26px]/8", className)}>{children}</h2>
+export const H3 = ({ children, id }: { children: string; id?: string }) => <h3 id={id ?? slug(children)} className="scroll-mt-24 pt-2 text-[19px]/6.5 font-semibold">{children}</h3>
+export const slug = (t: string) => t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9.]+/g, "-").replace(/^-|-$/g, "")
+export const P = ({ children, className }: { children: string; className?: string }) => <p className={cn("max-w-[68ch] text-base/6.5 text-pretty", className)}><Words>{children}</Words></p>
+export const List = ({ items }: { items: string[] }) => <ul className="flex max-w-[68ch] flex-col gap-2.5 text-base/6.5">{items.map((t) => <li key={t} className="flex gap-3"><Icon icon={CheckIcon} size={18} className="mt-1 text-status-normal" /><span><Words>{t}</Words></span></li>)}</ul>
+/** Rules an item always keeps. */
+export const Promises = ({ items }: { items: string[] }) => <ul className="flex flex-col gap-3 text-base/6">{items.map((t) => <li key={t} className="flex items-start gap-3 rounded-card border border-border bg-card px-5 py-4"><Icon icon={CheckCircleIcon} size={22} className="text-status-normal" /><span><Words>{t}</Words></span></li>)}</ul>
+/** Names and what they are: a table on a wide screen, a list on a phone. */
+export function Facts({ head, rows, columns = "md:grid-cols-[200px_minmax(0,1fr)]" }: { head: string[]; rows: { name: React.ReactNode; note?: string; cells: React.ReactNode[] }[]; columns?: string }) {
   return (
-    <div className={cn("relative rounded-card border border-border bg-card", className)}>
-      <pre tabIndex={0} aria-label={label} className={cn("max-h-140 overflow-auto rounded-card p-4 pr-14 font-mono text-[13px]/5.5 focus-visible:outline-3 focus-visible:outline-ring", plain && "break-words whitespace-pre-wrap", wrap && "text-base/6.5")}><code className={wrap ? "font-sans" : undefined}>{plain ? children.trim() : paint(children.trim())}</code></pre>
-      <Button variant="ghost" size="icon" className="absolute top-2 right-2 bg-card" aria-label={done ? "Copied" : "Copy code"} onClick={() => { navigator.clipboard?.writeText(children.trim()).then(() => { setDone(true); setTimeout(() => setDone(false), 1500) }, () => {}) }}><Icon icon={done ? CheckIcon : CopyIcon} /></Button>
+    <div className="overflow-hidden rounded-[22px] border border-border bg-card text-base/6">
+      <div aria-hidden="true" className={cn("hidden gap-5 px-5.5 py-2.5 text-sm/6 font-medium text-muted-foreground md:grid", columns)}>{head.map((h) => <span key={h}>{h}</span>)}</div>
+      <dl>{rows.map((r, i) => <div key={i} className={cn("grid gap-x-5 gap-y-1 border-border px-4.5 py-3.5 md:border-t md:px-5.5", i > 0 && "border-t", columns)}><dt className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 font-mono text-sm/6 font-semibold break-words"><span className="min-w-0">{r.name}</span>{r.note && <span className="rounded-full bg-muted px-2.5 font-sans text-[13px]/6 font-semibold">{r.note}</span>}</dt>{r.cells.map((c, j) => <dd key={j} className="min-w-0">{c}</dd>)}</div>)}</dl>
     </div>
   )
 }
-/** Words with `code` in them. */
-export const Words = ({ children }: { children: string }) => <>{children.split("`").map((t, i) => (i % 2 ? <code key={i} className="rounded-check bg-muted px-1.25 py-0.5 font-mono text-[0.9em]">{t}</code> : t))}</>
-export const H1 = ({ children }: { children: React.ReactNode }) => <h1 tabIndex={-1} className="text-4xl/11 font-semibold tracking-[-0.9px] text-balance outline-none">{children}</h1>
-export const H2 = ({ children, id }: { children: string; id?: string }) => <h2 id={id ?? children.toLowerCase().replace(/[^a-z]+/g, "-")} className="pt-4 text-2xl/8 font-semibold tracking-[-0.4px]">{children}</h2>
-export const P = ({ children }: { children: string }) => <p className="max-w-[68ch] text-base/6.5 text-pretty"><Words>{children}</Words></p>
-export const List = ({ items }: { items: string[] }) => <ul className="flex max-w-[68ch] flex-col gap-2 text-base/6.5">{items.map((t) => <li key={t} className="flex gap-3"><Icon icon={CheckIcon} size={18} className="mt-1 shrink-0 text-status-normal" /><span><Words>{t}</Words></span></li>)}</ul>
+/** Something beside the text: a hint, or a shortcut. */
+export const Note = ({ icon, tone = "violet", children, action }: { icon: React.ComponentProps<typeof Icon>["icon"]; tone?: "violet" | "blue" | "amber"; children: React.ReactNode; action?: React.ReactNode }) => <div className={cn("flex flex-col items-start gap-4 rounded-3xl px-5.5 py-5 text-base/6 sm:flex-row sm:items-center", { violet: "bg-violet-surface", blue: "bg-blue-surface", amber: "bg-amber-surface" }[tone])}><Icon icon={icon} size={24} className={{ violet: "text-violet-foreground", blue: "text-blue-foreground", amber: "text-amber-foreground" }[tone]} /><p className="min-w-0 flex-1">{children}</p>{action}</div>
+export const go = "inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent-foreground underline-offset-3 hover:underline"
+/** A link that looks like a button. */
+export const pill = (kind: "main" | "grey" | "card" = "grey", size: "md" | "lg" = "md") => cn("inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap outline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring", size === "lg" ? "h-13 px-6.5 text-[17px]" : "h-11 px-5 text-[15px]", { main: "bg-primary text-primary-foreground hover:bg-primary-hover", grey: "bg-muted hover:bg-border", card: "bg-card hover:bg-muted" }[kind])
 export class Catch extends React.Component<{ children: React.ReactNode }, { broke: boolean }> {
   state = { broke: false }
   static getDerivedStateFromError() { return { broke: true } }

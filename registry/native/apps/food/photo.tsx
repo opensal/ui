@@ -3,7 +3,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from "react-native"
 import { Path, Rect, Svg } from "react-native-svg"
 
 import { PLATE } from "../../../shared/art/food"
-import { MinusIcon, RefreshIcon, SparklesIcon } from "../../../shared/app-icons"
+import { MinusIcon, RefreshIcon, AgentIcon } from "../../../shared/app-icons"
 import { ChevronLeftIcon, PlusIcon } from "../../../shared/icons"
 import { useTheme } from "../../lib/use-theme"
 import { cn } from "../../lib/utils"
@@ -61,7 +61,7 @@ function FoodPhotoScreen({ meal, photo, onBack, onScanAgain, onAddFood, onConfir
       {!meal && <Text role="status" className="absolute inset-x-0 bottom-15 text-center text-lg/6 font-semibold text-primary-foreground">Looking at your plate</Text>}
       {meal && <Enter how="sheet" className="absolute inset-x-0 bottom-0 max-h-[72%] rounded-t-[32px] bg-card pt-4.5" style={{ paddingBottom: Math.max(16, bottom) }}>
         <ScrollView className="shrink grow-0" contentContainerClassName="px-5">
-          <View className="h-6.5 flex-row items-center gap-1.5 self-start rounded-full bg-amber-surface px-2.75"><Icon icon={SparklesIcon} size={16} color="amberForeground" /><Text className="text-[13px]/4.5 font-semibold text-amber-foreground">AI estimate, please check</Text></View>
+          <View className="h-6.5 flex-row items-center gap-1.5 self-start rounded-full bg-amber-surface px-2.75"><Icon icon={AgentIcon} size={16} color="amberForeground" /><Text className="text-[13px]/4.5 font-semibold text-amber-foreground">AI estimate, please check</Text></View>
           <View className="mt-2.5 mb-3 flex-row items-end justify-between"><View className="min-w-0 shrink"><Text role="heading" className="text-2xl/7.5 font-bold tracking-[-0.5px]">{meal.name}</Text><Text className="text-sm/5 text-muted-foreground tabular-nums">Likely {ten(sum * 0.85)} to {ten(sum * 1.15)} kcal</Text></View><BigNumber unit="kcal" className="text-[38px]/11 tracking-[-1.2px]">{ten(sum)}</BigNumber></View>
           {foods.map((f) => <View key={f.id} className="min-h-13.25 flex-row items-center gap-2.5 border-t border-border"><View className={cn("size-3 rounded-full", f.color)} /><Text className="min-w-0 flex-1 font-semibold">{f.name}<Text className="text-sm/5 font-normal text-muted-foreground tabular-nums">{` ${energy(f)} kcal`}</Text></Text><Step icon={MinusIcon} label={`Less ${f.name}`} onPress={() => set(f, -f.step)} /><Text aria-live="polite" className="w-15.5 text-center text-sm/5 font-semibold tabular-nums">{amount(f).toLocaleString("en-US", { maximumFractionDigits: 1 })} {f.unit}</Text><Step icon={PlusIcon} label={`More ${f.name}`} onPress={() => set(f, f.step)} /></View>)}
         </ScrollView>
