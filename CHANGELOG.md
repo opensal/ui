@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-29)
+
+- The CMS-1500 claim form and the three insurance components now come in React Native: `cms-1500`, `patient-insurance`, `provider-insurance` and `provider-enrollment`. They are whole screens for a phone and a tablet, with the same checks and the same words as on the web.
+- On a tablet the claim form has every box where the paper has it. On a phone it comes in six parts, and each check takes you to its box.
+- They bring no camera or file picker of their own. Your app opens the one it has and gives back what somebody chose.
+- On a tablet, a sheet is now as wide as a form needs, and no wider.
+- An example of a phone screen in the docs and for coding agents now comes with the made-up people it uses, so it runs as it is.
+- The Full EHR template is 0.3.2. Nothing looks or works differently.
+
 ## 0.3.1 (2026-12-28)
 
 - `npm run build` works again in a new Vite app. Many components, `select` among them, had an import that nothing used, and the settings of a new Vite app refuse that. Run `npx @opensal/ui@latest update` to get the clean files. Nothing looks or works differently.

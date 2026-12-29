@@ -24,18 +24,20 @@ type ScreenProps = Insets & {
   bar?: React.ReactNode
   /** Turn it off when something inside scrolls by itself. */
   scroll?: boolean
+  /** To scroll to something yourself. */
+  scroller?: React.Ref<React.ComponentRef<typeof ScrollView>>
   className?: string
   children?: React.ReactNode
 }
 
-function Screen({ title, subtitle, aside, onBack, backLabel = "Back", footer, bar, scroll = true, top = 0, bottom = 0, className, children }: ScreenProps) {
+function Screen({ title, subtitle, aside, onBack, backLabel = "Back", footer, bar, scroll = true, scroller, top = 0, bottom = 0, className, children }: ScreenProps) {
   const heading = title && (onBack
     ? <View className="-ml-2.5 flex-row items-center gap-0.5"><Button variant="ghost" size="icon" aria-label={backLabel} onPress={onBack}><Icon icon={ChevronLeftIcon} size={24} color="accentForeground" /></Button><Text role="heading" className="shrink text-xl/6.5 font-semibold">{title}</Text></View>
     : <View className="gap-0.5"><View className="flex-row items-center justify-between gap-3"><Text role="heading" className="shrink text-[26px]/8 font-semibold tracking-[-0.6px]">{title}</Text>{aside}</View>{subtitle}</View>)
   const edges = { paddingTop: top + (onBack ? -1 : 7) }, body = <>{heading}{children}</>
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-background">
-      {scroll ? <ScrollView keyboardShouldPersistTaps="handled" className="flex-1" contentContainerClassName={cn("gap-4.5 px-4 pb-5", className)} contentContainerStyle={edges}>{body}</ScrollView> : <View className={cn("min-h-0 flex-1 gap-3.5 px-4 pb-4", className)} style={edges}>{body}</View>}
+      {scroll ? <ScrollView ref={scroller} keyboardShouldPersistTaps="handled" className="flex-1" contentContainerClassName={cn("gap-4.5 px-4 pb-5", className)} contentContainerStyle={edges}>{body}</ScrollView> : <View className={cn("min-h-0 flex-1 gap-3.5 px-4 pb-4", className)} style={edges}>{body}</View>}
       {footer && <View className="gap-2.5 border-t border-border bg-card px-4 pt-3" style={{ paddingBottom: Math.max(12, bottom - 4) }}>{footer}</View>}
       {bar}
     </KeyboardAvoidingView>

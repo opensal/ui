@@ -5,7 +5,7 @@ import * as React from "react"
 import { AlertCircleIcon, CheckIcon, PrinterIcon } from "../../shared/icons"
 import { MailSendIcon } from "../../shared/main-icons"
 import { COVERAGE, RELATION, type Claim } from "../../shared/claims/claim"
-import { BOXES, checkCms1500, electronicCopy, fromCms1500, LETTERS, LINES, type ClaimCheck, type Cms1500Form, type KnownFacts } from "../../shared/claims/cms-1500"
+import { BOXES, checkCms1500, COLUMNS, electronicCopy, fromCms1500, LETTERS, LINES, type ClaimCheck, type Cms1500Form, type KnownFacts } from "../../shared/claims/cms-1500"
 import type { Signature } from "../../shared/signature"
 import { cn } from "../lib/utils"
 import { Button } from "../ui/button"
@@ -22,11 +22,6 @@ interface Cms1500Props {
   /** The box that is explained beside the form. */ box?: string; onBox?: (box: string) => void
   /** Boxes that need another look. */ wrong?: string[]; className?: string
 }
-type Column = { n: string; name: string; /** A clearer name for a phone, where there is no heading above it. */ phone?: string; help?: string; keys: [key: string, label: string][]; narrow: number }
-const COLUMNS: Column[] = [
-  { n: "24A", name: "Dates of service, from and to", phone: "From and to", keys: [["from", "from"], ["to", "to"]], narrow: 12 }, { n: "B", name: "Place", keys: [["place", "place of service"]], narrow: 3 }, { n: "C", name: "EMG", phone: "Emergency", keys: [["emg", "emergency"]], narrow: 4 }, { n: "D", name: "Procedure code", phone: "Code", keys: [["code", "procedure code"]], narrow: 5 },
-  { n: "", name: "Modifiers", keys: [1, 2, 3, 4].map((m) => [`m${m}`, `modifier ${m}`]), narrow: 12 }, { n: "E", name: "Diagnosis", keys: [["dx", "diagnosis pointer"]], narrow: 6 }, { n: "F", name: "Charge", keys: [["charge", "charge"]], narrow: 6 }, { n: "G", name: "Units", keys: [["units", "units"]], narrow: 6 }, { n: "H", name: "EPSDT", keys: [["epsdt", "EPSDT"]], narrow: 6 }, { n: "I", name: "ID", help: "24J", keys: [], narrow: 12 }, { n: "J", name: "Rendering provider NPI", help: "24J", keys: [["npi", "rendering provider NPI"]], narrow: 12 },
-]
 const ROW = "grid grid-cols-12 gap-2.5 @2xl/form:grid-cols-[166px_44px_38px_64px_102px_60px_66px_40px_46px_30px_minmax(96px,1fr)] @4xl/form:grid-cols-[178px_50px_40px_72px_148px_64px_76px_46px_52px_36px_minmax(100px,1fr)] @2xl/form:gap-0", HEAD = "border-r border-input px-1.25 py-1 last:border-r-0"
 /** The CMS-1500, version 02/12, with all 33 boxes in their places. On a phone the boxes stand below each other. */
 function Cms1500({ form: f, payer, payerAddress, doctor = "", signature, className, onChange, box, onBox, wrong = [] }: Cms1500Props) {

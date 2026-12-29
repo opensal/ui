@@ -18,20 +18,22 @@ function build(name) {
 }
 const main = (it, entry) => `components/${CONFIG.name}/${[entry].flat()[0]}`
 /** The example app's files, cut where a comment names an item. */
-const DEMO = ["Apps", "Main"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z]+)+\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
+const DEMO = ["Apps", "Main", "Billing"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z0-9]+)+\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
 /** An item's own part of the example app, with only the imports it uses. */
 function appExample(name) {
-  const file = DEMO.find((d) => d.parts.some((x) => x.startsWith(`// ${name}\n`))), part = file?.parts.find((d) => d.startsWith(`// ${name}\n`)).split(/\nexport const (?:APPS|MAIN)/)[0].replace(/^.*\n/, "").trim()
+  const file = DEMO.find((d) => d.parts.some((x) => x.startsWith(`// ${name}\n`))), part = file?.parts.find((d) => d.startsWith(`// ${name}\n`)).split(/\nexport const (?:APPS|MAIN|BILLING)/)[0].replace(/^.*\n/, "").trim()
   if (!part) return null
-  const used = (w) => new RegExp(`\\b${w}\\b`).test(part), at = (l) => l.replace("./src/native/", `@/components/${CONFIG.name}/`).replace("./src/shared/", `@/components/${CONFIG.name}/shared/`)
+  const used = (w) => new RegExp(`\\b${w}\\b`).test(`${above.join("\n")}\n${part}`), at = (l) => l.replace("./src/native/", `@/components/${CONFIG.name}/`).replace("./src/shared/", `@/components/${CONFIG.name}/shared/`)
+  // The made-up people and small helpers it uses from the top of the file, one line each.
+  const top = file.parts[0].split("\n"), help = top.filter((l) => /^(?:const|async function|function) /.test(l)), names = (l) => /^(?:const|async function|function) (\w+)/.exec(l)[1], need = (text) => help.filter((l) => new RegExp(`\\b${names(l)}\\b`).test(text)), first = need(part), above = help.filter((l) => first.includes(l) || need(first.join("\n")).includes(l))
   const imports = file.imports.flatMap((l) => { const named = /^(import (?:type )?\{ )(.+?)( \} from .+)$/.exec(l); if (!named) return [l]; const keep = named[2].split(", ").filter((n) => used(n.replace(/^type /, ""))); return keep.length ? [at(named[1] + keep.join(", ") + named[3])] : [] })
-  return `${imports.join("\n")}\n\n// What the screen gets around it: room for the status bar and the home bar, and a way to open another screen.\ntype Edges = { top: number; bottom: number; go: (screen: string) => void }\n\n${part}\n`
+  return `${imports.join("\n")}\n\n// What the screen gets around it: room for the status bar and the home bar, and a way to open another screen.\ntype Edges = { top: number; bottom: number; go: (screen: string) => void }\n\n${above.length ? `${above.join("\n")}\n\n` : ""}${part}\n`
 }
 const items = ITEMS.map((i) => {
   const twin = NATIVE.find((n) => n.name === i.name), example = `docs/examples/${i.name}.tsx`, base = build(`${i.name}-base`)
   return {
     name: i.name, title: i.title, description: i.description, group: GROUP([i.entry].flat()[0]), keywords: KEYWORDS[i.name] ?? "", rules: RULES[i.name] ?? [], main: main(i, i.entry), parts: PARTS[i.name].parts, functions: PARTS[i.name].functions, types: PARTS[i.name].types, phone: PHONE[i.name] ?? null, pill: !!PARTS[i.name].pill,
-    example: existsSync(example) ? readFileSync(example, "utf8") : null, builds: { web: build(i.name), ...(base && { "web-base": base }), ...(twin && { native: { ...build(`${i.name}-native`), main: main(twin, twin.entry), ...(/^main\//.test(twin.entry) && { example: appExample(i.name.replace(/-screen$/, "")) }) } }) },
+    example: existsSync(example) ? readFileSync(example, "utf8") : null, builds: { web: build(i.name), ...(base && { "web-base": base }), ...(twin && { native: { ...build(`${i.name}-native`), main: main(twin, twin.entry), ...((e) => e && { example: e })(appExample(i.name.replace(/-screen$/, ""))) } }) },
   }
 })
 // Some phone screens have no web item of the same name.

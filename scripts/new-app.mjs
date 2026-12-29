@@ -85,9 +85,9 @@ export async function showWebApp({ app, put }, edition, browser, face) {
 
 /** The example app without any of our files, and without the packages the items have to bring. */
 export async function newPhoneApp() {
-  const app = mkdtempSync(join(tmpdir(), `${NS}-phone-`)), here = "apps/expo-example", KEEP = ["assets", "index.ts", "App.tsx", "Screens.tsx", "Apps.tsx", "Main.tsx", "Gallery.tsx", "metro.config.js", "global.css", "styling-env.d.ts", "tsconfig.json", "app.json", "package.json", "package-lock.json"]
+  const app = mkdtempSync(join(tmpdir(), `${NS}-phone-`)), here = "apps/expo-example", KEEP = ["assets", "index.ts", "App.tsx", "Screens.tsx", "Apps.tsx", "Main.tsx", "Billing.tsx", "Gallery.tsx", "metro.config.js", "global.css", "styling-env.d.ts", "tsconfig.json", "app.json", "package.json", "package-lock.json"]
   for (const file of KEEP) cpSync(join(here, file), join(app, file), { recursive: true })
-  for (const file of ["App.tsx", "Screens.tsx", "Apps.tsx", "Main.tsx", "Gallery.tsx", "global.css"]) writeFileSync(join(app, file), readFileSync(join(app, file), "utf8").replaceAll("./src/native/", `./components/${NS}/`).replaceAll("./src/shared/", `./components/${NS}/shared/`))
+  for (const file of ["App.tsx", "Screens.tsx", "Apps.tsx", "Main.tsx", "Billing.tsx", "Gallery.tsx", "global.css"]) writeFileSync(join(app, file), readFileSync(join(app, file), "utf8").replaceAll("./src/native/", `./components/${NS}/`).replaceAll("./src/shared/", `./components/${NS}/shared/`))
   const json = JSON.parse(readFileSync(join(app, "package.json"), "utf8"))
   // Leave what a new Expo app with Uniwind has. The items have to bring the rest.
   for (const list of [json.dependencies, json.devDependencies]) for (const name of Object.keys(list)) if (/^(@rn-primitives|@types\/d3|d3-|clsx|tailwind-merge|class-variance|react-native-svg)/.test(name)) delete list[name]
