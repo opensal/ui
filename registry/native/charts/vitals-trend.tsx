@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { vitalsScene, type VitalsData } from "../../shared/charts/vitals"
 import { Chart, type ChartProps } from "./chart"
 

@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { dayName, useBooking, type BookingOptions, type Clinician } from "../../shared/blocks/booking"
 import { Alert } from "../ui/alert"
 import { Button } from "../ui/button"

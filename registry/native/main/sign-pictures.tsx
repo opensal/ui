@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 import { Circle, G, Path, Rect, Svg, Text as SvgText } from "react-native-svg"
 

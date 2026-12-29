@@ -7,7 +7,6 @@ import { ChevronRightIcon, CloseIcon, CopyIcon, EditIcon, PlusIcon, PrinterIcon,
 import { GripIcon, StarIcon } from "../../shared/main-icons"
 import { addQuestion, changeQuestion, copyQuestion, KIND_NAMES, moveQuestion, PALETTE, removeQuestion, type FormQuestion } from "../../shared/main/form"
 import { cn } from "../lib/utils"
-import { Button } from "../ui/button"
 import { Card } from "../ui/card"
 import { Icon } from "../ui/icon"
 import { Segmented } from "../ui/segmented"
@@ -34,7 +33,7 @@ function FormBuildScreen({ page, questions, onQuestionsChange, defaultOpen, ...f
   const list = (
     <section aria-label="Questions" className="flex min-w-0 flex-1 flex-col gap-3 p-1">
       <div className="rounded-[26px] bg-primary px-6 py-4.5 text-primary-foreground"><span className="font-semibold">Page {page.at} of {page.of}</span><h2 className="text-[26px]/8 font-bold tracking-[-0.6px]">{page.title}</h2><p>{page.detail}</p></div>
-      {questions.map((q, i) => q.id === questions[at].id ? <Open key={q.id} question={q} only={questions.length === 1} onChange={(c) => onQuestionsChange(changeQuestion(questions, q.id, c))} onMove={(by) => onQuestionsChange(moveQuestion(questions, q.id, by))} onCopy={() => put(copyQuestion(questions, q.id))} onRemove={() => put(removeQuestion(questions, q.id))} />
+      {questions.map((q) => q.id === questions[at].id ? <Open key={q.id} question={q} only={questions.length === 1} onChange={(c) => onQuestionsChange(changeQuestion(questions, q.id, c))} onMove={(by) => onQuestionsChange(moveQuestion(questions, q.id, by))} onCopy={() => put(copyQuestion(questions, q.id))} onRemove={() => put(removeQuestion(questions, q.id))} />
         : <section key={q.id} aria-label={q.text} className="rounded-[26px] border border-border bg-card px-5.5 pt-1.5 pb-2.5"><Grip onMove={(by) => onQuestionsChange(moveQuestion(questions, q.id, by))} /><Press onClick={() => setOpen(q.id)} className={cn("flex min-h-12.5 w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] pb-2 text-left", RING)}><span><b className="text-base/5 font-semibold">{q.text}</b>{q.required && " *"}<br /><span className="text-muted-foreground">{KIND_NAMES[q.kind]}. Goes to {q.goesTo}</span></span><Icon icon={EditIcon} className="text-muted-foreground" /></Press></section>)}
     </section>
   )

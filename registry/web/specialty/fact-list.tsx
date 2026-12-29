@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import type { IconShape } from "../../shared/icons"
 import type { StatusKind } from "../../shared/status"
 import { Status } from "../clinical/status"

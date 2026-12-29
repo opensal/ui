@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 
 import { AlertCircleIcon, PhoneIcon } from "../../shared/icons"

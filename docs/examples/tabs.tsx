@@ -1,4 +1,3 @@
-import { today } from "@/components/opensal/shared/dates"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/opensal/ui/tabs"
 
 export default function Example() {

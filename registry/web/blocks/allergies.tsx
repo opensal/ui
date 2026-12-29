@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { useAllergyEntry, type NewAllergy } from "../../shared/blocks/record"
 import { allergyDetail, SEVERITIES, type Allergy, type SaveOptions, type SaveResult } from "../../shared/clinical"
 import { AllergyIcon } from "../../shared/icons"

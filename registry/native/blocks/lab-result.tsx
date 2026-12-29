@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 
 import { labLevel, useLabs, type AcknowledgeResult, type LabPanel, type LabValue } from "../../shared/blocks/labs"

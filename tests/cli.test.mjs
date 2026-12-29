@@ -72,7 +72,7 @@ test("one project keeps one edition, and the Base UI edition never brings UI SDK
   bad(project(VITE).run("init", "--target", "native"), /Expo project/); bad(project(EXPO).run("init", "--target", "web"), /React Native project/); bad(project(VITE).run("init", "--target", "phone"), /not one of/)
 })
 test("an Expo app gets the phone files, and Expo picks the versions of its own packages", () => {
-  const p = project(EXPO), said = good(p.add("allergies")); assert.match(said, /npx --no-install expo install .*react-native-svg/); assert.match(p.text("components/opensal/blocks/allergies.tsx"), /react-native/); assert.match(p.text("global.css"), /uniwind";\n@import "\.\/components\/opensal\/theme\.css";/)
+  const p = project(EXPO), said = good(p.add("allergies")); assert.match(said, /npx --no-install expo install .*react-native-svg/); assert.match(p.text("components/opensal/ui/text.tsx"), /from "react-native"/); assert.match(p.text("global.css"), /uniwind";\n@import "\.\/components\/opensal\/theme\.css";/)
   bad(p.add("form-build-screen"), /no React Native version/); const { uniwind: _, ...rest } = EXPO["package.json"].dependencies; bad(project({ ...EXPO, "package.json": { dependencies: rest } }).run("init"), /Set up Uniwind first/); bad(p.run("connect", "mock"), /go through a server/)
 })
 test("the server route refuses everyone as it is written, holds no key, and never replaces one that is there", () => {

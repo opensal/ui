@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { Segmented } from "../ui/segmented"
 import { VisitCard, type VisitCardProps } from "./visit"
 

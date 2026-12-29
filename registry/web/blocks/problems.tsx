@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { useProblemEntry, type NewProblem } from "../../shared/blocks/record"
 import { codeOf, problemDetail, type Coded, type Problem, type SaveOptions, type SaveResult } from "../../shared/clinical"
 import { ProblemListIcon } from "../../shared/icons"

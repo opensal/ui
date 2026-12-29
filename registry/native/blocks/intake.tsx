@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 
 import { ANSWERS, INTAKE_STEPS, useIntake, type IntakeOptions } from "../../shared/blocks/intake"

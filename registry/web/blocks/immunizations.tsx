@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { ARMS, NOT_GIVEN, useVaccineEntry, VACCINE_KINDS, vaccineCode, vaccineDate, vaccineDetail, type Immunization, type NewImmunization } from "../../shared/blocks/care"
 import { outcomeWords, type Coded, type SaveOptions, type SaveResult } from "../../shared/clinical"
 import { today as todayHere } from "../../shared/dates"

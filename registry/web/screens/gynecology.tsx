@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { CycleChart, type CycleChartProps } from "../specialty/cycle-chart"
 import { FactList, type FactListProps } from "../specialty/fact-list"
 import { ResultTrend, type ResultTrendProps } from "../specialty/result-trend"

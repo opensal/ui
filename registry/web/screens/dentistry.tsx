@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import type { TeethOptions, Tooth } from "../../shared/specialty/teeth"
 import { Button } from "../ui/button"
 import { GumDepths, type GumDepthsProps } from "../specialty/gum-depths"

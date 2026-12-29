@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { CriticalBanner, type CriticalBannerProps } from "../specialty/critical-banner"
 import { DueList, type DueListProps } from "../specialty/due-list"
 import { MedicineReview, type MedicineReviewProps } from "../specialty/medicine-review"

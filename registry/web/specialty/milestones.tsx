@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { Status } from "../clinical/status"
 import { Button } from "../ui/button"
 import { VisitCard, type VisitCardProps } from "./visit"

@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { growthScene, type GrowthData } from "../../shared/charts/growth"
 import { Chart, type ChartProps } from "./chart"
 

@@ -1,4 +1,3 @@
-import * as React from "react"
 import { View } from "react-native"
 
 import { ARMS, NOT_GIVEN, useVaccineEntry, VACCINE_KINDS, vaccineCode, vaccineDate, vaccineDetail, type Immunization, type NewImmunization } from "../../shared/blocks/care"

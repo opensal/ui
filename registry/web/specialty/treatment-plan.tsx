@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { ANSWER, toothName, toothNumber, type Numbering, type TreatmentStep } from "../../shared/specialty/teeth"
 import { Status } from "../clinical/status"
 import { VisitCard, type VisitCardProps } from "./visit"

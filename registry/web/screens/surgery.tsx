@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { DayPlan, type DayPlanProps } from "../specialty/day-plan"
 import { DecisionCard, OperationCard, type DecisionCardProps, type OperationCardProps } from "../specialty/operation"
 import { allDone, SurgeryChecklist, type SurgeryChecklistProps } from "../specialty/surgery-checklist"

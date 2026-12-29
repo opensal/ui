@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { CheckIcon } from "../../shared/icons"
 import { Icon } from "../ui/icon"
 

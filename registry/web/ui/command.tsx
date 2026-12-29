@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { Command as CommandPrimitive, CommandEmpty, CommandGroup, CommandGroupLabel, CommandInput, CommandItem, CommandList } from "@ui-sdk/react/command"
 
 import { SearchIcon, type IconShape } from "../../shared/icons"

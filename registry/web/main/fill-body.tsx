@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { BODY } from "../../shared/art/scenes"
 import { CheckIcon, ChevronLeftIcon } from "../../shared/icons"
 import { BODY_SPOTS } from "../../shared/main/form"

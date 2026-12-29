@@ -1,6 +1,5 @@
 import * as React from "react"
 import { LabResults } from "@/components/opensal/blocks/lab-results"
-import { panel } from "@/components/opensal/ui/dialog"
 import type { LabPanel } from "@/components/opensal/shared/blocks/labs"
 
 export default function Example() {

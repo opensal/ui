@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { toast as toastPrimitive, Toast, ToastAction, ToastDescription, ToastRegion, ToastTitle } from "@ui-sdk/react/toast"
 
 import { AlertCircleIcon, CheckIcon, InfoIcon } from "../../shared/icons"

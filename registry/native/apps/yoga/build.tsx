@@ -1,4 +1,3 @@
-import * as React from "react"
 import { Pressable, ScrollView, View } from "react-native"
 
 import type { PoseName } from "../../../shared/art/moves"

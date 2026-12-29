@@ -1,6 +1,3 @@
-import * as React from "react"
-import { View } from "react-native"
-
 import { useAllergyEntry, type NewAllergy } from "../../shared/blocks/record"
 import { allergyDetail, SEVERITIES, type Allergy, type SaveOptions, type SaveResult } from "../../shared/clinical"
 import { AllergyIcon, PlusIcon } from "../../shared/icons"

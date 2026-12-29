@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { KNEE } from "../../shared/art/scenes"
 import type { Picture as Drawing } from "../../shared/art/picture"
 import { Picture } from "./parts"

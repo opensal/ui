@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { ANSWERS, INTAKE_STEPS, useIntake, type IntakeOptions } from "../../shared/blocks/intake"
 import { cn } from "../lib/utils"
 import { Alert } from "../ui/alert"

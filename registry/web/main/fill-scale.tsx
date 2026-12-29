@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { BellIcon } from "../../shared/icons"
 import { ChevronLeftIcon } from "../../shared/icons"
 import { LanguageIcon } from "../../shared/main-icons"

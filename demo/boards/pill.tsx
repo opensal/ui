@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Tag } from "../../registry/web/clinical/tag"
 import { Status } from "../../registry/web/clinical/status"
-import { CalendarIcon, ChevronRightIcon, HomeIcon, InboxIcon, MailIcon, MenuIcon, PlusIcon, PrinterIcon, SearchIcon, UserIcon, UsersIcon } from "../../registry/shared/icons"
+import { ChevronRightIcon, MailIcon, MenuIcon, PlusIcon, PrinterIcon, SearchIcon, UserIcon } from "../../registry/shared/icons"
 import { Button } from "../../registry/web/ui/button"
 import { Calendar } from "../../registry/web/ui/calendar"
 import { Combobox } from "../../registry/web/ui/combobox"

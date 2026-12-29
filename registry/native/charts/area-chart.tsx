@@ -1,5 +1,3 @@
-import * as React from "react"
-
 import { areaScene, type AreaData } from "../../shared/charts/area"
 import { Chart, type ChartProps } from "./chart"
 

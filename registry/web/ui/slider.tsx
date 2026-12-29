@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { Slider as SliderPrimitive, SliderControl, SliderThumb, SliderTrack } from "@ui-sdk/react/slider"
 
 import { cn } from "../lib/utils"
