@@ -16,9 +16,9 @@ import { asset } from "../routes"
 import { Code, Facts, go, H2, List, P } from "../ui"
 
 const file = import.meta.glob<string>("../../plugin/skills/*/SKILL.md", { query: "?raw", import: "default", eager: true })
-const SKILLS = Object.values(file).map((t) => ({ name: /^name: (.+)$/m.exec(t)![1], when: /^description: (.+)$/m.exec(t)![1] }))
+export const SKILLS = Object.values(file).map((t) => ({ name: /^name: (.+)$/m.exec(t)![1], when: /^description: (.+)$/m.exec(t)![1] }))
 const json = (key: string, more = {}) => JSON.stringify({ [key]: { "opensal-ui": { ...more, command: "npx", args: ["-y", "@opensal/ui@latest", "mcp"] } } }, null, 2)
-const CLIENTS: { id: string; name: string; how: string; code: string }[] = [
+export const CLIENTS: { id: string; name: string; how: string; code: string }[] = [
   { id: "claude-code", name: "Claude Code", how: "Run this in your project.", code: "claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp" },
   { id: "claude", name: "Claude", how: "In the desktop app, open Settings, Developer, Edit Config. Add this, then restart the app.", code: json("mcpServers") },
   { id: "grok-build", name: "Grok Build", how: "Grok Build is the new name of Cursor. Put this in `.cursor/mcp.json` in your project.", code: json("mcpServers") },
@@ -32,7 +32,7 @@ const PROMPTS = [
   "Review my last change against the OpenSal UI safety checklist and list what fails.",
 ]
 
-function Setup() {
+export function Setup() {
   return <>
     <Tabs defaultValue="claude-code">
       <div className="overflow-x-auto"><TabsList aria-label="Your coding agent">{CLIENTS.map((c) => <TabsTab key={c.id} value={c.id}><AgentLogo id={c.id === "claude" ? "claude-code" : c.id} size={18} />{c.name}</TabsTab>)}</TabsList></div>
@@ -43,7 +43,7 @@ function Setup() {
 
 const TRY: ToolName[] = ["search_items", "view_item", "get_add_command", "safety_checklist", "which_adapter", "get_skill"], NEEDS_ITEM = ["view_item", "get_add_command", "safety_checklist"]
 /** Runs the real tools on the real catalog, here in the page. */
-function TryIt() {
+export function TryIt() {
   const [tool, setTool] = React.useState<ToolName>("search_items"), [query, setQuery] = React.useState("blood test result"), [item, setItem] = React.useState("lab-results"), [target, setTarget] = React.useState("web"), [backend, setBackend] = React.useState("own_api"), [skill, setSkill] = React.useState("check-your-work"), [answer, setAnswer] = React.useState<{ call: string; said: Answer } | null>(null), [busy, setBusy] = React.useState(false)
   const input = tool === "search_items" ? { query } : tool === "view_item" ? { name: item } : tool === "get_add_command" ? { names: [item], target } : tool === "safety_checklist" ? { names: [item] } : tool === "which_adapter" ? { backend } : { name: skill }
   const run = async () => { setBusy(true); const call = `${tool}(${JSON.stringify(input)})`; try { const library = await loadLibrary(); setAnswer({ call, said: library[tool](input) }) } catch { setAnswer({ call, said: { error: "The catalog didn't load. Check your connection and try again." } }) } setBusy(false) }
@@ -93,7 +93,7 @@ export default function CodingAgents() {
     <List items={["Change a file or run a command. It hands your agent a command, and your agent asks you as usual.", "Reach the internet, or a clinic's records. It reads one file, built from the source.", "Take a key or a patient's details. No tool has a field for them.", "Keep anything. It has no log and no memory."]} />
     <P>Your coding agent sends what it reads to its own model, like the rest of your code. Build with made-up patients.</P>
     <H2>Without a server</H2>
-    <P>The same words are plain files on this site, for an agent that can only read a page. Every item page also has a "Copy for your agent" button.</P>
-    <Facts head={["File", "What is in it"]} rows={[["llms.txt", "llms.txt", "A short index of every item and skill"], ["llms-full.txt", "llms-full.txt", "Everything in one file"], ["items/lab-results.md", "items/<name>.md", "One item: rules, example and props"]].map(([href, name, about]) => ({ name: <a className={go.replace("min-h-11 ", "")} href={asset(href)}>{name}</a>, cells: [about] }))} />
+    <P>The same words are plain files on this site, for an agent that can only read a page. Every page also has a "Copy for your agent" button.</P>
+    <Facts head={["File", "What is in it"]} rows={[["llms.txt", "llms.txt", "An index of every page, item and skill"], ["components/lab-results.md", "Any address, then .md", "That page as Markdown, such as components/lab-results.md"], ["llms-full.txt", "llms-full.txt", "Everything in one file. It is long"], ["sitemap.xml", "sitemap.xml", "Every address on the site"]].map(([href, name, about]) => ({ name: <a className={go.replace("min-h-11 ", "")} href={asset(href)}>{name}</a>, cells: [about] }))} />
   </>
 }

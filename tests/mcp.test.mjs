@@ -80,10 +80,7 @@ test("over the web: strange input, long bodies and too many calls are refused, a
   for (const args of [{ name: "button", token: "x" }, { name: "x".repeat(61) }, {}]) { const r = await c.callTool({ name: "view_item", arguments: args }).catch(() => ({ isError: true })); assert.equal(r.isError, true, JSON.stringify(args)) }
   const file = await c.callTool({ name: "view_source", arguments: { name: "button", file: "../../package.json" } }); assert.equal(file.isError, true); await c.close()
 })
-test("the plain files say the same as the server, and every link in them opens", () => {
-  const index = readFileSync("docs/public/llms.txt", "utf8"), links = [...index.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]); assert.equal(links.length, catalog.items.length + catalog.skills.length); for (const l of links) assert.ok(existsSync(`docs/public/${l}`), l)
-  for (const i of catalog.items) assert.equal(readFileSync(`docs/public/items/${i.name}.md`, "utf8"), library.view_item({ name: i.name }).text); const all = readFileSync("docs/public/llms-full.txt", "utf8"); for (const s of catalog.skills) assert.ok(all.includes(s.text.split("---\n")[2].trim()), s.name)
-})
+test("the plain files of the skills say the same as the server", () => { for (const k of catalog.skills) assert.equal(readFileSync(`docs/public/skills/${k.name}.md`, "utf8"), k.text) })
 test("the hosted server answers at its address, sends people to the docs, and stops a flood without keeping anything", async (t) => {
   const { default: worker } = await import("../mcp/worker.mjs"); let left = 20, keys = new Set(); const env = { PER_MINUTE: { limit: async ({ key }) => { keys.add(key); return { success: left-- > 0 } } } }
   const go = (path, init = {}) => worker.fetch(new Request(`https://mcp.opensal.dev${path}`, { ...init, headers: { "cf-connecting-ip": "1.2.3.4", ...init.headers } }), env)

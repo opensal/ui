@@ -134,7 +134,7 @@ claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
 claude mcp add --transport http opensal-ui https://mcp.opensal.dev
 ```
 
-`plugin/skills` has nine short playbooks, such as building a clinical form and connecting your backend. [The docs](https://opensal.dev/docs/coding-agents) have the setup for each agent and let you try the tools.
+`plugin/skills` has nine short playbooks, such as building a clinical form and connecting your backend. Every page of the docs is also Markdown, at its address with `.md` after it, and [llms.txt](https://opensal.dev/llms.txt) lists them. [The docs](https://opensal.dev/docs/coding-agents) have the setup for each agent and let you try the tools.
 
 ## Agents in your app
 

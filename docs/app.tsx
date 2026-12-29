@@ -6,7 +6,7 @@ import { PLACES, tidy } from "./routes"
 
 /** A page with everything it needs, so it can be drawn at once. */
 export interface View { path: string; title: string; lead?: string; body: React.ReactNode; missing?: boolean }
-const LEADS: Record<string, string> = {
+export const LEADS: Record<string, string> = {
   "/docs": "From an empty project to your first clinical screen in a few minutes.",
   "/components": "Everything in the library, for the web and for phones. They share one look and the same rules.",
   "/react-native": "The same names, statuses and rules, drawn for a phone. Everything to press is at least 44 points.",

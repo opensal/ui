@@ -4,7 +4,7 @@ import { GUIDES, PLACES } from "./routes"
 import titles from "./seo-titles.json"
 
 export const SITE = "https://opensal.dev", NAME = "OpenSal UI", GITHUB = "https://github.com/opensal/ui"
-export interface Seo { title: string; description: string; /** Shared pictures are one per page. */ picture: string; type: "website" | "article"; data: object[]; /** The same page as plain text, for an agent. */ text?: string }
+export interface Seo { title: string; description: string; /** Shared pictures are one per page. */ picture: string; type: "website" | "article"; data: object[]; /** The same page as Markdown, for an agent. */ text: string }
 
 const PAGES: Record<string, [title: string, description: string]> = {
   "/": ["Open source EHR UI components for React", "Free React and React Native components, clinical screens and a full EHR template to build your own health app. AI agents can help. A person decides."],
@@ -24,7 +24,7 @@ const PAGES: Record<string, [title: string, description: string]> = {
 }
 /** Adds true sentences until there is enough to read in a search result, and never more than fits. */
 function describe(d: Doc) {
-  const where = d.kind === "native" ? "React Native and Expo" : "React", rule = RULES[d.name]?.[0]
+  const where = d.kind === "native" ? "React Native and Expo" : "React", same = (t: string) => d.description.toLowerCase().includes(t.toLowerCase().split(" ").slice(0, 4).join(" ")), rule = RULES[d.name]?.find((t) => !same(t))
   let out = d.description.length > 158 ? `${d.description.slice(0, 157).replace(/[,;:]?\s+\S*$/, "")}…` : d.description
   const more = d.kind === "native" ? [`Free and open source, for ${where}.`, rule, "Works in light and dark.", "Copy the code into your app."] : [rule, `Free and open source, for ${where}.`, "With a live example, code and props.", "Copy the code into your app."]
   for (const s of more) if (s && out.length + s.length + 1 <= 158) out += ` ${s}`
@@ -36,11 +36,12 @@ const listOf = (name: string, docs: Doc[]) => ({ "@context": "https://schema.org
 const pictureOf = (path: string) => `/og/${path === "/" ? "home" : path.slice(1).replaceAll("/", "-")}.jpg`
 
 /** Null for an address with no page. */
-export function seo(path: string): Seo | null {
+export function seo(path: string): Seo | null { const s = words(path); return s && { ...s, text: `${path === "/" ? "/index" : path}.md` } }
+function words(path: string): Omit<Seo, "text"> | null {
   const doc = docAt(path)
   if (doc) {
     const title = (titles[doc.kind] as Record<string, string>)[doc.name], description = describe(doc), up: [string, string] = doc.kind === "web" ? ["Components", "/components"] : ["React Native", "/react-native"]
-    return { title: `${title} | ${NAME}`, description, picture: pictureOf(path), type: "article", text: `/items/${doc.name}.md`, data: [crumbs([[NAME, "/"], up, [doc.title, path]]), { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: title, description, url: SITE + path, codeRepository: GITHUB, programmingLanguage: "TypeScript", runtimePlatform: doc.kind === "web" ? "React" : "React Native", license: "https://opensource.org/license/mit", isAccessibleForFree: true, author: org, isPartOf: { "@type": "SoftwareSourceCode", name: NAME, url: SITE } }] }
+    return { title: `${title} | ${NAME}`, description, picture: pictureOf(path), type: "article", data: [crumbs([[NAME, "/"], up, [doc.title, path]]), { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: title, description, url: SITE + path, codeRepository: GITHUB, programmingLanguage: "TypeScript", runtimePlatform: doc.kind === "web" ? "React" : "React Native", license: "https://opensource.org/license/mit", isAccessibleForFree: true, author: org, isPartOf: { "@type": "SoftwareSourceCode", name: NAME, url: SITE } }] }
   }
   const own = PAGES[path]
   if (!own) return null

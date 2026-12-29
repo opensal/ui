@@ -4,6 +4,7 @@
 
 - Thirteen parts for a website or a docs page, on the web: `site-bar`, `site-footer`, `opening-cards`, `timed-tabs`, `flow-lines`, `device-frame`, `look-bar`, `library-tile`, `code-block`, `example-frame`, `on-this-page`, `page-links` and `split-button`. The ones that move stop for a pause button, a hidden page and anyone who asked for less motion.
 - [opensal.dev](https://opensal.dev) is new, and built from these parts. Every component has a page with an address of its own, its words are there before any script runs, and old links still arrive.
+- Every page of the site has a Markdown version, at its address with `.md` after it. [llms.txt](https://opensal.dev/llms.txt) lists them all, and there is a site map. The old `/items` files send you to the new ones.
 - Most props now say what they do, in the docs and to a coding agent.
 - A new agent icon, `AgentIcon`, drawn for OpenSal UI: a calm face with a heartbeat along the top. It takes the place of the sparkle wherever an agent or AI wrote something.
 - A search result in `command` can have a second line, with `detail`. A choice in `segmented` can have an `icon`.

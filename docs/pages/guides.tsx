@@ -77,9 +77,11 @@ function WholeApp() {
     <P>Your changes and ours are combined. Where both changed the same lines, the file shows both and you choose. A file you deleted stays away.</P>
   </>
 }
+export const COLORS = ["background", "card", "muted", "primary", "accent", "destructive", "status-normal", "status-high", "status-low", "status-critical-surface", "status-pending", "border-strong"]
+export const Swatches = () => <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{COLORS.map((c) => <div key={c} className="flex flex-col gap-2"><span className="h-16 rounded-card border border-border" style={{ background: `var(--${c})` }} /><code className="font-mono text-[13px]">{c}</code></div>)}</div>
 function Theming() {
   return <>
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{["background", "card", "muted", "primary", "accent", "destructive", "status-normal", "status-high", "status-low", "status-critical-surface", "status-pending", "border-strong"].map((c) => <div key={c} className="flex flex-col gap-2"><span className="h-16 rounded-card border border-border" style={{ background: `var(--${c})` }} /><code className="font-mono text-[13px]">{c}</code></div>)}</div>
+    <Swatches />
     <H2>Dark mode</H2>
     <P>Add the `dark` class to the page's `html` element. Nothing else changes.</P>
     <H2>Shape</H2>

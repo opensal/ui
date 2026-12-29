@@ -19,7 +19,7 @@ import { version as VERSION } from "../cli/package.json"
 import { cn } from "../registry/web/lib/utils"
 import { docAt, GROUPS, PHONES, sourceOf, WEB, type Doc } from "./content"
 import { GitHubMark, Mark } from "./mark"
-import { asset, GUIDES, PLACES, READING, START } from "./routes"
+import { asset, GUIDES, ONE_PAGE, PLACES, READING, START } from "./routes"
 import { setDark, useDark } from "./theme"
 import { pill, Words } from "./ui"
 import { Wordmark } from "./wordmark"
@@ -78,7 +78,7 @@ function Foot({ className }: { className?: string }) {
     { title: "Library", links: [{ label: "Components", href: "/components" }, { label: "Lab results", href: "/components/lab-results" }, { label: "CMS-1500 claim form", href: "/components/cms-1500" }, { label: "Tooth chart", href: "/components/teeth" }, { label: "Growth chart", href: "/components/growth-chart" }] },
     { title: "Docs", links: [START[0], START[2], GUIDES[1], GUIDES[4], GUIDES[5], GUIDES[3]].map((p) => ({ label: p.title, href: p.path })) },
     { title: "For phones", links: [{ label: "React Native", href: "/react-native" }, { label: "Set up Expo", href: "/docs/react-native" }, { label: "Health app", href: "/react-native/health-app" }, { label: "Steps app", href: "/react-native/steps-app" }] },
-    { title: "For agents", links: [{ label: "MCP server", href: "/docs/coding-agents" }, { label: "Agents in your app", href: "/docs/agents-in-your-app" }, { label: "llms.txt", href: asset("llms.txt") }] },
+    { title: "For agents", links: [{ label: "MCP server", href: "/docs/coding-agents" }, { label: "Agents in your app", href: "/docs/agents-in-your-app" }, { label: "Every page as Markdown", href: asset("llms.txt") }] },
     { title: "Project", links: [{ label: "GitHub", href: GitHubMark }, { label: "Releases", href: "/releases" }, { label: "License", href: `${GitHubMark}/blob/main/LICENSE` }, { label: "Report a problem", href: `${GitHubMark}/issues` }] },
   ]}>© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up.</SiteFooter>
 }
@@ -101,20 +101,19 @@ function Side({ path, kind, go }: { path: string; kind: "web" | "native"; go: (p
     </div>
   )
 }
-/** The page as text. An item has its own file; a guide is copied as it reads. */
+/** The page as Markdown. The copy that lives in one file has no other files, so it writes its own. */
 async function textOf(path: string) {
-  const doc = docAt(path)
-  if (doc) { const r = await fetch(asset(`items/${doc.name}.md`)); if (!r.ok) throw new Error("not found"); return r.text() }
-  return `# ${document.querySelector("h1")?.textContent}\n\n${document.querySelector<HTMLElement>("[data-page-text]")?.innerText ?? ""}`
+  if (ONE_PAGE) return (await import("./markdown")).markdown(path)
+  const r = await fetch(`${path}.md`); if (!r.ok) throw new Error("not found"); return r.text()
 }
 function CopyForAgent({ path }: { path: string }) {
-  const [said, setSaid] = React.useState<string | null>(null), doc = docAt(path)
+  const [said, setSaid] = React.useState<string | null>(null)
   React.useEffect(() => { if (!said) return; const t = setTimeout(() => setSaid(null), 2500); return () => clearTimeout(t) }, [said])
   const copy = (text: () => string | Promise<string>) => async () => { try { await navigator.clipboard.writeText(await text()); setSaid("Copied") } catch { setSaid("Couldn’t copy") } }
   return <SplitButton menuLabel="More ways to copy" onClick={copy(() => textOf(path))} actions={[
     { label: "Copy as a question", icon: MessageIcon, detail: "With the address of this page", onSelect: copy(() => `Read https://opensal.dev${path} and help me use it in this project.`) },
     { label: "Copy the MCP command", icon: LinkIcon, detail: "For Claude Code", onSelect: copy(() => "claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp") },
-    ...(doc ? [{ label: "Open the text version", icon: FileIcon, onSelect: () => { location.assign(asset(`items/${doc.name}.md`)) } }] : []),
+    ...(ONE_PAGE ? [] : [{ label: "Open as Markdown", icon: FileIcon, detail: "This page, for an agent to read", onSelect: () => { location.assign(`${path}.md`) } }]),
   ]}><Icon icon={said === "Copied" ? CopyIcon : AgentIcon} className="text-violet-foreground" /><span aria-live="polite">{said ?? "Copy for your agent"}</span></SplitButton>
 }
 export function DocsLayout({ path, title, lead, go, children }: { path: string; title: string; lead: string; go: (path: string) => void; children: React.ReactNode }) {

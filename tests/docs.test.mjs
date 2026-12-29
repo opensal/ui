@@ -38,6 +38,21 @@ test("every page is a real address with its own title, description, picture and 
   }
   assert.deepEqual(wrong, []); assert.match(readFileSync(`${ROOT}/robots.txt`, "utf8"), /Sitemap: https:\/\/opensal\.dev\/sitemap\.xml/); assert.match(readFileSync(`${ROOT}/404.html`, "utf8"), /noindex/); assert.match(readFileSync(`${ROOT}/preview.html`, "utf8"), /noindex/)
 })
+test("every page has a Markdown version for agents, whole and with links that open, and llms.txt lists them all", () => {
+  const md = (path) => `${ROOT}${path === "/" ? "/index" : path}.md`, wrong = [], index = readFileSync(`${ROOT}/llms.txt`, "utf8"), all = readFileSync(`${ROOT}/llms-full.txt`, "utf8"), opens = (href) => { const to = href.replace("https://opensal.dev", "").split("#")[0]; return existsSync(join(ROOT, to)) || !!fileOf(to || "/") }
+  for (const path of PATHS) {
+    if (!existsSync(md(path))) { wrong.push(`${path} has no Markdown`); continue }
+    const t = readFileSync(md(path), "utf8"), html = readFileSync(fileOf(path), "utf8"), address = `https://opensal.dev${md(path).slice(ROOT.length)}`, say = (ok, what) => { if (!ok) wrong.push(`${path}: ${what}`) }, prose = t.replace(/```[\s\S]*?\n```/g, "").replace(/`[^`\n]*`/g, "")
+    say(/^---\ntitle: "[^\n]+"\ndescription: "[^\n]+"\nurl: "https:\/\/opensal\.dev/.test(t), "what it is, at the top"); say((prose.match(/^# /gm) ?? []).length === 1, "one main heading"); say((t.match(/^```/gm) ?? []).length % 2 === 0, "code that never closes")
+    say(!/undefined|\[object |className=|<\/?(div|span|p|b|code)\b/.test(prose), "leftovers of the page's code"); say(prose.length > 300, "too few words"); say(html.includes(`<link rel="alternate" type="text/markdown" title="This page as Markdown" href="${address.slice(19)}"`), "the page doesn't point to it"); say(index.includes(`](${address})`), "not in llms.txt")
+    // Every heading a person sees on a docs page is there for an agent too.
+    if (path.startsWith("/docs")) for (const [, h] of html.matchAll(/<h2 id="[^"]*"[^>]*>([^<]*)<\/h2>/g)) say(t.includes(`## ${text(h)}`), `no "${h}"`)
+    for (const [, href] of prose.matchAll(/\]\((https:\/\/opensal\.dev[^)]*)\)/g)) say(opens(href), `links to ${href}`)
+  }
+  assert.deepEqual(wrong, []); for (const [, href] of index.matchAll(/\]\((https:\/\/opensal\.dev[^)]*)\)/g)) assert.ok(opens(href), href)
+  const agents = readFileSync(`${ROOT}/docs/coding-agents.md`, "utf8"); for (const who of ["Claude Code", "Claude", "Grok Build", "VS Code", "Codex"]) assert.ok(agents.includes(`### ${who}\n`), `${who}'s setup, though its tab is closed on the page`)
+  for (const i of ITEMS) assert.ok(all.includes(`Page: https://opensal.dev/components/${i.name}.md`), i.name); assert.match(readFileSync(`${ROOT}/robots.txt`, "utf8"), /llms\.txt/); assert.match(readFileSync(`${ROOT}/_redirects`, "utf8"), /^\/items\/:file \/components\/:file 301$/m)
+})
 test("an old address with a # still arrives, and a wrong one says so", async () => {
   const { p, errors } = await open("/#lab-results"); await p.waitForURL(`${url}/components/lab-results`); await p.goto(`${url}/#start`); await p.waitForURL(`${url}/docs`); await p.goto(`${url}/#safety`); await p.waitForURL(`${url}/docs/safety-rules`); assert.deepEqual(errors, [])
   const gone = await p.goto(`${url}/components/nothing`); assert.equal(gone.status(), 404); await p.getByRole("heading", { level: 1 }).waitFor(); await p.close()
@@ -114,7 +129,7 @@ test("a coding agent page: the setup is right for each agent, the real tools ans
   for (const [name, key] of [["Claude", "mcpServers"], ["Grok Build", "mcpServers"], ["VS Code", "servers"]]) { await p.getByRole("tab", { name, exact: true }).click(); const set = JSON.parse(await p.getByLabel(`Setup for ${name}`, { exact: true }).innerText()); assert.equal(set[key]["opensal-ui"].command, "npx"); assert.deepEqual(set[key]["opensal-ui"].args, ["-y", "@opensal/ui@latest", "mcp"]) }
   const said = p.getByLabel("What the agent reads"), pick = async (tool) => { await p.getByLabel("Tool", { exact: true }).click(); await p.getByRole("option", { name: tool }).click(); await p.getByRole("button", { name: "Run" }).click() }
   await p.getByRole("button", { name: "Run" }).click(); await said.getByText("`lab-results`").waitFor(); await pick("View an item"); await said.getByText("Only a person can acknowledge").first().waitFor(); await pick("Get the add command"); await said.getByText("npx @opensal/ui@latest add").first().waitFor(); await pick("Safety checklist"); await said.getByText("### Lab results").waitFor(); await pick("Choose a data connection"); await said.getByText("createClinicalHandler").waitFor(); await pick("Get a skill"); await said.getByText("tired nurse").waitFor()
-  await p.goto(`${url}/components/allergies`); await p.getByRole("button", { name: "Copy for your agent" }).click(); await p.getByRole("button", { name: "Copied" }).waitFor(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), readFileSync("docs/public/items/allergies.md", "utf8"))
+  await p.goto(`${url}/components/allergies`); await p.getByRole("button", { name: "Copy for your agent" }).click(); await p.getByRole("button", { name: "Copied" }).waitFor(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), readFileSync(`${ROOT}/components/allergies.md`, "utf8"))
   // The prompt sign before a command is never copied with it.
   await p.getByLabel("Command", { exact: true }).locator("xpath=..").getByRole("button", { name: "Copy code" }).first().click(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), "npx @opensal/ui@latest add allergies"); assert.deepEqual(errors, []); await p.close()
 })

@@ -10,13 +10,13 @@ import { CREATE, Screens } from "../home/home"
 import { GAP, Head, PauseButton, Reasons, Rise, TEMPLATE_REASONS, useArrive, WRAP } from "../home/parts"
 import { pill } from "../ui"
 
-const SECTIONS = [
+export const SECTIONS = [
   { name: "Calendar", picture: "calendar", tone: "bg-violet-surface", title: "Plan the week", detail: "Week and day views, a waitlist, and free times you can book straight away." },
   { name: "Patient chart", picture: "chart", tone: "bg-blue-surface", title: "Open a chart over anything", detail: "It slides over the page you’re on, with fifteen sections. Close it and you’re back where you were." },
   { name: "Telehealth", picture: "telehealth", tone: "bg-teal-surface", title: "See patients on video", detail: "Who is waiting and what they need, then a full call page with notes beside the picture." },
   { name: "Billing", picture: "billing", tone: "bg-amber-surface", title: "Get paid", detail: "Invoices, card payments, and the CMS-1500 claim form with checks before it’s sent." },
 ]
-const LISTS = [
+export const LISTS = [
   { title: "Ready to run", icon: CheckCircleIcon, tone: "text-status-normal", items: ["Every page, on phones, tablets and wide screens, light and dark.", "Video, card payments and claims, each with a test mode.", "Updates that combine our changes with yours.", "A log of who opened and changed what."] },
   { title: "Yours to add", icon: ArrowRightIcon, tone: "text-accent-foreground", items: ["Your records and your sign-in.", "Your own keys for video, payments and claims.", "A review by a clinician and a security expert.", "E-prescribing stays in practice mode until you connect a certified service."] },
 ]

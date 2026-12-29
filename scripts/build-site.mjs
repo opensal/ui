@@ -1,5 +1,5 @@
 // Finishes dist/docs for opensal.dev: HTML for every page, the registry under /r, the sitemap, and the headers every page is served with.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
@@ -8,7 +8,7 @@ if (JSON.parse(readFileSync("public/r/button.json", "utf8")).registryDependencie
 cpSync("public/r", `${OUT}/r`, { recursive: true })
 
 // ---- HTML for every page, so a search engine and a slow phone get the words without running anything ----
-const { draw, docAt, PATHS, seo, SITE } = await import(pathToFileURL(resolve("dist/docs-server/server.js"))), shell = readFileSync(`${OUT}/index.html`, "utf8"), manifest = JSON.parse(readFileSync(`${OUT}/.vite/manifest.json`, "utf8"))
+const { DOCS, draw, docAt, llms, llmsFull, markdown, mdOf, PATHS, seo, SITE } = await import(pathToFileURL(resolve("dist/docs-server/server.js"))), shell = readFileSync(`${OUT}/index.html`, "utf8"), manifest = JSON.parse(readFileSync(`${OUT}/.vite/manifest.json`, "utf8"))
 if (SITE !== homepage) throw new Error("docs/seo.ts and registry.config.json name different addresses")
 const text = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 /** The scripts a page asks for next, so the browser can fetch them at once. */
@@ -21,7 +21,7 @@ function head(path) {
   const s = seo(path), url = SITE + path, picture = SITE + s.picture
   return [`<title>${text(s.title)}</title>`, `<meta name="description" content="${text(s.description)}" />`, `<link rel="canonical" href="${url}" />`, `<meta name="robots" content="index, follow, max-image-preview:large" />`,
     `<meta property="og:type" content="${s.type}" />`, `<meta property="og:site_name" content="OpenSal UI" />`, `<meta property="og:title" content="${text(s.title.replace(/ \| OpenSal UI$/, ""))}" />`, `<meta property="og:description" content="${text(s.description)}" />`, `<meta property="og:url" content="${url}" />`, `<meta property="og:image" content="${picture}" />`, `<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`, `<meta property="og:image:alt" content="${text(s.title)}" />`, `<meta name="twitter:card" content="summary_large_image" />`,
-    ...(s.text ? [`<link rel="alternate" type="text/markdown" href="${s.text}" />`] : []),
+    `<link rel="alternate" type="text/markdown" title="This page as Markdown" href="${s.text}" />`,
     // Facts for a search engine. The browser never runs this, and "<" is written so it can't end the tag.
     `<script type="application/ld+json">${JSON.stringify(s.data).replace(/</g, "\\u003c")}</script>`,
     ...scripts(path).map((f) => `<link rel="modulepreload" href="/${f}" />`)].join("\n    ")
@@ -33,12 +33,18 @@ for (const path of PATHS) {
   if (!existsSync(`${OUT}${seo(path).picture}`)) throw new Error(`${path} has no picture to share. Run \`npm run docs:pictures\`.`)
   // /components/allergies is served from components/allergies.html, with no slash at the end.
   write(path === "/" ? "index.html" : `${path.slice(1)}.html`, fill(head(path), html))
+  write(mdOf(path).slice(1), await markdown(path))
 }
 write("404.html", fill('<title>Page not found | OpenSal UI</title>\n    <meta name="robots" content="noindex" />', (await draw("/404")).html))
 write("preview.html", fill('<title>Example | OpenSal UI</title>\n    <meta name="robots" content="noindex" />', ""))
 rmSync(`${OUT}/.vite`, { recursive: true })
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PATHS.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}\n</urlset>\n`)
-write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${PATHS.map((p) => `  <url><loc>${SITE}${p}</loc><image:image><image:loc>${SITE}${seo(p).picture}</image:loc></image:image></url>`).join("\n")}\n</urlset>\n`)
+write("robots.txt", `# Everybody is welcome: search engines, and AI agents too.\n# For an agent: ${SITE}/llms.txt lists every page, and each page has a Markdown version with .md after its address.\nUser-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
+
+// ---- For agents ----
+write("llms.txt", llms()); write("llms-full.txt", await llmsFull(readdirSync("plugin/skills").sort().map((n) => readFileSync(`plugin/skills/${n}/SKILL.md`, "utf8"))))
+// Items used to be under /items.
+write("_redirects", `${DOCS.filter((d) => d.kind === "native" && !DOCS.some((w) => w.kind === "web" && w.name === d.name)).map((d) => `/items/${d.name}.md ${d.path}.md 301`).join("\n")}\n/items/:file /components/:file 301\n`)
 
 // Only our own scripts run. Styles written on an element are allowed, because charts and drawings place things that way.
 const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
@@ -54,10 +60,13 @@ writeFileSync(`${OUT}/_headers`, `/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
   X-Robots-Tag: noindex
-/items/*
+/*.md
+  Content-Type: text/markdown; charset=utf-8
   Access-Control-Allow-Origin: *
   X-Robots-Tag: noindex
 /llms*
+  Content-Type: text/plain; charset=utf-8
   Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex
 `)
 console.log(`site: ${PATHS.length} pages, the registry, the sitemap and headers for ${homepage} in ${OUT}`)

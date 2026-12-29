@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { GROUPS, openLibrary, TOOLS } from "../mcp/library.mjs"
+import { GROUPS, TOOLS } from "../mcp/library.mjs"
 import { readProps } from "./build-props.mjs"
 
 const json = (f) => JSON.parse(readFileSync(f, "utf8")), CONFIG = json("registry.config.json"), ITEMS = json("registry/items.json"), NATIVE = json("registry/native-items.json"), RULES = json("registry/rules.json"), PHONE = json("registry/phone-names.json"), KEYWORDS = json("registry/keywords.json"), PARTS = readProps(), FONT = json("tokens/tokens.json").font
@@ -46,12 +46,9 @@ const full = { version: sha(JSON.stringify(catalog)).slice(0, 12), ...catalog },
 write("dist/mcp/catalog.json", JSON.stringify(full))
 write("docs/generated/catalog.json", JSON.stringify(full))
 
-// The same words as plain files, for an agent that reads the docs site instead of using the server.
-const library = openLibrary(full), PUBLIC = "docs/public"
+// The skills as plain files. The site build writes the rest: every page as Markdown, and llms.txt.
+const PUBLIC = "docs/public"
 for (const d of ["items", "skills"]) rmSync(join(PUBLIC, d), { recursive: true, force: true })
-for (const i of items) write(`${PUBLIC}/items/${i.name}.md`, library.markdown(i))
+for (const f of ["llms.txt", "llms-full.txt"]) rmSync(join(PUBLIC, f), { force: true })
 for (const s of skills) write(`${PUBLIC}/skills/${s.name}.md`, s.text)
-const intro = `# OpenSal UI\n\n> The headless EHR UI: React and React Native components for anyone to build their own health app, safely, securely and with AI agents. Early release: names and props will change, and it is not for live clinical use. Add an item with \`npx @opensal/ui add <item>\`.\n`
-write(`${PUBLIC}/llms.txt`, [intro, `## Skills\n\n${skills.map((s) => `- [${s.name}](skills/${s.name}.md): ${s.description}`).join("\n")}\n`, ...GROUPS.map((g) => `## ${g}\n\n${items.filter((i) => i.group === g).map((i) => `- [${i.title}](items/${i.name}.md): ${i.description}`).join("\n")}\n`)].join("\n"))
-write(`${PUBLIC}/llms-full.txt`, [intro, library.safety_checklist().text, ...skills.map((s) => s.text.replace(/^---[\s\S]*?---\n/, "")), ...items.map(library.markdown)].join("\n\n"))
 console.log(`catalog: ${items.length} items, ${skills.length} skills, ${Object.keys(TOOLS).length} tools, ${Object.keys(sources).length} source files`)

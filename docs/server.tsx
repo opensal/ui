@@ -9,6 +9,8 @@ export async function draw(path: string) {
   if (failed.length) throw failed[0]
   return { html, missing: !!now.missing }
 }
+export { llms, llmsFull, markdown, mdOf } from "./markdown"
+export { DOCS } from "./content"
 export { PATHS } from "./routes"
 export { headline, seo, SITE } from "./seo"
 export { docAt } from "./content"
