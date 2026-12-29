@@ -137,5 +137,18 @@
   {"name": "sign-fields-screen", "title": "Signing: set up the paper", "description": "Put signature, date and other fields on a document, for each person who signs, and send it.", "entry": "main/sign-fields.tsx"},
   {"name": "sign-paper-screen", "title": "Signing: the paper", "description": "A document to read and sign on a phone, by drawing or typing a name.", "entry": "main/sign-paper.tsx"},
   {"name": "sign-words-screen", "title": "Signing: in plain words", "description": "A consent in short parts with pictures, a way to ask or say no, and a signature at the end.", "entry": ["main/sign-words.tsx", "main/sign-pictures.tsx", "shared/art/people.ts"]},
-  {"name": "sign-together-screen", "title": "Signing: together", "description": "Everyone who signs one paper, whose turn it is, what happened and when, and a way to hand the screen to the next person.", "entry": "main/sign-together.tsx"}
+  {"name": "sign-together-screen", "title": "Signing: together", "description": "Everyone who signs one paper, whose turn it is, what happened and when, and a way to hand the screen to the next person.", "entry": "main/sign-together.tsx"},
+  {"name": "code-block", "title": "Code block", "description": "Code with tabs, line numbers, a marked line, a fold and a copy button, and a command line to copy.", "entry": "site/code-block.tsx"},
+  {"name": "example-frame", "title": "Example frame", "description": "Runs a component inside a page, at the width of a computer, a tablet or a phone.", "entry": "site/example-frame.tsx"},
+  {"name": "on-this-page", "title": "On this page", "description": "The headings of a page, with the one being read marked. On a phone it is one button.", "entry": "site/on-this-page.tsx"},
+  {"name": "page-links", "title": "Page links", "description": "The page before and the page after, by name.", "entry": "site/page-links.tsx"},
+  {"name": "split-button", "title": "Split button", "description": "One main action, with the others in a menu beside it.", "entry": "site/split-button.tsx"},
+  {"name": "site-bar", "title": "Site bar", "description": "The bar at the top of a website, with menus that open as wide panels. It settles into a pill when somebody scrolls.", "entry": "site/site-bar.tsx"},
+  {"name": "opening-cards", "title": "Opening cards", "description": "A row of cards where one is open and the others wait. It moves on by itself.", "entry": "site/opening-cards.tsx"},
+  {"name": "timed-tabs", "title": "Timed tabs", "description": "Tabs that move on by themselves and show how long is left.", "entry": "site/timed-tabs.tsx"},
+  {"name": "look-bar", "title": "Look bar", "description": "Lets a visitor try your typeface, shape and theme on the page itself.", "entry": "site/look-bar.tsx"},
+  {"name": "device-frame", "title": "Device frames", "description": "A phone, a tablet or a browser window around a picture or a live screen.", "entry": "site/device-frame.tsx"},
+  {"name": "library-tile", "title": "Library tile", "description": "A picture of something, its name, and where it works.", "entry": "site/library-tile.tsx"},
+  {"name": "flow-lines", "title": "Flow lines", "description": "What connects to what, with a dot that travels along each line.", "entry": "site/flow-lines.tsx"},
+  {"name": "site-footer", "title": "Site footer", "description": "Columns of links and the small print, and a pulse line that draws itself.", "entry": "site/site-footer.tsx"}
 ]
