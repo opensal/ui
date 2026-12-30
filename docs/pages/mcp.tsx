@@ -39,7 +39,7 @@ export function TryIt() {
   )
 }
 
-const SKILL_NAMES: Record<string, string> = { "bill-an-insurer": "Bill an insurer", "build-a-clinical-form": "Build a clinical form", "build-a-patient-chart": "Build a patient chart", "check-your-work": "Check your work", "connect-clinikapi": "Connect ClinikAPI", "connect-your-backend": "Connect your backend", "let-an-agent-help": "Let an agent help", "set-up-opensal": "Set up OpenSal", "start-a-whole-app": "Start a whole app" }
+const SKILL_NAMES: Record<string, string> = { "bill-an-insurer": "Bill an insurer", "build-a-clinical-form": "Build a clinical form", "build-a-patient-chart": "Build a patient chart", "check-your-work": "Check your work", "connect-clinikapi": "Connect ClinikAPI", "connect-fhir": "Connect a FHIR server", "connect-your-backend": "Connect your backend", "let-an-agent-help": "Let an agent help", "set-up-opensal": "Set up OpenSal", "start-a-whole-app": "Start a whole app" }
 export const AgentFlow = ({ paused, className }: { paused?: boolean; className?: string }) => <FlowLines paused={paused} className={className} label="OpenSal UI reaches Claude Code, Grok Build, VS Code and Codex through its MCP server, which has nine tools and only reads." from={<Mark size={76} />} through={{ label: "MCP server", detail: "9 tools, read only", mark: <AgentLogo id="mcp" size={20} /> }} to={AGENTS.map((a) => ({ label: a.name, mark: <AgentLogo id={a.id} /> }))} />
 
 const HEADS = ["Editors", "Terminals and chat", "App builders on the web"] as const
@@ -74,7 +74,7 @@ function Server() {
 function Skills() {
   return <>
     <P>A skill is a short playbook: the steps, in order, with the mistakes to avoid. They are plain Markdown, and their code samples are type-checked on every build.</P>
-    <H2>The nine skills</H2>
+    <H2>The ten skills</H2>
     <ul className="grid gap-3.5 text-base/6 sm:grid-cols-2">{SKILLS.map((s) => <li key={s.name} className="rounded-[22px] border border-border bg-card px-5 py-4.5"><h3 className="text-[17px]/6 font-semibold"><a href={asset(`skills/${s.name}.md`)} className="hover:underline">{SKILL_NAMES[s.name] ?? s.name}</a></h3><p className="mt-1 text-[15px]/5.5 text-muted-foreground">{s.when}</p></li>)}</ul>
     <H2>Read one through the server</H2>
     <P>An agent connected to the MCP server can already read them with `get_skill`. Name one in your prompt.</P>
@@ -96,13 +96,13 @@ const toolPage = (t: Tool) => function ToolPage() {
     <P>{t.check}</P>
     <H2>Ask for something</H2>
     <Prompts items={t.prompts} />
-    <P>Your agent can also follow a step by step playbook. Read about the nine skills on the Agent skills page.</P>
+    <P>Your agent can also follow a step by step playbook. Read about the ten skills on the Agent skills page.</P>
     <H2>What your agent can't do with it</H2>
     <List items={CANT} />
     <H2>If something goes wrong</H2>
     {t.fixes.map(([problem, answer]) => <React.Fragment key={problem}><H3>{problem}</H3><P>{answer}</P></React.Fragment>)}
     <H2>Read more</H2>
-    <ul className="flex flex-col gap-1 text-base/6"><li><a className={go} href="/docs/mcp">What each of the nine tools does</a></li><li><a className={go} href="/docs/mcp/skills">The nine skills</a></li><li><a className={go} href={t.docs}>{`MCP in the documentation of ${t.name}`}</a></li></ul>
+    <ul className="flex flex-col gap-1 text-base/6"><li><a className={go} href="/docs/mcp">What each of the nine tools does</a></li><li><a className={go} href="/docs/mcp/skills">The ten skills</a></li><li><a className={go} href={t.docs}>{`MCP in the documentation of ${t.name}`}</a></li></ul>
   </>
 }
 export default { "/docs/mcp": Server, "/docs/mcp/skills": Skills, ...Object.fromEntries(TOOLS_LIST.map((t) => [toolPath(t), toolPage(t)])) } as Record<string, () => React.ReactNode>

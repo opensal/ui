@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { medicineName, visitDate, visitTime, type Allergy, type NoteSummary, type Patient, type Prescription, type Problem, type ReportedMedicine, type Visit } from "../../shared/clinical"
+import { isOver, medicineName, visitDate, visitTime, type Allergy, type NoteSummary, type Patient, type Prescription, type Problem, type ReportedMedicine, type Visit } from "../../shared/clinical"
 import { ageOn, formatDate, today as todayHere, type PlainDate } from "../../shared/dates"
 import { AllergyIcon, CalendarIcon, CapsuleIcon, NoteIcon, ProblemListIcon, VisitIcon, type IconShape } from "../../shared/icons"
 import { Status } from "../clinical/status"
@@ -56,10 +56,10 @@ function PatientSummary({ patient, allergies, problems, prescriptions, reported 
       <div className="grid items-start gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
         <Section icon={AllergyIcon} title="Allergies" aside="always shown" empty="None recorded. Ask to be sure.">{allergies.map((a) => <Line tall key={a.id} name={a.substance.text} detail={a.reaction} kind={pending(a)} />)}</Section>
         {on("problems") && <Section icon={ProblemListIcon} title="Problems" empty="None recorded">{(problems ?? []).map((p) => <Line tall key={p.id} name={p.problem.text} detail={p.since && `Since ${p.since}`} kind={pending(p)} />)}</Section>}
-        {on("medicines") && <Section icon={CapsuleIcon} title="Medicines" empty="None recorded">{[...(prescriptions ?? []).filter((p) => !p.ended).map((p) => <Line key={p.id} name={`${p.medicine.text} ${p.strength}`} detail={p.frequency ?? p.directions} />), ...reported.map((m) => <Line tall key={m.id} name={medicineName(m)} detail={m.frequency} kind={pending(m)} />)]}</Section>}
+        {on("medicines") && <Section icon={CapsuleIcon} title="Medicines" empty="None recorded">{[...(prescriptions ?? []).filter((p) => !isOver(p)).map((p) => <Line key={p.id} name={`${p.medicine.text} ${p.strength}`} detail={p.frequency ?? p.directions} />), ...reported.map((m) => <Line tall key={m.id} name={medicineName(m)} detail={m.frequency} kind={pending(m)} />)]}</Section>}
         {on("nextVisit") && <Section icon={CalendarIcon} title="Next visit" empty="None booked">{nextVisit ? [<Line key={nextVisit.id} name={visitTime(nextVisit.at)} detail={nextVisit.clinician} />] : []}</Section>}
         {on("pastVisits") && <Section icon={VisitIcon} title="Past visits" empty="None recorded">{(pastVisits ?? []).map((v) => <Line key={v.id} name={v.reason} detail={visitDate(v.at)} />)}</Section>}
-        {on("notes") && <Section icon={NoteIcon} title="Notes" empty="None yet">{(notes ?? []).map((n) => <Line key={n.id} name={n.title} detail={`Signed${n.date ? ` ${formatDate(n.date)}` : ""}`} kind={n.status === "draft" ? "draft" : undefined} />)}</Section>}
+        {on("notes") && <Section icon={NoteIcon} title="Notes" empty="None yet">{(notes ?? []).map((n) => <Line key={n.id} name={n.title} detail={`${n.status === "filed" ? "Filed" : n.status === "draft" ? "Started" : "Signed"}${n.date ? ` ${formatDate(n.date)}` : ""}`} kind={n.status === "draft" ? "draft" : undefined} />)}</Section>}
       </div>
     </Card>
   )

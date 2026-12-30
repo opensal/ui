@@ -7,7 +7,7 @@ import { after, before, test } from "node:test"
 import { chromium } from "playwright-core"
 
 const ROOT = "dist/docs", TYPES = { "": "text/html", ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2" }, ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8")), PHONES = JSON.parse(readFileSync("registry/native-items.json", "utf8"))
-const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikapi"])
+const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikapi", "data-fhir", "smart-auth"])
 /** The headers opensal.dev sends with every page, so a page that needs something they refuse fails here first. */
 const HEADERS = Object.fromEntries(readFileSync(`${ROOT}/_headers`, "utf8").split(/^(?=\/)/m)[0].trim().split("\n").slice(1).map((l) => l.trim().split(/: (.*)/).slice(0, 2)))
 /** The file behind an address, the way the host finds it: /docs is docs.html. */

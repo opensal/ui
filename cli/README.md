@@ -18,7 +18,7 @@ You need Node 22 or later, and React 19 with Tailwind CSS 4, or Expo with Uniwin
 | `npx @opensal/ui init --typeface <name>` | Changes the typeface, at the start or later: `figtree` (what you get if you say nothing), `hanken-grotesk`, `sn-pro`, `geist`, or `none` to load your own |
 | `npx @opensal/ui init --theme <name>` | Changes the colors, light and dark, at the start or later: `sand`, `ocean`, `forest`, `grape`, `terminal`, `editorial`, or `default` |
 | `npx @opensal/ui add <item...>` | Adds items with every file and package they need |
-| `npx @opensal/ui connect <clinikapi\|own-api\|mock>` | Writes the server route for records. It refuses everyone until you say who may see what |
+| `npx @opensal/ui connect <clinikapi\|fhir\|own-api\|mock>` | Writes the server route for records. It refuses everyone until you say who may see what. With `fhir` it also writes the SMART on FHIR sign-in |
 | `npx @opensal/ui update` | Moves every item to the version of the tool you run. In an app made from a template it also brings the newest template, and combines your changes with it |
 | `npx @opensal/ui status` | Lists what is installed and which files you changed. With `--strict` it fails if anything differs, for your own checks |
 | `npx @opensal/ui list [words]` | Finds items |

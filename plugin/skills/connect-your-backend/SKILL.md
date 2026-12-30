@@ -1,6 +1,6 @@
 ---
 name: connect-your-backend
-description: Use when connecting OpenSal UI blocks to your own API, a FHIR server or made-up data.
+description: Use when connecting OpenSal UI blocks to your own API or made-up data. For a FHIR server, use connect-fhir.
 ---
 
 # Connect your backend

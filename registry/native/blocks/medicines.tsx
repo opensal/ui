@@ -1,7 +1,7 @@
 import { View } from "react-native"
 
 import { HOW_OFTEN, useMedicineEntry, type NewMedicine } from "../../shared/blocks/record"
-import { medicineDetail, medicineName, type Prescription, type ReportedMedicine, type SaveOptions, type SaveResult } from "../../shared/clinical"
+import { isOver, medicineDetail, medicineName, type Prescription, type ReportedMedicine, type SaveOptions, type SaveResult } from "../../shared/clinical"
 import { CapsuleIcon, PlusIcon } from "../../shared/icons"
 import { Alert } from "../ui/alert"
 import { Button } from "../ui/button"
@@ -18,7 +18,7 @@ type MedicinesProps = Insets & { prescriptions: Prescription[]; reported: Report
 
 /** What was prescribed, which can only be read, and what the patient says they take. */
 function Medicines({ prescriptions, reported, onAdd, onWithdraw, onBack, unit = "mg", title = "Medicines", top, bottom = 0 }: MedicinesProps) {
-  const e = useMedicineEntry(onAdd ?? (() => ({ error: "" })), unit), { draft, set, problem } = e, active = prescriptions.filter((p) => !p.ended)
+  const e = useMedicineEntry(onAdd ?? (() => ({ error: "" })), unit), { draft, set, problem } = e, active = prescriptions.filter((p) => !isOver(p))
   return (
     <>
       <Screen title={title} onBack={onBack} top={top} bottom={bottom} footer={onAdd && <Button variant="secondary" size="lg" onPress={e.start}><Icon icon={PlusIcon} size={20} />Add a medicine</Button>}>

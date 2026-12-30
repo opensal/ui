@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 (2026-12-30)
+
+Connect a hospital's records, and sign people in through its own system.
+
+- `data-fhir` connects the blocks to any FHIR R4 server, such as a hospital's record system. It reads the chart, with lab results and earlier values, and saves allergies, problems, reported medicines, vaccines, goals and vital signs. A save is only offered when the server and the person both allow it.
+- `smart-auth` signs people in with SMART on FHIR, from inside a record system or from your own site. No token reaches the browser. Both are tested against a practice server that follows the public standard, not yet against each vendor's own system.
+- `npx @opensal/ui connect fhir` writes the routes for both.
+- The Full EHR template is 0.4.2, with the same small changes.
+- A lab result can carry the lab's own flag, `high`, `low` or `abnormal`, for when no range was given. It can also say that earlier results aren't known, instead of saying there were none.
+- A prescription can be over without a date, and a note can be on file without a claim that it was signed.
+- A vaccine with a lot number and no arm no longer shows a stray word where the arm goes.
+- A lab panel is only called "All in range" when every result in it has a range. Before, a panel without any ranges said so too.
+
 ## 0.5.1 (2026-12-30)
 
 - A clinical status is smaller on a phone and a tablet: 22 px high, and 26 px on a computer as before. In React Native it is 22 everywhere. For a tight place on a computer, such as a tile, `size="sm"` keeps it small.

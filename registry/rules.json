@@ -83,6 +83,17 @@
     "It holds an API key, so it refuses to run in a browser or a phone app.",
     "A visit is only moved or cancelled for the patient it belongs to."
   ],
+  "data-fhir": [
+    "A save is only offered when the server says it takes it and the person allowed it.",
+    "Every record is checked to be about this patient before it is shown.",
+    "A page it can't read is an error, never a shorter list.",
+    "What it saves is marked as not confirmed, and a save sent twice makes one record."
+  ],
+  "smart-auth": [
+    "No token ever reaches the browser, and what your store keeps is sealed.",
+    "It only speaks to the record systems you list.",
+    "A sign-in finished in another browser than it started in goes nowhere."
+  ],
   "growth-chart": [
     "The curves are the CDC's published 2000 values, for ages 2 to 20."
   ],

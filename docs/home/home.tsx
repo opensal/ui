@@ -138,7 +138,7 @@ export default function Home() {
       <Head middle eyebrow="For coding agents" first="Your coding agent" second="already knows it.">It can find the right component, read its props and check its own work against the safety rules.</Head>
       <AgentFlow paused={paused} className="mx-auto mt-11 max-w-250" />
       <ToolLogos className="mx-auto mt-9 max-w-250" />
-      <div className="mt-11 flex flex-wrap justify-center gap-3"><a href="/docs/mcp" className={pill("main", "lg")}>Connect your agent</a><a href="/docs/mcp/skills" className={pill("grey", "lg")}>See the nine skills</a><PauseButton paused={paused} onChange={setPaused} what="the lines" className="h-13" /></div>
+      <div className="mt-11 flex flex-wrap justify-center gap-3"><a href="/docs/mcp" className={pill("main", "lg")}>Connect your agent</a><a href="/docs/mcp/skills" className={pill("grey", "lg")}>See the ten skills</a><PauseButton paused={paused} onChange={setPaused} what="the lines" className="h-13" /></div>
     </section>
     <section className={cn(WRAP, GAP)}>
       <Head eyebrow="Open source" first="Built in the open." second="Free, all of it.">No paid tier and no account. Read every line, open an issue, or send a fix.</Head>
