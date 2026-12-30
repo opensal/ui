@@ -45,7 +45,7 @@ export const AppsPicture = () => <><Both src={(t) => `phones/healthtoday-${t}.we
 export const AgentsPicture = () => <pre className="absolute top-15 left-6.5 w-135 overflow-hidden rounded-card bg-card px-5 py-4.5 font-mono text-sm/7">{[["search_items", "a list of allergies"], ["view_item", "allergies"], ["get_add_command", "allergies"], ["safety_checklist", "allergies"]].map(([tool, words]) => <span key={tool} className="block"><b className="font-semibold">{tool.padEnd(18)}</b>{words}</span>)}</pre>
 
 /* ---------- One look, on every screen ---------- */
-const Tone = ({ tone, name, value, children }: { tone: string; name: string; value: string; children: React.ReactNode }) => { const pill = usePill(); return <div className={cn("p-3", pill ? "rounded-card" : "rounded-inset", tone)}><b className="block font-semibold">{name}</b><span className="block text-2xl/7.5 font-semibold tracking-[-0.5px] text-foreground">{value}</span>{children}</div> }
+const Tone = ({ tone, name, value, children }: { tone: string; name: string; value: string; children: React.ReactNode }) => { const pill = usePill(); return <div className={cn("p-3", pill ? "rounded-card" : "rounded-inset", tone)}><b className="block font-semibold">{name}</b><span className="block text-2xl/7.5 font-semibold tracking-[-0.5px] text-foreground">{value}</span><span className="mt-1 flex">{children}</span></div> }
 const Room = ({ short }: { short?: boolean }) => { const pill = usePill(); return <div className={cn("flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground", pill ? "rounded-card" : "rounded-inset")}><Icon icon={DoorIcon} size={22} /><span className="flex-1"><b className="block font-semibold">In room 2 since 9:22</b>{!short && "Blood pressure and diabetes"}</span>{!short && <Button size="sm" variant="secondary" className="bg-card text-accent-foreground">Check out</Button>}</div> }
 /** The same made-up chart in a browser and on a phone. Only a picture: nothing in it can be pressed. */
 export function ChartPair() {
@@ -62,7 +62,7 @@ export function ChartPair() {
       <DeviceFrame className="flex h-130 w-64 flex-col gap-2.25 px-2.75 pt-6.5 pb-2.5 sm:max-lg:w-62">
         <div className="flex items-center gap-2 px-1"><span className="flex-1"><b className="block text-base/5 font-semibold">Rowan Sample</b><span className="text-rose-foreground">Allergic to penicillin</span></span><Icon icon={MoreIcon} size={20} /></div>
         <Room short />
-        <div className="grid grid-cols-2 gap-1.5 [&>div]:px-2.5"><Tone tone="bg-rose-surface text-rose-foreground" name="Potassium" value="6.2"><Status kind="critical" /></Tone><Tone tone="bg-violet-surface text-violet-foreground" name="Pressure" value="136/82"><Status kind="high" /></Tone></div>
+        <div className="grid grid-cols-2 gap-1.5 [&>div]:px-2.5"><Tone tone="bg-rose-surface text-rose-foreground" name="Potassium" value="6.2"><Status size="sm" kind="critical" /></Tone><Tone tone="bg-violet-surface text-violet-foreground" name="Pressure" value="136/82"><Status size="sm" kind="high" /></Tone></div>
         <div className={cn(panel, "min-h-0 flex-1 overflow-hidden px-3 py-3")}><b className="font-semibold">Her form differs</b><p className="mt-2 font-medium">Shellfish, lip swelling</p><p className="text-muted-foreground">Not on the chart yet</p><div className="mt-2 flex gap-1.5"><Button size="sm" variant="secondary" className="flex-1">Keep</Button><Button size="sm" variant="secondary" className="flex-1">Use hers</Button></div></div>
         <Button>Start note</Button>
       </DeviceFrame>

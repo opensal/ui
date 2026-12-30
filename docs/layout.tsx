@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/opensal/ui/dial
 import { Icon } from "@/components/opensal/ui/icon"
 import { NavLink } from "@/components/opensal/ui/navigation"
 import { Segmented } from "@/components/opensal/ui/segmented"
-import { AgentLogo, LogoTile, toolAt } from "./agents"
+import { AgentLogo, logoAt, LogoTile, OpenSourceMark, OSI_WORDS } from "./agents"
 import WORDS from "../registry/keywords.json"
 import { version as VERSION } from "../cli/package.json"
 import { cn } from "../registry/web/lib/utils"
@@ -41,7 +41,7 @@ export function Search({ go, children }: { go: (path: string) => void; children:
     <Finder.Provider value={show}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}><DialogContent className="top-[8vh] bottom-auto w-[calc(100vw-32px)] max-w-160 border-0 bg-transparent p-0 shadow-none md:top-[14vh]"><DialogTitle className="sr-only">Search the docs</DialogTitle>
-        {open && <Command placeholder="Search everything" aria-label="Search the docs" empty="Nothing by that name" groups={[{ label: "Start", actions: [LIBRARY_PLACE, { path: "/templates/full-ehr", title: "Full EHR template", icon: BrowserIcon, detail: "A whole clinic, from one command." }].map((p) => ({ value: p.path, label: p.title, detail: p.detail, icon: p.icon, onSelect: () => pick(p.path) })) }, ...SECTIONS.map((x) => ({ label: x.title, actions: x.pages.map((p) => ({ value: p.path, label: p.title, detail: p.detail, icon: p.icon, mark: toolAt(p.path) && <AgentLogo id={toolAt(p.path)!.id} size={20} />, keywords: [...x.title.split(" "), ...p.path.split(/\W+/), ...p.detail.split(/\W+/)], onSelect: () => pick(p.path) })) })), ...GROUPS.map((g) => ({ label: g, actions: [...WEB, ...PHONES].filter((d) => d.group === g).map(item) })).filter((g) => g.actions.length)]} />}
+        {open && <Command placeholder="Search everything" aria-label="Search the docs" empty="Nothing by that name" groups={[{ label: "Start", actions: [LIBRARY_PLACE, { path: "/templates/full-ehr", title: "Full EHR template", icon: BrowserIcon, detail: "A whole clinic, from one command." }].map((p) => ({ value: p.path, label: p.title, detail: p.detail, icon: p.icon, onSelect: () => pick(p.path) })) }, ...SECTIONS.map((x) => ({ label: x.title, actions: x.pages.map((p) => ({ value: p.path, label: p.title, detail: p.detail, icon: p.icon, mark: logoAt(p.path) && <AgentLogo id={logoAt(p.path)!} size={20} />, keywords: [...x.title.split(" "), ...p.path.split(/\W+/), ...p.detail.split(/\W+/)], onSelect: () => pick(p.path) })) })), ...GROUPS.map((g) => ({ label: g, actions: [...WEB, ...PHONES].filter((d) => d.group === g).map(item) })).filter((g) => g.actions.length)]} />}
       </DialogContent></Dialog>
     </Finder.Provider>
   )
@@ -64,7 +64,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
       <Skip />
       <SiteBar brand={<Brand />} items={[
         { label: "Library", href: "/components", width: 760, links: LIBRARY, extra: <a href={newest.path} className="flex items-center justify-between rounded-[22px] bg-muted px-5 py-3.5 hover:bg-border"><span className="flex items-center gap-2.5 text-[17px]/6 font-semibold">{newest.title}, for the web and phones<span className="rounded-full bg-accent px-2.5 py-0.75 text-[13px]/4.5 text-accent-foreground">New</span></span><Icon icon={ArrowRightIcon} /></a> },
-        { label: "Docs", href: "/docs", width: 760, links: DOCS_MENU, extra: <a href="/docs/mcp" className="flex items-center gap-3.5 rounded-[22px] bg-violet-surface px-5 py-3.5"><Icon icon={AgentIcon} size={24} className="text-violet-foreground" /><span className="flex-1"><b className="block text-[17px]/6 font-semibold">For coding agents</b><span className="block text-[15px]/5.5 text-muted-foreground">Let your agent look up every component and check its work.</span></span><Icon icon={ArrowRightIcon} /></a> },
+        { label: "Docs", href: "/docs", width: 760, links: DOCS_MENU, extra: <a href="/docs/mcp" className="flex items-center gap-3.5 rounded-[22px] bg-violet-surface px-5 py-3.5"><AgentLogo id="mcp" size={24} /><span className="flex-1"><b className="block text-[17px]/6 font-semibold">MCP server for coding agents</b><span className="block text-[15px]/5.5 text-muted-foreground">Let your agent look up every component and check its work.</span></span><Icon icon={ArrowRightIcon} /></a> },
         { label: "Templates", href: "/templates/full-ehr" }, { label: "Changelog", href: "/releases" },
       ]} tools={<><Button size="icon" variant="ghost" className="size-11" aria-label="Search" onClick={find}><Icon icon={SearchIcon} size={19} /></Button><ThemeButton /></>} actions={<><a href={GitHubMark} className="flex h-11 items-center justify-center gap-2 rounded-full px-3.5 text-[15px] font-semibold hover:bg-muted max-lg:bg-muted"><AgentLogo id="github" size={20} />GitHub</a><a href="/docs" className={pill("main")}>Get started</a></>} />
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
@@ -84,7 +84,7 @@ function Foot({ className }: { className?: string }) {
     { title: "For phones", links: [{ label: "React Native", href: "/react-native" }, { label: "Set up Expo", href: "/docs/installation/expo" }, { label: "Health app", href: "/react-native/health-app" }, { label: "Steps app", href: "/react-native/steps-app" }] },
     { title: "For agents", links: [{ label: "MCP server", href: "/docs/mcp" }, { label: "Claude Code", href: "/docs/mcp/claude-code" }, { label: "Cursor", href: "/docs/mcp/cursor" }, { label: "Agent skills", href: "/docs/mcp/skills" }, { label: "Every page as Markdown", href: asset("llms.txt") }] },
     { title: "Project", links: [{ label: "GitHub", href: GitHubMark }, { label: "Changelog", href: "/releases" }, { label: "License", href: `${GitHubMark}/blob/main/LICENSE` }, { label: "Report a problem", href: `${GitHubMark}/issues` }] },
-  ]}>© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up.</SiteFooter>
+  ]}><div className="flex items-center gap-3.5"><OpenSourceMark size={34} /><p>© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up. {OSI_WORDS}</p></div></SiteFooter>
 }
 
 /* ---------- The docs ---------- */
@@ -110,7 +110,7 @@ function Side({ path, kind, go }: { path: string; kind: "web" | "native"; go: (p
   return (
     <div ref={box}>
       <nav aria-label="Pages" className="flex flex-col gap-0.5">
-        {SECTIONS.map((x) => fold(x.title, <ul>{x.pages.map((p) => link(p.path, p.title, false, toolAt(p.path)?.id))}</ul>))}
+        {SECTIONS.map((x) => fold(x.title, <ul>{x.pages.map((p) => link(p.path, p.title, false, logoAt(p.path)))}</ul>))}
         <div className="mt-3 border-t border-border pt-5 pb-2.5">
           <Segmented aria-label="For the web or for phones" className="mb-3 ml-1 w-fit [&>button]:h-9 [&>button]:px-4 [&>button]:text-[15px]" options={[{ value: "web", label: "Web", icon: BrowserIcon }, { value: "native", label: "Phone", icon: SmartphoneIcon }]} value={kind} onValueChange={(v) => { if (v !== kind) go(here?.twin && docAt(here.twin)?.kind === v ? here.twin : v === "web" ? "/components" : "/react-native") }} />
           <ul>{link(kind === "web" ? "/components" : "/react-native", kind === "web" ? "All components" : "All phone components")}</ul>
@@ -142,7 +142,7 @@ export function DocsLayout({ path, title, lead, go, children }: { path: string; 
   const doc = docAt(path), kind = doc?.kind ?? (["/react-native", "/docs/installation/expo"].includes(path) ? "native" : "web"), find = useFinder(), [menu, setMenu] = React.useState(false), text = React.useRef<HTMLDivElement>(null), heads = useHeadings(text, path)
   const order = doc?.kind === "native" || path === "/react-native" ? ["/react-native", ...PHONES.map((d) => d.path)] : READING, at = order.indexOf(path), near = (to: string | undefined) => { const n = to && (docAt(to) ?? placeAt(to) ?? (to === "/react-native" ? { title: "React Native" } : null)); return n && to ? { title: n.title, href: to } : undefined }, before = near(order[at - 1]), after = near(order[at + 1])
   React.useEffect(() => setMenu(false), [path])
-  const tool = toolAt(path), h1 = <h1 tabIndex={-1} className="text-[34px]/10 font-semibold tracking-[-1.1px] text-balance outline-none md:text-[40px]/11.5">{title}</h1>
+  const logo = logoAt(path), h1 = <h1 tabIndex={-1} className="text-[34px]/10 font-semibold tracking-[-1.1px] text-balance outline-none md:text-[40px]/11.5">{title}</h1>
   const tools = <><Button size="icon" variant="secondary" aria-label="Search" onClick={find}><Icon icon={SearchIcon} size={19} /></Button><a href="/docs/mcp" aria-label="Connect your agent" title="Connect your agent" className="flex size-10 items-center justify-center rounded-full bg-muted text-violet-foreground hover:bg-border"><Icon icon={AgentIcon} size={19} /></a><a href={GitHubMark} aria-label="GitHub" title="GitHub" className="flex size-10 items-center justify-center rounded-full bg-muted hover:bg-border"><AgentLogo id="github" size={18} /></a><LookButton className="size-10 bg-muted hover:bg-border" /><ThemeButton className="size-10 bg-muted hover:bg-border" /></>
   const brand = <a href="/" className="flex min-h-11 items-center gap-2 lg:gap-2.5"><Brand /></a>
   return (
@@ -158,12 +158,12 @@ export function DocsLayout({ path, title, lead, go, children }: { path: string; 
         <div className={cn("min-w-0 flex-1", menu && "max-lg:hidden")}>
           <div className="mx-auto flex max-w-[1180px] justify-center gap-14 px-4 md:px-8">
             <main id="main" tabIndex={-1} className="w-full max-w-200 min-w-0 pt-6.5 pb-16 outline-none md:pt-9 lg:pt-23">
-              <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:gap-6">{tool ? <div className="flex items-center gap-4"><LogoTile id={tool.id} large />{h1}</div> : h1}<div className="flex shrink-0 items-center gap-2"><CopyForAgent path={path} /><PageLinks small before={before} after={after} className="max-md:hidden" /></div></div>
+              <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:gap-6">{logo ? <div className="flex items-center gap-4"><LogoTile id={logo} large />{h1}</div> : h1}<div className="flex shrink-0 items-center gap-2"><CopyForAgent path={path} /><PageLinks small before={before} after={after} className="max-md:hidden" /></div></div>
               <p className="mt-2.5 max-w-[66ch] text-lg/7 text-pretty text-muted-foreground"><Words>{lead}</Words></p>
               {heads.length > 2 && <OnThisPage compact headings={heads} className="mt-5.5 xl:hidden" />}
               <div ref={text} data-page-text="" className="mt-7 flex flex-col gap-5">{children}</div>
               <PageLinks before={before} after={after} className="mt-16" />
-              <p className="mt-14 border-t border-border pt-5 text-[15px]/6 text-muted-foreground">© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up.</p>
+              <div className="mt-14 flex items-center gap-3.5 border-t border-border pt-5 text-[15px]/6 text-muted-foreground"><OpenSourceMark size={34} /><p>© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up. {OSI_WORDS}</p></div>
             </main>
             <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto pt-5 pb-8 [scrollbar-width:none] xl:block">
               <div className="-ml-4 flex justify-end gap-2">{tools}</div>

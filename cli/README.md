@@ -1,6 +1,6 @@
 # OpenSal UI
 
-The headless EHR UI: components for anyone to build their own health app, for React and React Native. This package adds them to your project. The files become yours to change, and the tool keeps track of which ones you did.
+Open-source healthcare UI components for React and React Native: for a fitness app, telehealth, a patient portal, a pharmacy app or a whole EHR. This package adds them to your project. The files become yours to change, and the tool keeps track of which ones you did.
 
 It is an early release. Names and props will change, and no clinician has reviewed the screens yet. Please don't use it in a live clinical system. It is not a medical device, and it holds no certification.
 

@@ -1,8 +1,8 @@
 {
   "name": "@opensal/ui",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
-  "description": "The headless EHR UI. Adds OpenSal UI components to your React or Expo project, and runs its MCP server for coding agents.",
+  "description": "Open-source healthcare UI components for React and React Native. Adds them to your project, and runs its MCP server for coding agents.",
   "license": "MIT",
   "author": "Bettar Platforms, Inc.",
   "homepage": "https://opensal.dev",

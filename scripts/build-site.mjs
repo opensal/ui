@@ -1,4 +1,5 @@
 // Finishes dist/docs for opensal.dev: HTML for every page, the registry under /r, the sitemap, and the headers every page is served with.
+import { createHash } from "node:crypto"
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -18,9 +19,12 @@ function scripts(path) {
   wants.forEach(add); return [...files].filter((f) => f.endsWith(".js"))
 }
 function head(path) {
-  const s = seo(path), url = SITE + path, picture = SITE + s.picture
+  // A new picture gets a new address, so a site that kept the old one asks again.
+  const s = seo(path), url = SITE + path, picture = `${SITE}${s.picture}?v=${createHash("sha256").update(readFileSync(OUT + s.picture)).digest("hex").slice(0, 8)}`, title = text(s.shared), alt = text(s.alt), about = text(s.description)
   return [`<title>${text(s.title)}</title>`, `<meta name="description" content="${text(s.description)}" />`, `<link rel="canonical" href="${url}" />`, `<meta name="robots" content="index, follow, max-image-preview:large" />`,
-    `<meta property="og:type" content="${s.type}" />`, `<meta property="og:site_name" content="OpenSal UI" />`, `<meta property="og:title" content="${text(s.title.replace(/ \| OpenSal UI$/, ""))}" />`, `<meta property="og:description" content="${text(s.description)}" />`, `<meta property="og:url" content="${url}" />`, `<meta property="og:image" content="${picture}" />`, `<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`, `<meta property="og:image:alt" content="${text(s.title)}" />`, `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta property="og:type" content="${s.type}" />`, `<meta property="og:site_name" content="OpenSal UI" />`, `<meta property="og:locale" content="en_US" />`, `<meta property="og:title" content="${title}" />`, `<meta property="og:description" content="${about}" />`, `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${picture}" />`, `<meta property="og:image:type" content="image/jpeg" />`, `<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`, `<meta property="og:image:alt" content="${alt}" />`, ...(s.type === "article" ? [`<meta property="article:section" content="${text(s.section)}" />`] : []),
+    `<meta name="twitter:card" content="summary_large_image" />`, `<meta name="twitter:title" content="${title}" />`, `<meta name="twitter:description" content="${about}" />`, `<meta name="twitter:image" content="${picture}" />`, `<meta name="twitter:image:alt" content="${alt}" />`,
     `<link rel="alternate" type="text/markdown" title="This page as Markdown" href="${s.text}" />`,
     // Facts for a search engine. The browser never runs this, and "<" is written so it can't end the tag.
     `<script type="application/ld+json">${JSON.stringify(s.data).replace(/</g, "\\u003c")}</script>`,
@@ -30,7 +34,7 @@ const fill = (headHtml, page) => shell.replace(/<!--head-->[\s\S]*?<!--\/head-->
 for (const path of PATHS) {
   const { html, missing } = await draw(path)
   if (missing) throw new Error(`${path} has no page`)
-  if (!existsSync(`${OUT}${seo(path).picture}`)) throw new Error(`${path} has no picture to share. Run \`npm run docs:pictures\`.`)
+  if (!existsSync(`${OUT}${seo(path)?.picture}`)) throw new Error(`${path} has no picture to share. Run \`npm run docs:pictures\`.`)
   // /components/allergies is served from components/allergies.html, with no slash at the end.
   write(path === "/" ? "index.html" : `${path.slice(1)}.html`, fill(head(path), html))
   write(mdOf(path).slice(1), await markdown(path))

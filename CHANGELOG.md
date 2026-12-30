@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1 (2026-12-30)
+
+- A clinical status is smaller on a phone and a tablet: 22 px high, and 26 px on a computer as before. In React Native it is 22 everywhere. For a tight place on a computer, such as a tile, `size="sm"` keeps it small.
+- In a very narrow box, 0.5.0 could cut one word in two, such as "Critica" and "l". A word now stays whole. Several words still go on to a second line.
+- `FlowLines` takes a `mark` for the stop in the middle, such as a logo.
+- On the site: the official MCP logo wherever the MCP server is named, the Open Source Initiative's mark beside our MIT license, and new pictures and tags for a shared link to any page.
+- The README is written for anyone who builds for health, not only for clinics.
+- The Full EHR template is 0.4.1, with the same change.
+
 ## 0.5.0 (2026-12-29)
 
 - Thirteen parts for a website or a docs page, on the web: `site-bar`, `site-footer`, `opening-cards`, `timed-tabs`, `flow-lines`, `device-frame`, `look-bar`, `library-tile`, `code-block`, `example-frame`, `on-this-page`, `page-links` and `split-button`. The ones that move stop for a pause button, a hidden page and anyone who asked for less motion.

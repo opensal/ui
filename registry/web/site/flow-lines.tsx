@@ -8,7 +8,7 @@ import { cn } from "../lib/utils"
 import { Icon } from "../ui/icon"
 
 type FlowEnd = { label: string; icon?: IconShape; /** A logo or another picture, instead of an icon. */ mark?: React.ReactNode }
-type FlowLinesProps = { /** A mark for where it starts. */ from: React.ReactNode; /** What it passes through. */ through: { label: string; detail?: string }; /** Where it goes: two to six. */ to: FlowEnd[]; /** Holds the dots still, for a pause button. */ paused?: boolean; /** Says the same thing in words, for a screen reader. */ label: string; className?: string }
+type FlowLinesProps = { /** A mark for where it starts. */ from: React.ReactNode; /** What it passes through. */ through: { label: string; detail?: string; mark?: React.ReactNode }; /** Where it goes: two to six. */ to: FlowEnd[]; /** Holds the dots still, for a pause button. */ paused?: boolean; /** Says the same thing in words, for a screen reader. */ label: string; className?: string }
 const LOOP = 4600, ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2), part = (t: number, from: number, long: number) => ease(Math.min(1, Math.max(0, (t - from) / long)))
 /** What connects to what. A dot travels along each line. */
 function FlowLines({ from, through, to, paused = false, label, className }: FlowLinesProps) {
@@ -32,7 +32,7 @@ function FlowLines({ from, through, to, paused = false, label, className }: Flow
     <div ref={box} role="img" aria-label={label} style={{ height: tall ? big + 212 + Math.ceil(to.length / 2) * 74 + 4 : high }} className={cn("relative w-full text-base/6 text-foreground", !width && "invisible overflow-hidden", className)}>
       <svg aria-hidden="true" className="absolute inset-0 size-full"><g className="stroke-border-strong" fill="none" strokeWidth="2"><path data-way="" d={first} />{to.map((e, i) => <path key={e.label} data-way="" d={line(i)} />)}</g>{[first, ...to].map((_, i) => <circle key={i} r="5" className="fill-primary" />)}</svg>
       <div className="absolute flex size-33 origin-top-left items-center justify-center rounded-[38px] bg-blue-surface" style={{ scale: String(big / 132), ...(tall ? { left: mid - big / 2, top: 0 } : { left: 0, top: center - big / 2 }) }}>{from}</div>
-      <div data-middle="" className={cn(node, "flex min-h-19.5 w-45 flex-col justify-center rounded-3xl px-4 py-3.5 text-center")} style={tall ? { left: mid - 90, top: big + 58 } : { left: mid - 90, top: center - 39 }}><b className="text-[17px]/6 font-semibold">{through.label}</b>{through.detail && <span className="text-muted-foreground">{through.detail}</span>}</div>
+      <div data-middle="" className={cn(node, "flex min-h-19.5 w-45 flex-col justify-center rounded-3xl px-4 py-3.5 text-center")} style={tall ? { left: mid - 90, top: big + 58 } : { left: mid - 90, top: center - 39 }}><b className="flex items-center justify-center gap-2 text-[17px]/6 font-semibold">{through.mark}{through.label}</b>{through.detail && <span className="text-muted-foreground">{through.detail}</span>}</div>
       {to.map((e, i) => <div key={e.label} data-end="" className={cn(node, "flex h-14.5 items-center gap-3 rounded-full px-5 font-semibold whitespace-nowrap", tall && "gap-2.5 px-4 text-[15px]")} style={{ width: end, ...spot(i) }}>{e.mark ?? (e.icon && <Icon icon={e.icon} size={20} className="text-accent-foreground" />)}{e.label}</div>)}
     </div>
   )

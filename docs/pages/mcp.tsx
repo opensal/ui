@@ -40,7 +40,7 @@ export function TryIt() {
 }
 
 const SKILL_NAMES: Record<string, string> = { "bill-an-insurer": "Bill an insurer", "build-a-clinical-form": "Build a clinical form", "build-a-patient-chart": "Build a patient chart", "check-your-work": "Check your work", "connect-clinikapi": "Connect ClinikAPI", "connect-your-backend": "Connect your backend", "let-an-agent-help": "Let an agent help", "set-up-opensal": "Set up OpenSal", "start-a-whole-app": "Start a whole app" }
-export const AgentFlow = ({ paused, className }: { paused?: boolean; className?: string }) => <FlowLines paused={paused} className={className} label="OpenSal UI reaches Claude Code, Grok Build, VS Code and Codex through its MCP server, which has nine tools and only reads." from={<Mark size={76} />} through={{ label: "MCP server", detail: "9 tools, read only" }} to={AGENTS.map((a) => ({ label: a.name, mark: <AgentLogo id={a.id} /> }))} />
+export const AgentFlow = ({ paused, className }: { paused?: boolean; className?: string }) => <FlowLines paused={paused} className={className} label="OpenSal UI reaches Claude Code, Grok Build, VS Code and Codex through its MCP server, which has nine tools and only reads." from={<Mark size={76} />} through={{ label: "MCP server", detail: "9 tools, read only", mark: <AgentLogo id="mcp" size={20} /> }} to={AGENTS.map((a) => ({ label: a.name, mark: <AgentLogo id={a.id} /> }))} />
 
 const HEADS = ["Editors", "Terminals and chat", "App builders on the web"] as const
 /** Every coding tool with a page of its own. */

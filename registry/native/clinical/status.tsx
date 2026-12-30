@@ -23,11 +23,11 @@ type StatusProps = Omit<React.ComponentProps<typeof View>, "children"> & { kind:
 function Status({ kind, shape, className, children, ...props }: StatusProps) {
   const style = STYLE[kind], theme = useTheme(), color = theme[style.color]
   return (
-    <View {...props} className={cn("min-h-6.5 max-w-full flex-row items-center gap-1.5 self-start rounded-chip border border-transparent py-0.75 pr-2.25 pl-2", usePill(shape) && "rounded-full pr-2.75 pl-2.25", style.box, className)}>
-      <Svg width={14} height={14} viewBox="0 0 16 16" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <View {...props} className={cn("min-h-5.5 max-w-full flex-row items-center gap-1 self-start rounded-chip border border-transparent py-0.5 pr-2 pl-1.5", usePill(shape) && "rounded-full pr-2.25 pl-1.75", style.box, className)}>
+      <Svg width={12} height={12} viewBox="0 0 16 16" fill="none" strokeLinecap="round" strokeLinejoin="round">
         {statusShapes(kind).map(({ d, solid, line, cut }) => <Path key={d} d={d} fill={solid ? color : "none"} stroke={cut ? theme.statusCriticalSurface : line ? color : "none"} strokeWidth={line} />)}
       </Svg>
-      <Text className={cn("shrink text-[13px]/4.5 font-semibold", style.text)}>{children ?? STATUS[kind].label}</Text>
+      <Text className={cn("shrink text-xs/4 font-semibold", style.text)}>{children ?? STATUS[kind].label}</Text>
     </View>
   )
 }

@@ -34,7 +34,7 @@ export const SPACE: [px: number, step: string, use: string][] = [
 ]
 export const Spacing = () => <ul className={cn(box, "flex flex-col gap-3.5 p-5")}>{SPACE.map(([px, step, use]) => <li key={px} className="flex items-center gap-4 text-[15px]/5.5"><span className="flex w-10 shrink-0 justify-start"><span aria-hidden="true" className="h-6 rounded-[4px] bg-primary" style={{ width: px }} /></span><span className="w-22 shrink-0 tabular-nums"><b className="font-semibold">{px} px</b><span className="block font-mono text-[13px]/4.5 text-muted-foreground">gap-{step}</span></span><span className="min-w-0">{use}</span></li>)}</ul>
 export const SIZES: [name: string, height: string, more: string][] = [
-  ["Status", "26 px", "Words 13 px, icon 14 px. The same on every screen."], ["Small button", "34 px", "In a table or a toolbar."], ["Button", "40 px", "The usual one."], ["Field", "42 px", "44 on a touch screen, so it lines up with a finger."], ["Large button", "50 px", "The one main action on a phone."], ["Row of a list", "56 to 66 px", "Two lines, with room to press."], ["Anything on a touch screen", "44 px or more", "What is drawn can be smaller. The part you can press can't."],
+  ["Status", "26 px", "On a phone and a tablet 22, with words of 12 px and an icon of 12."], ["Small button", "34 px", "In a table or a toolbar."], ["Button", "40 px", "The usual one."], ["Field", "42 px", "44 on a touch screen, so it lines up with a finger."], ["Large button", "50 px", "The one main action on a phone."], ["Row of a list", "56 to 66 px", "Two lines, with room to press."], ["Anything on a touch screen", "44 px or more", "What is drawn can be smaller. The part you can press can't."],
 ]
 /* ---------- Layout ---------- */
 const WIDTHS: { name: string; from: string; columns: number; edge: string; side: string }[] = [{ name: "Phone", from: "320 to 599", columns: 4, edge: "16 px", side: "One column. The main action stays at the bottom." }, { name: "Tablet", from: "600 to 1023", columns: 8, edge: "32 px", side: "One or two columns. A side panel becomes a sheet." }, { name: "Computer", from: "1024 or more", columns: 12, edge: "32 px", side: "The record takes 8, and what helps takes 4." }]
@@ -58,7 +58,7 @@ export const IconGrid = () => (
   </div>
 )
 const ICONS: [IconShape, string][] = [[SearchIcon, "Search"], [UserIcon, "Person"], [CapsuleIcon, "Medicine"], [TestTubeIcon, "Lab"], [AllergyIcon, "Allergy"]]
-export const ICON_SIZES: [px: number, use: string][] = [[14, "In a status"], [16, "In a small button"], [18, "Beside words. The usual one"], [20, "In navigation"], [24, "Alone, or at the start of a card"]]
+export const ICON_SIZES: [px: number, use: string][] = [[14, "In a status on a computer"], [16, "In a small button"], [18, "Beside words. The usual one"], [20, "In navigation"], [24, "Alone, or at the start of a card"]]
 export const IconSizes = () => <ul className={cn(box, "overflow-hidden")}>{ICON_SIZES.map(([px, use]) => <li key={px} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-border px-5 py-3.5 text-[15px]/5.5 not-first:border-t"><b className="w-12 font-semibold tabular-nums">{px} px</b><span className="flex w-42 items-center gap-3.5">{ICONS.map(([icon, name]) => <Icon key={name} icon={icon} size={px} />)}</span><span className="text-muted-foreground">{use}</span></li>)}</ul>
 /* ---------- Colors that go together ---------- */
 type Pair = [light: string, dark: string]
