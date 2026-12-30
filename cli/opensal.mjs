@@ -5,6 +5,7 @@ import { dirname, join, relative } from "node:path"
 import { parseArgs } from "node:util"
 import { BACKENDS, backendOf, route } from "./lib/connect.mjs"
 import { compare, LOCK, openFiles, plan, readLock, sha, shaOfFile, TARGETS, write, writeLock } from "./lib/files.mjs"
+import { MANAGERS, managerOf, runner } from "./lib/manager.mjs"
 import { commands, missingPackages, run } from "./lib/packages.mjs"
 import { hasClash } from "./lib/merge.mjs"
 import { applyUpdate, checkTool, combine, keepOriginal, older, openTemplate, originalOf, planUpdate, recordOf, start, uncommitted } from "./lib/template.mjs"
@@ -34,6 +35,8 @@ Options
                                     Change it any time with init. none: you load your own.
   --theme <name>                    The colors: default, sand, ocean, forest, grape, terminal or editorial.
                                     Each has a light and a dark side. Change it any time with init.
+  --pm <npm|pnpm|yarn|bun>          The package manager. Without it: the one your project uses, or else
+                                    the one you ran this with.
   --css <file>                      Your main CSS file, if it isn't found
   --dry-run                         Say what would happen, and change nothing
   --overwrite                       Also replace files you changed. Your changes in them are lost.
@@ -41,7 +44,10 @@ Options
   --allow-dirty             With update: go on although you have changes that aren't committed
   --strict                          With status: fail if a file was changed or is missing
   --version, --help`
-const say = (text = "") => console.log(text), count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`, listed = (paths, dir) => paths.map((p) => `  ${slash(join(dir, p))}`).join("\n")
+/** Commands in our words begin the way this project runs them. */
+let using = { name: "npm" }
+const own = (text) => text.replaceAll("npx @opensal/ui", `${runner(using)} @opensal/ui`)
+const say = (text = "") => console.log(own(text)), count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`, listed = (paths, dir) => paths.map((p) => `  ${slash(join(dir, p))}`).join("\n")
 
 /** Puts a line for each of our CSS files in the main CSS file, after the imports that are there. */
 function cssWith(root, css, dir, files) {
@@ -87,7 +93,7 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   // The colors work the same way. With the default ones there is no file at all, until somebody has chosen another theme.
   const theme = needsTheme ? chooseTheme(files.themes, lock, options.theme) : undefined, colorAt = join(lock.dir, COLOR_FILE), hasColors = existsSync(inside(root, colorAt)), colors = needsTheme && lock.target !== "native" && (theme !== "default" || hasColors) ? themeFile(files.themes, theme, typeface !== files.typefaces.default) : { packages: [] }
   const colorsWere = hasColors && shaOfFile(inside(root, colorAt)), newTheme = theme !== undefined && theme !== (lock.theme ?? "default"), colorsChange = !!colors.text && (newTheme || !hasColors || colorsWere === lock.files[COLOR_FILE]) && colorsWere !== sha(colors.text), colorsAreYours = colorsChange && hasColors && colorsWere !== lock.files[COLOR_FILE] && !options.overwrite, setColors = colorsChange && !colorsAreYours
-  const style = css && needsTheme ? cssWith(root, css, lock.dir, ["theme.css", ...(font.text ? [FONT_FILE] : []), ...(colors.text ? [COLOR_FILE] : [])]) : undefined, need = missingPackages(project, [...wanted.packages, ...font.packages, ...colors.packages]), steps = commands(project.manager, need)
+  const style = css && needsTheme ? cssWith(root, css, lock.dir, ["theme.css", ...(font.text ? [FONT_FILE] : []), ...(colors.text ? [COLOR_FILE] : [])]) : undefined, need = missingPackages(project, [...wanted.packages, ...font.packages, ...colors.packages]), steps = commands(using.name, need)
   if (style && !/@import\b/.test(readFileSync(inside(root, css), "utf8"))) throw new Problem(`${css} has no @import for Tailwind CSS.`)
 
   if (lock.version && lock.version !== files.version && lock.items.length) say(`Items here are from another version, so all ${count(lock.items.length, "item")} move to this one together.\n`)
@@ -160,8 +166,10 @@ async function updateTemplate(root, options) {
 
 async function main(argv) {
   let parsed
-  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, typeface: { type: "string" }, theme: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
+  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, pm: { type: "string" }, typeface: { type: "string" }, theme: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
   const { values: options, positionals: [command, ...rest] } = parsed, root = process.cwd()
+  if (options.pm && !MANAGERS.includes(options.pm)) throw new Problem(`"${options.pm.slice(0, 40)}" is not one of ${MANAGERS.join(", ")}.`)
+  using = managerOf(root); if (options.pm && options.pm !== using.name) using = { name: options.pm }
   if (options.version) return say(openFiles().version)
   if (options.help || !command || command === "help") return say(HELP)
   if (command === "mcp") {
@@ -177,7 +185,7 @@ async function main(argv) {
     const to = start(rest[0], template); writeLock(to, { version: "", target: options.target ?? "web", dir: "components/opensal", items: [], files: {}, template: recordOf(template) })
     say(`${template.title} ${template.version} in ${rest[0]}: ${count(template.files.size, "file")}.`)
     await install(to, template.items, { typeface: options.typeface, theme: options.theme, "no-install": true, quiet: true })
-    const manager = /^(pnpm|yarn|bun)\//.exec(process.env.npm_config_user_agent ?? "")?.[1] ?? "npm", project = readProject(to), need = missingPackages(project, packagesOf(files, readLock(to)))
+    const manager = using.name, project = readProject(to), need = missingPackages(project, packagesOf(files, readLock(to)))
     // The packages go in package.json first, so one install brings everything.
     const pkg = JSON.parse(readFileSync(join(to, "package.json"), "utf8")), add = (key, list) => { for (const p of list) { const at = p.lastIndexOf("@"); (pkg[key] ??= {})[p.slice(0, at)] = p.slice(at + 1) } pkg[key] = Object.fromEntries(Object.entries(pkg[key] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) }
     add("dependencies", need.add); add("devDependencies", need.dev); writeFileSync(join(to, "package.json"), JSON.stringify(pkg, null, 2) + "\n")
@@ -223,4 +231,4 @@ async function main(argv) {
   }
   throw new Problem(`There is no "${String(command).slice(0, 40)}" command. Run \`npx @opensal/ui --help\` to see what there is.`)
 }
-main(process.argv.slice(2)).catch((e) => { console.error(e instanceof Problem ? e.message : e); process.exitCode = 1 })
+main(process.argv.slice(2)).catch((e) => { console.error(e instanceof Problem ? own(e.message) : e); process.exitCode = 1 })

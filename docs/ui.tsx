@@ -1,15 +1,25 @@
 import * as React from "react"
 import { CheckCircleIcon } from "@/components/opensal/shared/main-icons"
-import { CheckIcon } from "@/components/opensal/shared/icons"
-import { CodeBlock } from "@/components/opensal/site/code-block"
+import { CheckIcon, ChevronDownIcon } from "@/components/opensal/shared/icons"
+import { CodeBlock, CommandLine } from "@/components/opensal/site/code-block"
+import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/opensal/ui/menu"
 import { cn } from "../registry/web/lib/utils"
+import { forPm, PMS, setPm, usePm, type Pm } from "./theme"
 
 export const Code = ({ children, className, label = "Code", plain }: { children: string; className?: string; label?: string; plain?: boolean }) => <CodeBlock code={children} label={label} plain={plain} className={className} />
-/** One command, for each package manager. */
-export const Run = ({ children, label = "Command" }: { children: string; label?: string }) => <CodeBlock label={label} plain prompt="$" code={[["npm", "npx"], ["pnpm", "pnpm dlx"], ["yarn", "yarn dlx"], ["bun", "bunx"]].map(([name, with_]) => ({ name, code: children.replace(/^npx/gm, with_) }))} />
+/** Commands, for the package manager somebody chose. Choosing in one place changes all of them. */
+export function Run({ children, label = "Command" }: { children: string; label?: string }) { const pm = usePm(); return <CodeBlock label={label} plain prompt="$" tab={pm} onTabChange={(p) => setPm(p as Pm)} code={PMS.map((name) => ({ name, code: forPm(children, name) }))} /> }
+/** One command on a line, with a menu for the package manager in front. */
+export function Command({ children }: { children: string }) {
+  const pm = usePm()
+  return <CommandLine before={<Menu><MenuTrigger render={<Button variant="secondary" size="sm" className="h-10 shrink-0" aria-label={`Package manager: ${pm}`} />}>{pm}<Icon icon={ChevronDownIcon} size={16} /></MenuTrigger><MenuContent aria-label="Package manager" className="w-36">{PMS.map((p) => <MenuItem key={p} checked={p === pm} onSelect={() => setPm(p)}>{p}</MenuItem>)}</MenuContent></Menu>}>{forPm(children, pm)}</CommandLine>
+}
+/** A command inside a sentence. */
+export function Say({ children }: { children: string }) { return <>{forPm(children, usePm())}</> }
 /** Words with `code` in them. */
-export const Words = ({ children }: { children: string }) => <>{children.split("`").map((t, i) => (i % 2 ? <code key={i} className="rounded-check bg-muted px-1.25 py-0.5 font-mono text-[0.9em]">{t}</code> : t))}</>
+export const Words = ({ children }: { children: string }) => <>{children.split("`").map((t, i) => (i % 2 ? <code key={i} className="rounded-check bg-muted px-1.25 py-0.5 font-mono text-[0.9em]">{/^(npx|npm) /.test(t) ? <Say>{t}</Say> : t}</code> : t))}</>
 export const H2 = ({ children, id, className }: { children: string; id?: string; className?: string }) => <h2 id={id ?? slug(children)} className={cn("scroll-mt-24 pt-8 text-[23px]/7.25 font-semibold tracking-[-0.5px] md:text-[26px]/8", className)}>{children}</h2>
 export const H3 = ({ children, id }: { children: string; id?: string }) => <h3 id={id ?? slug(children)} className="scroll-mt-24 pt-2 text-[19px]/6.5 font-semibold">{children}</h3>
 export const slug = (t: string) => t.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9.]+/g, "-").replace(/^-|-$/g, "")

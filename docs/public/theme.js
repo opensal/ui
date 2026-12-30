@@ -5,5 +5,6 @@
   if (theme === "dark") root.classList.add("dark")
   if (/^(figtree|hanken-grotesk|sn-pro|geist)$/.test(face)) root.dataset.typeface = face
   if (/^(sand|ocean|forest|grape|terminal|editorial)$/.test(colors)) root.dataset.theme = colors
+  if (/^(pnpm|yarn|bun)$/.test(kept("pm"))) root.dataset.pm = kept("pm")
   root.classList.add("js")
 }

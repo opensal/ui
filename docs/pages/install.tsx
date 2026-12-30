@@ -16,6 +16,9 @@ function Installation() {
     <Run label="Set up">npx @opensal/ui@latest init</Run>
     <P>Then add what you need, with every file and package it brings. The files land in your project, and they're yours to change.</P>
     <Run label="Add items">npx @opensal/ui@latest add status allergies</Run>
+    <H2>npm, pnpm, Yarn or Bun</H2>
+    <P>Pick yours on any command, and the whole site follows. The tool does the same: it adds packages with the one your project already uses, in a workspace too. In a new project it uses the one you started it with.</P>
+    <List items={["To choose another one, add `--pm pnpm`, `yarn`, `bun` or `npm`.", "Yarn 1 can't run a package it hasn't installed. Start the tool with npx there. It still adds packages with Yarn."]} />
     <H2>Use it</H2>
     <CodeBlock label="A page with allergies" numbers code={[{ name: "app/page.tsx", code: `import { Allergies } from "@/components/opensal/blocks/allergies"\nimport { list, save } from "@/lib/allergies"\n\nexport default async function Page() {\n  return <Allergies allergies={await list("DEMO-0042")} onAdd={save} />\n}` }]} />
     <div className="flex justify-center rounded-3xl border border-border px-4 py-8 text-sm"><div className="w-full max-w-110"><Allergies /></div></div>
@@ -57,7 +60,7 @@ function ViteGuide() {
     <P>Skip this if you have one.</P>
     <Run label="A new project">npx create-vite@latest my-clinic --template react-ts</Run>
     <P>Add Tailwind CSS 4 and its plugin.</P>
-    <Code label="Tailwind CSS">npm install tailwindcss @tailwindcss/vite</Code>
+    <Run label="Tailwind CSS">npm install tailwindcss @tailwindcss/vite</Run>
     <H2>Tell Vite where things are</H2>
     <P>Components import from `@/`, so Vite and TypeScript both need to know that it means `src`.</P>
     <CodeBlock label="The import path" code={[{ name: "vite.config.ts", code: `import { fileURLToPath } from "node:url"\nimport tailwindcss from "@tailwindcss/vite"\nimport react from "@vitejs/plugin-react"\nimport { defineConfig } from "vite"\n\nexport default defineConfig({\n  plugins: [react(), tailwindcss()],\n  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },\n})` }, { name: "tsconfig.app.json", code: `{\n  "compilerOptions": {\n    "paths": { "@/*": ["./src/*"] }\n  }\n}` }]} />

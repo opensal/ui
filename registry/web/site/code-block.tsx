@@ -40,6 +40,9 @@ type CodeBlockProps = {
   code: string | CodeFile[]
   /** Names the block for a screen reader. */
   label?: string
+  /** The name of the open tab, when you keep the choice yourself. Several blocks can then change together. */
+  tab?: string
+  onTabChange?: (name: string) => void
   /** Numbers beside the lines. */
   numbers?: boolean
   /** Lines to mark, counting from 1. */
@@ -53,8 +56,8 @@ type CodeBlockProps = {
   className?: string
 }
 /** Code with a copy button, and tabs, line numbers or a fold when you ask for them. */
-function CodeBlock({ code, label = "Code", numbers, mark = [], fold, plain, prompt, className }: CodeBlockProps) {
-  const files = typeof code === "string" ? [{ name: "", code }] : code, [at, setAt] = React.useState(0), [open, setOpen] = React.useState(false), id = React.useId(), tabs = React.useRef<(HTMLButtonElement | null)[]>([])
+function CodeBlock({ code, label = "Code", numbers, mark = [], fold, plain, prompt, tab, onTabChange, className }: CodeBlockProps) {
+  const files = typeof code === "string" ? [{ name: "", code }] : code, [own, setOwn] = React.useState(0), at = tab === undefined ? own : Math.max(0, files.findIndex((f) => f.name === tab)), setAt = (i: number) => { setOwn(i); onTabChange?.(files[i].name) }, [open, setOpen] = React.useState(false), id = React.useId(), tabs = React.useRef<(HTMLButtonElement | null)[]>([])
   const now = files[Math.min(at, files.length - 1)] as CodeFile, text = now.code.trim(), lines = text.split("\n"), folded = fold !== undefined && lines.length > fold && !open, shown = folded ? lines.slice(0, fold).join("\n") : text, ruled = numbers || mark.length > 0
   const go = (to: number) => { setAt(to); tabs.current[to]?.focus() }
   const copy = <CopyButton text={now.copy ?? text} label="Copy code" />
@@ -75,8 +78,8 @@ function CodeBlock({ code, label = "Code", numbers, mark = [], fold, plain, prom
 }
 
 /** One command on a line of its own, ready to copy. */
-function CommandLine({ children, className }: { children: string; className?: string }) {
-  return <div className={cn("inline-flex min-h-12 max-w-full items-center gap-2.5 rounded-3xl border border-border bg-card py-0.5 pr-1 pl-5 text-left text-card-foreground", className)}><code className="min-w-0 font-mono text-sm/6 break-words"><span aria-hidden="true" className="text-muted-foreground select-none">$ </span>{children}</code><CopyButton text={children} label="Copy the command" /></div>
+function CommandLine({ children, before, className }: { children: string; /** In front of the command, like a menu to choose how to run it. */ before?: React.ReactNode; className?: string }) {
+  return <div className={cn("inline-flex min-h-12 max-w-full items-center gap-2.5 rounded-3xl border border-border bg-card py-0.5 pr-1 pl-5 text-left text-card-foreground", before && "pl-1 max-sm:flex-wrap max-sm:justify-between", className)}>{before}<code className={cn("min-w-0 font-mono text-sm/6 break-words", before && "max-sm:order-last max-sm:basis-full max-sm:px-3 max-sm:pb-2.5")}><span aria-hidden="true" className="text-muted-foreground select-none">$ </span>{children}</code><CopyButton text={children} label="Copy the command" /></div>
 }
 
 export { CodeBlock, CommandLine, CopyButton, type CodeBlockProps, type CodeFile, type CopyButtonProps }

@@ -149,7 +149,7 @@ function StediPage() {
     <P>Stedi is a clearinghouse with an API: it asks insurers what a plan covers, and carries claims to them. We have the maps between its API and our screens.</P>
     <H2>Add the maps</H2>
     <Run label="Add items">npx @opensal/ui@latest add patient-insurance cms-1500 claim-maps insurance-maps</Run>
-    <Code label="The official client">npm install @stedi/sdk</Code>
+    <Run label="The official client">npm install @stedi/sdk</Run>
     <H2>Ask, and send</H2>
     <P>Both run on your server, with your key.</P>
     <Code label="On your server">{stedi}</Code>

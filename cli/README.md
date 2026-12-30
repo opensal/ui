@@ -37,6 +37,8 @@ Or start from a whole app, in Next.js, with made-up people:
 npx @opensal/ui@latest create my-app --template full-ehr
 ```
 
+With pnpm it is `pnpm dlx @opensal/ui@latest`, with Bun `bunx @opensal/ui@latest`, and with Yarn 2 or later `yarn dlx @opensal/ui@latest`. The tool adds packages with the one your project uses.
+
 Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https://opensal.dev/docs/installation/vite) and [Expo](https://opensal.dev/docs/installation/expo).
 
 ## What will you build?
@@ -84,7 +86,7 @@ Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https
 | `npx @opensal/ui list [words]` | Finds items |
 | `npx @opensal/ui mcp` | The MCP server for coding agents. In Claude Code: `claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp` |
 
-`--dry-run` works with `init`, `add`, `connect` and `update`. It shows what would happen and changes nothing.
+`--pm <npm|pnpm|yarn|bun>` chooses the package manager, when it isn't the one your project uses. `--dry-run` works with `init`, `add`, `connect` and `update`. It shows what would happen and changes nothing.
 
 ## With your coding agent
 

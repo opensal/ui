@@ -12,7 +12,7 @@ const Table = ({ head, rows }: { head: string[]; rows: string[][] }) => <Facts h
 function WholeApp() {
   return <>
     <H2>Create it</H2>
-    <Code label="A whole clinic">{`npx @opensal/ui@latest create my-clinic --template full-ehr\ncd my-clinic\nnpm run dev`}</Code>
+    <Run label="A whole clinic">{`npx @opensal/ui@latest create my-clinic --template full-ehr\ncd my-clinic\nnpm run dev`}</Run>
     <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need your own sign-in, your own server for records, and a clinical and a security review.</P>
     <H2>What is in it</H2>
     <List items={["Sign-in with a second step, inviting staff, and what each role may see.", "The day, the calendar, patients, the chart, orders, results and a shared inbox.", "Video visits, intake forms and signing.", "Invoices, card payments, claims, patient and provider insurance, and enrollments.", "Reports, and settings for the clinic, services, hours, devices and appearance."]} />
@@ -25,7 +25,7 @@ function WholeApp() {
     <P>The screens only ever ask `data/source.ts`. Behind it you can use your own database, or ClinikAPI, the headless EHR API. The pages under Connect your data show both.</P>
     <H2>New versions</H2>
     <P>The template has a version of its own. Commit your work, look first, then update.</P>
-    <Code>{`npx @opensal/ui@latest update --dry-run\nnpx @opensal/ui@latest update`}</Code>
+    <Run>{`npx @opensal/ui@latest update --dry-run\nnpx @opensal/ui@latest update`}</Run>
     <P>Your changes and ours are combined. Where both changed the same lines, the file shows both and you choose. A file you deleted stays away.</P>
   </>
 }

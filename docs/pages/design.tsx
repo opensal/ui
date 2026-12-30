@@ -16,7 +16,7 @@ import { color as BASE, phone as HUES, themes } from "../../tokens/tokens.json"
 import darkMode from "../samples/dark-mode.tsx?raw"
 import ownCard from "../samples/own-card.tsx?raw"
 import { RefillRequest } from "../samples/own-card"
-import { Code, Facts, go, H2, H3, List, P } from "../ui"
+import { Code, Facts, go, H2, H3, List, P, Run } from "../ui"
 import { Theming } from "./overview"
 import { DesignSystem } from "./system"
 
@@ -243,7 +243,7 @@ function Composition() {
     <Code label="A wrapper that passes everything on">{`import { Button, type ButtonProps } from "@/components/opensal/ui/button"\n\nexport const WideButton = ({ className, ...props }: ButtonProps) => <Button {...props} className={cn("w-full", className)} />`}</Code>
     <H2>Change the file itself</H2>
     <P>The code is in your project, so open it and change it. The next update leaves files you changed alone, and shows you what is new in them.</P>
-    <Code plain label="What you changed, and what is new">npx @opensal/ui@latest status</Code>
+    <Run label="What you changed, and what is new">npx @opensal/ui@latest status</Run>
     <H2>What to hold on to</H2>
     <List items={["Keep records out of components. Give them data and a function to call, and fetch in one place.", "Say what empty means. No allergies recorded isn't the same as no allergies.", "Keep one main button on a screen.", "Let a component say when something isn't saved, and keep what somebody typed."]} />
     <a className={go} href="/docs/build/patient-chart">Build a patient chart from these</a>

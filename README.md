@@ -42,6 +42,8 @@ import { Button } from "@/components/opensal/ui/button"
 export default () => <Button>Book a visit</Button>
 ```
 
+pnpm, Yarn and Bun work too: `pnpm dlx @opensal/ui@latest`, `yarn dlx @opensal/ui@latest` or `bunx @opensal/ui@latest`.
+
 Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https://opensal.dev/docs/installation/vite), [Expo](https://opensal.dev/docs/installation/expo) and the [shadcn CLI](https://opensal.dev/docs/installation/shadcn). `npx @opensal/ui@latest list` shows every item.
 
 > [!IMPORTANT]

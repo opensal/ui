@@ -3,7 +3,7 @@ import { AdjustIcon, HeartPulseIcon, RefreshIcon, SmartphoneIcon, AgentIcon } fr
 import { ArrowRightIcon, ChevronDownIcon, EyeIcon, LockIcon, TestTubeIcon } from "@/components/opensal/shared/icons"
 import { CheckCircleIcon, HandIcon, PadlockIcon } from "@/components/opensal/shared/main-icons"
 import { ShapeProvider } from "@/components/opensal/shared/shape"
-import { CommandLine, CopyButton } from "@/components/opensal/site/code-block"
+import { CopyButton } from "@/components/opensal/site/code-block"
 import { DeviceFrame } from "@/components/opensal/site/device-frame"
 import { LibraryTile } from "@/components/opensal/site/library-tile"
 import { OpeningCards } from "@/components/opensal/site/opening-cards"
@@ -18,7 +18,7 @@ import { AgentFlow } from "../pages/mcp"
 import { SETUP_PROMPT } from "../prompts"
 import { reveal, useSiteLook } from "../theme"
 import { CustomizeButton, type Look as TheLook, ThemePreview } from "@/components/opensal/ui/customize"
-import { go, pill } from "../ui"
+import { Command, go, pill } from "../ui"
 import { AgentStory } from "./agent-story"
 import { Count, GAP, Head, PauseButton, Reasons, Rise, TEMPLATE_REASONS, useArrive, WRAP } from "./parts"
 import { AgentsPicture, AppsPicture, BreathScreen, ChartPair, EhrPicture, HealthScreen, PartsPicture } from "./pictures"
@@ -97,7 +97,7 @@ function Clinic() {
     <section className="mx-auto mt-22 w-[min(1376px,calc(100%-16px))] rounded-[40px] bg-violet-surface px-2 pt-12 pb-9 md:mt-38 md:px-[clamp(16px,8vw,112px)] md:pt-18 md:pb-18">
       <Head middle eyebrow="Templates" tone="text-violet-foreground" first="Start with a whole clinic.">Sign-in, patients, visits, telehealth, billing and reports, ready to run with made-up people. One command, and it’s your code.</Head>
       <Screens paused={paused} />
-      <div className="mt-7 flex flex-wrap justify-center gap-3"><CommandLine>{CREATE}</CommandLine><a href="/templates/full-ehr" className={cn(pill("card"), "h-12")}>See the template</a><PauseButton paused={paused} onChange={setPaused} what="the screens" className="h-12 bg-card" /></div>
+      <div className="mt-7 flex flex-wrap justify-center gap-3"><Command>{CREATE}</Command><a href="/templates/full-ehr" className={cn(pill("card"), "h-12")}>See the template</a><PauseButton paused={paused} onChange={setPaused} what="the screens" className="h-12 bg-card" /></div>
     </section>
     <div className={WRAP}><Reasons items={TEMPLATE_REASONS.map((r, i) => ({ ...r, icon: [AdjustIcon, RefreshIcon, PadlockIcon, SmartphoneIcon][i] }))} /></div>
   </>
