@@ -110,6 +110,12 @@ for (const [name, how, launch] of [["from inside the record system", undefined, 
   const session = await m.session(jar.ask("/me")); assert.deepEqual([session.server, session.patientId, session.encounterId, session.user, session.needsPatientBanner], [{ id: "city", name: "City Hospital" }, ROWAN, "enc-1", "Practitioner/dr-9", true]); assert.doesNotMatch(JSON.stringify([session, [...jar.all], out.headers.get("location"), back.headers.get("location")]), /access-|refresh-/); assert.equal(await m.session(new Request(`${APP}/me`)), null)
 })
 
+test("what a person turned off on the app's own page is never asked for, and a made-up address asks for no more", async () => {
+  const asks = async (q) => { const s = smartServer(), m = smart(s, { scopes: "openid fhirUser offline_access patient/Patient.r patient/AllergyIntolerance.crs patient/Condition.rs" }), { to } = await from(s, m, `/smart/start?server=city${q}`)(jarOf()); return new URL(to).searchParams.get("scope").split(" ").sort() }, base = ["fhirUser", "launch/patient", "openid", "patient/Patient.r"]
+  assert.deepEqual(await asks("&see=AllergyIntolerance&add="), [...base, "patient/AllergyIntolerance.rs"].sort()); assert.deepEqual(await asks("&see=&add=AllergyIntolerance&keep=1"), [...base, "offline_access", "patient/AllergyIntolerance.c"].sort())
+  assert.deepEqual(await asks("&see=Observation,*,patient/Condition.cruds&add=Condition"), base); assert.equal((await asks("")).length, 7)
+})
+
 test("signed in, the chart works end to end through the app's own route, for that patient only", async () => {
   const s = smartServer({ scope: "patient/Patient.r patient/AllergyIntolerance.crs openid" }), data = fhirServer({ token: () => s.state.access }), m = smart(s), jar = jarOf(); await from(s, m)(jar)
   const route = createClinicalHandler({ authorize: async (request) => { const c = await m.connection(request); return c && { adapter: createFhirAdapter({ ...c, timeZone: "America/New_York", fetch: data.fetch }) } } }), app = createHttpAdapter({ url: `${APP}/api/clinical`, fetch: (u, init) => route(jar.ask(u, { ...init, headers: { ...init.headers, origin: APP } })) })

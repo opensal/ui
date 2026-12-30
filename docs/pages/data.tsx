@@ -122,7 +122,17 @@ function Smart() {
     <H2>Who is signed in</H2>
     <P>`smart.session(request)` says who it is, which patient, what they allowed and when it ends. There is no token in it, so your page can have it.</P>
     <Code>{`const session = await smart.session(request)\n// { server: { id: "city", name: "City Hospital" }, patientId: "…", user: "Practitioner/…",\n//   scopes: ["patient/AllergyIntolerance.rs", …], needsPatientBanner: true, endsAt: "…" }`}</Code>
-    <List items={["When `needsPatientBanner` is true, always show whose chart is open.", "People can allow less than you asked for. The screens only offer what is left.", "Somebody who came in with one patient can open only that one."]} />
+    <List items={["When `needsPatientBanner` is true, always show whose chart is open. `open-chart` does that.", "People can allow less than you asked for. The screens only offer what is left.", "Somebody who came in with one patient can open only that one."]} />
+    <H2>The screens</H2>
+    <P>Four components go with it, on the web and in React Native. They match, so use the ones you need.</P>
+    <Run label="Add the screens">npx @opensal/ui@latest add connect-hospital app-access open-chart session-ended</Run>
+    <ul className="flex flex-col gap-1 text-base/6"><li><a className={go} href="/components/connect-hospital">Connect your health record: they pick their hospital</a></li><li><a className={go} href="/components/app-access">What the app may see: one switch for each kind of record</a></li><li><a className={go} href="/components/open-chart">Whose chart is open: a bar that stays in sight</a></li><li><a className={go} href="/components/session-ended">Session ended: it covers the chart, and keeps the note</a></li></ul>
+    <P>What a person turns off is never asked for. `startAddress` puts their choice in the address, and your server takes it away from your scopes. An address somebody made up can't ask for more.</P>
+    <Code>{`<AppAccess app={{ name: "Daybook" }} place={place} see={SEE} add={ADD} canKeep\n  onContinue={(choice) => location.assign(startAddress(place, choice, { see: SEE, add: ADD }))} />`}</Code>
+    <P>"Until I stop it" only works when `offline_access` is in your scopes, and your app needs a place to stop it. Leave `canKeep` out if it has none.</P>
+    <P>In the chart, give the bar the time from your session, and show the last screen when it is up.</P>
+    <Code>{`<OpenChart patient={patient} allergies={names} place={session.server.name} endsAt={session.endsAt} onEnded={() => setEnded(true)} />\n<SessionEnded open={ended} place={session.server.name} reason="expired" unsaved={note && "Your note"}\n  onSignIn={signInAgain} onLeave={leave} />`}</Code>
+    <P>Signing in again leaves your page for the hospital's, and comes back to a new one. To keep the note, open the sign-in in a new window and hide the last screen when that one is done.</P>
     <H2>Inside another page</H2>
     <P>Some record systems show your app in a frame. Set `embedded` to true, so the cookie works there, and let that system's address frame your pages in your own `frame-ancestors` rule.</P>
     <H2>When it doesn't work</H2>

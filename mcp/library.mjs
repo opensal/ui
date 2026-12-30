@@ -2,7 +2,7 @@
 /** @typedef {{ text: string, data: Record<string, unknown> } | { error: string }} Answer */
 export const GROUPS = ["Components", "Charts", "Clinical components", "Billing and insurance", "Screens", "Specialties", "Health apps", "Data and agents", "Website parts"]
 /** The group of an item, from where its file is. */
-export const groupOf = (entry) => (/^clinical\/(cms-1500|patient-insurance|provider-)|^shared\/(claims|insurance)\//.test(entry) ? "Billing and insurance" : /^(blocks|clinical)\//.test(entry) ? "Clinical components" : /^main\//.test(entry) ? "Screens" : /^(screens|specialty)\//.test(entry) ? "Specialties" : /^apps\//.test(entry) ? "Health apps" : /^charts\//.test(entry) ? "Charts" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : /^site\//.test(entry) ? "Website parts" : "Components")
+export const groupOf = (entry) => (/^clinical\/(cms-1500|patient-insurance|provider-)|^shared\/(claims|insurance)\//.test(entry) ? "Billing and insurance" : /^(blocks|clinical|signin)\//.test(entry) ? "Clinical components" : /^main\//.test(entry) ? "Screens" : /^(screens|specialty)\//.test(entry) ? "Specialties" : /^apps\//.test(entry) ? "Health apps" : /^charts\//.test(entry) ? "Charts" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : /^site\//.test(entry) ? "Website parts" : "Components")
 export const TARGETS = { web: "React, where AI agents can read and operate the screen (UI SDK)", "web-base": "React on Base UI, with no agent support", native: "React Native, in Expo with Uniwind" }
 export const TOOLS = {
   list_items: { title: "List items", description: "Every component, clinical block, chart and data item, by group." },

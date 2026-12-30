@@ -83,6 +83,10 @@
     "It holds an API key, so it refuses to run in a browser or a phone app.",
     "A visit is only moved or cancelled for the patient it belongs to."
   ],
+  "connect-hospital": ["A search that failed is never shown as nothing found.", "An older answer never replaces a newer one."],
+  "app-access": ["Only a person can turn a switch or go on.", "Adding to the record is always off until the person turns it on, and so is staying connected.", "With nothing chosen, nobody goes on."],
+  "open-chart": ["When the record system opens somebody else, nothing changes here until a person says so.", "Allergies that couldn't be read are shown as not known, never as none."],
+  "session-ended": ["A solid page covers the chart, and only its two buttons close it.", "What was being written stays, and only a person can leave without saving it."],
   "data-fhir": [
     "A save is only offered when the server says it takes it and the person allowed it.",
     "Every record is checked to be about this patient before it is shown.",

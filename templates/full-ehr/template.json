@@ -3,7 +3,7 @@
   "title": "Full EHR",
   "version": "0.4.2",
   "description": "A whole electronic health record app on OpenSal UI and Next.js, with sample data.",
-  "ui": "0.6.0",
+  "ui": "0.7.0",
   "items": [
     "alert",
     "avatar",

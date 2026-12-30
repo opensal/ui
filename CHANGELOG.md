@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 (2026-12-30)
+
+Four screens for signing in through a hospital, on the web and in React Native.
+
+- `connect-hospital`: someone picks the hospital or clinic where they get care. It searches your list, or your server's.
+- `app-access`: one switch for each kind of record your app may see or add. What a person turns off is never asked for: `smart-auth` cuts your scopes down to their choice, and an address can never ask for more.
+- `open-chart`: a bar with whose chart is open and their allergies. It says when the record system moves on to somebody else, and when the sign-in is about to end.
+- `session-ended`: covers the chart when a sign-in is over. What was being written stays.
+- The page of the package on npm shows what you can build, with pictures, and every command.
+
 ## 0.6.0 (2026-12-30)
 
 Connect a hospital's records, and sign people in through its own system.
