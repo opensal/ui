@@ -39,10 +39,19 @@ export const POST = createClinicalHandler({
 })
 ```
 
+## The screens
+
+`npx @opensal/ui@latest add connect-hospital app-access open-chart session-ended` adds four that go with the sign-in, on the web and in React Native.
+
+- `connect-hospital`: they pick their hospital. Go on to `app-access` with it.
+- `app-access`: one switch for each kind of record. Send them to `startAddress(place, choice, kinds)`. Your server then asks the hospital for that much and no more.
+- `open-chart`: whose chart it is, with `endsAt` from the session. Leave `allergies` out when they couldn't be read.
+- `session-ended`: show it when `onEnded` fires. Only pass `unsaved` when something really is still on the page. Signing in again leaves the page, so open it in a new window if there is a note to keep.
+
 ## What to get right
 
 - Pass on everything `connection` gives. Without `patientId`, a person could open another chart. Without `scopes`, forms show that the server will refuse.
-- Show whose chart is open whenever `needsPatientBanner` is true.
+- Show whose chart is open whenever `needsPatientBanner` is true. `open-chart` does that.
 - What is saved is on the record at once, and marked as not confirmed. Say that, not "sent for review".
 - Say each of the four `problem` words in plain language on the sign-in page.
 - It can't acknowledge a result, answer a consent, book a visit or hand over a note. Don't draw a button for those unless the person's own system has a way.

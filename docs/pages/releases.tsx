@@ -6,11 +6,12 @@ import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import changes from "../../CHANGELOG.md?raw"
 import { Both } from "../both"
-import { Note, Words } from "../ui"
+import { Note, Say, Words } from "../ui"
 
 const phones = (names: string[]) => <div className="flex h-75 items-start justify-center gap-9 overflow-hidden rounded-[26px] bg-amber-surface pt-9 md:h-95">{names.map((n, i) => <DeviceFrame key={n} className={`w-55 ${i ? "max-md:hidden" : ""}`}><Both src={(t) => `phones/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
 /** A name for each version, in the words of somebody who uses it. The rest comes from CHANGELOG.md. */
 const ABOUT: Record<string, { title: string; picture?: React.ReactNode }> = {
+  "0.7.0": { title: "Screens for signing in through a hospital", picture: phones(["connecthospital", "appaccess", "sessionended"]) },
   "0.6.0": { title: "Connect a FHIR server, with SMART sign-in" },
   "0.5.1": { title: "Smaller statuses on phones and tablets" },
   "0.5.0": { title: "Thirteen parts for your own website", picture: <div className="flex h-58 items-start justify-center overflow-hidden rounded-[26px] bg-violet-surface pt-9 md:h-90"><Both src={(t) => `home/site-${t}.webp`} alt="" width={1440} height={900} className="h-auto w-120 max-w-none rounded-[14px] border border-border md:w-165" /></div> },
@@ -28,7 +29,7 @@ export const RELEASES: Release[] = changes.split(/^## /m).slice(1).map((part) =>
 
 export default function Releases() {
   return <>
-    <Note icon={RefreshIcon}>Already using it? Run <code className="font-mono text-sm">npx @opensal/ui@latest update</code>. It keeps the files you changed.</Note>
+    <Note icon={RefreshIcon}>Already using it? Run <code className="font-mono text-sm"><Say>npx @opensal/ui@latest update</Say></code>. It keeps the files you changed.</Note>
     {RELEASES.map((r, i) => <section key={r.version} aria-labelledby={`v${r.version}`} className={i ? "flex flex-col gap-4 border-t border-border pt-10" : "flex flex-col gap-4 pt-4"}>
       <p className="flex items-center gap-3 text-base/6 text-muted-foreground"><a href={`https://github.com/opensal/ui/releases/tag/v${r.version}`} className="flex h-7.5 items-center rounded-full bg-accent px-3 text-[15px] font-semibold text-accent-foreground hover:underline">{r.version}</a><time dateTime={r.date}>{day(r.date)}</time></p>
       <h2 id={`v${r.version}`} className="scroll-mt-24 text-[23px]/7.25 font-semibold tracking-[-0.5px] md:text-[26px]/8">{r.title}</h2>

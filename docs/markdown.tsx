@@ -27,7 +27,7 @@ import { SETUP_PROMPT } from "./prompts"
 import { PATHS, PLACES, placeAt, SECTIONS } from "./routes"
 import { seo, SITE } from "./seo"
 import { TypefaceSamples, TypefaceSwitch } from "./typeface"
-import { Code, Facts, H2, H3, List, Note, P, Promises, Run } from "./ui"
+import { Code, Command as RunLine, Facts, H2, H3, List, Note, P, Promises, Run, Say } from "./ui"
 import { Uses } from "./uses"
 
 /** The Markdown address of a page. */
@@ -77,6 +77,7 @@ function inline(node: React.ReactNode): string {
   // Words that repeat a column's name, for a screen that has no columns.
   if (/\bmd:sr-only\b/.test(String(props.className ?? ""))) return ""
   if (type === Status) return typeof props.children === "string" ? props.children : STATUS[props.kind as StatusKind].label
+  if (type === Say) return props.children as string
   if (type === "code") return `\`${inside()}\``
   if (type === "b" || type === "strong") return `**${inside()}**`
   if (type === "a") return link(inside(), String(props.href))
@@ -97,7 +98,7 @@ function blocks(node: React.ReactNode): string[] {
   if (type === H3) return [`### ${props.children as string}`]
   if (type === P) return [props.children as string]
   if (type === List || type === Promises) return [bullets(props.items as string[])]
-  if (type === Code || type === CommandLine) return [fence(props.children as string, props.plain ? "text" : undefined)]
+  if (type === Code || type === CommandLine || type === RunLine) return [fence(props.children as string, props.plain ? "text" : undefined)]
   if (type === Run) return [fence(props.children as string, "bash")]
   if (type === CodeBlock) { const code = props.code as string | CodeFile[]; return typeof code === "string" ? [fence(code)] : code.flatMap((f) => [...(f.name ? [`${/\.\w+$/.test(f.name) ? `\`${f.name}\`` : f.name}:`] : []), fence(f.code)]) }
   if (type === Note) { const words = React.isValidElement<Props>(props.action) && props.action.type === CopyButton ? String(props.action.props.text) : ""; return [`> ${inline(props.children)}`, ...(words ? [fence(words, "text")] : [])] }

@@ -95,7 +95,7 @@ export function Theming() {
     <P>Try one on this whole site:</P>
     <TypefaceSwitch />
     <P>To choose one for your project, or to change it later:</P>
-    <Code>{`npx @opensal/ui@latest init --typeface geist`}</Code>
+    <Run>npx @opensal/ui@latest init --typeface geist</Run>
     <P>The choice is kept in `opensal.json`, so updates leave it alone. A coding agent on our MCP server knows the choices, and keeps yours unless you ask.</P>
     <P>To switch while the page is open, or for one part of it, load the fonts you need and set one attribute.</P>
     <Code>{`<html data-typeface="hanken-grotesk">`}</Code>

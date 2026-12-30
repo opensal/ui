@@ -160,6 +160,12 @@ for (const [width, height] of [[340, 700], [390, 844], [820, 1100], [1100, 800],
   if (touch) { await p.goto(`${url}/docs`); await p.getByRole("button", { name: "Pages" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Clinical components" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Booking" }).click(); await p.getByRole("heading", { level: 1, name: "Booking" }).waitFor() }
   await p.close()
 })
+test("one choice of package manager changes every command on the site, and is there on the next visit", async () => {
+  const { p } = await open("/docs/installation"), tab = (n) => p.getByRole("tablist", { name: "Set up" }).getByRole("tab", { name: n, exact: true }), box = p.locator("pre[aria-label='Add items']"); await p.waitForFunction(() => Object.keys(document.querySelector("header") ?? {}).some((k) => k.startsWith("__reactFiber")))
+  assert.equal(await tab("npm").getAttribute("aria-selected"), "true"); assert.match(await box.textContent(), /npx @opensal/); await tab("pnpm").click(); assert.match(await box.textContent(), /pnpm dlx @opensal\/ui@latest add/); assert.ok(await p.getByText("pnpm dlx @opensal/ui@latest status", { exact: true }).count(), "in a sentence too")
+  await p.goto(new URL("/docs/installation/vite", p.url()).href); await p.getByText("pnpm add tailwindcss @tailwindcss/vite").waitFor(); await p.goto(new URL("/", p.url()).href); const menu = p.getByRole("button", { name: "Package manager: pnpm" }); await menu.waitFor(); await menu.click(); await p.getByRole("menuitem", { name: "bun" }).click(); await p.getByText("bunx @opensal/ui@latest create").waitFor()
+  await p.goto(new URL("/docs/build/full-ehr-app", p.url()).href); await p.getByText("bun run dev").waitFor(); await p.close()
+})
 test("before its script has run, every page already fits a phone", async () => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, isMobile: true, hasTouch: true }), p = await c.newPage(), wrong = []
   for (const path of PATHS) { await p.goto(url + path); const wide = await p.evaluate(() => document.scrollingElement.scrollWidth); if (wide > 390) wrong.push(`${path} is ${wide} wide`) }

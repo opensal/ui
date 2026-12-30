@@ -3,10 +3,19 @@ import * as React from "react"
 import { FIRST_LOOK, type Look, readLook } from "@/components/opensal/shared/look"
 
 const root = () => document.documentElement
-const watch = (changed: () => void) => { const see = new MutationObserver(changed); see.observe(root(), { attributeFilter: ["class", "data-typeface", "data-theme", "data-shape"] }); return () => see.disconnect() }
+const watch = (changed: () => void) => { const see = new MutationObserver(changed); see.observe(root(), { attributeFilter: ["class", "data-typeface", "data-theme", "data-shape", "data-pm"] }); return () => see.disconnect() }
 export const useDark = () => React.useSyncExternalStore(watch, () => root().classList.contains("dark"), () => false)
 const keep = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch { /* It just won't be remembered. */ } }
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || root().dataset.motion === "still"
+
+/** npm, pnpm, yarn or bun: one choice for every command on the site. */
+export type Pm = "npm" | "pnpm" | "yarn" | "bun"
+export const PMS: Pm[] = ["npm", "pnpm", "yarn", "bun"]
+export const usePm = () => React.useSyncExternalStore(watch, () => (root().dataset.pm as Pm | undefined) ?? "npm", (): Pm => "npm")
+export const setPm = (pm: Pm) => { if (pm === "npm") delete root().dataset.pm; else root().dataset.pm = pm; keep("pm", pm) }
+const RUN: Record<Pm, string> = { npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" }
+/** A command written for npm, the way another one says it. */
+export const forPm = (text: string, pm: Pm) => (pm === "npm" ? text : text.replace(/^npx (?:-y )?/gm, `${RUN[pm]} `).replace(/^npm install (?=\S)/gm, `${pm} add `).replace(/^npm run /gm, pm === "bun" ? "bun run " : `${pm} `))
 
 /** Makes a change that opens as a circle from the button that was pressed. */
 export async function reveal(change: () => void, from?: HTMLElement) {

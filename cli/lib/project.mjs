@@ -1,6 +1,7 @@
 // What kind of project this is, read from its own files. Nothing is written here.
 import { existsSync, readFileSync, realpathSync } from "node:fs"
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
+import { managerOf } from "./manager.mjs"
 
 /** Something the person can fix. It is shown as plain words, without a stack trace. */
 export class Problem extends Error {}
@@ -39,7 +40,7 @@ export function readProject(root) {
   if (alias?.startsWith("..")) alias = undefined
   const named = read(root, "components.json", parseJsonc)?.tailwind?.css
   const css = [named, ...CSS].find((f) => typeof f === "string" && f && existsSync(join(root, f)) && usesTailwind(readFileSync(join(root, f), "utf8")))
-  const manager = [["pnpm-lock.yaml", "pnpm"], ["yarn.lock", "yarn"], ["bun.lock", "bun"], ["bun.lockb", "bun"]].find(([f]) => existsSync(join(root, f)))?.[1] ?? "npm"
+  const manager = managerOf(root)
   const appFolder = packages.next && ["src/app", "app"].find((f) => existsSync(join(root, f)))
   return { root, packages, alias, css, manager, phone: !!(packages.expo || packages["react-native"]), base: alias ?? (existsSync(join(root, "src")) ? "src" : ""), appFolder }
 }

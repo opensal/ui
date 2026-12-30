@@ -19,7 +19,7 @@ function build(name) {
 }
 const main = (it, entry) => `components/${CONFIG.name}/${[entry].flat()[0]}`
 /** The example app's files, cut where a comment names an item. */
-const DEMO = ["Apps", "Main", "Billing"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z0-9]+)+\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
+const DEMO = ["Apps", "Main", "Billing", "SignIn"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z0-9]+)+\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
 /** An item's own part of the example app, with only the imports it uses. */
 function appExample(name) {
   const file = DEMO.find((d) => d.parts.some((x) => x.startsWith(`// ${name}\n`))), part = file?.parts.find((d) => d.startsWith(`// ${name}\n`)).split(/\nexport const (?:APPS|MAIN|BILLING)/)[0].replace(/^.*\n/, "").trim()

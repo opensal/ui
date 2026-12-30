@@ -71,6 +71,22 @@ export interface SmartSession {
   endsAt: string
 }
 
+/** What a person chose on your own page before they go to the hospital: resources they let you see, and ones you may add to. */
+interface Choice { see: Set<string>; add: Set<string>; keep: boolean }
+/** Your scopes, cut down to what the person chose. It can only take away. */
+export function narrowed(scopes: string[], { see, add, keep }: Choice): string[] {
+  return scopes.flatMap((scope) => {
+    const m = /^(patient|user|system)\/([A-Za-z]+|\*)\.([a-z*]+)(\?.*)?$/.exec(scope)
+    if (!m) return scope === "offline_access" && !keep ? [] : /^[a-z]+\//.test(scope) ? [] : [scope]
+    const [, level, resource, may, only = ""] = m, old = /^(read|write|\*)$/.test(may), reads = old ? may !== "write" : /[rs]/.test(may), writes = old ? may !== "read" : /[cud]/.test(may)
+    // Everything is only as wide as the list the person saw.
+    return (resource === "*" ? [...new Set(["Patient", ...see, ...add])] : [resource]).flatMap((one) => {
+      const read = reads && (see.has(one) || one === "Patient"), write = writes && add.has(one)
+      return !read && !write ? [] : [`${level}/${one}.${old ? (read && write ? "*" : read ? "read" : "write") : [...may].filter((c) => (/[rs]/.test(c) ? read : write)).join("")}${only}`]
+    })
+  })
+}
+
 interface Settings { authorization_endpoint: string; token_endpoint: string; revocation_endpoint?: string; issuer?: string; jwks_uri?: string }
 interface Pending { server: string; aud: string; verifier: string; nonce: string; browser: string; scopes: string }
 interface Held { server: string; access: string; refresh?: string; until: number; end: number; scopes: string[]; patientId?: string; encounterId?: string; user?: string; banner: boolean }
@@ -168,10 +184,10 @@ export function createSmart({ servers, callbackUrl, home, failed, scopes, store,
     } catch { return null }
   }
 
-  async function begin(server: SmartServer, aud: string, launch?: string) {
+  async function begin(server: SmartServer, aud: string, launch?: string, choice?: Choice) {
     const settings = await settingsOf(server)
     if (!settings) return sorry("server_trouble")
-    const state = random(), verifier = random(), nonce = random(), browser = random(), want = new Set((server.scopes ?? scopes).split(/\s+/).filter(Boolean))
+    const state = random(), verifier = random(), nonce = random(), browser = random(), yours = (server.scopes ?? scopes).split(/\s+/).filter(Boolean), want = new Set(choice ? narrowed(yours, choice) : yours)
     // From inside the record system it already knows the patient. From outside, the person picks one, if the app reads patient by patient.
     want.delete("launch"); want.delete("launch/patient"); if (launch) want.add("launch"); else if ([...want].some((s) => s.startsWith("patient/"))) want.add("launch/patient")
     const asked = [...want].join(" ")
@@ -217,10 +233,10 @@ export function createSmart({ servers, callbackUrl, home, failed, scopes, store,
       const q = new URL(request.url).searchParams, iss = q.get("iss") ?? "", launch = q.get("launch") ?? "", server = servers.find((s) => trim(s.fhirUrl) === trim(iss))
       return !server ? sorry("unknown_server") : !launch || launch.length > 4000 ? sorry("expired") : begin(server, iss, launch)
     },
-    /** GET. Your own "Connect" link, with `?server=` and the id of one in your list. */
+    /** GET. Your own "Connect" link, with `?server=` and the id of one in your list. `see`, `add` and `keep` ask for less than your scopes, never for more. `startAddress` from the sign-in screens writes them. */
     async start(request: Request): Promise<Response> {
-      const server = serverOf(new URL(request.url).searchParams.get("server") ?? "")
-      return server ? begin(server, trim(server.fhirUrl)) : sorry("unknown_server")
+      const q = new URL(request.url).searchParams, server = serverOf(q.get("server") ?? ""), list = (name: string) => new Set((q.get(name) ?? "").split(",").filter((x) => /^[A-Za-z]{1,64}$/.test(x)))
+      return server ? begin(server, trim(server.fhirUrl), undefined, q.has("see") || q.has("add") ? { see: list("see"), add: list("add"), keep: q.get("keep") === "1" } : undefined) : sorry("unknown_server")
     },
     /** GET. Where the record system sends the person back to. */
     async callback(request: Request): Promise<Response> {
