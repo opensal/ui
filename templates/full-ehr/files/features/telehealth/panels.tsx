@@ -11,7 +11,7 @@ import { toast } from "@/components/opensal/ui/toast"
 import type { Chart } from "@/data/chart"
 import type { Room } from "@/data/tele"
 import { firstOf, useClinic } from "../parts/clinic"
-import { Note, Picker, Pills, TextArea, TextBox, Toggle, Two, useAnswers, Warning } from "../parts/form"
+import { DayBox, Note, Picker, Pills, TextArea, TextBox, Toggle, Two, useAnswers, Warning } from "../parts/form"
 import { ChartLineIcon, CopyIcon, EditIcon, FileIcon, InfoIcon, PadlockIcon, PhoneIcon } from "../parts/icons"
 import { Facts } from "../parts/page"
 import { PatientPicker } from "../parts/patient-picker"
@@ -65,7 +65,7 @@ export function AskDelete({ id, person, onClose }: Props & { id: string; person:
 }
 export function AddLicense({ onClose }: Props) {
   const all = useClinic().clinicians.filter((n) => !n.startsWith("Nurse")), task = useTask(), a = useAnswers({ state: "New Jersey", who: firstOf(all), number: "", until: "" })
-  return <SidePanel open onClose={onClose} title="Add a license" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button personOnly disabled={!a.v.number.trim() || !a.v.until.trim() || task.busy} onClick={async () => { if (await task.run(() => addLicense(a.v), "License added")) onClose() }}>Add</Button></>}><Two><Picker label="State" {...a.text("state")} options={["New Jersey", "Connecticut", "Pennsylvania"]} /><Picker label="Clinician" {...a.text("who")} options={all} /><TextBox label="License number" {...a.text("number")} autoComplete="off" /><TextBox label="Valid until" type="date" {...a.text("until")} /></Two><p className={SMALL}>Check it with the state board. This app does not.</p></SidePanel>
+  return <SidePanel open onClose={onClose} title="Add a license" footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button personOnly disabled={!a.v.number.trim() || !a.v.until.trim() || task.busy} onClick={async () => { if (await task.run(() => addLicense(a.v), "License added")) onClose() }}>Add</Button></>}><Two><Picker label="State" {...a.text("state")} options={["New Jersey", "Connecticut", "Pennsylvania"]} /><Picker label="Clinician" {...a.text("who")} options={all} /><TextBox label="License number" {...a.text("number")} autoComplete="off" /><DayBox label="Valid until" {...a.text("until")} /></Two><p className={SMALL}>Check it with the state board. This app does not.</p></SidePanel>
 }
 export function CallNow({ onClose }: Props) {
   const router = useRouter(), task = useTask()

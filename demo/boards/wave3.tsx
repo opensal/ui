@@ -7,7 +7,7 @@ import { Button } from "../../registry/web/ui/button"
 import { Calendar } from "../../registry/web/ui/calendar"
 import { Carousel } from "../../registry/web/ui/carousel"
 import { DataTable } from "../../registry/web/ui/data-table"
-import { DateOfBirth, DatePicker } from "../../registry/web/ui/date-picker"
+import { DateField, DateOfBirth, DatePicker } from "../../registry/web/ui/date-picker"
 import { DateRangePicker } from "../../registry/web/ui/date-range-picker"
 import { Icon } from "../../registry/web/ui/icon"
 import { Resizable } from "../../registry/web/ui/resizable"
@@ -24,7 +24,7 @@ const ROWS: Row[] = ([["Rowan Sample", "0042", "Potassium result", "critical", "
 const Line = ({ on, children }: { on?: boolean; children: string }) => <div className={`truncate rounded-full px-3.5 py-2.25 ${on ? "bg-accent font-semibold text-accent-foreground" : ""}`}>{children}</div>
 
 export function Wave3() {
-  const [day, setDay] = React.useState(addDays(TODAY, -7)), [visit, setVisit] = React.useState("2027-01-05"), [time, setTime] = React.useState("10:30"), [range, setRange] = React.useState({ from: LAST, to: TODAY })
+  const [day, setDay] = React.useState(addDays(TODAY, -7)), [visit, setVisit] = React.useState("2027-01-05"), [born, setBorn] = React.useState<string | null>("1968-03-14"), [starts, setStarts] = React.useState<string | null>("2025-01-01"), [time, setTime] = React.useState("10:30"), [range, setRange] = React.useState({ from: LAST, to: TODAY })
   return (
     <main className="flex w-360 flex-col gap-6 bg-background px-16 py-14 text-sm text-foreground">
       <div className="grid grid-cols-3 items-start gap-6">
@@ -44,7 +44,8 @@ export function Wave3() {
         <Column>
           <Spec title="Date picker" className="gap-3.5">
             <DatePicker label="Next visit" description="Shown as 5 Jan 2027, so day and month never swap" today={TODAY} min={TODAY} value={visit} onValueChange={setVisit} marks={MARKS} isDisabled={(d) => new Date(d).getUTCDay() % 6 === 0} />
-            <DateOfBirth value="1968-03-14" today={TODAY} />
+            <DateOfBirth value={born} onValueChange={setBorn} today={TODAY} />
+            <DateField label="Plan starts" value={starts} onValueChange={setStarts} today={TODAY} />
           </Spec>
           <Spec title="Carousel" className="gap-3.5"><Carousel label="Before your visit">{SLIDES.map((s) => <div key={s.title} className="flex min-h-38 flex-col gap-3.5 bg-accent p-5.5"><Icon icon={s.icon} size={40} strokeWidth={1.3} className="text-accent-foreground" /><span><b className="text-base/5.5 font-semibold">{s.title}</b><br />{s.text}</span></div>)}</Carousel></Spec>
         </Column>

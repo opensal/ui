@@ -15,7 +15,7 @@ import { FIRST, TELL, type Connection, type FirstPage, type Opened, type Place, 
 import { RIGHTS, type Colleague, type Job, type Right } from "@/data/team"
 import { LOOKS, readLook, writeLook, type Look } from "@/lib/look"
 import { isNpi } from "@/lib/npi"
-import { TextBox, Toggle, Two, useAnswers } from "../parts/form"
+import { DayBox, TextBox, Toggle, Two, useAnswers } from "../parts/form"
 import { AlertCircleIcon, BellIcon, CalendarIcon, CapsuleIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CreditCardIcon, DownloadIcon, EditIcon, EyeIcon, FileIcon, HomeIcon, ImmunizationIcon, InjectionIcon, LinkIcon, LocationIcon, LockIcon, NoteIcon, PadlockIcon, PlusIcon, SignatureIcon, SmartphoneIcon, TestTubeIcon, UserAddIcon, UserIcon, UsersIcon, VideoIcon } from "../parts/icons"
 import { Line, Page, PageHead, Section } from "../parts/page"
 import { useTask } from "../parts/use-task"
@@ -62,7 +62,7 @@ function Security({ s, open }: Props) {
 }
 function Notifications({ s }: Props) {
   const task = useTask(), tell = useTell(s), [away, setAway] = React.useState(s.away), bad = away.on && away.until < away.from
-  return <><Section title="Tell me about"><Line icon={AlertCircleIcon} hue="rose" title="Critical results" detail="On every device, day and night"><Status kind="normal">Always on</Status></Line>{(["messages", "refills", "claims", "morning"] as const).map(tell)}</Section><Section title="When I am away" action={<Button disabled={bad || !away.from || !away.until || task.busy} onClick={() => task.run(() => changeSettings({ do: "away", away }), "Changes saved")}>Save changes</Button>}><Toggle label="Send my inbox to Dr. Sample" detail="Critical results still come to you too" checked={away.on} onChange={(on) => setAway({ ...away, on })} /><div className="pt-3 pb-1.5"><Two><TextBox label="From" type="date" value={away.from} onChange={(from) => setAway({ ...away, from })} /><TextBox label="Until" type="date" value={away.until} onChange={(until) => setAway({ ...away, until })} error={bad ? "This is before the first day" : undefined} /></Two></div></Section></>
+  return <><Section title="Tell me about"><Line icon={AlertCircleIcon} hue="rose" title="Critical results" detail="On every device, day and night"><Status kind="normal">Always on</Status></Line>{(["messages", "refills", "claims", "morning"] as const).map(tell)}</Section><Section title="When I am away" action={<Button disabled={bad || !away.from || !away.until || task.busy} onClick={() => task.run(() => changeSettings({ do: "away", away }), "Changes saved")}>Save changes</Button>}><Toggle label="Send my inbox to Dr. Sample" detail="Critical results still come to you too" checked={away.on} onChange={(on) => setAway({ ...away, on })} /><div className="pt-3 pb-1.5"><Two><DayBox label="From" value={away.from} onChange={(from) => setAway({ ...away, from })} /><DayBox label="Until" value={away.until} onChange={(until) => setAway({ ...away, until })} error={bad ? "This is before the first day" : undefined} /></Two></div></Section></>
 }
 const Owner = ({ s }: { s: Settings }) => (s.owner ? null : <p className="rounded-[20px] bg-muted px-4 py-3">Only an owner can change the clinic. You can look.</p>)
 function ClinicPart({ s, open }: Props) {

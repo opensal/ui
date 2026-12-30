@@ -5,6 +5,7 @@ import * as React from "react"
 import { cn } from "@/components/opensal/lib/utils"
 import { HUES, HueIcon, type Hue } from "@/components/opensal/main/parts"
 import { AlertCircleIcon, CheckIcon, SearchIcon, type IconShape } from "@/components/opensal/shared/icons"
+import { DateField, DateOfBirth } from "@/components/opensal/ui/date-picker"
 import { Field, FieldDescription, FieldError, FieldLabel, Input, Textarea } from "@/components/opensal/ui/field"
 import { Icon } from "@/components/opensal/ui/icon"
 import { Select } from "@/components/opensal/ui/select"
@@ -22,6 +23,9 @@ type TextProps = { label: string; value: string; onChange: (value: string) => vo
 export function TextBox({ label, value, onChange, hint, error, secret, className, ...input }: TextProps & Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "className" | "size">) {
   return <Field invalid={!!error} agentSecret={secret} className={className}><FieldLabel>{label}</FieldLabel><Input maxLength={200} {...input} value={value} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
 }
+/** A day, typed or chosen in the calendar. An empty string while it isn't a date. */
+export const DayBox = ({ value, onChange, hint, secret, ...props }: Omit<TextProps, "className"> & { min?: string; max?: string; disabled?: boolean }) => <DateField {...props} value={value || null} onValueChange={(d) => onChange(d ?? "")} description={hint} agentSecret={secret} />
+export const BirthBox = ({ value, onChange, hint, secret, ...props }: Omit<TextProps, "className">) => <DateOfBirth {...props} value={value || null} onValueChange={(d) => onChange(d ?? "")} description={hint} agentSecret={secret} />
 export function TextArea({ label, value, onChange, hint, error, secret, className, tall, ...input }: TextProps & { tall?: string; placeholder?: string; maxLength?: number; readOnly?: boolean }) {
   return <Field invalid={!!error} agentSecret={secret} className={className}><FieldLabel>{label}</FieldLabel><Textarea maxLength={5000} {...input} className={tall} value={value} onValueChange={(v: string) => onChange(v)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
 }

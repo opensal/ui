@@ -34,6 +34,13 @@ async function day(p) {
   await p.goto(`${U}/calendar`); await button(p, "Book a visit").click(); await p.getByRole("dialog").getByRole("button", { name: /Iris Trial/ }).click(); await button(p, "Book it").waitFor(); await p.getByRole("group", { name: "Free times" }).getByRole("button").first().click(); await button(p, "Book it").click(); await said(p, "Visit booked")
   await p.goto(`${U}/referrals`); await row(/^Iris Trial/).click(); await button(p, "Sort the pages").click(); const add = button(p, "Add: Latex allergy, itching"); await add.click(); await add.waitFor({ state: "detached" }); await p.goto(`${U}/patients/iris?tab=allergies`); await said(p, "Latex")
 }
+/** Dates are typed or picked in our own fields, and a birthday says the age. */
+async function dates(p, size) {
+  const born = p.getByLabel("Date of birth", { exact: true }), open = p.getByRole("button", { name: /^Date of birth, open the calendar/ })
+  await p.goto(`${U}/patients`); await button(p, "Add a patient").first().click(); await born.fill("14/03/1968"); await said(p, "There is no month 14"); await born.fill(""); await open.click()
+  const d = p.getByRole("dialog", { name: "Date of birth" }); await d.getByRole("button", { name: "1968", exact: true }).click(); await d.getByRole("button", { name: "March 1968" }).click(); await d.locator("[data-day='1968-03-14']").click(); await said(p, /^14 March 1968, \d+ years old/); assert.equal(await born.inputValue(), "03/14/1968"); await fits(p, `Add a patient, ${size}`); if (process.env.LOOK) await p.screenshot({ path: `${process.env.LOOK}/add-${size}.png` })
+  await p.goto(`${U}/team/invite`); if (await p.getByLabel("First day", { exact: true }).count()) assert.equal(await p.getByLabel("First day", { exact: true }).inputValue(), "01/05/2027")
+}
 /** The way to the money: a claim put right and sent, a plan changed, an enrollment sent, and settings kept. */
 async function money(p) {
   const press = (n) => button(p, n, { exact: true }).last().click()
@@ -65,7 +72,7 @@ async function work(browser, size) {
   for (const path of ["/team", "/team/invite", "/patients", "/calendar", "/inbox", "/orders", "/referrals", "/forms", "/telehealth", "/telehealth/room/maya", "/billing", "/billing?tab=payments", "/billing/new?patient=rowan", "/billing/1047", "/insurance", "/insurance?tab=coverage", "/insurance?tab=providers", "/insurance?tab=enrollments", "/insurance/patient/rowan", "/reports", ...["profile", "security", "notifications", "clinic", "staff", "services", "hours", "templates", "connections", "log"].map((x) => `/account?page=${x}`)]) { await p.goto(U + path); await p.getByRole("heading", { level: 1 }).waitFor(); await fits(p, `${size}: ${path}`) }
   for (const tab of ["summary", "review", "results", "trends", "problems", "medications", "orders", "notes", "allergies", "vaccines", "documents", "appointments", "details", "bills", "visit", "visit&step=2", "visit&step=3", "visit&step=4"]) { await p.goto(`${U}/patients/esme?tab=${tab}`); await p.getByRole("dialog").getByRole("region").first().waitFor(); await fits(p, `${size}: chart, ${tab}`) }
   if (size === "desktop") {
-    await day(p); await visit(p); await money(p)
+    await day(p); await dates(p, size); await visit(p); await money(p)
     await p.goto(U); await p.waitForTimeout(500); await p.keyboard.press("Control+k"); await p.getByPlaceholder(/A patient/).fill("esme"); await p.getByRole("dialog").getByText("DEMO-0029").waitFor(); await p.keyboard.press("Escape")
     await button(p, "Front desk").click(); await button(p, "Check in Maya Placeholder").click(); await button(p, "Next: insurance").click(); await said(p, "Check the name and birth date first"); await p.getByRole("switch").first().click()
     for (const n of ["insurance", "forms", "payment", "done"]) await button(p, `Next: ${n}`).click()

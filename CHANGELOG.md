@@ -8,6 +8,9 @@
 - Most props now say what they do, in the docs and to a coding agent.
 - A new logo: an O, slid open into an S, with a person at its tip. It is on the site, in the browser tab, on every shared picture and in the Full EHR template's sample clinic.
 - A new agent icon, `AgentIcon`, drawn for OpenSal UI: a calm face with a heartbeat along the top. It takes the place of the sparkle wherever an agent or AI wrote something.
+- `DateOfBirth` is new, on the web and in React Native. Type a birthday, paste it or let the browser fill it in, and it says the date in words and the age: days, weeks and months for a baby. Its calendar starts with the year, so nobody pages back sixty years.
+- `DateField` is new in `date-picker`: any day in a form, typed or picked, with a calendar that jumps to any year. It takes the place of the browser's own date box in the insurance and enrollment screens and in the Full EHR template.
+- A wrong date now says why, such as "February 2027 has 28 days."
 - A search result in `command` can have a second line, with `detail`. A choice in `segmented` can have an `icon`.
 - The Full EHR template is 0.3.3: `npm run dev` shows the sign-in page again. Next.js 16.5 is stricter about routes while you develop, and answered "There is nothing here" for sign-in, sign-up and the pages patients open. Built apps were not affected. Run `npx @opensal/ui@latest update` in an app you already made.
 - Every template is now checked with `npm run dev` too, so this can't come back.

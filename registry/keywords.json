@@ -50,7 +50,7 @@
   "segmented": "toggle group switcher",
   "choice": "radio card",
   "option": "checkbox row label",
-  "date-picker": "calendar date of birth dob",
+  "date-picker": "calendar date of birth dob birthday date field date input type a date year picker",
   "time-picker": "slot",
   "navigation": "sidebar navbar menu rail shell clinic switcher",
   "skeleton": "loading placeholder",

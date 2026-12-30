@@ -17,7 +17,7 @@ import { Button } from "./src/native/ui/button"
 import { Calendar } from "./src/native/ui/calendar"
 import { Card, CardTitle } from "./src/native/ui/card"
 import { Checkbox } from "./src/native/ui/checkbox"
-import { DateOfBirth, DatePicker } from "./src/native/ui/date-picker"
+import { DateField, DateOfBirth, DatePicker } from "./src/native/ui/date-picker"
 import { Dialog, Sheet } from "./src/native/ui/dialog"
 import { EmptyState } from "./src/native/ui/empty-state"
 import { Field, FieldDescription, FieldError, FieldLabel, Input } from "./src/native/ui/field"
@@ -86,11 +86,11 @@ function Overlays() {
   )
 }
 function Dates() {
-  const [day, setDay] = React.useState("2026-12-17"), [visit, setVisit] = React.useState("2027-01-05"), [time, setTime] = React.useState("10:30"), today = "2026-12-24"
+  const [day, setDay] = React.useState("2026-12-17"), [visit, setVisit] = React.useState("2027-01-05"), [born, setBorn] = React.useState<string | null>("1968-03-14"), [starts, setStarts] = React.useState<string | null>("2025-01-01"), [time, setTime] = React.useState("10:30"), today = "2026-12-24"
   return (
     <>
       <Part title="Calendar"><Calendar today={today} value={day} onValueChange={setDay} marks={{ "2026-12-03": "visit booked", "2026-12-24": "visit booked" }} /></Part>
-      <Part title="Dates"><DatePicker label="Next visit" description="Shown as 5 Jan 2027, so day and month never swap" today={today} min={today} value={visit} onValueChange={setVisit} bottomInset={20} /><DateOfBirth value="1968-03-14" today={today} /></Part>
+      <Part title="Dates"><DatePicker label="Next visit" description="Shown as 5 Jan 2027, so day and month never swap" today={today} min={today} value={visit} onValueChange={setVisit} bottomInset={20} /><DateOfBirth value={born} onValueChange={setBorn} today={today} bottomInset={20} /><DateField label="Plan starts" value={starts} onValueChange={setStarts} today={today} bottomInset={20} /></Part>
       <Part title="Time picker"><TimePicker note="30 minutes, Eastern Time" value={time} onValueChange={setTime} slots={["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "13:00", "13:30", "14:00"].map((t) => ({ time: t, taken: t === "09:30" || t === "14:00" }))} /></Part>
     </>
   )

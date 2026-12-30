@@ -28,7 +28,7 @@
   {"name": "toast", "title": "Toast", "description": "A short message that goes away, with one action.", "entry": "ui/toast.tsx"},
   {"name": "tab-bar", "title": "Tab bar", "description": "The app's main places, at the bottom of the screen.", "entry": "ui/tab-bar.tsx"},
   {"name": "calendar", "title": "Calendar", "description": "A month of days, with today and booked days marked.", "entry": "ui/calendar.tsx"},
-  {"name": "date-picker", "title": "Date picker", "description": "Choose a date near today, and type a date of birth.", "entry": "ui/date-picker.tsx"},
+  {"name": "date-picker", "title": "Date picker", "description": "Three date fields: a birthday with the age, any day to type or pick, and a day near today.", "entry": "ui/date-picker.tsx"},
   {"name": "time-picker", "title": "Time picker", "description": "Free times to book, with taken ones on show.", "entry": "ui/time-picker.tsx"},
   {"name": "line-chart", "title": "Line chart", "description": "One to four amounts over time, named at the end of each line.", "entry": "charts/line-chart.tsx"},
   {"name": "area-chart", "title": "Area chart", "description": "One amount over time, with its peak and latest value.", "entry": "charts/area-chart.tsx"},

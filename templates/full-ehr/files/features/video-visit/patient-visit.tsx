@@ -10,7 +10,7 @@ import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import type { PatientRoom } from "@/data/tele"
 import type { Ticket } from "@/data/video"
-import { Note, Pills, TextArea, TextBox, Two, useAnswers } from "../parts/form"
+import { BirthBox, Note, Pills, TextArea, TextBox, Two, useAnswers } from "../parts/form"
 import { CallEndIcon, InfoIcon, MicrophoneIcon, MicrophoneOffIcon, PhoneIcon, VideoIcon, VideoOffIcon } from "../parts/icons"
 import { Logo } from "../parts/logo"
 import { Facts } from "../parts/page"
@@ -30,7 +30,7 @@ const Card = ({ clinic, step, children }: { clinic: string; step?: number; child
 function Enter({ code, who, at }: { code: string; who: string; at: string }) {
   const router = useRouter(), task = useTask(), a = useAnswers({ name: "", born: "", phone: "", place: "" }), [wrong, setWrong] = React.useState(false), [asked, setAsked] = React.useState(false), missing = !a.v.name.trim() || !a.v.born || !a.v.place
   const go = async (e: React.FormEvent) => { e.preventDefault(); setAsked(true); setWrong(false); if (missing) return; let ok = false; if (await task.run(async () => { ok = await enter(code, a.v) })) { if (ok) router.refresh(); else setWrong(true) } }
-  return <form method="post" onSubmit={go} className="contents"><div><h1 className={TITLE}>Your video visit</h1><p className="text-muted-foreground">With {who}, {/^\d/.test(at) ? `today at ${at}` : at}. You do not need to install anything.</p></div><Two><TextBox label="Your full name" {...a.text("name")} placeholder="First and last name" autoComplete="name" /><TextBox label="Birth date" type="date" {...a.text("born")} autoComplete="bday" /></Two><TextBox label="Phone, if the call drops" type="tel" {...a.text("phone")} autoComplete="tel" /><Pills label="Where are you now?" {...a.text("place")} options={["Home", "Work or school", "Somewhere else"]} />{asked && missing && <p role="alert" className="font-semibold text-destructive">Fill in your name, birth date and where you are.</p>}{wrong && <p role="alert" className="font-semibold text-destructive">That doesn’t match this visit. Check your name and birth date, or call the clinic.</p>}<Button type="submit" disabled={task.busy} className={BIG}>Next</Button><p className="text-[13px]/4.5 text-muted-foreground">If this is an emergency, hang up and call 911.</p></form>
+  return <form method="post" onSubmit={go} className="contents"><div><h1 className={TITLE}>Your video visit</h1><p className="text-muted-foreground">With {who}, {/^\d/.test(at) ? `today at ${at}` : at}. You do not need to install anything.</p></div><Two><TextBox label="Your full name" {...a.text("name")} placeholder="First and last name" autoComplete="name" /><BirthBox label="Birth date" {...a.text("born")} /></Two><TextBox label="Phone, if the call drops" type="tel" {...a.text("phone")} autoComplete="tel" /><Pills label="Where are you now?" {...a.text("place")} options={["Home", "Work or school", "Somewhere else"]} />{asked && missing && <p role="alert" className="font-semibold text-destructive">Fill in your name, birth date and where you are.</p>}{wrong && <p role="alert" className="font-semibold text-destructive">That doesn’t match this visit. Check your name and birth date, or call the clinic.</p>}<Button type="submit" disabled={task.busy} className={BIG}>Next</Button><p className="text-[13px]/4.5 text-muted-foreground">If this is an emergency, hang up and call 911.</p></form>
 }
 
 function Inside({ code, first }: { code: string; first: PatientRoom }) {

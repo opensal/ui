@@ -2,14 +2,13 @@ import * as React from "react"
 import { Linking, Pressable, useWindowDimensions, View } from "react-native"
 
 import type { Address, PersonName } from "../../shared/claims/claim"
-import { isDay } from "../../shared/claims/claim"
 import { AlertCircleIcon, CheckIcon, ChevronRightIcon, FileIcon, PlusIcon, UploadIcon, type IconShape } from "../../shared/icons"
-import { usDate } from "../../shared/insurance/words"
 import type { Hue } from "../../shared/main/hue"
 import { HUES } from "../lib/hues"
 import { cn } from "../lib/utils"
 import { Button } from "../ui/button"
 import { Sheet } from "../ui/dialog"
+import { DateField, DateOfBirth } from "../ui/date-picker"
 import { Field, FieldDescription, FieldError, FieldLabel, Input } from "../ui/field"
 import { Icon, type ThemeColor } from "../ui/icon"
 import { Segmented } from "../ui/segmented"
@@ -76,16 +75,8 @@ type Kind = "text" | "tel" | "email" | "password"
 export function TextField({ label, value = "", onChange, hint, error, secret, wide, code, type = "text", inputMode, maxLength = 120, placeholder, className }: TextProps & { type?: Kind; placeholder?: string; inputMode?: "numeric" | "decimal"; maxLength?: number; className?: string }) {
   return <Field invalid={!!error} agentSecret={secret} className={cn(useSpan(wide), className)}><FieldLabel>{label}</FieldLabel><Input autoComplete="off" autoCorrect={false} autoCapitalize={code ? "characters" : type === "text" ? "sentences" : "none"} secureTextEntry={type === "password"} inputMode={inputMode ?? (type === "tel" || type === "email" ? type : undefined)} maxLength={maxLength} placeholder={placeholder} value={value} onChangeText={onChange} className={code ? "font-mono" : undefined} />{!!hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}<FieldError>{error || ""}</FieldError></Field>
 }
-const typed = (iso = "") => (isDay(iso) ? `${iso.slice(5, 7)}/${iso.slice(8)}/${iso.slice(0, 4)}` : "")
-/** A day, typed as 03/14/1968, because nobody should page back sixty years. It gives back 1968-03-14, or nothing while it isn't a day. */
-export function DayField({ value = "", onChange, error, hint, min, max, ...props }: TextProps & { min?: string; max?: string }) {
-  const [text, setText] = React.useState(typed(value)), [last, setLast] = React.useState(value)
-  // Somebody else changed it, such as another field of the same form.
-  if (value !== last) { setLast(value); setText(typed(value)) }
-  const change = (v: string) => { const d = v.replace(/\D/g, "").slice(0, 8), back = v.length < text.length, next = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join("/") + (!back && (d.length === 2 || d.length === 4) ? "/" : ""), iso = d.length === 8 ? `${d.slice(4)}-${d.slice(0, 2)}-${d.slice(2, 4)}` : "", day = isDay(iso) ? iso : ""; setText(next); if (day !== value) { setLast(day); onChange(day) } }
-  const wrong = text.length === 10 && !value ? "There is no such day" : value && min && value < min ? `Not before ${usDate(min)}` : value && max && value > max ? `Not after ${usDate(max)}` : false
-  return <TextField {...props} inputMode="numeric" placeholder="MM/DD/YYYY" maxLength={10} value={text} onChange={change} error={wrong || error} hint={hint} />
-}
+export const DayField = ({ value, onChange, wide, hint, secret, code: _code, ...p }: TextProps & { min?: string; max?: string }) => <DateField {...p} bottomInset={React.useContext(BottomInset)} value={value || null} onValueChange={(d) => onChange(d ?? "")} description={hint} agentSecret={secret} className={useSpan(wide)} />
+export const BirthField = ({ value, onChange, secret, today }: { value?: string; onChange: (v: string) => void; secret?: boolean; today?: string }) => <DateOfBirth label="Birth date" today={today} bottomInset={React.useContext(BottomInset)} value={value || null} onValueChange={(d) => onChange(d ?? "")} agentSecret={secret} className={useSpan()} />
 export function LongField({ label, value = "", onChange, hint, error }: TextProps) {
   return <Field invalid={!!error} className="w-full"><FieldLabel>{label}</FieldLabel><Textarea maxLength={2000} value={value} onChangeText={onChange} />{!!hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}<FieldError>{error || ""}</FieldError></Field>
 }

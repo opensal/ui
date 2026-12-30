@@ -4,10 +4,11 @@ import * as React from "react"
 
 import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
+import { isoToday, longDay } from "@/lib/day"
 import type { Allergy, Chart, ChartRecord, Problem } from "@/data/chart"
 import { useClinic } from "../parts/clinic"
 import { CheckIcon, IdeaIcon, InfoIcon, PhoneIcon, PlusIcon, ReferralIcon, UploadIcon, UserIcon, UsersIcon } from "../parts/icons"
-import { Note, Picker, Pills, SearchBox, TextArea, TextBox, Toggle, Two, useAnswers } from "../parts/form"
+import { DayBox, Note, Picker, Pills, SearchBox, TextArea, TextBox, Toggle, Two, useAnswers } from "../parts/form"
 import { Facts, Line } from "../parts/page"
 import { acknowledge, addToRecord, draftOf, signNote, whoOpened } from "./actions"
 import { newest, useChange } from "./bits"
@@ -40,8 +41,8 @@ export function EditProblem({ problem: p }: { problem?: Problem }) {
   return <TaskPanel title="Problem" label="Save" agent={`Change the problem list of ${chart.name}`} off={!a.v.name.trim()} said="Problem list updated" change={{ do: "problem", old: p?.name ?? "", ...a.v }} then={() => { if (a.v.today && !note.plan.some((x) => x.name === a.v.name)) setNote({ ...note, plan: [...note.plan, { name: a.v.name, code: p?.code ?? "To code", text: a.v.note }] }); close() }}><TextBox label="Problem" {...a.text("name")} placeholder="Name or code" /><Two><TextBox label="Since" {...a.text("since")} placeholder="Year or date" /><Picker label="How it is" {...a.text("state")} options={["Stable", "Watch", "Needs a plan"]} /></Two><TextArea label="Overview" {...a.text("note")} placeholder="What someone covering for you should know" /><Toggle label="Add to today’s diagnoses" {...a.on("today")} disabled={!!chart.visit.signed} /></TaskPanel>
 }
 export function Resolve({ problem: p }: { problem: Problem }) {
-  const a = useAnswers({ ended: "Today", toHistory: true })
-  return <TaskPanel title="Mark as resolved" label="Mark as resolved" agent={`Take ${p.name} off the problem list`} said="Moved to history" off={!a.v.ended.trim()} change={{ do: "resolve", name: p.name, ...a.v }}><b className="text-lg/6 font-semibold">{p.name}</b><TextBox label="Date it ended" {...a.text("ended")} /><Toggle label="Move it to medical history" detail="You can bring it back" {...a.on("toHistory")} /></TaskPanel>
+  const today = isoToday(), a = useAnswers({ ended: today, toHistory: true })
+  return <TaskPanel title="Mark as resolved" label="Mark as resolved" agent={`Take ${p.name} off the problem list`} said="Moved to history" off={!a.v.ended || a.v.ended > today} change={{ do: "resolve", name: p.name, ...a.v, ended: a.v.ended && longDay(a.v.ended) }}><b className="text-lg/6 font-semibold">{p.name}</b><DayBox label="Date it ended" max={today} {...a.text("ended")} /><Toggle label="Move it to medical history" detail="You can bring it back" {...a.on("toHistory")} /></TaskPanel>
 }
 export function EditAllergy({ allergy: x }: { allergy?: Allergy }) {
   const { chart } = useChart(), a = useAnswers({ name: x?.name ?? "", reaction: x?.reaction ?? "", severity: x?.severity ?? "Not known", from: "Patient" }), kinds = ["Rash", "Hives", "Swelling", "Trouble breathing", "Upset stomach"], levels = ["Mild", "Moderate", "Severe", "Not known"]

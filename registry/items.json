@@ -42,7 +42,7 @@
   {"name": "navigation", "title": "Navigation", "description": "A sidebar that folds to icons, with patients, counts and a clinic switcher, and a top bar.", "entry": "ui/navigation.tsx"},
   {"name": "kbd", "title": "Key", "description": "A key on the keyboard.", "entry": "ui/kbd.tsx"},
   {"name": "calendar", "title": "Calendar", "description": "A month of days, with today and booked days marked.", "entry": "ui/calendar.tsx"},
-  {"name": "date-picker", "title": "Date picker", "description": "Choose a date near today, and type a date of birth.", "entry": "ui/date-picker.tsx"},
+  {"name": "date-picker", "title": "Date picker", "description": "Three date fields: a birthday with the age, any day to type or pick, and a day near today.", "entry": "ui/date-picker.tsx"},
   {"name": "date-range-picker", "title": "Date-range picker", "description": "A first and a last day, with quick choices.", "entry": "ui/date-range-picker.tsx"},
   {"name": "time-picker", "title": "Time picker", "description": "Free times to book, with taken ones on show.", "entry": "ui/time-picker.tsx"},
   {"name": "table", "title": "Table", "description": "Compact rows for numbers, or roomy rows for people.", "entry": "ui/table.tsx"},

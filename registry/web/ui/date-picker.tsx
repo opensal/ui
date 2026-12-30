@@ -2,19 +2,18 @@
 
 import * as React from "react"
 
-import { ageOn, formatDate, monthNames, today as todayHere, type PlainDate } from "../../shared/dates"
+import { ageWords, dateOrder, datePattern, dateProblem, formatDate, formatDay, formatLong, formatWords, monthOf, readDate, today as todayHere, typeDate, typedDate, type DateOrder, type PlainDate } from "../../shared/dates"
 import { CalendarIcon } from "../../shared/icons"
 import { ShapeProvider, usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Calendar, type CalendarProps } from "./calendar"
-import { Input, inputStyle, pillInput } from "./field"
+import { Field, FieldDescription, FieldError, FieldLabel, Input, inputStyle, pillInput } from "./field"
 import { Icon } from "./icon"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
-import { Select } from "./select"
 
 type DatePickerProps = Omit<CalendarProps, "className"> & { label: string; description?: string; placeholder?: string; name?: string; disabled?: boolean; /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */ shape?: Shape; className?: string }
 
-/** For a date near today, like the next visit. For a date of birth, use DateOfBirth. */
+/** For a date near today, like the next visit. For any other day in a form, use DateField, and for a birthday DateOfBirth. */
 function DatePicker({ label, description, value, onValueChange, placeholder = "Choose a date", name, disabled, locale, shape, className, ...calendar }: DatePickerProps) {
   const [open, setOpen] = React.useState(false), id = React.useId(), pill = usePill(shape)
   return (
@@ -39,29 +38,75 @@ function DatePicker({ label, description, value, onValueChange, placeholder = "C
   )
 }
 
-type DateOfBirthProps = { label?: string; value?: PlainDate | null; onValueChange?: (date: PlainDate | null) => void; today?: PlainDate; locale?: string; className?: string }
+type DateFieldProps = {
+  label: string
+  value?: PlainDate | null
+  /** Gets the date, or null while it is empty or not a date yet. A date outside `min` and `max` still comes, with the reason under the field. */
+  onValueChange?: (date: PlainDate | null) => void
+  min?: PlainDate
+  max?: PlainDate
+  description?: string
+  /** What is wrong with the date, when only your form can know. */
+  error?: string | false
+  /** The order people type in. It follows the locale: month first in the United States. */
+  order?: DateOrder
+  today?: PlainDate
+  locale?: string
+  isDisabled?: (date: PlainDate) => boolean
+  marks?: Record<PlainDate, string>
+  firstDay?: number
+  /** The date goes along with a form under this name, as 2026-12-24. */
+  name?: string
+  autoComplete?: string
+  disabled?: boolean
+  /** An agent can fill it in and never read it back. */
+  agentSecret?: boolean
+  /** A pill unless you say so. Leave it out to follow the ShapeProvider around it. */
+  shape?: Shape
+  className?: string
+}
+type EntryProps = DateFieldProps & { yearFirst?: boolean; /** What to say about a good date, beside it and under it. */ about?: (date: PlainDate) => { tag: string; words?: string } | null; problem?: (date: PlainDate) => string; hint?: string }
 
-/** Typed, not picked, because nobody should page back sixty years. It shows the age so a slip stands out. */
-function DateOfBirth({ label = "Date of birth", value, onValueChange, today = todayHere(), locale, className }: DateOfBirthProps) {
-  const [day, setDay] = React.useState(value ? String(Number(value.slice(8))) : ""), [month, setMonth] = React.useState(value ? value.slice(5, 7) : null), [year, setYear] = React.useState(value?.slice(0, 4) ?? "")
-  const full = !!day && !!month && year.length === 4, date = `${year}-${month}-${day.padStart(2, "0")}`, age = full && /^\d{1,2}$/.test(day) && /^\d{4}$/.test(year) ? ageOn(date, today) : null
-  const change = (d: string, m: string | null, y: string) => {
-    setDay(d); setMonth(m); setYear(y)
-    const next = `${y}-${m}-${d.padStart(2, "0")}`
-    onValueChange?.(m && ageOn(next, today) !== null ? next : null)
-  }
-  const id = React.useId(), months = monthNames(locale).map((name, i) => ({ value: String(i + 1).padStart(2, "0"), label: name }))
+/** The box both date fields share: type it, paste it, or open the calendar. */
+function DateEntry({ label, value, onValueChange, min, max, description, error, today = todayHere(), locale, order = dateOrder(locale), isDisabled, marks, firstDay, name, autoComplete = "off", disabled, agentSecret, shape, className, yearFirst, about, problem, hint }: EntryProps) {
+  const limits = { order, today, min, max, locale }, [text, setText] = React.useState(typedDate(value, order)), [last, setLast] = React.useState(value || null), [done, setDone] = React.useState(true), [open, setOpen] = React.useState(false), pill = usePill(shape), box = React.useRef<HTMLInputElement>(null), caret = React.useRef<number | null>(null)
+  // Somebody else changed it, such as another field of the same form.
+  if ((value || null) !== last && value !== undefined) { setLast(value || null); setText(typedDate(value, order)) }
+  React.useLayoutEffect(() => { if (caret.current !== null) box.current?.setSelectionRange(caret.current, caret.current); caret.current = null })
+  const tell = (d: PlainDate | "") => { if ((d || null) !== last) { setLast(d || null); onValueChange?.(d || null) } }
+  const type = (e: React.ChangeEvent<HTMLInputElement>) => { const raw = e.target.value, at = e.target.selectionStart, next = typeDate(text, raw, order); if (at !== null && at < raw.length) caret.current = at; setDone(false); setText(next); tell(readDate(next, limits)) }
+  const leave = () => { setDone(true); const d = readDate(text, limits, true); if (d) { setText(typedDate(d, order)); tell(d) } }
+  const date = readDate(text, limits, done), wrong = (date && problem?.(date)) || dateProblem(text, limits, done) || (date && isDisabled?.(date) ? "This day can’t be chosen" : ""), good = date && !wrong ? about?.(date) : null, under = good?.words ?? description ?? hint, pattern = datePattern(order), typing = !/\p{L}/u.test(text)
   return (
-    <fieldset aria-describedby={id} className={cn("min-w-0 text-sm", className)}>
-      <legend className="mb-1.5 font-semibold">{label}</legend>
-      <div className="grid grid-cols-[64px_minmax(0,1fr)_84px] gap-2">
-        <Input aria-label="Day" inputMode="numeric" autoComplete="bday-day" value={day} onValueChange={(v) => change(v, month, year)} />
-        <Select aria-label="Month" options={months} value={month} placeholder="Month" onValueChange={(v) => change(day, v, year)} />
-        <Input aria-label="Year" inputMode="numeric" autoComplete="bday-year" value={year} onValueChange={(v) => change(day, month, v)} />
-      </div>
-      <p id={id} aria-live="polite" className={cn("mt-1.5 min-h-5", full && age === null ? "text-destructive" : "text-muted-foreground")}>{!full ? "" : age === null ? "Check this date. It is not a real past date." : `${age} ${age === 1 ? "year" : "years"} old`}</p>
-    </fieldset>
+    <ShapeProvider shape={pill ? "pill" : "rounded"}>
+      <Field invalid={!!(wrong || error)} agentSecret={agentSecret} className={cn("@container/date min-w-0 text-sm", className)}>
+        <FieldLabel>{label}</FieldLabel>
+        <div className="relative">
+          <Input ref={box} inputMode="numeric" autoComplete={autoComplete} spellCheck={false} maxLength={30} disabled={disabled} value={text} onChange={type} onBlur={leave} onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter") leave(); if (e.key === "ArrowDown" && e.altKey) { e.preventDefault(); setOpen(true) } }} className={cn("pr-12 tabular-nums", good && "@min-[14rem]/date:pr-32")} />
+          {/* The rest of the pattern, so it is always clear what comes next. */}
+          {!disabled && typing && text.length < pattern.length && <span aria-hidden="true" className={cn("pointer-events-none absolute inset-y-0 left-0 flex items-center border border-transparent px-3 whitespace-pre tabular-nums pointer-coarse:text-base", pill && "px-4")}><span className="invisible">{text}</span><span className="text-muted-foreground">{pattern.slice(text.length)}</span></span>}
+          {good && <span aria-hidden="true" className={cn("pointer-events-none absolute top-1/2 right-12 hidden -translate-y-1/2 text-[13px]/5 @min-[14rem]/date:block", good.words ? "rounded-full bg-accent px-2.5 py-0.5 font-semibold text-accent-foreground" : "text-muted-foreground")}>{good.tag}</span>}
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger disabled={disabled} aria-label={`${label}, open the calendar${date ? `, ${formatLong(date, locale)}` : ""}`} className={cn("absolute top-1/2 right-0.75 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-control outline-ring hover:bg-muted focus-visible:outline-2 disabled:cursor-not-allowed disabled:hover:bg-transparent pointer-coarse:right-0 pointer-coarse:size-11", pill && "rounded-full")}><Icon icon={CalendarIcon} /></PopoverTrigger>
+            <PopoverContent aria-label={label} align="end" sideOffset={8} className="w-78 max-w-[calc(100vw-20px)] px-3 pt-2.5 pb-3.5"><Calendar jump yearFirst={yearFirst} today={today} min={min} max={max} isDisabled={isDisabled} marks={marks} firstDay={firstDay ?? (order === "mdy" ? 0 : 1)} locale={locale} value={date || null} defaultMonth={date ? undefined : monthOf(max && max < today ? max : min && min > today ? min : today)} className="gap-0" onValueChange={(d) => { setText(typedDate(d, order)); setDone(true); tell(d); setOpen(false) }} /></PopoverContent>
+          </Popover>
+        </div>
+        {(wrong || error) ? <FieldError>{wrong || error}</FieldError> : under && <FieldDescription aria-live={good?.words ? "polite" : undefined} className="text-[13px]/5">{under}</FieldDescription>}
+        {name && <input type="hidden" name={name} value={date} />}
+      </Field>
+    </ShapeProvider>
   )
 }
 
-export { DateOfBirth, DatePicker, type DateOfBirthProps, type DatePickerProps }
+/** Any day in a form, near or far: type it, paste it, or open the calendar and jump to its year. The weekday and the month in words stand beside it, so 11/20 is never read as something else. */
+const DateField = (props: DateFieldProps) => <DateEntry {...props} about={(d) => ({ tag: formatDay(d, props.locale) })} />
+
+type DateOfBirthProps = Omit<DateFieldProps, "label" | "min" | "max" | "isDisabled" | "marks"> & { label?: string }
+
+/** A birthday. It says the date in words and the age, so a slip stands out, and its calendar starts with the year. */
+function DateOfBirth({ label = "Date of birth", today = todayHere(), locale, order = dateOrder(locale), ...props }: DateOfBirthProps) {
+  return <DateEntry autoComplete="bday" {...props} label={label} today={today} locale={locale} order={order} min="1900-01-01" max={today} yearFirst hint={`Like ${typedDate("1968-03-14", order)}`}
+    problem={(d) => (d > today ? "This day has not come yet" : "")} about={(d) => { const age = ageWords(d, today); return age ? { tag: age, words: `${formatWords(d, locale)}, ${age} old` } : null }} />
+}
+
+export { DateField, DateOfBirth, DatePicker, type DateFieldProps, type DateOfBirthProps, type DatePickerProps }

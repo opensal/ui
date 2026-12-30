@@ -14,7 +14,8 @@ description: Use when building a form that records something about a patient, su
 3. **Say what is wrong beside the field**, in a sentence that says what to do.
 4. **Keep the words when a save fails.** Clear the form only after the backend has answered.
 5. **Send one key for one entry.** Make it once, and send the same one again on a retry, so it can't be recorded twice.
-6. **Say what really happened.** `outcomeWords` has a sentence for on the record, waiting for review, draft and not sent yet.
+6. **Never use the browser's own date box.** `DateOfBirth` is for a birthday and shows the age, `DateField` for any other day, and `DatePicker` for a day near today. All three are in `date-picker`.
+7. **Say what really happened.** `outcomeWords` has a sentence for on the record, waiting for review, draft and not sent yet.
 
 ```tsx
 import * as React from "react"
