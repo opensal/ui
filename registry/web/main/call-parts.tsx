@@ -42,20 +42,20 @@ function Feed({ person, width, lift = 0, office, still, className, children }: {
   )
 }
 /** Your own picture, small. It says so when the camera is off. */
-function SelfView({ self, on, width, height, ring = "outline-primary-foreground", className }: { self: Person; on: boolean; width: number | string; height: number; ring?: string; className?: string }) {
-  return <div className={cn("relative overflow-hidden rounded-[20px] bg-stage-back outline-3", ring, className)} style={{ width, height }}>{on ? <Feed person={{ ...self, name: "You" }} width={typeof width === "number" ? width * 0.62 : 143.84} office still className="relative size-full" /> : <span role="img" aria-label="Your camera is off" className="absolute inset-0 flex items-center justify-center text-primary-foreground"><Icon icon={VideoOffIcon} size={26} /></span>}</div>
+function SelfView({ self, on, width, height, ring = "outline-on-solid", className }: { self: Person; on: boolean; width: number | string; height: number; ring?: string; className?: string }) {
+  return <div className={cn("relative overflow-hidden rounded-[20px] bg-stage-back outline-3", ring, className)} style={{ width, height }}>{on ? <Feed person={{ ...self, name: "You" }} width={typeof width === "number" ? width * 0.62 : 143.84} office still className="relative size-full" /> : <span role="img" aria-label="Your camera is off" className="absolute inset-0 flex items-center justify-center text-on-solid"><Icon icon={VideoOffIcon} size={26} /></span>}</div>
 }
 
 /** 56 pixels, or a little less on the narrowest phones so nothing touches. */
 const THUMB = "min(56px, 15cqw)"
-const LOOK = { plain: { on: "bg-muted text-foreground hover:bg-border", off: "bg-destructive-surface text-destructive" }, stage: { on: "bg-primary-foreground text-navy-ink", off: "bg-navy-raised text-primary-foreground" } }
+const LOOK = { plain: { on: "bg-muted text-foreground hover:bg-border", off: "bg-destructive-surface text-destructive" }, stage: { on: "bg-on-solid text-navy-ink", off: "bg-navy-raised text-on-solid" } }
 const CONTROLS: { key: keyof CallMedia; label: string; on: IconShape; off: IconShape }[] = [{ key: "microphone", label: "Microphone", on: MicrophoneIcon, off: MicrophoneOffIcon }, { key: "camera", label: "Camera", on: VideoIcon, off: VideoOffIcon }, { key: "captions", label: "Captions", on: CaptionsIcon, off: CaptionsIcon }]
 /** Sound, picture and captions. Each says whether it is on. */
 function CallControls({ media, onMediaChange, look = "plain", size = 52 }: Pick<CallBase, "media" | "onMediaChange"> & { look?: keyof typeof LOOK; size?: number | string }) {
   return CONTROLS.map((c) => { const on = media[c.key]; return <Press key={c.key} aria-label={c.label} aria-pressed={on} title={`${c.label} ${on ? "on" : "off"}`} onClick={() => onMediaChange({ ...media, [c.key]: !on })} style={{ width: size, height: size }} className={cn("flex shrink-0 cursor-pointer items-center justify-center rounded-full", RING, LOOK[look][on ? "on" : "off"])}><Icon icon={on ? c.on : c.off} size={22} /></Press> })
 }
 function LeaveButton({ onLeave, size = 52, short }: { onLeave: () => unknown; size?: number | string; short?: boolean }) {
-  return <Press aria-label={short ? "Leave" : undefined} agentConfirm="Ends your side of the visit" onClick={onLeave} style={{ height: size, width: short ? size : undefined }} className={cn("flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-status-critical-surface font-semibold text-primary-foreground", !short && "pr-5.5 pl-4.5", RING)}><Icon icon={CallEndIcon} size={short ? 24 : 22} />{!short && "Leave"}</Press>
+  return <Press aria-label={short ? "Leave" : undefined} agentConfirm="Ends your side of the visit" onClick={onLeave} style={{ height: size, width: short ? size : undefined }} className={cn("flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-status-critical-surface font-semibold text-on-solid", !short && "pr-5.5 pl-4.5", RING)}><Icon icon={CallEndIcon} size={short ? 24 : 22} />{!short && "Leave"}</Press>
 }
 function Caption({ media, caption, className }: Pick<CallBase, "media" | "caption"> & { className?: string }) {
   return media.captions && caption ? <p aria-live="polite" className={cn(RISE, className)}>{`“${caption}”`}</p> : null

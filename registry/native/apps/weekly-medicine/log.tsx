@@ -43,7 +43,7 @@ function WeeklyMedicineLogScreen({ date, time, dose, nextDose, used, defaultSite
         {(Object.keys(SITES) as InjectionSite[]).map((s) => { const [label, x, y] = SITES[s], on = s === site, n = used.indexOf(s); return (
           <Pressable key={s} role="button" aria-pressed={on} aria-label={n < 0 ? label : `${label}, used ${AGO[n].toLowerCase()}`} onPress={() => setSite(s)} className="absolute size-12 items-center justify-center" style={{ left: x + 31, top: y - 24 }}>
             {on && <Loop name="halo" className="absolute size-9 rounded-full bg-teal" />}
-            <Glide ms={300} className={cn("items-center justify-center rounded-full border-teal bg-teal-surface", on ? "size-10 border-4 border-primary-foreground bg-teal" : n >= 0 ? "size-7.5 border-2" : "size-7.5 border-2 border-dashed")}>{n >= 0 && <Text className={cn("text-[13px]/5.5 font-bold", on ? "text-primary-foreground" : "text-teal-foreground")}>{n + 1}</Text>}</Glide>
+            <Glide ms={300} className={cn("items-center justify-center rounded-full border-teal bg-teal-surface", on ? "size-10 border-4 border-on-solid bg-teal" : n >= 0 ? "size-7.5 border-2" : "size-7.5 border-2 border-dashed")}>{n >= 0 && <Text className={cn("text-[13px]/5.5 font-bold", on ? "text-on-solid" : "text-teal-foreground")}>{n + 1}</Text>}</Glide>
           </Pressable>) })}
         <Text className="absolute top-1 left-0 text-[13px]/4.5 font-semibold text-teal-foreground">Your right</Text><Text className="absolute top-1 right-0 text-[13px]/4.5 font-semibold text-teal-foreground">Your left</Text>
       </Stage>
@@ -67,13 +67,13 @@ function Logged({ title, detail, next, onDone, onUndo, bottom = 0 }: Insets & { 
   return (
     <Enter how="sheet" role="dialog" aria-label={title} aria-modal className="absolute inset-0 items-center justify-end gap-7 bg-teal-solid px-6" style={{ paddingBottom: Math.max(16, bottom) }}>
       <View aria-hidden className="absolute top-32.5 h-70 w-50">
-        <Animated.View style={[{ position: "absolute" }, slide(0, 62)]}><Svg width={200} height={104} viewBox="0 0 200 104"><Rect x={88} y={4} width={24} height={96} rx={8} fill={theme.foam} /><Rect x={66} y={0} width={68} height={16} rx={8} fill={theme.primaryForeground} /></Svg></Animated.View>
-        <Svg width={200} height={280} viewBox="0 0 200 280" style={{ position: "absolute" }}><Rect x={60} y={70} width={80} height={150} rx={24} fill={theme.teal} stroke={theme.primaryForeground} strokeWidth={6} /><Rect x={86} y={222} width={28} height={16} rx={6} fill={theme.primaryForeground} /><Path d="M100 238v36" stroke={theme.primaryForeground} strokeWidth={4} strokeLinecap="round" /></Svg>
+        <Animated.View style={[{ position: "absolute" }, slide(0, 62)]}><Svg width={200} height={104} viewBox="0 0 200 104"><Rect x={88} y={4} width={24} height={96} rx={8} fill={theme.foam} /><Rect x={66} y={0} width={68} height={16} rx={8} fill={theme.onSolid} /></Svg></Animated.View>
+        <Svg width={200} height={280} viewBox="0 0 200 280" style={{ position: "absolute" }}><Rect x={60} y={70} width={80} height={150} rx={24} fill={theme.teal} stroke={theme.onSolid} strokeWidth={6} /><Rect x={86} y={222} width={28} height={16} rx={6} fill={theme.onSolid} /><Path d="M100 238v36" stroke={theme.onSolid} strokeWidth={4} strokeLinecap="round" /></Svg>
         {!calm && <View className="absolute top-19 left-16.5 h-34.5 w-17 overflow-hidden rounded-[19px]"><Animated.View className="h-34.5 bg-foam" style={slide(0, 138)} /></View>}
-        <Enter how="pop" delay={1700} className="absolute top-29.5 left-16.5 w-17 items-center"><Icon icon={CheckIcon} size={52} strokeWidth={2.6} color="primaryForeground" /></Enter>
+        <Enter how="pop" delay={1700} className="absolute top-29.5 left-16.5 w-17 items-center"><Icon icon={CheckIcon} size={52} strokeWidth={2.6} color="onSolid" /></Enter>
       </View>
-      <View><Text role="heading" className="text-center text-[34px]/10 font-bold tracking-[-1px] text-primary-foreground">{title}</Text><Text className="mt-2 text-center text-lg/6.5 text-primary-foreground">{detail}</Text><Text className="text-center text-lg/6.5 text-primary-foreground">{next}</Text></View>
-      <View className="w-full gap-2.5"><Pressable role="button" onPress={onDone} className="h-12.5 items-center justify-center rounded-full bg-primary-foreground active:opacity-80"><Text className="text-base/5 font-semibold text-teal-solid">Done</Text></Pressable><Pressable role="button" onPress={onUndo} className="h-12.5 items-center justify-center rounded-full border-[1.5px] border-foam active:opacity-80"><Text className="text-base/5 font-semibold text-primary-foreground">Undo</Text></Pressable></View>
+      <View><Text role="heading" className="text-center text-[34px]/10 font-bold tracking-[-1px] text-on-solid">{title}</Text><Text className="mt-2 text-center text-lg/6.5 text-on-solid">{detail}</Text><Text className="text-center text-lg/6.5 text-on-solid">{next}</Text></View>
+      <View className="w-full gap-2.5"><Pressable role="button" onPress={onDone} className="h-12.5 items-center justify-center rounded-full bg-on-solid active:opacity-80"><Text className="text-base/5 font-semibold text-teal-solid">Done</Text></Pressable><Pressable role="button" onPress={onUndo} className="h-12.5 items-center justify-center rounded-full border-[1.5px] border-foam active:opacity-80"><Text className="text-base/5 font-semibold text-on-solid">Undo</Text></Pressable></View>
     </Enter>
   )
 }

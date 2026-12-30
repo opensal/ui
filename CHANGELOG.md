@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.5.0 (2026-12-29)
+
+- Thirteen parts for a website or a docs page, on the web: `site-bar`, `site-footer`, `opening-cards`, `timed-tabs`, `flow-lines`, `device-frame`, `look-bar`, `library-tile`, `code-block`, `example-frame`, `on-this-page`, `page-links` and `split-button`. The ones that move stop for a pause button, a hidden page and anyone who asked for less motion.
+- [opensal.dev](https://opensal.dev) is new, and built from these parts. Every component has a page with an address of its own, its words are there before any script runs, and old links still arrive.
+- Every page of the site has a Markdown version, at its address with `.md` after it. [llms.txt](https://opensal.dev/llms.txt) lists them all, and there is a site map. The old `/items` files send you to the new ones.
+- Most props now say what they do, in the docs and to a coding agent.
+- A new logo: an O, slid open into an S, with a person at its tip. It is on the site, in the browser tab, on every shared picture and in the Full EHR template's sample clinic.
+- A new agent icon, `AgentIcon`, drawn for OpenSal UI: a calm face with a heartbeat along the top. It takes the place of the sparkle wherever an agent or AI wrote something.
+- `DateOfBirth` is new, on the web and in React Native. Type a birthday, paste it or let the browser fill it in, and it says the date in words and the age: days, weeks and months for a baby. Its calendar starts with the year, so nobody pages back sixty years.
+- `DateField` is new in `date-picker`: any day in a form, typed or picked, with a calendar that jumps to any year. It takes the place of the browser's own date box in the insurance and enrollment screens and in the Full EHR template.
+- The connection to [ClinikAPI](https://opensal.dev/docs/data/clinikapi), the headless EHR API, has its own name: `data-clinikapi`, `createClinikApiAdapter` and `npx @opensal/ui connect clinikapi`. The earlier names, with ClinikEHR in them, still work. Booking now asks for the permission to see free times, and a prescription can say it was not dispensed yet or is out of stock.
+- `text-on-solid` is a new color name, for white words on a solid color other than the main one.
+- A wrong date now says why, such as "February 2027 has 28 days."
+- A search result in `command` can have a second line, with `detail`. A choice in `segmented` can have an `icon`.
+- Eight color themes: Light, Dark, Sand, Ocean, Forest, Grape, Terminal and Editorial, each with a light and a dark side. Choose one with `npx @opensal/ui init --theme sand`, or set `data-theme` on any part of a page. On a phone, call `setColorTheme`. Critical, High, Low, Normal and Pending look the same in all of them, and every text in every component is measured in every theme.
+- Five new pages about design. [Design system](https://opensal.dev/docs/design-system) has the type sizes, leading, spacing, grid, corners and icon rules in pixels. [Colors](https://opensal.dev/docs/colors) shows every color in light and dark with its contrast, in each theme. Dark mode, Animation and Composition have code to copy.
+- A clinical status with long words goes on to a second line, whole, and never pushes past its box. It is never stretched by what is around it. On a phone too.
+- Charts in a wide card are drawn for the room they have, so their words keep their size on a tablet. Vaccine records, prescriptions, enrollments, the dashboards and the note about somebody waiting in a call fit narrow screens better.
+- The logos of all nineteen coding tools are in the docs. `Command` can show a logo beside an action, with `mark`.
+- `customize` is new: a panel, and a button that opens it, where somebody chooses the theme, light or dark, the shape and the typeface. `useLook` remembers it on their device. `ThemePreview` shows the themes one after the other.
+- The docs have a new order: Overview, Installation, MCP server, Build and Connect your data. Nineteen coding tools have a page of their own, with setup, a check, prompts and fixes: [Claude Code](https://opensal.dev/docs/mcp/claude-code), Claude, Cursor, Grok Build, VS Code, GitHub Copilot, Codex, Windsurf, Kiro, Gemini CLI, Zed, JetBrains, OpenCode, Antigravity, v0, Lovable, Replit, Bolt and Base44. Old addresses still arrive.
+- New guides: Next.js, Vite, the shadcn CLI, patient charts, intake forms, video visits, eSignature, CMS-1500 claims, FHIR, Stedi, and an EHR on ClinikAPI step by step.
+- The library is in clearer groups, and screens have clearer names, such as Patient timeline and Clinic day dashboard. The names you install them by are the same.
+- The Full EHR template is 0.4.0. Everyone can choose a color theme under Account and settings, and the README says how to connect ClinikAPI. - `npm run dev` shows the sign-in page again. Next.js 16.5 is stricter about routes while you develop, and answered "There is nothing here" for sign-in, sign-up and the pages patients open. Built apps were not affected. Run `npx @opensal/ui@latest update` in an app you already made.
+- Every template is now checked with `npm run dev` too, so this can't come back.
+- Pressing Continue on the template's sign-in or sign-up page before its script had loaded could put the email and password in the page's address. Forms no longer do that, and a check with scripts turned off proves it. Please update an app you already made.
+
 ## 0.4.0 (2026-12-29)
 
 - The CMS-1500 claim form and the three insurance components now come in React Native: `cms-1500`, `patient-insurance`, `provider-insurance` and `provider-enrollment`. They are whole screens for a phone and a tablet, with the same checks and the same words as on the web.

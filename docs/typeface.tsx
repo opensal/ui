@@ -2,23 +2,17 @@ import * as React from "react"
 import { Status } from "@/components/opensal/clinical/status"
 import { Segmented } from "@/components/opensal/ui/segmented"
 import { FACES } from "./content"
+import { setTypeface } from "./theme"
 
 export type Face = keyof typeof FACES.all
 const isFace = (id: string | null | undefined): id is Face => !!id && Object.hasOwn(FACES.all, id)
-/** Puts back the typeface chosen last time. `?typeface=geist` in the address wins, for one page. */
-export function restoreFace() {
-  let kept: string | null = null
-  try { kept = localStorage.getItem("typeface") } catch { /* Private windows have none. */ }
-  const asked = new URLSearchParams(location.search).get("typeface"), id = isFace(asked) ? asked : kept
-  if (isFace(id)) document.documentElement.dataset.typeface = id
-}
 const now = () => { const id = document.documentElement.dataset.typeface; return isFace(id) ? id : FACES.default as Face }
 
 /** Changes the typeface of the whole site, so every example can be seen in it. */
 export function TypefaceSwitch() {
-  const [face, setFace] = React.useState<Face>(now)
-  const change = (id: Face) => { setFace(id); document.documentElement.dataset.typeface = id; try { localStorage.setItem("typeface", id) } catch { /* It just won't be remembered. */ } }
-  return <Segmented aria-label="Typeface" className="max-w-full max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:rounded-card" options={Object.entries(FACES.all).map(([id, f]) => ({ value: id as Face, label: f.name }))} value={face} onValueChange={change} />
+  const [face, setFace] = React.useState<Face>(FACES.default as Face)
+  React.useEffect(() => setFace(now()), [])
+  return <Segmented aria-label="Typeface" className="max-w-full self-start max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:rounded-card" options={Object.entries(FACES.all).map(([id, f]) => ({ value: id as Face, label: f.name }))} value={face} onValueChange={(id) => { setFace(id); setTypeface(id) }} />
 }
 /** The same few lines in each typeface: the letters people mix up, a name, a dose and a result. */
 export function TypefaceSamples() {

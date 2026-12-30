@@ -7,9 +7,10 @@ import { Tag } from "@/components/opensal/clinical/tag"
 import { CheckIcon, FileIcon, LabResultIcon, NoteIcon, CalendarIcon } from "@/components/opensal/shared/icons"
 import { SignatureIcon } from "@/components/opensal/shared/main-icons"
 import { Button, buttonVariants } from "@/components/opensal/ui/button"
+import { longDay } from "@/lib/day"
 import { JOBS, JOB_IDS, REACH, RIGHTS, RIGHT_IDS, rightsOf, type Colleague, type DayHours, type ExtraJob, type Job, type Reach, type Right } from "@/data/team"
 import { firstOf, useClinic } from "../parts/clinic"
-import { Note, Pills, Picker, TextArea, TextBox, Toggle, Two, useAnswers } from "../parts/form"
+import { DayBox, Note, Pills, Picker, TextArea, TextBox, Toggle, Two, useAnswers } from "../parts/form"
 import { Hours, WEEK } from "../parts/hours"
 import { Facts, Line } from "../parts/page"
 import { SidePanel } from "../parts/side-panel"
@@ -62,9 +63,9 @@ export function HandOver({ team, onClose }: Props) {
 }
 const asJob = (words: string): Job => { const w = words.toLowerCase(); return /desk|recept/.test(w) ? "desk" : /bill/.test(w) ? "billing" : /nurse|assist/.test(w) ? "nurse" : /student|audit|while/.test(w) ? "guest" : "clinician" }
 export function Many({ onClose }: { onClose: () => void }) {
-  const places = useClinic().places.map((p) => p.name), a = useAnswers({ list: "", place: firstOf(places), start: "Jan 5, 2027" })
+  const places = useClinic().places.map((p) => p.name), a = useAnswers({ list: "", place: firstOf(places), start: "2027-01-05" })
   const lines = a.v.list.split("\n").map((l) => l.trim()).filter(Boolean), found = lines.flatMap((l) => { const [name, email, job = ""] = l.split(",").map((x) => x.trim()); return name && /^\S+@\S+\.\S+$/.test(email ?? "") ? [{ name, email, job: asJob(job) }] : [] }), n = found.length
-  return <SidePanel open onClose={onClose} title="Invite many people" detail="Everybody gets the access of their job" footer={<Send label={n === 1 ? "Send 1 invite" : `Send ${n} invites`} off={!n} agent={`Send ${n} invites`} run={() => sendInvites(found, a.v.place === "All of them" ? places : [a.v.place], a.v.start)} said={`${n} ${n === 1 ? "invite" : "invites"} sent`} onClose={onClose} />}><TextArea label="Paste names and emails, one on each line" {...a.text("list")} placeholder={"Alex Pretend, alex.pretend@example.com, front desk\nJo Madeup, jo.madeup@example.com, nurse"} tall="h-32" /><div aria-live="polite">{n > 0 && <><h3 className="pb-1.5 font-semibold">We found {n} {n === 1 ? "person" : "people"}</h3>{found.map((p) => <Line key={p.email} icon={CheckIcon} hue="green" title={p.name} detail={`${JOBS[p.job].name}, ${p.email}`} />)}</>}{lines.length > n && <p className="pt-2 text-destructive">{lines.length - n} {lines.length - n === 1 ? "line has" : "lines have"} no name or no email. Use: name, email, job.</p>}</div><Two><Picker label="Works at" {...a.text("place")} options={places.length > 1 ? [...places, "All of them"] : places} /><TextBox label="First day" {...a.text("start")} /></Two></SidePanel>
+  return <SidePanel open onClose={onClose} title="Invite many people" detail="Everybody gets the access of their job" footer={<Send label={n === 1 ? "Send 1 invite" : `Send ${n} invites`} off={!n || !a.v.start} agent={`Send ${n} invites`} run={() => sendInvites(found, a.v.place === "All of them" ? places : [a.v.place], longDay(a.v.start))} said={`${n} ${n === 1 ? "invite" : "invites"} sent`} onClose={onClose} />}><TextArea label="Paste names and emails, one on each line" {...a.text("list")} placeholder={"Alex Pretend, alex.pretend@example.com, front desk\nJo Madeup, jo.madeup@example.com, nurse"} tall="h-32" /><div aria-live="polite">{n > 0 && <><h3 className="pb-1.5 font-semibold">We found {n} {n === 1 ? "person" : "people"}</h3>{found.map((p) => <Line key={p.email} icon={CheckIcon} hue="green" title={p.name} detail={`${JOBS[p.job].name}, ${p.email}`} />)}</>}{lines.length > n && <p className="pt-2 text-destructive">{lines.length - n} {lines.length - n === 1 ? "line has" : "lines have"} no name or no email. Use: name, email, job.</p>}</div><Two><Picker label="Works at" {...a.text("place")} options={places.length > 1 ? [...places, "All of them"] : places} /><DayBox label="First day" {...a.text("start")} /></Two></SidePanel>
 }
 export function NewJob({ onClose }: { onClose: () => void }) {
   const [name, setName] = React.useState(""), [from, setFrom] = React.useState<Job>("nurse"), [rights, setRights] = React.useState<Right[]>(rightsOf("nurse"))

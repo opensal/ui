@@ -150,9 +150,17 @@ both("Date picker opens, refuses the past and weekends, and gives focus back", "
   await d.getByRole("button", { name: "Next month" }).click(); await d.locator("[data-day='2027-01-12']").click(); await d.waitFor({ state: "hidden" }); assert.match(await t.innerText(), /12 Jan 2027/)
   await t.click(); await d.waitFor(); await p.keyboard.press("Escape"); await d.waitFor({ state: "hidden" }); await p.waitForFunction(() => document.activeElement.tagName === "BUTTON")
 })
-both("Date of birth shows the age, and refuses a date that is not real", "wave3", async (p) => {
-  const day = p.getByLabel("Day", { exact: true }), year = p.getByLabel("Year", { exact: true }); await p.getByText("58 years old").waitFor()
-  await day.fill("32"); await p.getByText("Check this date. It is not a real past date.").waitFor(); await day.fill("25"); await year.fill("2025"); await p.getByText("1 year old", { exact: true }).waitFor(); await year.fill("2027"); await p.getByText("not a real past date").waitFor()
+both("Date of birth is typed or picked, says the age, and says what is wrong", "wave3", async (p) => {
+  const box = p.getByLabel("Date of birth", { exact: true }), says = (t) => p.getByText(t).waitFor(), open = p.getByRole("button", { name: /^Date of birth, open the calendar/ }), d = p.getByRole("dialog", { name: "Date of birth" }); await says("14 March 1968, 58 years old")
+  await box.fill(""); await box.pressSequentially("3142025"); assert.equal(await box.inputValue(), "03/14/2025"); await says("14 March 2025, 21 months old"); await box.fill("2026-12-20"); await says("20 December 2026, 4 days old")
+  await box.fill("02/30/2001"); await says("February 2001 has 28 days."); assert.equal(await box.getAttribute("aria-invalid"), "true"); await box.fill("12/25/2026"); await says("This day has not come yet"); await box.fill("14 mar 68"); await box.press("Tab"); assert.equal(await box.inputValue(), "03/14/1968")
+  await box.fill(""); await open.click(); await d.waitFor(); await p.waitForFunction(() => document.activeElement?.dataset.pick === "1986"); await p.keyboard.press("ArrowLeft"); await p.keyboard.press("ArrowUp"); assert.equal(await p.evaluate(() => document.activeElement.dataset.pick), "1980"); await d.getByRole("button", { name: "2026", exact: true }).click()
+  assert.ok(await d.getByRole("button", { name: "December 2026" }).isEnabled()); await d.getByRole("button", { name: "Back to the years" }).click(); await d.getByRole("button", { name: "1968", exact: true }).click(); await d.getByRole("button", { name: "March 1968" }).click(); await d.locator("[data-day='1968-03-14']").click(); await d.waitFor({ state: "hidden" }); await says("14 March 1968, 58 years old")
+})
+both("A day in a form is typed or picked, and its calendar jumps to any year", "wave3", async (p) => {
+  const box = p.getByLabel("Plan starts", { exact: true }), d = p.getByRole("dialog", { name: "Plan starts" }); await p.getByText("Wed, 1 Jan", { exact: true }).waitFor(); await box.fill("11/20/2026"); await p.getByText("Fri, 20 Nov", { exact: true }).waitFor()
+  await box.press("Alt+ArrowDown"); await d.waitFor(); await d.getByRole("button", { name: "November 2026, choose a year" }).click(); await d.getByRole("button", { name: "2019", exact: true }).click(); await d.getByRole("button", { name: "June 2019" }).click(); await d.locator("[data-day='2019-06-03']").click(); assert.equal(await box.inputValue(), "06/03/2019")
+  await box.fill("06/0"); await box.press("Tab"); await p.getByText("Finish the date, like 03/14/1968").waitFor(); await box.fill(""); await p.getByText("Finish the date").waitFor({ state: "detached" })
 })
 both("Time picker skips taken times, and carousel moves one card", "wave3", async (p, spec) => {
   const t = spec("Time picker"); assert.ok(await t.getByRole("button", { name: "9:30 AM, taken" }).isDisabled()); await t.getByRole("button", { name: "2:30 PM" }).click(); await t.getByText("2:30 PM").waitFor()

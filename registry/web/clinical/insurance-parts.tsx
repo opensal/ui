@@ -8,6 +8,7 @@ import type { Hue } from "../../shared/main/hue"
 import { cn } from "../lib/utils"
 import { HUES, HueIcon } from "../main/parts"
 import { Button } from "../ui/button"
+import { DateField, DateOfBirth } from "../ui/date-picker"
 import { Field, FieldDescription, FieldError, FieldLabel, Input, Textarea } from "../ui/field"
 import { Icon } from "../ui/icon"
 import { Select } from "../ui/select"
@@ -53,7 +54,8 @@ type TextProps = { label: string; value?: string; onChange: (v: string) => void;
 export function TextField({ label, value = "", onChange, hint, error, secret, wide, code, ...input }: TextProps & Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "className">) {
   return <Field invalid={!!error} agentSecret={secret} className={cn("min-w-0", wide && "@md/fill:col-span-2")}><FieldLabel>{label}</FieldLabel><Input maxLength={120} autoComplete="off" {...input} className={code ? "font-mono" : undefined} value={value} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
 }
-export const DayField = (p: TextProps & { min?: string; max?: string }) => <TextField type="date" {...p} />
+export const DayField = ({ value, onChange, wide, hint, secret, code: _code, ...p }: TextProps & { min?: string; max?: string }) => <DateField {...p} value={value || null} onValueChange={(d) => onChange(d ?? "")} description={hint} agentSecret={secret} className={cn(wide && "@md/fill:col-span-2")} />
+export const BirthField = ({ value, onChange, secret, today }: { value?: string; onChange: (v: string) => void; secret?: boolean; today?: string }) => <DateOfBirth label="Birth date" today={today} value={value || null} onValueChange={(d) => onChange(d ?? "")} agentSecret={secret} />
 export function LongField({ label, value = "", onChange, hint, error, placeholder }: TextProps & { placeholder?: string }) {
   return <Field invalid={!!error} className="min-w-0 @md/fill:col-span-2"><FieldLabel>{label}</FieldLabel><Textarea maxLength={2000} placeholder={placeholder} value={value} onValueChange={(v: string) => onChange(v)} />{hint && <FieldDescription className="text-[13px]/4.5">{hint}</FieldDescription>}{error && <FieldError>{error}</FieldError>}</Field>
 }

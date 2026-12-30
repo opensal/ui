@@ -6,7 +6,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "../../registry/web/ui/
 import { NavGroup, NavLink, Sidebar, SidebarAccount, SidebarFooter, SidebarLabel, SidebarNav, SidebarProvider, SidebarSearch, SidebarToggle } from "../../registry/web/ui/navigation"
 import { Page, Spec } from "./parts"
 
-const Logo = () => <svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" className="fill-primary" /><path d="M8 12.500h20M8 24h20" className="fill-none stroke-primary-foreground" strokeOpacity=".45" strokeWidth="1.5" /><path d="M7 21l6-3 5 2 5-9 6 4" className="fill-none stroke-primary-foreground" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const Logo = () => <svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" className="fill-primary" /><path transform="translate(5.5 5.5) scale(.521)" className="fill-primary-foreground" d="M13.24 32.36A18.8 18.8 0 0 1 25.25 1.68L25.60 10.75A9.8 9.8 0 0 0 19.65 25.95ZM34.76 15.64A18.8 18.8 0 0 1 8.29 42.12L14.70 35.70A9.8 9.8 0 0 0 28.35 22.05ZM28.81 7.82a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0 -11.6 0Z" /></svg>
 const PATIENTS = [["Finn Mockup", "9:00"], ["Rowan Sample", "9:30"], ["Iris Trial", "10:15"]]
 
 function Side({ onSearch }: { onSearch: () => void }) {

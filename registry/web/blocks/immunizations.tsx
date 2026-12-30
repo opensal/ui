@@ -26,7 +26,7 @@ function Immunizations({ records, vaccines = [], onAdd, today = todayHere(), def
   const e = useVaccineEntry({ records, vaccines, today, onAdd: onAdd ?? (() => ({ error: "" })), defaultOpen }), { draft: d, set, problem } = e, said = e.sent && outcomeWords(e.sent.name, e.sent.outcome)
   return (
     <Block aria-label={title} {...props} className={cn("gap-0 overflow-hidden p-0", className)}>
-      <div className="flex items-center gap-4 px-6 pt-4.5 pb-3.5"><BlockTitle description={description} className="flex-1">{title}</BlockTitle>{onAdd && <Button variant="secondary" data-focus-next="" aria-expanded={e.open} onClick={() => { if (!e.open) e.start() }}><Icon icon={PlusIcon} />Record a vaccine</Button>}</div>
+      <div className="flex items-center gap-2.5 px-6 pt-4.5 pb-3.5"><BlockTitle description={description} className="flex-1">{title}</BlockTitle>{onAdd && <Button variant="secondary" data-focus-next="" aria-expanded={e.open} onClick={() => { if (!e.open) e.start() }}><Icon icon={PlusIcon} />Record a vaccine</Button>}</div>
       {onAdd && e.open && (
         <div role="group" aria-label="Record a vaccine" className="mx-6 mb-4.5 flex flex-col gap-4 rounded-inset bg-background p-4">
           <div className="grid items-start gap-4 @lg:grid-cols-2">
@@ -50,7 +50,7 @@ function Immunizations({ records, vaccines = [], onAdd, today = todayHere(), def
       )}
       {said && !e.open && <Alert role="status" title={said.title} className="mx-6 mb-4.5 py-3">{said.text}</Alert>}
       <Table density="list">
-        <thead><tr><th scope="col" className="w-[36%]">Vaccine</th><th scope="col" className="w-[21%]">Date</th><th scope="col" className="w-[24%] @max-2xl:hidden">Details</th><th scope="col" className="w-[19%] @max-2xl:hidden">Record</th></tr></thead>
+        <thead><tr><th scope="col" className="w-[36%] @max-[850px]:w-[32%]">Vaccine</th><th scope="col" className="w-[21%] @max-[850px]:w-[19%]">Date</th><th scope="col" className="w-[24%] @max-2xl:hidden">Details</th><th scope="col" className="w-[19%] @max-2xl:hidden @max-[850px]:w-[25%]">Record</th></tr></thead>
         <tbody>
           {records.map((r) => (
             <tr key={r.id}>

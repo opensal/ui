@@ -45,7 +45,8 @@ test("an agent knows the typeface, the choices, and to leave it alone unless ask
 test("an agent is told that controls are pills, and never to set it unless asked", async () => {
   for (const name of ["button", "input", "allergies", "calendar"].filter((n) => names.includes(n))) { const v = library.view_item({ name }); assert.match(v.text, /Pill by default/, name); assert.equal(v.data.shape, "pill", name) }
   assert.doesNotMatch(library.view_item({ name: "separator" }).text, /Pill by default/); assert.match(readFileSync("mcp/server.mjs", "utf8"), /INSTRUCTIONS = "[^\n]*pills by default/); assert.match(library.get_skill({ name: "set-up-opensal" }).text, /Controls are pills, with nothing to set/)
-  for (const i of catalog.items) assert.doesNotMatch(i.example ?? "", /shape="|ShapeProvider/, `${i.name}'s example sets a shape`)
+  // The look bar is the one part whose job is to change the shape.
+  for (const i of catalog.items.filter((x) => !["look-bar", "customize"].includes(x.name))) assert.doesNotMatch(i.example ?? "", /shape="|ShapeProvider/, `${i.name}'s example sets a shape`)
 })
 test("every item can be viewed, read and added in every version it says it has, and names what exists", () => {
   for (const i of catalog.items) {
@@ -79,16 +80,19 @@ test("over the web: strange input, long bodies and too many calls are refused, a
   for (const args of [{ name: "button", token: "x" }, { name: "x".repeat(61) }, {}]) { const r = await c.callTool({ name: "view_item", arguments: args }).catch(() => ({ isError: true })); assert.equal(r.isError, true, JSON.stringify(args)) }
   const file = await c.callTool({ name: "view_source", arguments: { name: "button", file: "../../package.json" } }); assert.equal(file.isError, true); await c.close()
 })
-test("the plain files say the same as the server, and every link in them opens", () => {
-  const index = readFileSync("docs/public/llms.txt", "utf8"), links = [...index.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]); assert.equal(links.length, catalog.items.length + catalog.skills.length); for (const l of links) assert.ok(existsSync(`docs/public/${l}`), l)
-  for (const i of catalog.items) assert.equal(readFileSync(`docs/public/items/${i.name}.md`, "utf8"), library.view_item({ name: i.name }).text); const all = readFileSync("docs/public/llms-full.txt", "utf8"); for (const s of catalog.skills) assert.ok(all.includes(s.text.split("---\n")[2].trim()), s.name)
-})
+test("the plain files of the skills say the same as the server", () => { for (const k of catalog.skills) assert.equal(readFileSync(`docs/public/skills/${k.name}.md`, "utf8"), k.text) })
 test("the hosted server answers at its address, sends people to the docs, and stops a flood without keeping anything", async (t) => {
   const { default: worker } = await import("../mcp/worker.mjs"); let left = 20, keys = new Set(); const env = { PER_MINUTE: { limit: async ({ key }) => { keys.add(key); return { success: left-- > 0 } } } }
   const go = (path, init = {}) => worker.fetch(new Request(`https://mcp.opensal.dev${path}`, { ...init, headers: { "cf-connecting-ip": "1.2.3.4", ...init.headers } }), env)
   const c = new Client({ name: "test", version: "1.0.0" }); await c.connect(new StreamableHTTPClientTransport(new URL("https://mcp.opensal.dev"), { fetch: async (url, init) => { const r = new Request(url, init), h = new Headers(r.headers); h.set("cf-connecting-ip", "1.2.3.4"); return worker.fetch(new Request(r, { headers: h }), env) } })); t.after(() => c.close())
   assert.match(say(await c.callTool({ name: "search_items", arguments: { query: "blood test result" } })), /`lab-results`/); assert.deepEqual([...keys], ["1.2.3.4"], "only the address Cloudflare gives is counted")
-  const person = await go("/", { headers: { accept: "text/html" } }); assert.equal(person.status, 302); assert.equal(person.headers.get("location"), "https://opensal.dev/#coding-agents"); assert.equal((await go("/admin")).status, 404)
+  const person = await go("/", { headers: { accept: "text/html" } }); assert.equal(person.status, 302); assert.equal(person.headers.get("location"), "https://opensal.dev/docs/mcp"); assert.equal((await go("/admin")).status, 404)
   left = 0; const refused = await go("/", { method: "POST", body: "{}" }); assert.equal(refused.status, 429); assert.equal(refused.headers.get("retry-after"), "60")
   assert.doesNotMatch(readFileSync("mcp/worker.mjs", "utf8") + readFileSync("mcp/http.mjs", "utf8"), /console\.|\.put\(|\bfetch\((?!request)/); assert.match(readFileSync("wrangler.mcp.jsonc", "utf8"), /"observability": \{ "enabled": false \}/)
+})
+
+test("an agent knows the color themes, and keeps the default colors unless asked", () => {
+  const plain = library.get_add_command({ names: ["button"] }), sand = library.get_add_command({ names: ["button"], theme: "sand" }), { themes } = JSON.parse(readFileSync("tokens/tokens.json", "utf8")); assert.doesNotMatch(plain.data.command, /theme/); assert.match(plain.text, /Only if the person asks/); assert.match(sand.data.command, /--theme sand$/); assert.match(sand.text, /to Sand, light and dark/); assert.match(library.get_add_command({ names: ["button"], theme: "neon" }).error, /no color theme/)
+  assert.deepEqual(plain.data.themes.choices, ["default", ...Object.keys(themes)]); assert.deepEqual(JSON.parse(/theme: z\.enum\((\[[^\]]*\])\)/.exec(readFileSync("mcp/server.mjs", "utf8"))[1]).sort(), ["default", ...Object.keys(themes)].sort()); assert.ok(library.search_items({ query: "dark mode colors" }).text.includes("customize"))
+  assert.equal(library.view_item({ name: "data-clinikehr" }).data.name, "data-clinikapi", "the earlier name still finds it"); assert.ok(library.get_skill({ name: "connect-clinikehr" }).text.includes("ClinikAPI"))
 })

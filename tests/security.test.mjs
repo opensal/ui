@@ -7,7 +7,7 @@ import { createServer } from "vite"
 import { start } from "./server.mjs"
 
 const vite = await createServer({ configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } })
-const load = (f) => vite.ssrLoadModule(resolve(`registry/shared/data/${f}.ts`)), { createHttpAdapter } = await load("http"), { createClinikEhrAdapter } = await load("clinikehr"), { createMockAdapter, MOCK_PATIENTS } = await load("mock"), { adapterChecks } = await load("conformance")
+const load = (f) => vite.ssrLoadModule(resolve(`registry/shared/data/${f}.ts`)), { createHttpAdapter } = await load("http"), { createClinikApiAdapter } = await load("clinikapi"), { createMockAdapter, MOCK_PATIENTS } = await load("mock"), { adapterChecks } = await load("conformance")
 let app
 before(async () => { app = await start() })
 after(async () => { await app?.stop(); await vite.close() })
@@ -22,7 +22,7 @@ test("in a browser, records only go to the page's own site", () => {
   try { for (const url of ["https://evil.example/api", "//evil.example/api", "\\\\evil.example/api", "https://clinic.example.evil.example/api"]) assert.throws(() => createHttpAdapter({ url }), /own site/, url); createHttpAdapter({ url: "/api/clinical" }); createHttpAdapter({ url: "https://clinic.example/api" }) } finally { delete globalThis.location; delete globalThis.document }
 })
 test("an API key never leaves without https", () => {
-  const make = (baseUrl) => createClinikEhrAdapter({ apiKey: "made-up", clinicId: "11111111-1111-4111-8111-111111111111", ...(baseUrl && { baseUrl }) })
+  const make = (baseUrl) => createClinikApiAdapter({ apiKey: "made-up", clinicId: "11111111-1111-4111-8111-111111111111", ...(baseUrl && { baseUrl }) })
   for (const url of [...CLEAR, "/v1", ""].filter((u) => u)) assert.throws(() => make(url), /https/, JSON.stringify(url)); make(); make("http://localhost:4010/v1")
 })
 test("a record's id is no way into another patient's chart", async () => {

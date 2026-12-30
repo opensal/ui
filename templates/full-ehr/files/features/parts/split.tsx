@@ -4,13 +4,13 @@ import { Picture } from "@/components/opensal/main/parts"
 import { PEOPLE, person } from "@/components/opensal/shared/art/people"
 import { Logo } from "./logo"
 
-const DOCTOR = person({ skin: "skin1", hair: "hairBrown", clothes: "primaryForeground", shirt: "primary" })
+const DOCTOR = person({ skin: "skin1", hair: "hairBrown", clothes: "onSolid", shirt: "primary" })
 
 /** A page before the app: words and faces on a blue ground, and a short form beside them. */
 export function SplitScreen({ brand, line, detail, faces = ["maya", "finn"], children }: { brand: string; line: string; detail?: string; faces?: (keyof typeof PEOPLE)[]; children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col items-stretch bg-background text-sm text-foreground sm:flex-row">
-      <div className="flex flex-col rounded-b-[32px] bg-primary px-6 pt-[max(24px,env(safe-area-inset-top))] pb-6 text-primary-foreground sm:sticky sm:top-0 sm:h-svh sm:w-[44%] sm:shrink-0 sm:overflow-hidden sm:rounded-none sm:px-8 sm:pt-9 sm:pb-0 lg:w-[52%] lg:px-12 lg:pt-11">
+      <div className="flex flex-col rounded-b-[32px] bg-primary px-6 pt-[max(24px,env(safe-area-inset-top))] pb-6 text-on-solid sm:sticky sm:top-0 sm:h-svh sm:w-[44%] sm:shrink-0 sm:overflow-hidden sm:rounded-none sm:px-8 sm:pt-9 sm:pb-0 lg:w-[52%] lg:px-12 lg:pt-11">
         <span className="flex items-center gap-3 text-lg font-semibold"><Logo size={40} onColor />{brand}</span>
         <p className="mt-auto hidden text-4xl/10.5 font-semibold tracking-[-1.6px] sm:block lg:text-[46px]/13">{line}</p>
         {detail && <p className="hidden max-w-115 pt-3 text-lg/6.5 sm:block">{detail}</p>}

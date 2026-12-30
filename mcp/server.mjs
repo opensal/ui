@@ -12,9 +12,9 @@ const INPUT = {
   search_items: { query: z.string().min(1).max(120), target: target.optional(), limit: z.number().int().min(1).max(25).optional() },
   view_item: { name },
   view_source: { name, target: target.optional(), file: z.string().max(160).optional().describe("A path from the item's file list") },
-  get_add_command: { names: z.array(name).min(1).max(20), target: target.optional(), typeface: z.enum(["figtree", "hanken-grotesk", "sn-pro", "geist"]).optional().describe("Only when the person asks for another typeface. A new project gets figtree, and one that chose before keeps its own") },
-  which_adapter: { backend: z.enum(["clinikehr", "own_api", "fhir", "none_yet"]), platform: z.enum(["web", "native"]).optional() },
-  clinikehr_rules: {},
+  get_add_command: { names: z.array(name).min(1).max(20), target: target.optional(), typeface: z.enum(["figtree", "hanken-grotesk", "sn-pro", "geist"]).optional().describe("Only when the person asks for another typeface. A new project gets figtree, and one that chose before keeps its own"), theme: z.enum(["default", "sand", "ocean", "forest", "grape", "terminal", "editorial"]).optional().describe("Only when the person asks for other colors. Every theme has a light and a dark side.") },
+  which_adapter: { backend: z.enum(["clinikapi", "own_api", "fhir", "none_yet"]), platform: z.enum(["web", "native"]).optional() },
+  clinikapi_rules: {},
   safety_checklist: { names: z.array(name).max(20).optional() },
   get_skill: { name: z.string().max(60).optional() },
 }

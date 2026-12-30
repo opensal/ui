@@ -79,7 +79,7 @@
     "The context only comes from your `authorize` function, never from the caller.",
     "A refused patient looks exactly like one that doesn't exist."
   ],
-  "data-clinikehr": [
+  "data-clinikapi": [
     "It holds an API key, so it refuses to run in a browser or a phone app.",
     "A visit is only moved or cancelled for the patient it belongs to."
   ],

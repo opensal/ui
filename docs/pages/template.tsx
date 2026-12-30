@@ -1,0 +1,43 @@
+import * as React from "react"
+import { AdjustIcon, RefreshIcon, SmartphoneIcon } from "@/components/opensal/shared/app-icons"
+import { ArrowRightIcon } from "@/components/opensal/shared/icons"
+import { CheckCircleIcon, PadlockIcon } from "@/components/opensal/shared/main-icons"
+import { CommandLine } from "@/components/opensal/site/code-block"
+import { Icon } from "@/components/opensal/ui/icon"
+import { cn } from "../../registry/web/lib/utils"
+import { Both } from "../both"
+import { CREATE, Screens } from "../home/home"
+import { GAP, Head, PauseButton, Reasons, Rise, TEMPLATE_REASONS, useArrive, WRAP } from "../home/parts"
+import { pill } from "../ui"
+
+export const SECTIONS = [
+  { name: "Calendar", picture: "calendar", tone: "bg-violet-surface", title: "Plan the week", detail: "Week and day views, a waitlist, and free times you can book straight away." },
+  { name: "Patient chart", picture: "chart", tone: "bg-blue-surface", title: "Open a chart over anything", detail: "It slides over the page you’re on, with fifteen sections. Close it and you’re back where you were." },
+  { name: "Telehealth", picture: "telehealth", tone: "bg-teal-surface", title: "See patients on video", detail: "Who is waiting and what they need, then a full call page with notes beside the picture." },
+  { name: "Billing", picture: "billing", tone: "bg-amber-surface", title: "Get paid", detail: "Invoices, card payments, and the CMS-1500 claim form with checks before it’s sent." },
+]
+export const LISTS = [
+  { title: "Ready to run", icon: CheckCircleIcon, tone: "text-status-normal", items: ["Every page, on phones, tablets and wide screens, light and dark.", "Video, card payments and claims, each with a test mode.", "Updates that combine our changes with yours.", "A log of who opened and changed what."] },
+  { title: "Yours to add", icon: ArrowRightIcon, tone: "text-accent-foreground", items: ["Your records and your sign-in.", "Your own keys for video, payments and claims.", "A review by a clinician and a security expert.", "E-prescribing stays in practice mode until you connect a certified service."] },
+]
+export default function Template() {
+  const [paused, setPaused] = React.useState(false), top = useArrive<HTMLElement>(0)
+  return <>
+    <section ref={top} className={cn(WRAP, "pt-28 text-center md:pt-44")}>
+      <p className="font-semibold text-violet-foreground">Full EHR template</p>
+      <h1 className="mt-3.5 text-[clamp(42px,6.4vw,72px)]/[1.06] font-semibold tracking-[-0.038em]"><span className="line"><span>A whole clinic, </span></span><span className="line text-muted-foreground" style={{ "--n": 1 } as React.CSSProperties}><span>from one command.</span></span></h1>
+      <Rise n={3} className="mx-auto mt-5.5 max-w-155 text-[17px]/6.5 text-pretty text-muted-foreground md:text-lg/7"><p>An open source EHR template for Next.js, with sign-in, a patient chart, visits, telehealth, billing and reports. The code is yours, and so are the updates.</p></Rise>
+      <Rise n={4} className="mt-8 flex flex-wrap justify-center gap-3"><CommandLine>{CREATE}</CommandLine><a href="/docs/build/full-ehr-app" className={cn(pill(), "h-12")}>Read the guide</a></Rise>
+    </section>
+    <section aria-label="Its screens" className="mx-auto mt-10 w-[min(1376px,calc(100%-16px))] rounded-[40px] bg-violet-surface px-2 pt-2 pb-7 md:mt-14 md:px-20 md:pt-6 md:pb-12"><Screens paused={paused} /><div className="mt-6 flex justify-center"><PauseButton paused={paused} onChange={setPaused} what="the screens" className="bg-card" /></div></section>
+    <div className={WRAP}><Reasons items={TEMPLATE_REASONS.map((r, i) => ({ ...r, icon: [AdjustIcon, RefreshIcon, PadlockIcon, SmartphoneIcon][i] }))} /></div>
+    {SECTIONS.map((s, i) => <section key={s.name} className={cn(WRAP, "flex flex-col gap-5.5 pt-16 md:flex-row md:items-center md:gap-[clamp(32px,5vw,64px)] md:pt-28", i % 2 === 1 && "md:flex-row-reverse")}>
+      <Rise className={cn("h-62 w-full overflow-hidden rounded-[28px] md:h-[clamp(320px,36vw,440px)] md:w-[60%] md:shrink-0", s.tone)}><Both src={(t) => `home/${s.picture}-${t}.webp`} alt={`${s.name} in the Full EHR template, with made-up people`} width={1440} height={900} className="mt-5.5 ml-5.5 h-auto w-140 max-w-none rounded-[14px] md:mt-9 md:ml-9 md:w-[clamp(720px,68vw,980px)]" /></Rise>
+      <Rise n={1}><p className="font-semibold text-accent-foreground">{s.name}</p><h2 className="mt-2.5 text-[clamp(30px,3.2vw,38px)]/[1.1] font-semibold tracking-[-1px] text-balance">{s.title}</h2><p className="mt-3 text-[17px]/6.5 text-pretty text-muted-foreground md:text-lg/7">{s.detail}</p></Rise>
+    </section>)}
+    <section className={cn(WRAP, GAP)}>
+      <Head eyebrow="Before you go live" first="What’s ready," second="and what’s yours to do.">It runs with made-up people from the first minute. It is a preview, not for real patients yet.</Head>
+      <div className="mt-10 grid gap-4.5 md:grid-cols-2">{LISTS.map((l) => <Rise key={l.title} className="rounded-3xl border border-border bg-card px-7 py-6.5"><h3 className="text-[19px]/6.5 font-semibold">{l.title}</h3><ul className="mt-4 flex flex-col gap-3">{l.items.map((t) => <li key={t} className="flex gap-3"><Icon icon={l.icon} size={20} className={cn("mt-0.5", l.tone)} /><span>{t}</span></li>)}</ul></Rise>)}</div>
+    </section>
+  </>
+}

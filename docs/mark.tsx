@@ -1,0 +1,6 @@
+/** The logo: an O, sliced and slid open into an S, with a person at its tip. A small one has wider gaps, so they stay open. */
+export const LOGO = "M13.24 32.36A18.8 18.8 0 0 1 25.25 1.68L25.60 10.75A9.8 9.8 0 0 0 19.65 25.95ZM34.76 15.64A18.8 18.8 0 0 1 8.29 42.12L14.70 35.70A9.8 9.8 0 0 0 28.35 22.05ZM28.81 7.82a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0 -11.6 0Z", LOGO_SMALL = "M13.22 31.39A18.7 18.7 0 0 1 22.12 2.23L23.95 11.61A9.3 9.3 0 0 0 19.98 24.63ZM34.78 16.61A18.7 18.7 0 0 1 8.55 42.84L15.31 36.08A9.3 9.3 0 0 0 28.02 23.37ZM28.17 7.39a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"
+export const Mark = ({ size = 30, className = "text-primary" }: { size?: number; className?: string }) => <svg height={size} width={Math.round(size * 0.76)} viewBox="5.75 0 36.5 48" fill="currentColor" aria-hidden="true" className={`shrink-0 ${className}`}><path d={size < 26 ? LOGO_SMALL : LOGO} /></svg>
+export const GitHubMark = "https://github.com/opensal/ui"
+/** The logo with the name, at the top of a page. Smaller on a phone and a tablet, where the bar is lower and the page starts sooner. */
+export const Brand = () => <><svg viewBox="5.75 0 36.5 48" fill="currentColor" aria-hidden="true" className="h-5.5 w-auto shrink-0 text-primary lg:h-7"><path d={LOGO_SMALL} /></svg><span className="text-[17px]/6 font-semibold tracking-[-0.3px] lg:text-[19px]/6">OpenSal UI</span></>

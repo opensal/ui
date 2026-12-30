@@ -9,7 +9,7 @@ import { Icon } from "@/components/opensal/ui/icon"
 import type { CatalogItem, Medicine, Order as Waits } from "@/data/chart"
 import type { Pharmacy } from "@/data/prescribing"
 import { AlertCircleIcon, CapsuleIcon, CheckIcon, ChevronRightIcon, InfoIcon, PhoneIcon } from "../parts/icons"
-import { Note, Picker, Pills, SearchBox, TextArea, TextBox, Toggle, Two, useAnswers } from "../parts/form"
+import { DayBox, Note, Picker, Pills, SearchBox, TextArea, TextBox, Toggle, Two, useAnswers } from "../parts/form"
 import { Facts, Line } from "../parts/page"
 import { change as changeChart, findPharmacies, signOrders } from "./actions"
 import { count, Mark, signLabel, useChange, Waiting } from "./bits"
@@ -89,7 +89,7 @@ export function ChoosePharmacy() {
 }
 export function GiveVaccine() {
   const { chart: c } = useChart(), a = useAnswers({ name: "Flu, 2026-27", lot: "", expires: "", where: "Left arm", by: "Nurse Demo", sheet: false, safe: false }), old = !!a.v.expires && new Date(`${a.v.expires}T23:59:59`) < new Date()
-  return <TaskPanel title="Give a vaccine" label="Record the vaccine" agent={`Record a vaccine for ${c.name}`} off={!a.v.lot.trim() || !a.v.expires || old || !a.v.sheet || !a.v.safe} said="Vaccine recorded" change={{ do: "vaccine", ...a.v }} allergies><Pills label="Vaccine" {...a.text("name")} options={["Flu, 2026-27", "Shingles, dose 2", "Tetanus, Tdap", "COVID-19, 2026-27"]} /><Two><TextBox label="Lot number" {...a.text("lot")} placeholder="Scan or type" autoComplete="off" /><TextBox label="Expires" {...a.text("expires")} type="date" error={old ? "This one is too old to give" : undefined} /><Picker label="Where" {...a.text("where")} options={["Left arm", "Right arm", "Left thigh"]} /><Picker label="Given by" {...a.text("by")} options={["Nurse Demo", "Dr. Test"]} /></Two><Toggle person label="Information sheet given" detail="The newest one" {...a.on("sheet")} /><Toggle person label="No fever today, no past reaction" {...a.on("safe")} /></TaskPanel>
+  return <TaskPanel title="Give a vaccine" label="Record the vaccine" agent={`Record a vaccine for ${c.name}`} off={!a.v.lot.trim() || !a.v.expires || old || !a.v.sheet || !a.v.safe} said="Vaccine recorded" change={{ do: "vaccine", ...a.v }} allergies><Pills label="Vaccine" {...a.text("name")} options={["Flu, 2026-27", "Shingles, dose 2", "Tetanus, Tdap", "COVID-19, 2026-27"]} /><Two><TextBox label="Lot number" {...a.text("lot")} placeholder="Scan or type" autoComplete="off" /><DayBox label="Expires" {...a.text("expires")} error={old ? "This one is too old to give" : undefined} /><Picker label="Where" {...a.text("where")} options={["Left arm", "Right arm", "Left thigh"]} /><Picker label="Given by" {...a.text("by")} options={["Nurse Demo", "Dr. Test"]} /></Two><Toggle person label="Information sheet given" detail="The newest one" {...a.on("sheet")} /><Toggle person label="No fever today, no past reaction" {...a.on("safe")} /></TaskPanel>
 }
 export function Refer() {
   const { me } = useChart(), a = useAnswers({ kind: "Kidney", to: "Dr. Fixture, Example Kidney Clinic", soon: "Within 2 weeks", visits: "3", ask: "", attach: true })

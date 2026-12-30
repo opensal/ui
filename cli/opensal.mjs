@@ -3,11 +3,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative } from "node:path"
 import { parseArgs } from "node:util"
-import { BACKENDS, route } from "./lib/connect.mjs"
+import { BACKENDS, backendOf, route } from "./lib/connect.mjs"
 import { compare, LOCK, openFiles, plan, readLock, sha, shaOfFile, TARGETS, write, writeLock } from "./lib/files.mjs"
 import { commands, missingPackages, run } from "./lib/packages.mjs"
 import { hasClash } from "./lib/merge.mjs"
 import { applyUpdate, checkTool, combine, keepOriginal, older, openTemplate, originalOf, planUpdate, recordOf, start, uncommitted } from "./lib/template.mjs"
+import { chooseTheme, COLOR_FILE, themeFile } from "./lib/colors.mjs"
 import { chooseTypeface, expoFonts, FONT_FILE, typefaceFiles } from "./lib/typeface.mjs"
 import { inside, Problem, readProject, slash } from "./lib/project.mjs"
 
@@ -31,6 +32,8 @@ Options
   --dir <folder>                    Where the files go. Chosen once, by init.
   --typeface <name>                 figtree (used if you say nothing), hanken-grotesk, sn-pro or geist.
                                     Change it any time with init. none: you load your own.
+  --theme <name>                    The colors: default, sand, ocean, forest, grape, terminal or editorial.
+                                    Each has a light and a dark side. Change it any time with init.
   --css <file>                      Your main CSS file, if it isn't found
   --dry-run                         Say what would happen, and change nothing
   --overwrite                       Also replace files you changed. Your changes in them are lost.
@@ -81,7 +84,10 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   // Written when the typeface is chosen or changed, and brought up to date with the tool. Like every file, it is left alone once somebody has edited it.
   const there = existsSync(inside(root, fontAt)), fontText = font.text ?? (there ? "/* You load your own typeface. */\n" : undefined), was = there && shaOfFile(inside(root, fontAt)), change = needsTheme && fontText && (typeface !== lock.typeface || !there || was === lock.files[FONT_FILE]) && was !== sha(fontText), newFace = typeface !== lock.typeface || !there
   const fontIsYours = change && there && was !== lock.files[FONT_FILE] && !options.overwrite, setFont = change && !fontIsYours
-  const style = css && needsTheme ? cssWith(root, css, lock.dir, ["theme.css", ...(font.text ? [FONT_FILE] : [])]) : undefined, need = missingPackages(project, [...wanted.packages, ...font.packages]), steps = commands(project.manager, need)
+  // The colors work the same way. With the default ones there is no file at all, until somebody has chosen another theme.
+  const theme = needsTheme ? chooseTheme(files.themes, lock, options.theme) : undefined, colorAt = join(lock.dir, COLOR_FILE), hasColors = existsSync(inside(root, colorAt)), colors = needsTheme && lock.target !== "native" && (theme !== "default" || hasColors) ? themeFile(files.themes, theme, typeface !== files.typefaces.default) : { packages: [] }
+  const colorsWere = hasColors && shaOfFile(inside(root, colorAt)), newTheme = theme !== undefined && theme !== (lock.theme ?? "default"), colorsChange = !!colors.text && (newTheme || !hasColors || colorsWere === lock.files[COLOR_FILE]) && colorsWere !== sha(colors.text), colorsAreYours = colorsChange && hasColors && colorsWere !== lock.files[COLOR_FILE] && !options.overwrite, setColors = colorsChange && !colorsAreYours
+  const style = css && needsTheme ? cssWith(root, css, lock.dir, ["theme.css", ...(font.text ? [FONT_FILE] : []), ...(colors.text ? [COLOR_FILE] : [])]) : undefined, need = missingPackages(project, [...wanted.packages, ...font.packages, ...colors.packages]), steps = commands(project.manager, need)
   if (style && !/@import\b/.test(readFileSync(inside(root, css), "utf8"))) throw new Problem(`${css} has no @import for Tailwind CSS.`)
 
   if (lock.version && lock.version !== files.version && lock.items.length) say(`Items here are from another version, so all ${count(lock.items.length, "item")} move to this one together.\n`)
@@ -89,6 +95,7 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   if (dry) {
     say(`Nothing was changed. This would:\n- write ${count(paths.length, "file")} in ${lock.dir}${paths.length ? `\n${listed(paths, lock.dir)}` : ""}`)
     if (setFont && newFace) say(`- set the typeface to ${files.typefaces.all[typeface]?.name ?? "your own"}, in ${slash(fontAt)}`)
+    if (setColors && newTheme) say(`- set the color theme to ${files.themes[theme].name}, in ${slash(colorAt)}`)
     for (const line of style?.lines ?? []) say(`- add \`${line}\` to ${css}`)
     if (combined.length) say(`- combine your changes with ours in ${count(combined.length, "file")}\n${listed(combined.map(([p]) => p), lock.dir)}`)
     for (const s of steps) say(`- run \`${s.join(" ")}\``)
@@ -97,15 +104,18 @@ async function install(root, names, options, { needsTheme = true } = {}) {
     for (const [p, made] of combined) writeFileSync(inside(root, join(lock.dir, p)), made.text)
     if (originals) for (const [p, id] of wanted.files) if (!todo.yours.includes(p) && !todo.behind.includes(p)) keepOriginal(root, slash(join(lock.dir, p)), files.text(id))
     if (setFont) { mkdirSync(inside(root, lock.dir), { recursive: true }); writeFileSync(inside(root, fontAt), fontText) }
+    if (setColors) { mkdirSync(inside(root, lock.dir), { recursive: true }); writeFileSync(inside(root, colorAt), colors.text) }
     if (style) writeFileSync(inside(root, css), style.text)
     // A file you changed keeps the version it came from, so the next update still knows it is yours.
     const kept = new Set(options.overwrite ? [] : [...todo.yours, ...todo.behind]), record = {}
     for (const [p, id] of wanted.files) { if (!kept.has(p)) record[p] = id; else if (Object.hasOwn(lock.files, p)) record[p] = lock.files[p] }
     if (setFont) record[FONT_FILE] = sha(fontText); else if (Object.hasOwn(lock.files, FONT_FILE)) record[FONT_FILE] = lock.files[FONT_FILE]
-    writeLock(root, { ...lock, ...(options.css && { css }), ...(typeface && { typeface: fontIsYours ? lock.typeface ?? typeface : typeface }), version: files.version, items, files: record })
+    if (setColors) record[COLOR_FILE] = sha(colors.text); else if (Object.hasOwn(lock.files, COLOR_FILE)) record[COLOR_FILE] = lock.files[COLOR_FILE]
+    writeLock(root, { ...lock, ...(options.css && { css }), ...(typeface && { typeface: fontIsYours ? lock.typeface ?? typeface : typeface }), ...(theme && (theme !== "default" || lock.theme) && !colorsAreYours && { theme }), version: files.version, items, files: record })
     say(`${names.length ? `Added ${names.map((n) => files.find(n).name).join(", ")}: ` : ""}${count(paths.length, "file")} written in ${lock.dir}${todo.same.length ? `, ${todo.same.length} already there` : ""}.`)
     if (style) say(`Added the colors and type to ${css}.`)
     if (setFont && newFace && typeface !== "none") say(`The typeface is ${files.typefaces.all[typeface].name}.${lock.version && lock.typeface === undefined && options.typeface === undefined ? ` It is the one this project started with. New projects get ${files.typefaces.all[files.typefaces.default].name}: \`npx @opensal/ui init --typeface ${files.typefaces.default}\` moves this one too.` : ""}`)
+    if (newTheme && !colorsAreYours) say(lock.target === "native" ? `The color theme is ${files.themes[theme].name}. Phones set it in code. Put this where your app starts:\nimport { setColorTheme } from "@/components/opensal/lib/use-theme"\n\nsetColorTheme("${theme}")` : `The color theme is ${files.themes[theme].name}, light and dark.${files.themes[theme].opens === "dark" ? ' It is at its best in the dark: put the class "dark" on the html element.' : ""}`)
     if (setFont && newFace && typeface !== "none" && lock.target === "native") say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
   }
   if (combined.length && !dry) say(`\nYour changes and ours are combined in:\n${listed([...done], lock.dir)}`)
@@ -114,6 +124,7 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   // An edited file from before the default changed says which fonts to load, and not which one to use.
   if (there && !setFont && !fontIsYours && lock.target !== "native" && typeface && typeface !== "none" && typeface !== files.typefaces.default && !readFileSync(inside(root, fontAt), "utf8").includes("--typeface")) say(`\nNew projects use another typeface now. To keep ${files.typefaces.all[typeface].name}, add this to ${slash(fontAt)}:\n:root {\n  --typeface: var(--typeface-${typeface});\n}`)
   if (fontIsYours) say(`\nYou changed ${slash(fontAt)}, so the typeface was left as it is. Change it there, or use --overwrite to lose your changes.`)
+  if (colorsAreYours) say(`\nYou changed ${slash(colorAt)}, so the colors were left as they are. Change them there, or use --overwrite to lose your changes.`)
   if (todo.unused.length) say(`\nNo item uses ${todo.unused.length === 1 ? "this file" : "these files"} any more. Delete ${todo.unused.length === 1 ? "it" : "them"} if you don't:\n${listed(todo.unused, lock.dir)}`)
   if (style?.own) say(`\n${css} also sets colors of its own, like --background. The ones further down win, so take out what you don't want.`)
   if (need.differ.length) say(`\nYou have other versions of packages than the ones these were tested with. They were left alone:\n${need.differ.map((d) => `  ${d.name}: you have ${d.has}, tested with ${d.version}`).join("\n")}`)
@@ -126,7 +137,7 @@ async function install(root, names, options, { needsTheme = true } = {}) {
   return { project, lock }
 }
 
-const packagesOf = (files, lock) => [...files.collect(lock.items, lock.target).packages, ...typefaceFiles(files.typefaces, lock.typeface, lock.target).packages]
+const packagesOf = (files, lock) => [...files.collect(lock.items, lock.target).packages, ...typefaceFiles(files.typefaces, lock.typeface, lock.target).packages, ...(lock.target === "native" ? [] : themeFile(files.themes, lock.theme ?? "default", lock.typeface !== files.typefaces.default).packages)]
 
 /** Moves a project made from a template to a newer version of it, and its components with it. */
 async function updateTemplate(root, options) {
@@ -149,7 +160,7 @@ async function updateTemplate(root, options) {
 
 async function main(argv) {
   let parsed
-  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, typeface: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
+  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, typeface: { type: "string" }, theme: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
   const { values: options, positionals: [command, ...rest] } = parsed, root = process.cwd()
   if (options.version) return say(openFiles().version)
   if (options.help || !command || command === "help") return say(HELP)
@@ -165,7 +176,7 @@ async function main(argv) {
     for (const n of template.items) files.build(n, options.target ?? "web")
     const to = start(rest[0], template); writeLock(to, { version: "", target: options.target ?? "web", dir: "components/opensal", items: [], files: {}, template: recordOf(template) })
     say(`${template.title} ${template.version} in ${rest[0]}: ${count(template.files.size, "file")}.`)
-    await install(to, template.items, { typeface: options.typeface, "no-install": true, quiet: true })
+    await install(to, template.items, { typeface: options.typeface, theme: options.theme, "no-install": true, quiet: true })
     const manager = /^(pnpm|yarn|bun)\//.exec(process.env.npm_config_user_agent ?? "")?.[1] ?? "npm", project = readProject(to), need = missingPackages(project, packagesOf(files, readLock(to)))
     // The packages go in package.json first, so one install brings everything.
     const pkg = JSON.parse(readFileSync(join(to, "package.json"), "utf8")), add = (key, list) => { for (const p of list) { const at = p.lastIndexOf("@"); (pkg[key] ??= {})[p.slice(0, at)] = p.slice(at + 1) } pkg[key] = Object.fromEntries(Object.entries(pkg[key] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) }
@@ -178,14 +189,14 @@ async function main(argv) {
   if (command === "add") { if (!rest.length) throw new Problem("Say what to add, like `npx @opensal/ui add button`. `npx @opensal/ui list` shows everything."); return void (await install(root, rest, options)) }
   if (command === "update") { if (rest.length) throw new Problem("update takes no names. Items share files, so they move together."); if (!readLock(root)?.items.length) throw new Problem("Nothing is installed here yet. Use `npx @opensal/ui add`."); if (readLock(root).template) return void (await updateTemplate(root, options)); if (options.template) throw new Problem("This project wasn't made from a template."); return void (await install(root, [], options)) }
   if (command === "connect") {
-    const [backend] = rest, project = readProject(root); if (rest.length > 1) throw new Problem("Connect one backend at a time.")
+    const backend = backendOf(rest[0]), project = readProject(root); if (rest.length > 1) throw new Problem("Connect one backend at a time.")
     const file = route(project, setUp(project, options).lock.dir, backend), at = inside(root, file.path)
     if (existsSync(at)) throw new Problem(`${file.path} is already there, and this tool never replaces it. Move it away first if you want a new one.`)
     await install(root, BACKENDS[backend], options, { needsTheme: false })
     if (options["dry-run"]) return say(`- write ${file.path}`)
     mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, file.text)
     say(`\nWrote ${file.path}. ${backend === "mock" ? "It only knows made-up patients, and refuses everyone in production." : "It refuses everyone until you write `sessionOf` and `maySee` in it."}`)
-    if (backend === "clinikehr") say("Put your key in your server's secrets as CLINIKEHR_API_KEY. Start with a test key. Never commit it.")
+    if (backend === "clinikapi") say("Put your key in your server's secrets as CLINIKAPI_API_KEY. Start with a test key. Never commit it.")
     if (!project.appFolder) say(`It exports \`${file.name}\`, which takes a Request and gives a Response. Serve it on POST /api/clinical.`)
     return say("It has no rate limit of its own, so put yours in front.")
   }

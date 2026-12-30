@@ -8,7 +8,7 @@ export default function Example() {
   return (
     <SignWordsScreen
       title="Your knee injection" detail="Example Clinic, for Rowan Sample"
-      logo={<svg width={40} height={40} viewBox="0 0 36 36" aria-hidden="true"><rect width={36} height={36} rx={9} className="fill-primary" /><path d="M8 12.5h20M8 24h20" strokeWidth={1.5} strokeOpacity={0.45} className="stroke-primary-foreground" /><path d="M7 21l6-3 5 2 5-9 6 4" fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="stroke-primary-foreground" /></svg>}
+      logo={<svg width={40} height={40} viewBox="0 0 36 36" aria-hidden="true"><rect width={36} height={36} rx={9} className="fill-primary" /><path transform="translate(5.5 5.5) scale(.521)" className="fill-primary-foreground" d="M13.24 32.36A18.8 18.8 0 0 1 25.25 1.68L25.60 10.75A9.8 9.8 0 0 0 19.65 25.95ZM34.76 15.64A18.8 18.8 0 0 1 8.29 42.12L14.70 35.70A9.8 9.8 0 0 0 28.35 22.05ZM28.81 7.82a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0 -11.6 0Z" /></svg>}
       // Words and numbers for the picture only. Use your own approved text.
       parts={[
         { id: "what", hue: "violet", title: "What happens", text: "A thin needle puts a steroid into your left knee. It takes about five minutes.", picture: (width) => <NeedlePicture width={width} label="A knee from the side, with a thin needle going into the space behind the kneecap" /> },

@@ -3,13 +3,13 @@
 import * as React from "react"
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 
-import { AlertCircleIcon } from "../../shared/icons"
+import { AlertCircleIcon, type IconShape } from "../../shared/icons"
 import { usePill, type Shape } from "../../shared/shape"
 import { cn } from "../lib/utils"
 import { Icon } from "./icon"
 
 type SegmentedProps<T extends string> = {
-  options: { value: T; label: string; count?: number }[]
+  options: { value: T; label: string; count?: number; icon?: IconShape }[]
   /** Null when nothing is chosen yet. */
   value?: T | null
   defaultValue?: T
@@ -32,7 +32,7 @@ function Segmented<T extends string>({ options, value, defaultValue, onValueChan
     <div role="group" {...props} className={cn("flex gap-0.75 rounded-[10px] bg-muted p-0.75", size === "sm" && "inline-flex gap-0 rounded-lg p-0.5", pill && "rounded-full", className)}>
       {options.map((o) => (
         <ButtonPrimitive key={o.value} aria-pressed={o.value === now} data-agent-confirm={personOnly ? "Only a person can do this" : undefined} data-person-only={personOnly ? "" : undefined} onClick={(_: React.MouseEvent<HTMLElement>, details?: { source?: string }) => { if (personOnly && details?.source === "agent") return; setOwn(o.value); onValueChange?.(o.value) }} className={cn("relative h-8.5 flex-1 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5 cursor-pointer rounded-chip px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-segment aria-pressed:text-foreground", size === "lg" && "h-9 px-2 pointer-coarse:after:-inset-y-1", size === "sm" && "h-7 pointer-coarse:after:-inset-y-2 min-w-8.5 flex-none rounded-check px-2 text-[13px]/4.5", pill && "rounded-full")}>
-          {o.count === undefined ? o.label : <>{`${o.label} `}<span className="font-normal tabular-nums">{o.count}</span></>}
+          {o.icon && <Icon icon={o.icon} size={size === "sm" ? 16 : 18} className="mr-1.5 inline-block align-[-3px]" />}{o.count === undefined ? o.label : <>{`${o.label} `}<span className="font-normal tabular-nums">{o.count}</span></>}
         </ButtonPrimitive>
       ))}
     </div>

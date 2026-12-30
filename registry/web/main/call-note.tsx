@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { MicrophoneIcon, MicrophoneOffIcon, PencilIcon, SparklesIcon } from "../../shared/app-icons"
+import { MicrophoneIcon, MicrophoneOffIcon, PencilIcon, AgentIcon } from "../../shared/app-icons"
 import { FileIcon, LinkIcon, SettingsIcon, ChevronLeftIcon } from "../../shared/icons"
 import { RecordIcon, ScreenShareIcon, UserAddIcon, WifiIcon } from "../../shared/main-icons"
 import { callTime, type CallFact, type CallMessage, type CallPerson, type HeardLine, type NotePart } from "../../shared/main/call"
@@ -67,7 +67,7 @@ function Large(props: Inner) {
           <Heard {...props} className="mt-3.5" />
         </Card>
         <section aria-label="Video" className="@container/video flex min-w-0 flex-col gap-3">
-          <div className="relative min-h-0 flex-1 overflow-hidden rounded-[28px] bg-stage"><Feed person={person} width={380} lift={70} className="absolute inset-0" /><span className="absolute top-4 left-4 flex h-8.5 items-center gap-2 rounded-full bg-stage px-3.5 font-semibold text-primary-foreground"><Icon icon={person.muted ? MicrophoneOffIcon : MicrophoneIcon} size={16} />{person.name}</span><div className="absolute top-4 right-4"><SelfView self={self} on={media.camera} width={150} height={108} /></div><div className="absolute inset-x-6 bottom-5 flex justify-center"><Caption media={media} caption={caption} className="max-w-151 rounded-[26px] bg-stage px-5.5 py-3 text-center text-lg/6.5 font-medium text-primary-foreground" /></div></div>
+          <div className="relative min-h-0 flex-1 overflow-hidden rounded-[28px] bg-stage"><Feed person={person} width={380} lift={70} className="absolute inset-0" /><span className="absolute top-4 left-4 flex h-8.5 items-center gap-2 rounded-full bg-stage px-3.5 font-semibold text-on-solid"><Icon icon={person.muted ? MicrophoneOffIcon : MicrophoneIcon} size={16} />{person.name}</span><div className="absolute top-4 right-4"><SelfView self={self} on={media.camera} width={150} height={108} /></div><div className="absolute inset-x-6 bottom-5 flex justify-center"><Caption media={media} caption={caption} className="max-w-151 rounded-[26px] bg-stage px-5.5 py-3 text-center text-lg/6.5 font-medium text-on-solid" /></div></div>
           <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><CallControls media={media} onMediaChange={onMediaChange} /></div><div className="flex items-center gap-2"><PillButton onClick={onShare} className="h-13 @max-[590px]/video:w-13 @max-[590px]/video:px-0"><Icon icon={ScreenShareIcon} size={20} /><span className="@max-[590px]/video:sr-only">Share</span></PillButton><PillButton onClick={onDraw} className="h-13 @max-[590px]/video:w-13 @max-[590px]/video:px-0"><Icon icon={PencilIcon} size={20} /><span className="@max-[590px]/video:sr-only">Draw</span></PillButton><PillButton onClick={onRecord} agentConfirm="Asks everyone in the visit whether it may be recorded" className="h-13 @max-[590px]/video:w-13 @max-[590px]/video:px-0"><Icon icon={RecordIcon} size={20} /><span className="@max-[590px]/video:sr-only">Record</span></PillButton></div><LeaveButton onLeave={onLeave} /></div>
         </section>
         <Card aria-label="Side panel" className="col-span-2 min-h-70 gap-0 overflow-y-auto px-4.5 pt-3.5 pb-4.5 @min-[1190px]/main:col-span-1">
@@ -90,7 +90,7 @@ function Heard({ heard, onAddHeard, part, phone, className }: Pick<Inner, "heard
   if (!heard.length) return null
   return (
     <section aria-label="Heard in the call" className={cn("rounded-[24px] bg-violet-surface px-4 pt-3.5 pb-1.5", className)}>
-      <div className="flex items-center gap-2 font-semibold text-violet-foreground"><Icon icon={SparklesIcon} />Heard in the call</div><p className="mt-0.5 mb-2 text-[13px]/4.5">Written by AI. Add only what is right.</p>
+      <div className="flex items-center gap-2 font-semibold text-violet-foreground"><Icon icon={AgentIcon} />Heard in the call</div><p className="mt-0.5 mb-2 text-[13px]/4.5">Written by AI. Add only what is right.</p>
       {heard.map((h) => <div key={h.id} className={cn("flex items-center gap-2 border-t border-violet-soft", phone ? "min-h-13.25" : "min-h-12.25")}><span className="min-w-0 flex-1">{h.text}</span>{h.added ? <Status kind="normal" className={RISE}>Added</Status> : <PillButton personOnly aria-label={`Add to your note: ${h.text}`} onClick={() => onAddHeard(h, part)} className={cn("px-3 text-violet-foreground hover:bg-violet-soft hover:text-violet-foreground", phone ? "h-11" : "h-9")}>Add</PillButton>}</div>)}
     </section>
   )
@@ -100,7 +100,7 @@ function Chat({ messages, to, onSend }: { messages: CallMessage[]; to: string; o
   return (
     <div className={cn("flex flex-1 flex-col gap-2.5", RISE)}>
       <div role="log" aria-label="Messages" className="flex flex-col gap-2.5">{messages.map((m) => m.file ? <div key={m.id} className={cn("flex items-center gap-2.5 rounded-[20px] bg-muted px-3.5 py-2.5", m.mine ? "self-end" : "self-start")}><Icon icon={FileIcon} /><b className="font-semibold">{m.file}</b></div> : <p key={m.id} className={cn("max-w-60 rounded-[20px] px-3.5 py-2.5", m.mine ? "self-end bg-primary text-primary-foreground" : "self-start bg-muted")}>{m.text}</p>)}</div>
-      <form className="mt-auto" data-agent-confirm={`Sends a message to ${to}`} onSubmit={(e) => { e.preventDefault(); if (text.trim()) { onSend(text.trim()); setText("") } }}><input aria-label={`Message ${to}`} placeholder={`Message ${to}`} value={text} onChange={(e) => setText(e.target.value)} className={cn("h-11 w-full rounded-full border border-input bg-card px-4 text-sm pointer-coarse:text-base placeholder:text-muted-foreground", RING)} /></form>
+      <form method="post" className="mt-auto" data-agent-confirm={`Sends a message to ${to}`} onSubmit={(e) => { e.preventDefault(); if (text.trim()) { onSend(text.trim()); setText("") } }}><input aria-label={`Message ${to}`} placeholder={`Message ${to}`} value={text} onChange={(e) => setText(e.target.value)} className={cn("h-11 w-full rounded-full border border-input bg-card px-4 text-sm pointer-coarse:text-base placeholder:text-muted-foreground", RING)} /></form>
     </div>
   )
 }
@@ -110,7 +110,7 @@ function Phone(props: Inner) {
   return (
     <div className="flex h-svh min-h-160 flex-col bg-background text-base/5.5 text-foreground">
       <div className={cn("relative h-[44%] max-h-93 min-h-60 shrink-0 overflow-hidden", TOP)}><Feed person={person} width={262} className="absolute inset-0" />
-        <div className="absolute inset-x-4 top-[calc(var(--top)+5px)] flex items-start justify-between"><div className="flex flex-col items-start gap-2"><h1 className="flex h-10 items-center gap-2 rounded-full bg-stage px-3.5 text-base/5.5 font-semibold text-primary-foreground tabular-nums"><LiveDot className="size-2.25 bg-mint" />{person.name} {callTime(seconds)}</h1>{warning && <Warn>{warning}</Warn>}</div><SelfView self={self} on={media.camera} width={74} height={96} className="rounded-[18px]" /></div></div>
+        <div className="absolute inset-x-4 top-[calc(var(--top)+5px)] flex items-start justify-between"><div className="flex flex-col items-start gap-2"><h1 className="flex h-10 items-center gap-2 rounded-full bg-stage px-3.5 text-base/5.5 font-semibold text-on-solid tabular-nums"><LiveDot className="size-2.25 bg-mint" />{person.name} {callTime(seconds)}</h1>{warning && <Warn>{warning}</Warn>}</div><SelfView self={self} on={media.camera} width={74} height={96} className="rounded-[18px]" /></div></div>
       <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-3.5 pb-3">
         <Segmented aria-label="Show" value={show} onValueChange={setShow} options={[{ value: "heard", label: "Heard" }, { value: "chart", label: "Chart" }, { value: "note", label: "Note" }]} className="shrink-0 *:h-11" />
         {show === "heard" ? <Heard {...props} phone className={cn("shrink-0 pb-1", RISE)} /> : show === "chart" ? <section aria-label="Chart" className={cn("shrink-0 rounded-[24px] border border-border bg-card px-4 py-1.5", RISE)}>{home && <Fact fact={{ ...home, trend: undefined }} />}{facts.map((f) => <Fact key={f.id} fact={f} />)}</section>

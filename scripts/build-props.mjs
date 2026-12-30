@@ -1,11 +1,14 @@
 // Reads every component's props out of its own types, for the docs. What the docs say can't drift from the code.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { relative, resolve } from "node:path"
 import ts from "typescript"
+import { wordsFor } from "./prop-words.mjs"
 
 const items = JSON.parse(readFileSync("registry/items.json", "utf8")), native = JSON.parse(readFileSync("registry/native-items.json", "utf8"))
 const at = (root, e) => resolve(e.startsWith("shared/") ? `registry/${e}` : `registry/${root}/${e}`), entries = (root, list) => list.map((i) => [i.name, [i.entry].flat().map((e) => at(root, e))])
-const config = ts.parseJsonConfigFileContent(ts.readConfigFile("tsconfig.json", ts.sys.readFile).config, ts.sys, "."), web = entries("web", items), apps = entries("native", native.filter((n) => [n.entry].flat()[0].startsWith("apps/")))
+const config = ts.parseJsonConfigFileContent(ts.readConfigFile("tsconfig.json", ts.sys.readFile).config, ts.sys, "."), web = entries("web", items), onWeb = new Set(items.map((i) => i.name)),
+  // A phone item keeps its own name, unless a web item has it.
+  apps = entries("native", native).map(([name, files]) => [onWeb.has(name) ? `native:${name}` : name, files])
 const program = ts.createProgram([...new Set([...config.fileNames, ...web.flatMap((x) => x[1]), ...apps.flatMap((x) => x[1])])], config.options), checker = program.getTypeChecker(), OURS = resolve("registry")
 const words = (s) => ts.displayPartsToString(s.getDocumentationComment(checker)).replace(/\s+/g, " ").trim()
 const FLAGS = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
@@ -19,7 +22,7 @@ function propsOf(type, where) {
     .map((p) => { const d = p.declarations[0], optional = !!(p.flags & ts.SymbolFlags.Optional); return { name: p.name, type: short(ts.isPropertySignature(d) && d.type ? d.type.getText() : checker.typeToString(checker.getTypeOfSymbolAtLocation(p, where), undefined, FLAGS)), required: !optional, about: words(p) } })
     .sort((a, b) => Number(b.required) - Number(a.required))
 }
-const ours = (d) => d && resolve(d.getSourceFile().fileName).startsWith(OURS), inShared = (d) => ["registry/shared", "registry/web/lib", "registry/native/apps"].some((r) => resolve(d.getSourceFile().fileName).startsWith(resolve(r)))
+const ours = (d) => d && resolve(d.getSourceFile().fileName).startsWith(OURS), inShared = (d) => ["registry/shared", "registry/web/lib", "registry/native/apps", "registry/native/lib"].some((r) => resolve(d.getSourceFile().fileName).startsWith(resolve(r)))
 /** The shapes a piece of code names, and the shapes those name, so nobody has to go looking for them. */
 function namesIn(node, found, depth = 0) {
   if (depth > 6) return
@@ -54,7 +57,7 @@ export function readProps() {
         if (!d || resolve(d.getSourceFile().fileName) !== file) continue
         const type = checker.getTypeOfSymbolAtLocation(real, d), isPart = /^[A-Z][a-z]/.test(s.name) && type.getCallSignatures().length
         if (isPart) {
-          parts.push({ name: s.name, about: words(real), props: propsOf(type, d) })
+          parts.push({ name: s.name, about: words(real), props: propsOf(type, d).map((p) => ({ ...p, about: p.about || wordsFor(s.name, p) })) })
           const first = type.getCallSignatures()[0].getParameters()[0]
           for (const p of first ? checker.getTypeOfSymbolAtLocation(first, d).getProperties() : []) for (const x of p.declarations ?? []) if (ours(x)) { const holder = ts.isPropertySignature(x) ? x : undefined; if (holder) namesIn(holder, types) }
         } else if (file.startsWith(resolve("registry/shared/data")) || file.startsWith(resolve("registry/web/lib"))) {
@@ -72,4 +75,15 @@ export function readProps() {
   for (const name of Object.keys(out).filter((n) => n.startsWith("data-"))) out[name].types = out[name].types.filter((t) => !shared.has(t.name))
   return out
 }
-if (process.argv[1]?.endsWith("build-props.mjs")) { mkdirSync("docs/generated", { recursive: true }); writeFileSync("docs/generated/props.json", JSON.stringify(readProps())); console.log("props read") }
+if (process.argv[1]?.endsWith("build-props.mjs")) { mkdirSync("docs/generated", { recursive: true }); 
+  // One small file for each page, so a page only downloads its own.
+  const props = readProps(), PAGES = "docs/generated/pages"
+  rmSync(PAGES, { recursive: true, force: true }); mkdirSync(PAGES, { recursive: true })
+  const catalog = JSON.parse(readFileSync("docs/generated/catalog.json", "utf8")).items, phoneCode = (n) => { const i = catalog.find((x) => x.name === n); return i ? (i.builds.web ? i.builds.native?.example : i.example) ?? null : null }
+  for (const [name, { parts, functions, types }] of Object.entries(props)) { const web = onWeb.has(name), own = name.replace("native:", ""); writeFileSync(`${PAGES}/${web ? "web" : "native"}-${own}.json`, JSON.stringify({ parts, functions, types, code: web ? null : phoneCode(own) })) }
+  writeFileSync("docs/generated/index.json", JSON.stringify(Object.fromEntries(Object.entries(props).map(([n, { file, pill }]) => [n, { file, pill }]))))
+  // The light colors under a name, so one part of a dark page can stay light.
+const css = readFileSync("registry/web/theme.css", "utf8"), themes = JSON.parse(readFileSync("tokens/tokens.json", "utf8")).themes
+  writeFileSync("docs/generated/light.css", `.light {${/:root \{([\s\S]*?)\n\}/.exec(css)[1]}\n}\n${Object.entries(themes).map(([id, t]) => `.light[data-theme="${id}"] {\n  color-scheme: light;\n${Object.entries(t.color).map(([n, v]) => `  --${n}: ${v[0]};`).join("\n")}\n}`).join("\n")}\n`)
+  console.log("props read")
+}

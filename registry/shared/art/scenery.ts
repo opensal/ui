@@ -9,25 +9,25 @@ export const LAKE: Picture = { width: 390, height: 260, layers: [
     { c: [232, 50, 24], fill: "sceneSun" },
   ] },
   { move: "cloud1", shapes: [
-    { d: "M296 112a10.8 10.8 0 0 1 3.6 -20.7a15.3 15.3 0 0 1 28.8 -3.6a11.7 11.7 0 0 1 7.2 24.3z", fill: "primaryForeground", o: 0.9 },
+    { d: "M296 112a10.8 10.8 0 0 1 3.6 -20.7a15.3 15.3 0 0 1 28.8 -3.6a11.7 11.7 0 0 1 7.2 24.3z", fill: "onSolid", o: 0.9 },
   ] },
   { move: "cloud2", shapes: [
-    { d: "M76 60a8.4 8.4 0 0 1 2.8 -16.1a11.9 11.9 0 0 1 22.4 -2.8a9.1 9.1 0 0 1 5.6 18.9z", fill: "primaryForeground", o: 0.9 },
+    { d: "M76 60a8.4 8.4 0 0 1 2.8 -16.1a11.9 11.9 0 0 1 22.4 -2.8a9.1 9.1 0 0 1 5.6 18.9z", fill: "onSolid", o: 0.9 },
   ] },
   { shapes: [
     { d: "M0 150L60 88L98 118L158 44L214 116L250 86L322 140L390 96V260H0Z", fill: "sceneFar" },
-    { d: "M158 44L178 70L164 66L152 78L140 66Z", fill: "primaryForeground" },
+    { d: "M158 44L178 70L164 66L152 78L140 66Z", fill: "onSolid" },
     { d: "M0 178C60 140 110 152 160 160S280 130 390 160V260H0Z", fill: "sceneMid" },
     { d: "M0 196C90 180 180 190 390 186V260H0Z", fill: "sceneLake" },
   ] },
   { move: "wave1", shapes: [
-    { d: "M120 206H176", stroke: "primaryForeground", w: 2.5, o: 0.6 },
+    { d: "M120 206H176", stroke: "onSolid", w: 2.5, o: 0.6 },
   ] },
   { move: "wave2", shapes: [
-    { d: "M210 218H288", stroke: "primaryForeground", w: 2.5, o: 0.6 },
+    { d: "M210 218H288", stroke: "onSolid", w: 2.5, o: 0.6 },
   ] },
   { move: "wave3", shapes: [
-    { d: "M150 230H196", stroke: "primaryForeground", w: 2.5, o: 0.6 },
+    { d: "M150 230H196", stroke: "onSolid", w: 2.5, o: 0.6 },
   ] },
   { shapes: [
     { d: "M0 214C50 200 90 216 120 260H0Z", fill: "sceneNear" },
@@ -47,7 +47,7 @@ export const WOOD: Picture = { width: 390, height: 260, layers: [
     { c: [292, 58, 24], fill: "sceneSun" },
   ] },
   { move: "cloud1", shapes: [
-    { d: "M90 60a10.8 10.8 0 0 1 3.6 -20.7a15.3 15.3 0 0 1 28.8 -3.6a11.7 11.7 0 0 1 7.2 24.3z", fill: "primaryForeground", o: 0.9 },
+    { d: "M90 60a10.8 10.8 0 0 1 3.6 -20.7a15.3 15.3 0 0 1 28.8 -3.6a11.7 11.7 0 0 1 7.2 24.3z", fill: "onSolid", o: 0.9 },
   ] },
   { shapes: [
     { d: "M0 142C80 96 150 120 210 128S330 90 390 116V260H0Z", fill: "sceneFar" },
@@ -75,7 +75,7 @@ export const HILLS: Picture = { width: 390, height: 260, layers: [
     { c: [96, 118, 24], fill: "sceneSun" },
   ] },
   { move: "cloud1", shapes: [
-    { d: "M268 112a9 9 0 0 1 3 -17.2a12.8 12.8 0 0 1 24 -3a9.8 9.8 0 0 1 6 20.2z", fill: "primaryForeground", o: 0.9 },
+    { d: "M268 112a9 9 0 0 1 3 -17.2a12.8 12.8 0 0 1 24 -3a9.8 9.8 0 0 1 6 20.2z", fill: "onSolid", o: 0.9 },
   ] },
   { shapes: [
     { d: "M0 160C60 120 130 130 190 150S320 110 390 140V260H0Z", fill: "sceneMeadow" },

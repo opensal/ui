@@ -4,7 +4,7 @@ import { Icon } from "@/components/opensal/ui/icon"
 
 export default function Example() {
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap justify-center items-center gap-2.5">
       <Button>Save note</Button>
       <Button variant="secondary"><Icon icon={PlusIcon} />Add allergy</Button>
       <Button variant="ghost">Skip</Button>

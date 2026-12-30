@@ -35,8 +35,8 @@ export const PEBBLE: Picture = { width: 192, height: 168, layers: [
   { move: "eyes", shapes: [
     { e: [80, 98, 6, 7.5], fill: "pebbleEye" },
     { e: [116, 98, 6, 7.5], fill: "pebbleEye" },
-    { c: [82, 95, 2], fill: "primaryForeground" },
-    { c: [118, 95, 2], fill: "primaryForeground" },
+    { c: [82, 95, 2], fill: "onSolid" },
+    { c: [118, 95, 2], fill: "onSolid" },
   ] },
   { shapes: [
     { d: "M88 113c4 5 16 5 20 0", stroke: "pebbleEye", w: 4 },

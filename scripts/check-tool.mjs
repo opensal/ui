@@ -23,12 +23,12 @@ async function web(target, browser) {
   const has = Object.keys(JSON.parse(readFileSync(join(app, "package.json"), "utf8")).dependencies); assert.equal(has.some((d) => d.startsWith("@ui-sdk/")), edition === "sdk")
   await showWebApp(made, edition, browser, "Figtree")
   for (const [id, name] of [["sn-pro", "SN Pro"], ["geist", "Geist"], ["figtree", "Figtree"]]) { await tool(app, "init", "--typeface", id); await showWebApp(made, edition, browser, name) }
-  for (const backend of ["clinikehr", "own-api", "mock"]) {
+  for (const backend of ["clinikapi", "own-api", "mock"]) {
     await tool(app, "connect", backend); await run(app, "npx", "tsc", "--noEmit"); await run(app, "npx", "vite", "build", "--ssr", "src/server/clinical.ts", "--outDir", `server-${backend}`)
-    const file = join(app, `server-${backend}/clinical.js`); assert.ok(existsSync(file)); const { clinicalHandler } = await import(pathToFileURL(file).href), was = { mode: process.env.NODE_ENV, key: process.env.CLINIKEHR_API_KEY }
+    const file = join(app, `server-${backend}/clinical.js`); assert.ok(existsSync(file)); const { clinicalHandler } = await import(pathToFileURL(file).href), was = { mode: process.env.NODE_ENV, key: process.env.CLINIKAPI_API_KEY }
     const ask = async () => (await clinicalHandler(new Request("http://localhost/api/clinical", { method: "POST", headers: { "content-type": "application/json", origin: "http://localhost", "sec-fetch-site": "same-origin" }, body: JSON.stringify({ operation: "list", patientId: "p1", type: "allergies" }) }))).status
-    process.env.CLINIKEHR_API_KEY = "made-up"; for (const mode of ["production", "development"]) { process.env.NODE_ENV = mode; const status = await ask(); assert.ok(status >= 400 && status < 500, `${backend} answered ${status} to a stranger in ${mode}`) }
-    for (const [k, v] of [["NODE_ENV", was.mode], ["CLINIKEHR_API_KEY", was.key]]) if (v === undefined) delete process.env[k]; else process.env[k] = v
+    process.env.CLINIKAPI_API_KEY = "made-up"; for (const mode of ["production", "development"]) { process.env.NODE_ENV = mode; const status = await ask(); assert.ok(status >= 400 && status < 500, `${backend} answered ${status} to a stranger in ${mode}`) }
+    for (const [k, v] of [["NODE_ENV", was.mode], ["CLINIKAPI_API_KEY", was.key]]) if (v === undefined) delete process.env[k]; else process.env[k] = v
     rmSync(join(app, "src/server"), { recursive: true })
   }
   await tool(app, "status", "--strict"); rmSync(app, { recursive: true, force: true })

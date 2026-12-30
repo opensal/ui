@@ -56,9 +56,9 @@ export const BODY: Picture = { width: 260, height: 510, layers: [
 export const KNEE: Picture = { width: 360, height: 330, layers: [
   { shapes: [
     { d: "M96 0C92 70 98 118 118 150C132 176 128 220 118 330H214C212 262 222 214 232 176C238 146 240 70 246 0Z", fill: "skin2" },
-    { d: "M128 0C126 60 132 96 140 122C150 142 188 142 200 122C210 96 212 60 214 0Z", fill: "primaryForeground" },
-    { d: "M146 170C156 154 190 154 200 170C206 196 196 250 194 330H148C148 262 140 210 146 170Z", fill: "primaryForeground" },
-    { e: [118, 142, 15, 26], fill: "primaryForeground", t: "rotate(8 118 142)" },
+    { d: "M128 0C126 60 132 96 140 122C150 142 188 142 200 122C210 96 212 60 214 0Z", fill: "onSolid" },
+    { d: "M146 170C156 154 190 154 200 170C206 196 196 250 194 330H148C148 262 140 210 146 170Z", fill: "onSolid" },
+    { e: [118, 142, 15, 26], fill: "onSolid", t: "rotate(8 118 142)" },
     { d: "M136 140C150 152 192 152 206 138C208 150 206 158 202 164C188 154 156 154 144 166C138 158 136 150 136 140Z", fill: "blue" },
   ] },
   { move: "needle", shapes: [

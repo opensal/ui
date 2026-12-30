@@ -36,7 +36,7 @@ function ClinicCheckInScreen({ when, clinician, details, health, topics, onSend,
   const cards: { title: string; icon: IconShape; body: React.ReactNode; yes: string; other: string; onOther: () => void }[] = [
     { title: "Is this still you?", icon: UserCircleIcon, body: <Facts facts={details} />, yes: "Yes, all correct", other: "Change something", onOther: onChangeDetails },
     { title: "Anything changed?", icon: MedicinesIcon, body: <Facts facts={health} />, yes: "Nothing changed", other: "Update my list", onOther: onUpdateHealth },
-    { title: "What would you like to talk about?", icon: ChatIcon, body: <Picks aria-label="What would you like to talk about?" className="pt-1.5" options={topics} value={picked} onValueChange={setPicked} on={["bg-blue-solid", "text-primary-foreground"]} off={["bg-blue-surface", "text-blue-foreground"]} itemClassName="h-11.5" textClassName="text-base/5.5" />, yes: picked.length ? `Send to ${clinician}` : "Skip this", other: "Write it myself", onOther: onWriteTopic },
+    { title: "What would you like to talk about?", icon: ChatIcon, body: <Picks aria-label="What would you like to talk about?" className="pt-1.5" options={topics} value={picked} onValueChange={setPicked} on={["bg-blue-solid", "text-on-solid"]} off={["bg-blue-surface", "text-blue-foreground"]} itemClassName="h-11.5" textClassName="text-base/5.5" />, yes: picked.length ? `Send to ${clinician}` : "Skip this", other: "Write it myself", onOther: onWriteTopic },
   ]
   return (
     <AppScreen {...edges} hue="blue" title={done ? "All done" : "Check in"} subtitle={when} onBack={onBack} hero={
@@ -48,7 +48,7 @@ function ClinicCheckInScreen({ when, clinician, details, health, topics, onSend,
             <View className="size-14 items-center justify-center rounded-full bg-blue-surface"><Icon icon={icon} size={28} color="blueForeground" /></View><Text role="heading" aria-level={2} className="mt-3 mb-2.5 text-[25px]/7.5 font-bold tracking-[-0.6px]">{title}</Text><Glide ms={300} style={{ opacity: far === 0 ? 1 : 0 }}>{body}</Glide>
           </Glide>))}
         {done && <Enter how="pop" role="status" className="pt-1.5">
-          <View className="size-37.5 items-center justify-center self-center"><Loop name="halo" className="absolute size-30 rounded-full bg-green" /><View className="size-30 items-center justify-center rounded-full bg-green-solid"><Svg width={64} height={64} viewBox="0 0 24 24" aria-hidden><Line d="M5 13L10 18L19 7" color="primaryForeground" width={2.6} ms={600} delay={250} /></Svg></View></View>
+          <View className="size-37.5 items-center justify-center self-center"><Loop name="halo" className="absolute size-30 rounded-full bg-green" /><View className="size-30 items-center justify-center rounded-full bg-green-solid"><Svg width={64} height={64} viewBox="0 0 24 24" aria-hidden><Line d="M5 13L10 18L19 7" color="onSolid" width={2.6} ms={600} delay={250} /></Svg></View></View>
           <Text role="heading" aria-level={2} className="text-center text-[32px]/9.25 font-bold tracking-[-1px]">You are checked in</Text><Text className="mt-1.5 text-center text-lg/6.25 text-muted-foreground">{arrive}</Text>
           <View className="mt-5 flex-row items-center gap-3 rounded-[24px] border border-border bg-card px-4 py-3.5"><Icon icon={LocationIcon} size={26} color="blueForeground" /><View className="min-w-0 flex-1"><Text className="font-semibold">{place.name}</Text><Text className="text-sm/5.5 text-muted-foreground">{place.detail}</Text></View></View>
         </Enter>}
