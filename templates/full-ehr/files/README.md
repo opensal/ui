@@ -8,7 +8,7 @@ npm run dev
 
 Open http://localhost:3000 and sign in. In the sample app any password and any six numbers work.
 
-**It is a preview, with made-up people. It is not for real patients.** Before you use it for care you need your own sign-in, your own server for records, and a clinical and a security review.
+**It is a preview, with made-up people. It is not for real patients.** Before you use it for care you need the real sign-in below, your own server for records, and a clinical, a security and a legal review.
 
 ## Where things are
 
@@ -18,14 +18,38 @@ Open http://localhost:3000 and sign in. In the sample app any password and any s
 | `features` | The screens, one folder for each section |
 | `data` | What the screens ask for (`source.ts`), and the made-up answers (`sample.ts`) |
 | `lib` | Who is signed in, and checks of what a browser sends |
+| `db` | The tables for staff accounts, rights and the sign-in log |
 | `components/opensal` | The OpenSal UI components |
 | `.opensal` | The original of every file, so updates can tell your changes from ours. Commit it |
 
 ## Make it yours
 
-1. **Records.** Write your own `Source` with the functions in `data/source.ts`, and return it from `data/index.ts`. Every function gets the signed-in person: check there what they may see.
-2. **Sign-in.** Replace `lib/session.ts`. The sample one refuses to run in production.
+1. **Records.** Write your own `Source` with the functions in `data/source.ts`, and return it from `data/index.ts`. `data/rights.ts` says which right each function needs, and refuses the rest. Which patients somebody may see is for your `Source` to check.
+2. **Sign-in.** Turn on the real one, below. The sample one refuses to run in production.
 3. **Sections you don't need.** Delete the folder in `app` and in `features`, and its line in `features/frame/places.ts`.
+
+## Turn on the real sign-in
+
+It uses [Better Auth](https://better-auth.com), inside this app and on your own Postgres. No other company holds your accounts.
+
+1. In `.env.local`, set `DATABASE_URL`, `AUTH_SECRET` (make one with `openssl rand -base64 32`), `APP_URL`, and `ALLOW_SIGN_UP=yes`.
+2. Run `npm run db:setup`, then `npm run dev`. Until you set `SMTP_URL`, emails are printed where the app runs.
+3. Open `/sign-up` and make your clinic. Then take `ALLOW_SIGN_UP` away, so nobody else can.
+
+| What it does | How |
+|---|---|
+| Second step for everybody | A passkey or a sign-in app, with 8 backup codes. No text messages and no codes by email |
+| Locks | After 15 minutes, or 5 if the owner says so. What was being written stays |
+| Asks again | Before signing, refills, and changes to who may do what, after 10 minutes |
+| Stops guessing | 10 wrong passwords, and that account waits 15 minutes |
+| Rights | Read again for every request. Turning somebody off counts at once |
+| Log | Every sign-in and every change of access. The database refuses to change it |
+
+Lost phone: a backup code, or a colleague with the settings right presses Lost phone on the team page. For an owner with neither, run `npm run staff:reset -- owner@example.com` where the database can be reached.
+
+Before you go live: serve it over https, keep `AUTH_SECRET` and the database out of the code, and set `IP_HEADER` to the one your host writes itself. Your host, your database and your email company may each need an agreement about patient data. When Better Auth has a security update, take it the same day: `npm install better-auth@latest @better-auth/passkey@latest`. An account belongs to one clinic. Patients don't sign in here.
+
+To use Clerk or another service instead, see [Staff sign-in](https://opensal.dev/docs/build/staff-sign-in).
 
 ## Connect records with ClinikAPI
 

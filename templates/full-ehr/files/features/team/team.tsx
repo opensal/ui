@@ -17,7 +17,7 @@ import { Facts, Page, PageHead, Section } from "../parts/page"
 import { useTask } from "../parts/use-task"
 import { noteTo, setRule, turnOn } from "./actions"
 import { Badge, HowItIs, jobLine } from "./bits"
-import { Access, Again, Approve, Cancel, HandOver, Many, NewJob, NoteTo, TheirHours, TurnOff, type PanelName } from "./panels"
+import { Access, Again, Approve, Cancel, HandOver, Many, NewJob, NoteTo, Reset, TheirHours, TurnOff, type PanelName } from "./panels"
 
 const GROUPS = [{ value: "working", label: "Working here" }, { value: "invited", label: "Invited" }, { value: "off", label: "Turned off" }] as const
 type Group = (typeof GROUPS)[number]["value"]
@@ -30,7 +30,7 @@ const COLUMNS: Column<Colleague>[] = [
 const SEES = { all: "All patients", own: "Only their own patients", names: "Names and visits, not charts" }
 
 /** Everybody who works at the clinic, who is invited, and what each job may do. */
-export function Team({ team, jobs, rules }: { team: Colleague[]; jobs: ExtraJob[]; rules: Record<Rule, boolean> }) {
+export function Team({ team, jobs, rules, real }: { real?: boolean; team: Colleague[]; jobs: ExtraJob[]; rules: Record<Rule, boolean> }) {
   const [view, setView] = React.useState<"people" | "jobs">("people"), [group, setGroup] = React.useState<Group>("working"), [words, setWords] = React.useState(""), [picked, setPicked] = React.useState<string | null>(null), [open, setOpen] = React.useState(false), [panel, setPanel] = React.useState<PanelName | null>(null)
   const has = words.trim().toLowerCase(), rows = team.filter((p) => p.state === group && (!has || `${p.name} ${p.email} ${jobLine(p)} ${p.about}`.toLowerCase().includes(has))), person = rows.find((p) => p.id === picked) ?? rows[0], close = () => setPanel(null)
   const n = team.filter((p) => p.state === "working").length, wait = team.filter((p) => p.flag === "check-license").length
@@ -43,15 +43,15 @@ export function Team({ team, jobs, rules }: { team: Colleague[]; jobs: ExtraJob[
         <div className="flex flex-wrap items-center gap-2.5"><Segmented<Group> aria-label="Who" size="lg" value={group} onValueChange={(g) => { setGroup(g); setPicked(null) }} options={[...GROUPS]} className="max-sm:w-full sm:*:px-3.75" /><SearchBox label="Name, job or email" value={words} onChange={setWords} /></div>
         <ListAndDetail back="Team" label={person ? person.name : "Nobody"} open={open} onClose={() => setOpen(false)}
           list={<RecordList label="Team" rows={rows} columns={COLUMNS} grid="grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,.7fr)_162px] min-[68.75rem]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,.8fr)_162px]" tall="min-h-16.5" id={(p) => p.id} name={(p) => `${p.name}, ${jobLine(p)}`} selected={person?.id} onSelect={(p) => { setPicked(p.id); setOpen(true) }} empty={has ? "Nobody matches." : "Nobody here."} />}
-          detail={person && <Details person={person} onPanel={setPanel} />} />
+          detail={person && <Details person={person} real={real} onPanel={setPanel} />} />
       </>}
       {panel === "many" && <Many onClose={close} />}{panel === "job" && <NewJob onClose={close} />}
-      {props && <>{panel === "access" && <Access {...props} jobs={jobs} />}{panel === "off" && <TurnOff {...props} />}{panel === "approve" && <Approve {...props} />}{panel === "again" && <Again {...props} />}{panel === "fix-email" && <Again {...props} fix />}{panel === "cancel" && <Cancel {...props} />}{panel === "note" && <NoteTo {...props} />}{panel === "hours" && <TheirHours {...props} />}{panel === "hand-over" && <HandOver {...props} />}</>}
+      {props && <>{panel === "access" && <Access {...props} jobs={jobs} />}{panel === "reset" && <Reset {...props} />}{panel === "off" && <TurnOff {...props} />}{panel === "approve" && <Approve {...props} />}{panel === "again" && <Again {...props} />}{panel === "fix-email" && <Again {...props} fix />}{panel === "cancel" && <Cancel {...props} />}{panel === "note" && <NoteTo {...props} />}{panel === "hours" && <TheirHours {...props} />}{panel === "hand-over" && <HandOver {...props} />}</>}
     </Page>
   )
 }
 
-function Details({ person: p, onPanel }: { person: Colleague; onPanel: (name: PanelName) => void }) {
+function Details({ person: p, real, onPanel }: { person: Colleague; real?: boolean; onPanel: (name: PanelName) => void }) {
   const task = useTask(), ask = (words: string, said: string) => () => { void task.run(() => noteTo(p.id, words), said) }
   const facts = [{ label: "Email", value: <span className="wrap-anywhere">{p.email}</span> }, { label: "Works at", value: p.places.join(" and ") }, { label: "Can see", value: SEES[p.reach] }, ...(p.npi ? [{ label: "NPI", value: p.npi }] : []), ...(p.license ? [{ label: "License", value: `${p.license.state} ${p.license.number}, until ${p.license.ends}` }] : []), ...(p.hours ? [{ label: "On the calendar", value: p.hours }] : []), ...(p.secondStep && p.state === "working" ? [{ label: "Second step", value: p.secondStep }] : []), ...(p.linkEnds ? [{ label: "Link ends", value: p.linkEnds }] : [])]
   return (
@@ -60,10 +60,10 @@ function Details({ person: p, onPanel }: { person: Colleague; onPanel: (name: Pa
       <div><HowItIs person={p} /></div>
       {p.flag === "license-ends" && <Warning action={<Button variant="secondary" disabled={task.busy} onClick={ask("Your license ends soon. Please add the new one.", `${p.name} was asked for the new license`)}>Ask for the new one</Button>}>The license ends in {p.licenseDays} days. After that, signing is turned off.</Warning>}
       {p.flag === "no-second-step" && <Note hue="amber" icon={LockIcon} action={<Button variant="secondary" disabled={task.busy} onClick={ask("Please set up your second sign-in step.", "Reminder sent")}>Remind</Button>}>No second step yet. {p.name.split(" ")[0]} is asked at the next sign-in.</Note>}
-      {p.flag === "check-license" && <div className="flex flex-col gap-2.5 rounded-[18px] bg-accent px-4 py-3"><p><b className="font-semibold">Is this right?</b><br />NPI {p.npi} and license {p.license?.state} {p.license?.number} were found under this name.</p><div className="flex flex-wrap gap-2"><Button onClick={() => onPanel("approve")}>Approve</Button><Button variant="secondary" onClick={() => onPanel("note")}>Ask a question</Button></div></div>}
+      {p.flag === "check-license" && <div className="flex flex-col gap-2.5 rounded-[18px] bg-accent px-4 py-3"><p><b className="font-semibold">Is this right?</b><br />NPI {p.npi} and license {p.license?.state} {p.license?.number} {real ? "came with this name. Look them up with the state before you approve." : "were found under this name."}</p><div className="flex flex-wrap gap-2"><Button onClick={() => onPanel("approve")}>Approve</Button><Button variant="secondary" onClick={() => onPanel("note")}>Ask a question</Button></div></div>}
       <Facts items={facts} />
-      {p.state === "invited" && <><Timeline moments={p.steps} className="pt-1" /><div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => navigator.clipboard.writeText(`${location.origin}/join/${p.id}`).then(() => toast.success("Link copied. It works for this person only."), () => toast.error("The link was not copied"))}><Icon icon={CopyIcon} size={18} />Copy the link</Button><Button variant="secondary" onClick={() => onPanel("fix-email")}>Fix the email</Button></div><Actions><Button variant="destructive" onClick={() => onPanel("cancel")}>Cancel invite</Button><Button onClick={() => onPanel("again")}>Send again</Button></Actions></>}
-      {p.state === "working" && <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => onPanel("note")}>Message</Button><Button variant="secondary" onClick={() => onPanel("hours")}>Their hours</Button><a href="/account?view=log" className={buttonVariants({ variant: "secondary", className: "rounded-full px-4.5 no-underline" })}>What they opened</a></div>}
+      {p.state === "invited" && <><Timeline moments={p.steps} className="pt-1" /><div className="flex flex-wrap gap-2">{!real && <Button variant="secondary" onClick={() => navigator.clipboard.writeText(`${location.origin}/join/${p.id}`).then(() => toast.success("Link copied. It works for this person only."), () => toast.error("The link was not copied"))}><Icon icon={CopyIcon} size={18} />Copy the link</Button>}<Button variant="secondary" onClick={() => onPanel("fix-email")}>Fix the email</Button></div><Actions><Button variant="destructive" onClick={() => onPanel("cancel")}>Cancel invite</Button><Button onClick={() => onPanel("again")}>Send again</Button></Actions></>}
+      {p.state === "working" && <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => onPanel("note")}>Message</Button><Button variant="secondary" onClick={() => onPanel("hours")}>Their hours</Button><a href="/account?view=log" className={buttonVariants({ variant: "secondary", className: "rounded-full px-4.5 no-underline" })}>What they opened</a>{!p.owner && <Button variant="secondary" onClick={() => onPanel("reset")}>Lost phone</Button>}</div>}
       {p.state === "working" && (p.owner ? <Note icon={InfoIcon} action={<Button variant="secondary" onClick={() => onPanel("hand-over")}>Hand it over</Button>}>You own this clinic. Give it to someone else before you turn off your own account.</Note> : <Actions><Button variant="destructive" onClick={() => onPanel("off")}>Turn off</Button><Button onClick={() => onPanel("access")}>Change access</Button></Actions>)}
       {p.state === "off" && <Actions><Button agentConfirm={`Let ${p.name} work here again`} disabled={task.busy} onClick={() => task.run(() => turnOn(p.id), `${p.name.split(" ")[0]} was asked to set up sign-in again`)}>Turn on again</Button></Actions>}
     </>

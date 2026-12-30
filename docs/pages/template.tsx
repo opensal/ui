@@ -17,7 +17,7 @@ export const SECTIONS = [
 ]
 export const LISTS = [
   { title: "Ready to run", icon: CheckCircleIcon, tone: "text-status-normal", items: ["Every page, on phones, tablets and wide screens, light and dark.", "Video, card payments and claims, each with a test mode.", "Updates that combine our changes with yours.", "A log of who opened and changed what."] },
-  { title: "Yours to add", icon: ArrowRightIcon, tone: "text-accent-foreground", items: ["Your records and your sign-in.", "Your own keys for video, payments and claims.", "A review by a clinician and a security expert.", "E-prescribing stays in practice mode until you connect a certified service."] },
+  { title: "Yours to add", icon: ArrowRightIcon, tone: "text-accent-foreground", items: ["Your records, and a database for the sign-in.", "Your own keys for video, payments and claims.", "A review by a clinician and a security expert.", "E-prescribing stays in practice mode until you connect a certified service."] },
 ]
 export default function Template() {
   const [paused, setPaused] = React.useState(false), top = useArrive<HTMLElement>(0)

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 (2026-12-30)
+
+A real staff sign-in for the Full EHR template.
+
+- The Full EHR template is 0.5.0. Set `DATABASE_URL`, and staff sign in for real, with Better Auth inside your app and on your own Postgres. Without it the sample sign-in stays, so you can still try everything in a minute.
+- Everybody needs a second step: a passkey or a sign-in app, with backup codes. There are no text messages and no codes by email.
+- The app locks after 15 minutes, or 5 if the owner says so. What was being written stays.
+- Signing, refills and changes to who may do what ask who it is again after 10 minutes.
+- Every read and every save needs a right, in one list: `data/rights.ts`. The menu shows only what somebody may open.
+- Owners can turn off access at once, help with a lost phone, and hand the clinic over. The log of all this can't be changed.
+- New guide: Staff sign-in, with how to use Clerk or another service instead.
+
 ## 0.7.0 (2026-12-30)
 
 Four screens for signing in through a hospital, on the web and in React Native.

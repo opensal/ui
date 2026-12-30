@@ -46,13 +46,15 @@ export type Invite = {
   rights: Right[]; reach: Reach; sensitive: boolean; places: string[]
   npi: string; license: License; credentials: string; specialty: string; prescribes: boolean; words: string; by: "email" | "text"
 }
-export type NewClinic = { person: string; email: string; clinic: string; kind: string; place: string; rooms: string; signedAs: string; invites: { name: string; email: string; job: Job }[] }
+/** Somebody who signed in with both steps and has no place in a clinic yet. Null in the sample. */
+export type Person = { user: string; email: string; name: string } | null
+export type NewClinic = { person: string; /** Of the owner, when they see patients. */ npi?: string; license?: License; email: string; clinic: string; kind: string; place: string; rooms: string; signedAs: string; invites: { name: string; email: string; job: Job }[] }
 
 export type DayHours = { day: string; open: boolean; from: string; to: string }
 export type ExtraJob = { id: string; name: string; rights: Right[] }
 export const RULES = {
   second: { name: "A second step to sign in", detail: "Always on. It protects patient records." },
-  lock: { name: "Lock after 5 minutes", detail: "On shared computers" },
+  lock: { name: "Lock after 5 minutes", detail: "For shared computers. Otherwise after 15." },
   why: { name: "Ask why before opening a sensitive chart", detail: "The reason is kept in the log" },
   unused: { name: "Turn off accounts nobody used for 60 days", detail: "You get a list first" },
 } as const
@@ -64,10 +66,10 @@ export type Joined = { name: string; credentials: string; phone: string; languag
 
 export interface TeamSource {
   /** Makes a new clinic with its owner. Check the email code, the password and the second step on your server first. */
-  createClinic(clinic: NewClinic): Promise<void>
+  createClinic(clinic: NewClinic, person: Person): Promise<void>
   /** Null for a link that never was. The id is a secret: make it long, and let it work once. */
   invitation(id: string): Promise<Invitation | null>
-  acceptInvite(id: string, details: Joined): Promise<void>
+  acceptInvite(id: string, details: Joined, person: Person): Promise<void>
   askForNewInvite(id: string): Promise<void>
   /** Jobs this clinic made itself, and the rules that count for everybody. */
   teamRules(who: StaffMember): Promise<{ jobs: ExtraJob[]; rules: Record<Rule, boolean> }>
@@ -77,6 +79,9 @@ export interface TeamSource {
   setHours(who: StaffMember, id: string, hours: DayHours[], newPatients: boolean): Promise<void>
   /** Asks a colleague to become the owner. Nothing changes until they say yes. */
   handOver(who: StaffMember, id: string): Promise<void>
+  /** True when this person was asked to become the owner. */
+  ownerAsked(who: StaffMember): Promise<boolean>
+  becomeOwner(who: StaffMember, yes: boolean): Promise<void>
   /** Everybody who works here, is invited, or left. Only for people who may change staff. */
   team(who: StaffMember): Promise<Colleague[]>
   /** Sends one invite. The link must work once, for this email only, and end after 7 days. */
@@ -91,6 +96,8 @@ export interface TeamSource {
   /** Signs them out everywhere. What they wrote and signed stays. */
   turnOff(who: StaffMember, id: string, how: { patientsTo: string; inboxTo: string; reason: string }): Promise<void>
   turnOn(who: StaffMember, id: string): Promise<void>
+  /** For a lost phone. Takes away their password and second step, and sends them an email to set up both again. */
+  resetSignIn(who: StaffMember, id: string): Promise<void>
   /** A short note to a colleague: a reminder or a question. */
   noteTo(who: StaffMember, id: string, words: string): Promise<void>
 }

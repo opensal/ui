@@ -13,11 +13,11 @@ function WholeApp() {
   return <>
     <H2>Create it</H2>
     <Run label="A whole clinic">{`npx @opensal/ui@latest create my-clinic --template full-ehr\ncd my-clinic\nnpm run dev`}</Run>
-    <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need your own sign-in, your own server for records, and a clinical and a security review.</P>
+    <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need the real sign-in, your own server for records, and a clinical and a security review.</P>
     <H2>What is in it</H2>
     <List items={["Sign-in with a second step, inviting staff, and what each role may see.", "The day, the calendar, patients, the chart, orders, results and a shared inbox.", "Video visits, intake forms and signing.", "Invoices, card payments, claims, patient and provider insurance, and enrollments.", "Reports, and settings for the clinic, services, hours, devices and appearance."]} />
     <H2>Make it yours</H2>
-    <List items={["Every file is yours to change. `data/source.ts` lists what the screens ask for: write the same functions for your own records.", "`lib/session.ts` says who is signed in. The sample one refuses to run in production.", "Delete a section you don't need: its folder in `app` and in `features`, and its line in `features/frame/places.ts`."]} />
+    <List items={["Every file is yours to change. `data/source.ts` lists what the screens ask for: write the same functions for your own records.", "The sample sign-in refuses to run in production. The real one waits for your database: see Staff sign-in.", "Delete a section you don't need: its folder in `app` and in `features`, and its line in `features/frame/places.ts`."]} />
     <H2>Real services</H2>
     <P>Each service is a test that reaches nobody until its keys are in `.env.local`. Settings, Connections, says which is which.</P>
     <List items={["Video visits with LiveKit: `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.", "Card payments with Stripe: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` for a webhook to `/api/payments/webhook`.", "Claims and coverage with Stedi: `STEDI_API_KEY`. `STEDI_TEST_PAYER=yes` reaches only Stedi's test insurer.", "Prescriptions: write the functions in `data/prescribing.ts` for your service.", "Approvals, enrollments and joining a network are records only for now. They reach no insurer."]} />
@@ -27,6 +27,31 @@ function WholeApp() {
     <P>The template has a version of its own. Commit your work, look first, then update.</P>
     <Run>{`npx @opensal/ui@latest update --dry-run\nnpx @opensal/ui@latest update`}</Run>
     <P>Your changes and ours are combined. Where both changed the same lines, the file shows both and you choose. A file you deleted stays away.</P>
+  </>
+}
+const CLERK = "// lib/session.ts\nimport { auth } from \"@clerk/nextjs/server\"\n\nexport const realSignIn = () => false\nexport const getSession = cache(async (): Promise<StaffMember | null> => {\n  const { userId, factorVerificationAge: age } = await auth()\n  // The second number is the second step, in minutes. Minus one means they have none.\n  if (!userId || !age || age[1] < 0) return null\n  const person = await staffByAccount(userId) // Your own table: who works here, and what they may do\n  if (!person || person.state !== \"working\") return null\n  return { ...person, proved: age[1] < 10 }\n})"
+function StaffSignIn() {
+  return <>
+    <P>A new project starts with a sample sign-in, so you can look around in a minute. It lets anybody in and refuses to run in production. The real one is in the project too, and waits for a database.</P>
+    <H2>Turn it on</H2>
+    <P>You need a Postgres database. Put these in `.env.local`:</P>
+    <Code>{`DATABASE_URL=postgres://...\nAUTH_SECRET=...        # openssl rand -base64 32\nAPP_URL=http://localhost:3000\nALLOW_SIGN_UP=yes`}</Code>
+    <Run label="Make the tables">npm run db:setup</Run>
+    <P>Start the app, open `/sign-up` and make your clinic. Then take `ALLOW_SIGN_UP` away, so nobody else can. Until you set `SMTP_URL`, emails are printed where the app runs.</P>
+    <H2>What you get</H2>
+    <List items={["Two steps for all staff: a password, and a passkey or a sign-in app. A passkey alone is enough, because the device checks the face, the finger or the PIN.", "Eight backup codes, each good for one use. No text messages and no codes by email.", "A lock after 15 minutes, or 5 if the owner says so. What was being written stays.", "Another look at who it is before signing, refills and changes to who may do what, after 10 minutes.", "Ten wrong passwords, and that account waits 15 minutes. Nobody else has to.", "Invites that work once and end after 7 days."]} />
+    <H2>Who may do what</H2>
+    <P>`data/rights.ts` lists every read and every save with the right it needs. It is checked on the server, whatever the screen shows, and a function without a line there doesn't build. Rights are read again for every request, so turning somebody off counts at once.</P>
+    <P>Which patients a person may see is for your own `Source` to check. It gets the person, with their clinic and how far they may look.</P>
+    <H2>When a phone is lost</H2>
+    <List items={["They sign in with a backup code, and add a new passkey.", "Without codes, a colleague with the settings right presses Lost phone on the team page. They get an email and set up both steps again.", "For an owner with neither, run `npm run staff:reset -- owner@example.com` on your server."]} />
+    <H2>Before real patients</H2>
+    <List items={["Serve it over https, and keep the secret and the database out of your code.", "Your host, your database and your email company may each need an agreement about patient data, such as a BAA in the United States.", "Take security updates of Better Auth the same day.", "Have a security expert look at it. No sign-in makes an app compliant by itself."]} />
+    <P>It uses Better Auth, an open source library that runs inside your app. We leave most of its add-ons out on purpose, and a browser can reach only the few addresses that signing in needs.</P>
+    <H2>Use Clerk or another service</H2>
+    <P>Every page and every action asks `lib/session.ts` who is signed in, so that is the file to change. Give back the same person, with their rights. This is the idea with Clerk:</P>
+    <Code label="With Clerk">{CLERK}</Code>
+    <List items={["Require a second step in the service's own settings as well.", "Put its sign-in page in `app/sign-in`, and its own check in `features/prove/prove.tsx`.", "Keep who works here and their rights in your own database, and ask it every time.", "Such a company holds your staff's accounts. Ask whether it signs a BAA, and on which plan, before you start."]} />
   </>
 }
 function PatientChart() {
@@ -120,4 +145,4 @@ function AgentsInApp() {
     <P>A tick box, switch or select that saves as soon as it changes needs an `agentConfirm` too, because an agent may fill in fields freely. Write `agentConfirm` so a person knows exactly what will happen, with the names and numbers in it. React Native has no agent support yet, so there only a person can press anything.</P>
   </>
 }
-export default { "/docs/build/full-ehr-app": WholeApp, "/docs/build/patient-chart": PatientChart, "/docs/build/intake-forms": Intake, "/docs/build/video-visits": Video, "/docs/build/esignature": Signing, "/docs/build/cms-1500-claims": Claims, "/docs/build/ai-agents": AgentsInApp } as Record<string, () => React.ReactNode>
+export default { "/docs/build/full-ehr-app": WholeApp, "/docs/build/staff-sign-in": StaffSignIn, "/docs/build/patient-chart": PatientChart, "/docs/build/intake-forms": Intake, "/docs/build/video-visits": Video, "/docs/build/esignature": Signing, "/docs/build/cms-1500-claims": Claims, "/docs/build/ai-agents": AgentsInApp } as Record<string, () => React.ReactNode>

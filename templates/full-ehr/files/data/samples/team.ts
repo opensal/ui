@@ -24,7 +24,7 @@ const soon = () => new Intl.DateTimeFormat("en-US", { month: "short", day: "nume
 const blank = (name: string, email: string, job: Colleague["job"], at: string): Colleague => { const words = name.replace(/^Dr\.\s+/, "").split(/\s+/); return { id: crypto.randomUUID(), name, initials: (words[0][0] + (words[1]?.[0] ?? "")).toUpperCase(), hue: HUES[all().length % HUES.length], job, about: at, email: email.toLowerCase(), phone: "", places: [at], rights: rightsOf(job), reach: job === "desk" || job === "billing" ? "names" : "all", state: "invited", flag: "not-opened", when: "Today", linkEnds: soon(), steps: [] } }
 const HUES = ["blue", "violet", "teal", "amber", "green"] as const
 // Your own Source decides this from the person's rights. Here everybody who gets in is the owner, Dr. Test.
-const mayStaff = (who: { id: string }) => { if (who.id !== "dr-test") throw new Error("Not allowed") }
+const mayStaff = (who: { owner: boolean }) => { if (!who.owner) throw new Error("Not allowed") }
 
 export const team: TeamSource = {
   async createClinic(c) { for (const i of c.invites) if (!all().some((x) => x.email === i.email)) all().push({ ...blank(i.name, i.email, i.job, c.place), steps: [step(`Invited by ${c.person}`, "Today", "done"), step("Opens the email", "On its way", "now"), step("Sets up sign-in", "", "later")] }) },
@@ -52,5 +52,8 @@ export const team: TeamSource = {
   async changeAccess(who, id, x) { mayStaff(who); const c = find(id); if (c.owner && !x.rights.includes("settings")) throw new Error("The owner keeps the settings"); Object.assign(c, { job: x.job, rights: x.rights, reach: x.reach }) },
   async turnOff(who, id) { mayStaff(who); const c = find(id); if (c.owner) throw new Error("Hand over the clinic first"); c.state = "off"; c.when = "Today"; c.about = "Turned off today"; delete c.flag },
   async turnOn(who, id) { mayStaff(who); const c = find(id); c.state = "working"; c.flag = "no-second-step"; c.secondStep = "Asked to set it up"; c.about = "Back today" },
+  async ownerAsked() { return false },
+  async becomeOwner() { throw new Error("Nobody asked") },
+  async resetSignIn(who, id) { mayStaff(who); const c = find(id); if (c.owner || c.state !== "working") throw new Error("Not possible"); c.flag = "no-second-step"; c.secondStep = "Asked to set it up" },
   async noteTo(who, id) { mayStaff(who); find(id) },
 }

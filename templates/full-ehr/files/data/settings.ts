@@ -6,7 +6,6 @@ export const FIRST = { "/": "Dashboard", "/calendar": "Calendar", "/inbox": "Inb
 export type FirstPage = keyof typeof FIRST
 export const TELL = {
   messages: { name: "Patient messages", detail: "In the app, and by email" }, refills: { name: "Refill requests", detail: "In the app" }, claims: { name: "Claims that come back", detail: "Once a day" }, morning: { name: "A summary each morning", detail: "At 7:30, by email" },
-  second: { name: "Two-step sign-in", detail: "A code from your phone on every new device" }, lock: { name: "Lock when I step away", detail: "After 5 minutes on a shared computer" },
 } as const
 export type Tell = keyof typeof TELL
 export type Away = { on: boolean; from: string; until: string }
@@ -21,7 +20,7 @@ export type Connection = { id: keyof typeof CONNECTED; name: string; detail: str
 export type Device = { id: string; name: string; detail: string; here: boolean; phone: boolean }
 export type Opened = { id: string; initials: string; what: string; detail: string; at: string; kind: "Charts" | "Payments" | "Settings" }
 export type Settings = {
-  profile: Profile; first: FirstPage; tell: Record<Tell, boolean>; away: Away; passkeys: { id: string; name: string; added: string }[]; devices: Device[]; passwordChanged: string
+  profile: Profile; first: FirstPage; tell: Record<Tell, boolean>; away: Away; signInApp: boolean; passkeys: { id: string; name: string; added: string }[]; devices: Device[]; passwordChanged: string
   clinic: ClinicFacts; locations: Place[]; rooms: Place[]; services: Priced[]; hours: DayHours[]; templates: Snippet[]; phrases: Snippet[]; sets: Snippet[]; connections: Connection[]; opened: Opened[]; owner: boolean
 }
 export type SettingsChange =

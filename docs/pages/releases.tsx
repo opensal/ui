@@ -11,6 +11,7 @@ import { Note, Say, Words } from "../ui"
 const phones = (names: string[]) => <div className="flex h-75 items-start justify-center gap-9 overflow-hidden rounded-[26px] bg-amber-surface pt-9 md:h-95">{names.map((n, i) => <DeviceFrame key={n} className={`w-55 ${i ? "max-md:hidden" : ""}`}><Both src={(t) => `phones/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
 /** A name for each version, in the words of somebody who uses it. The rest comes from CHANGELOG.md. */
 const ABOUT: Record<string, { title: string; picture?: React.ReactNode }> = {
+  "0.8.0": { title: "A real sign-in for clinic staff" },
   "0.7.0": { title: "Screens for signing in through a hospital", picture: phones(["connecthospital", "appaccess", "sessionended"]) },
   "0.6.0": { title: "Connect a FHIR server, with SMART sign-in" },
   "0.5.1": { title: "Smaller statuses on phones and tablets" },

@@ -27,4 +27,5 @@ function checked(c: SettingsChange): SettingsChange {
 }
 export async function changeSettings(change: SettingsChange) { await source().changeSettings(await requireSession(), checked(change)); revalidatePath("/", "layout") }
 export async function changePassword(now: string, next: string) { const me = await requireSession(); if (typeof now !== "string" || typeof next !== "string" || now.length > 200 || next.length > 200) throw new Error("Bad request"); const ok = await source().changePassword(me, now, next); if (ok) revalidatePath("/account"); return ok }
+export async function becomeOwner(ok: boolean) { await source().becomeOwner(await requireSession(), yes(ok)); revalidatePath("/", "layout") }
 export async function testConnection(id: string) { return source().testConnection(await requireSession(), one(id, Object.keys(CONNECTED) as Connection["id"][])) }
