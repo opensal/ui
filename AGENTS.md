@@ -12,6 +12,9 @@
 - Never claim a certification or that anything is compliant.
 - `registry/rules.json` holds what each item always does. Add a rule only when a test proves it. The docs site and the MCP server both read it.
 - MCP tools only read the catalog. Never add one that writes, fetches, or takes a key, an address, code or anything about a patient.
+- When an item, a command, a template or a guide changes, look at what coding agents are told in the same change: the skills in `plugin/skills`, `SAFETY`, `GROUPS` and `INSTRUCTIONS` in `mcp`, `registry/keywords.json` and `registry/rules.json`.
+- Every chart says its values with `useReadout` from `charts/chart-readout`. A scene or a figure gives `readings`. Never build another tooltip for a chart.
+- A block that holds an `@container` needs `w-full`, or it shrinks to nothing in a page that centers it. `tests/chart-readout.test.mjs` looks at all of them.
 - `plugin/` holds Markdown only: no hooks, commands or servers. A skill names tools and items that exist, and its code has to type-check.
 - Everything is flat. Only what floats over the page has a shadow, `shadow-floating`. A `secondary` button is a grey fill, so don't put one on `bg-muted`, where it can't be seen.
 - Color themes are in `tokens/tokens.json` too, under `themes`. A theme never changes a clinical status. White words on a solid color that is not `primary` use `text-on-solid`.

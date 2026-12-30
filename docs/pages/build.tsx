@@ -48,6 +48,10 @@ function StaffSignIn() {
     <H2>Before real patients</H2>
     <List items={["Serve it over https, and keep the secret and the database out of your code.", "Your host, your database and your email company may each need an agreement about patient data, such as a BAA in the United States.", "Take security updates of Better Auth the same day.", "Have a security expert look at it. No sign-in makes an app compliant by itself."]} />
     <P>It uses Better Auth, an open source library that runs inside your app. We leave most of its add-ons out on purpose, and a browser can reach only the few addresses that signing in needs.</P>
+    <H2>Build your own instead</H2>
+    <P>The screens are eight components, on the web and in React Native. Your server checks the password, the code and the passkey, so they fit any sign-in service.</P>
+    <Uses names={["sign-in-form", "second-step", "backup-codes", "new-password", "lock-screen", "confirm-identity", "sign-in-methods", "code-input"]} />
+    <Run label="Add the screens">npx @opensal/ui@latest add sign-in-form second-step backup-codes lock-screen confirm-identity sign-in-methods</Run>
     <H2>Use Clerk or another service</H2>
     <P>Every page and every action asks `lib/session.ts` who is signed in, so that is the file to change. Give back the same person, with their rights. This is the idea with Clerk:</P>
     <Code label="With Clerk">{CLERK}</Code>

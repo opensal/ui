@@ -5,7 +5,7 @@ export const GROUPS = ["Components", "Charts", "Clinical components", "Billing a
 export const groupOf = (entry) => (/^clinical\/(cms-1500|patient-insurance|provider-)|^shared\/(claims|insurance)\//.test(entry) ? "Billing and insurance" : /^signin\//.test(entry) ? "Sign-in and access" : /^(blocks|clinical)\//.test(entry) ? "Clinical components" : /^main\//.test(entry) ? "Screens" : /^(screens|specialty)\//.test(entry) ? "Specialties" : /^apps\//.test(entry) ? "Health apps" : /^charts\//.test(entry) ? "Charts" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : /^site\//.test(entry) ? "Website parts" : "Components")
 export const TARGETS = { web: "React, where AI agents can read and operate the screen (UI SDK)", "web-base": "React on Base UI, with no agent support", native: "React Native, in Expo with Uniwind" }
 export const TOOLS = {
-  list_items: { title: "List items", description: "Every component, clinical block, chart and data item, by group." },
+  list_items: { title: "List items", description: "Everything in the library, by group: components, charts, clinical blocks, billing, sign-in, whole screens, specialties, health apps, data and website parts." },
   search_items: { title: "Search items", description: "Find items by what they are for, in everyday or clinical words, like \"blood test\" or \"dropdown\"." },
   view_item: { title: "View an item", description: "What an item does, a working example, every prop, and the safety rules it keeps. Read this before using an item." },
   view_source: { title: "View source", description: "The source of an item's main file, or of one file it brings." },
@@ -14,10 +14,13 @@ export const TOOLS = {
   clinikapi_rules: { title: "Rules for ClinikAPI", description: "What an app connected to ClinikAPI, the headless EHR API, may and may not do." },
   safety_checklist: { title: "Safety checklist", description: "What to check before finishing a clinical screen. Name the items used to get their own rules too." },
   get_skill: { title: "Get a skill", description: "A step by step playbook. Leave the name out to list them." },
+  get_template: { title: "Get a template", description: "A whole app to start from: what is in it, the commands to make and update it, and what each version asks of you." },
+  find_guide: { title: "Find a guide", description: "Pages of the documentation about a job, like \"staff sign-in\" or \"claims\", with the address of each as Markdown." },
+  whats_new: { title: "See what is new", description: "What each version brought. Pass the version a project has now to see everything since." },
 }
 const SAFETY = [
   ["Say it with a shape and a word", "Use `Status` for every clinical status. Color alone is not enough, and nothing but a critical status is a solid fill."],
-  ["Mark what only a person may do", "Put `personOnly` on anything that signs, records consent, acknowledges a result or says a reading is right. Put `agentConfirm` on anything that saves or sends, with the names and numbers in the sentence."],
+  ["Mark what only a person may do", "Put `personOnly` on anything that signs, records consent, acknowledges a result or says a reading is right. Your server checks the same right again: a button that is hidden or locked protects nothing by itself. Put `agentConfirm` on anything that saves or sends, with the names and numbers in the sentence."],
   ["Never choose for the person", "Start severity, arm, consent and every yes or no question empty."],
   ["Say what is missing", "An empty list means nobody recorded anything, not that there is nothing. An empty number was not measured, and is not zero."],
   ["Show what is waiting", "A record with `review: \"pending\"` looks pending everywhere, until the backend says otherwise."],
@@ -25,6 +28,8 @@ const SAFETY = [
   ["Keep patient information out of the device", "Nothing about a patient in localStorage, IndexedDB, a URL, a log, analytics or an error report."],
   ["Keep keys on the server", "The browser and the phone only know your own address. An API key never reaches either."],
   ["Take ranges and wording from the clinic", "Reference ranges, critical flags and consent wording are the clinic's own. The examples in the docs are not for real use."],
+  ["Know who is asking", "Staff sign in with a second step, a passkey or a sign-in app, never a text message. The screen locks after 15 minutes, or 5 on a phone, and what was being written stays. Ask again before signing."],
+  ["Fit every screen", "Look at 390, 820 and 1440 pixels. Nothing scrolls sideways, is cut off, or needs a mouse to hover."],
   ["Make it easy to press", "Everything to press is at least 44 pixels each way on a touch screen. Focus never gets lost when a button goes away."],
   ["Use made-up people", "Demos and tests use names like Rowan Sample and DEMO-0042, never a real record."],
   ["Don't claim what you haven't got", "Using these components does not make a product compliant with any law, standard or certification."],
@@ -35,6 +40,9 @@ export const typefaceNote = ({ all, default: d, mono }) => `The typeface is ${al
 export const themeNote = (all, chosen, target) => (chosen ? `It also sets the colors of the whole project to ${all[chosen].name}, light and dark${target === "native" ? ". On a phone that is one call, `setColorTheme`, which the tool shows" : ""}.` : `The colors are the default ones. Only if the person asks for others, there are ${Object.entries(all).filter(([id]) => id !== "default").map(([id, t]) => `${t.name} (\`${id}\`: ${t.about[0].toLowerCase()}${t.about.slice(1)})`).join(", ")}: pass \`theme\`. To let people choose, add \`customize\`. Never write a color of your own.`)
 /** Said on every item it changes, so an agent never has to guess. */
 const PILL = "Pill by default, on the web and on phones. There is nothing to set. Only if the person asks for small corners, wrap the app in `ShapeProvider shape=\"rounded\"` from `shared/shape`."
+/** How each package manager runs a tool that is not installed. */
+export const RUN = { npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" }
+const newer = (a, b) => { const [x, y] = [a, b].map((v) => v.split(".").map(Number)); for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0); return false }
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const table = (rows) => rows.map(([a, b]) => `- ${a}${b ? `: ${b}` : ""}`).join("\n")
 
@@ -86,13 +94,13 @@ export function openLibrary(catalog) {
       if (!code) return { error: `${item.name} does not bring a file called "${String(path).slice(0, 80)}". Its files are ${build.files.map((f) => f.path).join(", ")}.` }
       return { text: `\`${hit.path}\`\n\n\`\`\`tsx\n${code.trim()}\n\`\`\`\n\nThe other files it brings:\n\n${table(build.files.filter((f) => f !== hit).map((f) => [`\`${f.path}\``]))}`, data: { path: hit.path, sha256: hit.sha256, files: build.files.map((f) => f.path) } }
     },
-    get_add_command({ names, target = "web", typeface, theme }) {
+    get_add_command({ names, target = "web", typeface, theme, package_manager }) {
       if (theme && !Object.hasOwn(catalog.themes, theme)) return { error: `There is no color theme called "${String(theme).slice(0, 40)}". There are ${Object.keys(catalog.themes).join(", ")}.` }
       const faces = catalog.typefaces; if (typeface && !Object.hasOwn(faces.all, typeface)) return { error: `There is no typeface called "${String(typeface).slice(0, 40)}". There are ${Object.keys(faces.all).join(", ")}.` }
       const chosen = []
       for (const n of names) { const item = find(n); if (!item) return missing(n); const build = item.builds[target] ?? (target === "web-base" ? item.builds.web : undefined); if (!build) return without(item, target); chosen.push(build) }
-      const command = `npx @opensal/ui@latest add ${[...new Set(names.map((n) => find(n).name))].join(" ")} --target ${target}${typeface ? ` --typeface ${typeface}` : ""}${theme ? ` --theme ${theme}` : ""}`, packages = [...new Set(chosen.flatMap((b) => b.dependencies))].sort(), files = new Set(chosen.flatMap((b) => b.files.map((f) => f.path))).size
-      return { text: [`\`\`\`bash\n${command}\n\`\`\``, `It adds ${plural(files, "file")} under \`components/${catalog.registry.namespace}/\` and installs ${packages.map((p) => `\`${p}\``).join(", ") || "no packages"}. Items bring what they need, so shared files are written once.`, "If the project uses pnpm, begin it with `pnpm dlx` instead of `npx`. With Yarn 2 or later that is `yarn dlx`, and with Bun `bunx`. The tool then adds packages with the one the project uses.", target === "native" ? "The project needs Expo with Uniwind and Tailwind CSS 4." : "The project needs React 19 and Tailwind CSS 4.", typeface ? `It also sets the typeface of the whole project to ${faces.all[typeface].name}${typeface === faces.default ? "" : ", and later commands keep it"}.` : typefaceNote(faces), themeNote(catalog.themes, theme, target)].filter(Boolean).join("\n\n"), data: { command, packages, typefaces: { default: faces.default, choices: Object.keys(faces.all), ...(typeface && { chosen: typeface }) }, themes: { default: "default", choices: Object.keys(catalog.themes), ...(theme && { chosen: theme }) } } }
+      const run = RUN[package_manager] ?? RUN.npm, command = `${run} @opensal/ui@latest add ${[...new Set(names.map((n) => find(n).name))].join(" ")} --target ${target}${typeface ? ` --typeface ${typeface}` : ""}${theme ? ` --theme ${theme}` : ""}`, packages = [...new Set(chosen.flatMap((b) => b.dependencies))].sort(), files = new Set(chosen.flatMap((b) => b.files.map((f) => f.path))).size
+      return { text: [`\`\`\`bash\n${command}\n\`\`\``, `It adds ${plural(files, "file")} under \`components/${catalog.registry.namespace}/\` and installs ${packages.map((p) => `\`${p}\``).join(", ") || "no packages"}. Items bring what they need, so shared files are written once.`, package_manager ? "The tool adds packages with the one the project uses." : "If the project uses pnpm, begin it with `pnpm dlx` instead of `npx`. With Yarn 2 or later that is `yarn dlx`, and with Bun `bunx`. The tool then adds packages with the one the project uses.", target === "native" ? "The project needs Expo with Uniwind and Tailwind CSS 4." : "The project needs React 19 and Tailwind CSS 4.", typeface ? `It also sets the typeface of the whole project to ${faces.all[typeface].name}${typeface === faces.default ? "" : ", and later commands keep it"}.` : typefaceNote(faces), themeNote(catalog.themes, theme, target)].filter(Boolean).join("\n\n"), data: { command, packages, typefaces: { default: faces.default, choices: Object.keys(faces.all), ...(typeface && { chosen: typeface }) }, themes: { default: "default", choices: Object.keys(catalog.themes), ...(theme && { chosen: theme }) } } }
     },
     which_adapter({ backend, platform = "web" }) {
       const pick = {
@@ -111,11 +119,26 @@ export function openLibrary(catalog) {
       const chosen = []
       for (const n of names) { const item = find(n); if (!item) return missing(n); chosen.push(item) }
       const own = chosen.filter((i) => i.rules.length)
-      return { text: [`Go through these before saying the work is done.\n\n${SAFETY.map(([a, b]) => `- [ ] **${a}.** ${b}`).join("\n")}`, ...own.map((i) => `### ${i.title}\n\n${i.rules.map((r) => `- [ ] ${r}`).join("\n")}`), "Then try it with the keyboard alone, at 200% zoom, 390 pixels wide, and in dark mode."].join("\n\n"), data: { checks: SAFETY.map(([check, how]) => ({ check, how })), items: own.map((i) => ({ name: i.name, rules: i.rules })) } }
+      return { text: [`Go through these before saying the work is done.\n\n${SAFETY.map(([a, b]) => `- [ ] **${a}.** ${b}`).join("\n")}`, ...own.map((i) => `### ${i.title}\n\n${i.rules.map((r) => `- [ ] ${r}`).join("\n")}`), "Then try it with the keyboard alone, with a finger, at 200% zoom, and in dark mode."].join("\n\n"), data: { checks: SAFETY.map(([check, how]) => ({ check, how })), items: own.map((i) => ({ name: i.name, rules: i.rules })) } }
     },
     get_skill({ name } = {}) {
       if (!name) return { text: `Skills, each a short playbook:\n\n${table(catalog.skills.map((s) => [`\`${s.name}\``, s.description]))}`, data: { skills: catalog.skills.map(({ name: n, description }) => ({ name: n, description })) } }
       const skill = catalog.skills.find((s) => s.name === (clean(name) === "connect-clinikehr" ? "connect-clinikapi" : clean(name))); return skill ? { text: skill.text, data: { name: skill.name, description: skill.description } } : { error: `There is no skill called "${String(name).slice(0, 60)}". There are ${catalog.skills.map((s) => s.name).join(", ")}.` }
+    },
+    get_template({ name = "full-ehr" } = {}) {
+      const t = catalog.templates.find((x) => x.name === clean(name)); if (!t) return { error: `There is no template called "${String(name).slice(0, 60)}". There ${catalog.templates.length === 1 ? "is" : "are"} ${catalog.templates.map((x) => x.name).join(", ")}.` }
+      const create = `npx @opensal/ui@latest create my-clinic --template ${t.name}`, update = "npx @opensal/ui@latest update --dry-run"
+      return { text: [`# ${t.title} ${t.version}`, `${t.description} ${t.after}`, `\`\`\`bash\n${create}\n\`\`\``, `It is made with OpenSal UI ${t.ui}. Read its README first, and the \`start-a-whole-app\` skill.`, `To update one that somebody has, commit first and look with \`${update}\`. Then leave \`--dry-run\` out.`, `## What each version brought\n\n${table(Object.entries(t.notes).reverse().map(([v, about]) => [`**${v}**`, about]))}`].join("\n\n"), data: { name: t.name, version: t.version, ui: t.ui, create, update, templates: catalog.templates.map((x) => x.name) } }
+    },
+    find_guide({ query } = {}) {
+      const words = String(query ?? "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !STOP.has(w)), at = (g) => `${catalog.registry.homepage}${g.path}.md`
+      const found = words.length ? catalog.guides.map((g) => { const title = g.title.toLowerCase(), all = `${title} ${g.section} ${g.detail} ${g.path}`.toLowerCase(); return { g, n: words.reduce((n, w) => n + (title.includes(w) ? 3 : 0) + (all.includes(w) ? 1 : 0), 0) } }).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 6).map((x) => x.g) : catalog.guides
+      return { text: found.length ? `${words.length ? `Guides about "${query}"` : "Every guide"}. Each address is the page as Markdown:\n\n${table(found.map((g) => [`${g.title}. ${g.detail} ${at(g)}`]))}` : `No guide is about "${query}". Leave the words out to see them all, or try search_items and get_skill.`, data: { count: found.length, guides: found.map((g) => ({ title: g.title, detail: g.detail, address: at(g) })) } }
+    },
+    whats_new({ since } = {}) {
+      if (since && !/^\d+\.\d+\.\d+$/.test(since)) return { error: "Pass a version like 0.7.0, from `npx @opensal/ui@latest status`." }
+      const found = since ? catalog.releases.filter((r) => newer(r.version, since)) : catalog.releases.slice(0, 2)
+      return { text: found.length ? `${found.map((r) => `## ${r.version} (${r.date})\n\n${r.text}`).join("\n\n")}\n\nTo update: commit, look with \`npx @opensal/ui@latest update --dry-run\`, then run it without \`--dry-run\`. Files somebody changed are left alone and named.` : `Nothing is newer than ${since}.`, data: { newest: catalog.library, count: found.length, versions: found.map((r) => r.version) } }
     },
   }
 }

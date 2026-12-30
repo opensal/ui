@@ -94,7 +94,7 @@ Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https
 claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
 ```
 
-It looks up every item, its props, an example and its safety rules. It only reads, and takes no keys or patient details. It works with [Claude Code, Cursor, VS Code, Codex, Kiro and fourteen others](https://opensal.dev/docs/mcp), and there is a hosted one at `https://mcp.opensal.dev`.
+It looks up every item, its props, an example and its safety rules. It also knows the templates, the guides and what each version brought, so it can update a project too. It only reads, and takes no keys or patient details. It works with [Claude Code, Cursor, VS Code, Codex, Kiro and fourteen others](https://opensal.dev/docs/mcp), and there is a hosted one at `https://mcp.opensal.dev`.
 
 ## Connect your data
 

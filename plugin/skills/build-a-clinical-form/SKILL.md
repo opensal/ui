@@ -5,7 +5,7 @@ description: Use when building a form that records something about a patient, su
 
 # Build a clinical form
 
-**Look for a block first.** `allergies`, `problems`, `reported-medicines`, `vitals-entry`, `immunizations`, `goals`, `intake` and `consent` already hold the hard rules. Build a form of your own only when none fits.
+**Look for a block first.** `allergies`, `problems`, `reported-medicines`, `vitals-entry`, `immunizations`, `goals`, `intake` and `consent` already hold the hard rules. For a form people fill in before a visit there are whole screens, `fill-page-screen`, `fill-scale-screen` and `fill-body-screen`, and for making one, `form-build-screen`. Build a form of your own only when none fits.
 
 ## When you build your own
 

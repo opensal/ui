@@ -33,7 +33,7 @@ export const SECTIONS: Section[] = [
   ] },
   { title: "MCP server", file: "mcp", pages: [
     { path: "/docs/mcp", title: "MCP server", icon: AgentIcon, detail: "Connect your coding agent." },
-    { path: "/docs/mcp/skills", title: "Agent skills", icon: FileIcon, detail: "Ten short playbooks." },
+    { path: "/docs/mcp/skills", title: "Agent skills", icon: FileIcon, detail: "Short playbooks, step by step." },
     ...TOOLS_LIST.map((t) => ({ path: toolPath(t), title: t.name, icon: AgentIcon, detail: t.detail })),
   ] },
   { title: "Build", file: "build", pages: [

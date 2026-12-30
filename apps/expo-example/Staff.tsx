@@ -41,13 +41,13 @@ function Codes(e: Edges) {
 // new-password
 function Password(e: Edges) {
   const [password, setPassword] = React.useState("a long made-up")
-  return <Page {...e}><NewPassword value={password} onChange={setPassword} not={["Dr. Test", "dr.test@example.com"]} /></Page>
+  return <Page {...e}><Text role="heading" className="mb-4 text-2xl/8 font-semibold">Choose a password</Text><NewPassword value={password} onChange={setPassword} not={["Dr. Test", "dr.test@example.com"]} /></Page>
 }
 
 // code-input
 function Boxes(e: Edges) {
   const [code, setCode] = React.useState("402")
-  return <Page {...e}><CodeInput value={code} onChange={setCode} onFull={(all) => server(`full ${all}`)} /></Page>
+  return <Page {...e}><Text role="heading" className="mb-4 text-2xl/8 font-semibold">Type the 6 numbers</Text><CodeInput value={code} onChange={setCode} onFull={(all) => server(`full ${all}`)} /></Page>
 }
 
 // lock-screen

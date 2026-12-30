@@ -1,6 +1,6 @@
 ---
 name: set-up-opensal
-description: Use when adding OpenSal UI to a React or Expo project for the first time, or when its colors, theme, dark mode, typeface or fonts look wrong.
+description: Use when adding OpenSal UI to a React or Expo project for the first time, updating it to a newer version, or when its colors, theme, dark mode, typeface or fonts look wrong.
 ---
 
 # Set up OpenSal UI
@@ -15,6 +15,10 @@ OpenSal UI puts source files in your project, under `components/opensal/`. They 
 6. **Shape.** Controls are pills, with nothing to set. Keep it that way unless the person asks for small corners. Then wrap the whole app in `ShapeProvider` from `shared/shape` with `shape="rounded"`, or give one component `shape="rounded"`. Don't round corners with your own classes.
 7. **Typeface.** It is Figtree, with Geist Mono for record and lot numbers, and the tool loads both on the web. Keep it unless the person asks for another. The choices are Hanken Grotesk, SN Pro and Geist: `npx @opensal/ui@latest init --typeface geist` changes a project at any time, and later commands keep the choice. In Expo the tool also shows what to put in `app.json`, because phones build fonts into the app. Never set a font family or a font class of your own.
 8. **Another typeface.** For a brand font, use `--typeface none`, load it yourself, and set `--typeface` on `:root`, or `--font-sans` in `@theme` for Expo. Check that capital I, small l and 1 look different, and O and 0 too: people read doses and record numbers in it.
+
+## Update it
+
+Commit first. `npx @opensal/ui@latest update --dry-run` says what would change, and `update` does it. A file somebody changed is left alone and named: compare it, and bring the new parts over by hand. `status` lists what is installed and what was changed. Ask `whats_new` what a version brought.
 
 ## Write styles with the theme's names
 
