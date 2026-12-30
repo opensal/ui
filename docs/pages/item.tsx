@@ -8,11 +8,11 @@ import { ExampleFrame, type FrameWidth } from "@/components/opensal/site/example
 import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import { Segmented } from "@/components/opensal/ui/segmented"
-import { type Details, details, docAt, type Doc, example, RULES, sourceOf, WEB, PHONES } from "../content"
+import { type Details, details, docAt, type Doc, example, nearOf, RULES, sourceOf } from "../content"
 import { AgentLogo } from "../agents"
 import { Both } from "../both"
 import { ONE_PAGE } from "../routes"
-import { setDark, useDark } from "../theme"
+import { setDark, useDark, useSiteLook } from "../theme"
 import { EXAMPLES } from "../more-examples"
 import { Tile } from "../tile"
 import { Catch, Facts, go, H2, H3, Note, P, pill, Promises, Run, Words } from "../ui"
@@ -26,7 +26,7 @@ const SHAPES: { value: Shape; label: string }[] = [{ value: "pill", label: "Pill
 const PhonePicture = ({ name, alt }: { name: string; alt: string }) => <Both src={(t) => `phones/${name}-${t}.webp`} alt={alt} width={780} height={1688} className="h-auto w-full" />
 
 function Live({ doc, data }: { doc: Doc; data: ItemData }) {
-  const dark = useDark(), [shape, setShape] = React.useState<Shape>("pill"), [run, setRun] = React.useState(0), Now = data.Live!
+  const dark = useDark(), site = useSiteLook(), [own, setShape] = React.useState<Shape | null>(null), shape = own ?? site.shape, [run, setRun] = React.useState(0), Now = data.Live!
   const alone = (_: FrameWidth) => { const what = `${shape === "rounded" ? "rounded-" : ""}${doc.name}`; return ONE_PAGE ? `?${dark ? "dark" : "light"}#only-${what}` : `/preview?${dark ? "dark" : "light"}#${what}` }
   return (
     <ExampleFrame titleId="live-example" fixed={!doc.wide} page={alone} stageClassName={doc.wide ? "[&>*]:w-full" : undefined}
@@ -61,12 +61,12 @@ function PropTables({ more, title }: { more: Details; title: string }) {
 }
 
 export default function Item({ doc, data }: { doc: Doc; data: ItemData }) {
-  const twin = doc.twin ? docAt(doc.twin) : undefined, near = (doc.kind === "web" ? WEB : PHONES).filter((d) => d.group === doc.group && d !== doc), at = Math.max(0, near.findIndex((d) => d.title.localeCompare(doc.title) > 0)), three = [...near, ...near].slice(at, at + Math.min(3, near.length))
+  const twin = doc.twin ? docAt(doc.twin) : undefined, three = nearOf(doc)
   return <>
     {doc.kind === "web" ? data.Live && <Live doc={doc} data={data} /> : <OnPhone doc={doc} data={data} />}
-    {doc.kind === "native" && (doc.phone || doc.screens) && <Note icon={SmartphoneIcon} tone="blue" action={<a href="/docs/react-native" className={pill("card")}>Set up Expo</a>}><b className="font-semibold">See it on your own phone.</b> Run the example app and open this screen from its list.</Note>}
+    {doc.kind === "native" && (doc.phone || doc.screens) && <Note icon={SmartphoneIcon} tone="blue" action={<a href="/docs/installation/expo" className={pill("card")}>Set up Expo</a>}><b className="font-semibold">See it on your own phone.</b> Run the example app and open this screen from its list.</Note>}
     {RULES[doc.name] && <><H2>What you can count on</H2><Promises items={RULES[doc.name]} /></>}
-    {doc.group === "Data and agents" && <a className={go} href={doc.name === "clinical-agent" ? "/docs/agents-in-your-app" : "/docs/your-data"}>How to use it: {doc.name === "clinical-agent" ? "Agents in your app" : "Your data"}<Icon icon={ArrowRightIcon} /></a>}
+    {doc.group === "Data and agents" && <a className={go} href={doc.name === "clinical-agent" ? "/docs/build/ai-agents" : doc.name === "data-clinikapi" ? "/docs/data/clinikapi" : "/docs/data"}>How to use it: {doc.name === "clinical-agent" ? "AI agents in your app" : doc.name === "data-clinikapi" ? "ClinikAPI" : "Any backend"}<Icon icon={ArrowRightIcon} /></a>}
     <H2>Add it</H2>
     <Run>{`npx @opensal/ui@latest add ${doc.name}`}</Run>
     {doc.kind === "native" ? <P>In a project set up for React Native, this adds the phone version.</P> : twin && twin.name !== doc.name ? <P>{`In a React Native app, the item is \`${twin.name}\`.`}</P> : null}

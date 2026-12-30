@@ -7,6 +7,8 @@
 @font-face { font-family: "SN Pro"; src: url("@fontsource-variable/sn-pro/files/sn-pro-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url("@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+/* Titles of the Editorial theme. */
+@font-face { font-family: "Source Serif 4"; src: url("@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @theme {
   --ease-out-soft: cubic-bezier(.16, 1, .3, 1);

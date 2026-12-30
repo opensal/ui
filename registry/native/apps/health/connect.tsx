@@ -33,7 +33,7 @@ function HealthConnectScreen({ title = "Bring your data in", sources, defaultOn 
           <Glide className="absolute size-14 items-center justify-center rounded-full bg-card" style={{ left: SPOTS[i][0] - 28, top: SPOTS[i][1] - 28 }}><Icon icon={s.icon} size={26} color={HUES[s.hue].ink} /></Glide>
         </React.Fragment>)}
         <Loop name="halo" style={{ position: "absolute", left: 135, top: 52 }}><View className="size-20 rounded-full bg-blue" /></Loop>
-        <View className="absolute top-13 left-33.75 size-20 items-center justify-center rounded-full bg-blue"><Icon icon={PulseIcon} size={38} color="primaryForeground" /></View>
+        <View className="absolute top-13 left-33.75 size-20 items-center justify-center rounded-full bg-blue"><Icon icon={PulseIcon} size={38} color="onSolid" /></View>
       </Stage>
     }>
       <Panel aria-label="What to read" className="overflow-hidden px-4"><View className="-mt-px">{sources.map((s) => <SwitchRow key={s.id} title={s.title} detail={s.from} on={on.includes(s.id)} onChange={(now) => setOn((l) => (now ? [...l, s.id] : l.filter((x) => x !== s.id)))} className="min-h-16.5 border-t border-border py-2.5" />)}</View></Panel>

@@ -22,19 +22,19 @@ export const person = ({ skin, hair, clothes, shirt, bun }: PersonLook): Picture
   ] },
 ] })
 
-export const CLINICIAN = person({ skin: "skin1", hair: "hair", clothes: "primaryForeground", shirt: "primary", bun: true })
-export const PERSON = person({ skin: "skin2", hair: "hairBrown", clothes: "studio", shirt: "primaryForeground" })
-export const CHILD = person({ skin: "skin2", hair: "hairBrown", clothes: "shirtGreen", shirt: "primaryForeground" })
-export const PATIENT = person({ skin: "skin1", hair: "hair", clothes: "shirtGreen", shirt: "primaryForeground", bun: true })
-export const DOCTOR = person({ skin: "skin2", hair: "hairBrown", clothes: "primaryForeground", shirt: "primary" })
-export const RELATIVE = person({ skin: "skin2", hair: "hair", clothes: "studio", shirt: "primaryForeground", bun: true })
+export const CLINICIAN = person({ skin: "skin1", hair: "hair", clothes: "onSolid", shirt: "primary", bun: true })
+export const PERSON = person({ skin: "skin2", hair: "hairBrown", clothes: "studio", shirt: "onSolid" })
+export const CHILD = person({ skin: "skin2", hair: "hairBrown", clothes: "shirtGreen", shirt: "onSolid" })
+export const PATIENT = person({ skin: "skin1", hair: "hair", clothes: "shirtGreen", shirt: "onSolid", bun: true })
+export const DOCTOR = person({ skin: "skin2", hair: "hairBrown", clothes: "onSolid", shirt: "primary" })
+export const RELATIVE = person({ skin: "skin2", hair: "hair", clothes: "studio", shirt: "onSolid", bun: true })
 /** Made-up people for a list or a schedule. */
 export const PEOPLE = {
-  rowan: person({ skin: "skin2", hair: "hairBrown", clothes: "studio", shirt: "primaryForeground", bun: true }),
+  rowan: person({ skin: "skin2", hair: "hairBrown", clothes: "studio", shirt: "onSolid", bun: true }),
   maya: PATIENT,
-  finn: person({ skin: "skin2", hair: "hair", clothes: "shirtGreen", shirt: "primaryForeground" }),
-  theo: person({ skin: "skin2", hair: "hairBrown", clothes: "primary", shirt: "primaryForeground" }),
-  esme: person({ skin: "skin1", hair: "hair", clothes: "primary", shirt: "primaryForeground" }),
-  iris: person({ skin: "skin1", hair: "hairBrown", clothes: "studio", shirt: "primaryForeground", bun: true }),
-  noor: person({ skin: "skin2", hair: "hair", clothes: "shirtGreen", shirt: "primaryForeground", bun: true }),
+  finn: person({ skin: "skin2", hair: "hair", clothes: "shirtGreen", shirt: "onSolid" }),
+  theo: person({ skin: "skin2", hair: "hairBrown", clothes: "primary", shirt: "onSolid" }),
+  esme: person({ skin: "skin1", hair: "hair", clothes: "primary", shirt: "onSolid" }),
+  iris: person({ skin: "skin1", hair: "hairBrown", clothes: "studio", shirt: "onSolid", bun: true }),
+  noor: person({ skin: "skin2", hair: "hair", clothes: "shirtGreen", shirt: "onSolid", bun: true }),
 }

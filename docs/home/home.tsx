@@ -2,22 +2,22 @@ import * as React from "react"
 import { AdjustIcon, HeartPulseIcon, RefreshIcon, SmartphoneIcon, AgentIcon } from "@/components/opensal/shared/app-icons"
 import { ArrowRightIcon, ChevronDownIcon, EyeIcon, LockIcon, TestTubeIcon } from "@/components/opensal/shared/icons"
 import { CheckCircleIcon, HandIcon, PadlockIcon } from "@/components/opensal/shared/main-icons"
-import { ShapeProvider, type Shape } from "@/components/opensal/shared/shape"
+import { ShapeProvider } from "@/components/opensal/shared/shape"
 import { CommandLine, CopyButton } from "@/components/opensal/site/code-block"
 import { DeviceFrame } from "@/components/opensal/site/device-frame"
 import { LibraryTile } from "@/components/opensal/site/library-tile"
-import { LookBar } from "@/components/opensal/site/look-bar"
 import { OpeningCards } from "@/components/opensal/site/opening-cards"
 import { TimedTabs } from "@/components/opensal/site/timed-tabs"
 import { Icon } from "@/components/opensal/ui/icon"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/opensal/ui/popover"
 import { cn } from "../../registry/web/lib/utils"
-import { AgentLogo } from "../agents"
+import { AgentLogo, ToolLogos } from "../agents"
 import { Both } from "../both"
 import { FACES, PHONES, RULES, TOTAL, WEB } from "../content"
-import { AgentFlow } from "../pages/coding-agents"
+import { AgentFlow } from "../pages/mcp"
 import { SETUP_PROMPT } from "../prompts"
-import { reveal, useDark } from "../theme"
+import { reveal, useSiteLook } from "../theme"
+import { CustomizeButton, type Look as TheLook, ThemePreview } from "@/components/opensal/ui/customize"
 import { go, pill } from "../ui"
 import { AgentStory } from "./agent-story"
 import { Count, GAP, Head, PauseButton, Reasons, Rise, TEMPLATE_REASONS, useArrive, WRAP } from "./parts"
@@ -38,7 +38,7 @@ function Top() {
       <Rise n={5} className="mx-auto mt-6 max-w-155 text-[clamp(17px,2vw,20px)]/[1.5] text-pretty text-muted-foreground"><p>Free components, whole screens and a full EHR to start from, for the web and for phones. AI agents can help. A person decides.</p></Rise>
       <Rise n={6} className="mt-8.5 flex flex-wrap justify-center gap-3"><a href="/components" className={pill("main", "lg")}>Browse components</a>
         <Popover><PopoverTrigger className={cn(pill("card", "lg"), "group/connect cursor-pointer border border-border px-5.5")}><Icon icon={AgentIcon} size={20} className="text-violet-foreground" />Connect your agent<Icon icon={ChevronDownIcon} size={17} className="transition-transform group-aria-expanded/connect:rotate-180 motion-reduce:transition-none" /></PopoverTrigger>
-          <PopoverContent align="center" className="w-[min(420px,calc(100vw-32px))] gap-1"><PopoverTitle className="sr-only">Commands to connect your agent</PopoverTitle>{COMMANDS.map(([id, name, command]) => <div key={name} className="flex items-center gap-3 rounded-[18px] px-2 py-1"><AgentLogo id={id} /><span className="min-w-0 flex-1 text-left"><b className="block text-base/6 font-semibold">{name}</b><code className="block font-mono text-[13px]/5 break-words text-muted-foreground">{command}</code></span><CopyButton text={command} label={`Copy the command for ${name}`} /></div>)}<a href="/docs/coding-agents" className={cn(go, "px-2 text-base/6")}>Every way to connect<Icon icon={ArrowRightIcon} /></a></PopoverContent></Popover>
+          <PopoverContent align="center" className="w-[min(420px,calc(100vw-32px))] gap-1"><PopoverTitle className="sr-only">Commands to connect your agent</PopoverTitle>{COMMANDS.map(([id, name, command]) => <div key={name} className="flex items-center gap-3 rounded-[18px] px-2 py-1"><AgentLogo id={id} /><span className="min-w-0 flex-1 text-left"><b className="block text-base/6 font-semibold">{name}</b><code className="block font-mono text-[13px]/5 break-words text-muted-foreground">{command}</code></span><CopyButton text={command} label={`Copy the command for ${name}`} /></div>)}<a href="/docs/mcp" className={cn(go, "px-2 text-base/6")}>Every way to connect<Icon icon={ArrowRightIcon} /></a></PopoverContent></Popover>
       </Rise>
       <Rise n={7} className="mt-3.5"><a href="/templates/full-ehr" className="group/go inline-flex min-h-11 items-center gap-1.5 text-[17px] font-semibold">See the Full EHR template<Icon icon={ArrowRightIcon} className="transition-transform group-hover/go:translate-x-1 motion-reduce:transition-none" /></a></Rise>
       <Rise n={9} className="mt-[clamp(48px,7vw,92px)]"><p className="font-medium text-muted-foreground">Works with what you already use</p><ul className="mt-5 flex flex-wrap justify-center gap-x-[clamp(22px,3.4vw,44px)] gap-y-3 text-[clamp(17px,1.6vw,21px)] font-semibold text-muted-foreground">{["React", "Next.js", "Vite", "Tailwind CSS", "React Native", "Expo", "UI SDK", "Base UI"].map((x) => <li key={x}>{x}</li>)}</ul></Rise>
@@ -54,22 +54,23 @@ function Parts() {
         { id: "components", title: "Components", tone: "blue", detail: `${WEB.length} for the web and ${PHONES.length} for React Native. They share one look, one set of statuses and the same rules.`, link: { label: "Browse components", href: "/components" }, picture: (open) => <PartsPicture open={open} /> },
         { id: "ehr", title: "Full EHR", tone: "violet", detail: "A whole clinic app from one command, from sign-in to billing. It’s your code from the first minute.", link: { label: "See the template", href: "/templates/full-ehr" }, picture: <EhrPicture /> },
         { id: "apps", title: "Health apps", tone: "amber", detail: "Thirteen apps for your patients’ phones, in React Native, with motion.", link: { label: "See the apps", href: "/react-native#health-apps" }, picture: <AppsPicture /> },
-        { id: "agents", title: "For agents", tone: "teal", detail: "Your coding agent can find a component, read its props and check its own work.", link: { label: "Connect your agent", href: "/docs/coding-agents" }, picture: <AgentsPicture /> },
+        { id: "agents", title: "For agents", tone: "teal", detail: "Your coding agent can find a component, read its props and check its own work.", link: { label: "Connect your agent", href: "/docs/mcp" }, picture: <AgentsPicture /> },
       ]} />
       <div className="mt-4.5 flex justify-center"><PauseButton paused={paused} onChange={setPaused} what="the cards" /></div>
     </section>
   )
 }
 function Look() {
-  const page = useDark(), [own, setOwn] = React.useState<boolean | null>(null), [face, setFace] = React.useState(FACES.default), [corners, setCorners] = React.useState<Shape>("pill"), dark = own ?? page
+  const page = useSiteLook(), [own, setOwn] = React.useState<TheLook | null>(null), look = own ?? page
   React.useEffect(() => setOwn(null), [page])
+  const show = (l: TheLook, from?: HTMLElement) => { const face = l.typeface && FACES.all[l.typeface as keyof typeof FACES.all].name; void (face ? document.fonts.load(`600 20px "${face}"`).catch(() => undefined) : Promise.resolve()).then(() => reveal(() => setOwn(l), from)) }
   return (
     <section className={cn(WRAP, GAP)}>
-      <Head eyebrow="Web and phone" icon={SmartphoneIcon} first="One look," second="on every screen.">The same chart in a browser and in a phone app. Change the typeface or the shape once, and both follow.</Head>
+      <Head eyebrow="Web and phone" icon={SmartphoneIcon} first="One look," second="on every screen.">The same chart in a browser and in a phone app. Choose one of eight color themes, the shape and the typeface once, and both follow. Critical looks the same in all of them.</Head>
       {/* A dark page can still show a light stage, so the light colors are set again here. */}
-      <Rise className="mt-11"><div data-stage={dark ? "dark" : "light"} className={cn("rounded-[32px] bg-blue-surface px-3 pt-7 pb-3.5 text-foreground sm:px-6 lg:px-12 lg:pt-12 lg:pb-6.5", dark ? "dark" : "light")}>
-        <div data-typeface={face} className="font-sans"><ShapeProvider shape={corners}><ChartPair /></ShapeProvider></div>
-        <div className="mt-6.5 flex justify-center"><LookBar faces={Object.entries(FACES.all).map(([id, f]) => ({ id, name: f.name }))} face={face} onFaceChange={(id) => { void document.fonts.load(`600 20px "${FACES.all[id as keyof typeof FACES.all].name}"`).catch(() => undefined).then(() => reveal(() => setFace(id))) }} corners={corners} onCornersChange={setCorners} dark={dark} onDarkChange={(d, from) => { void reveal(() => setOwn(d), from) }} /></div>
+      <Rise className="mt-11"><div data-stage={look.dark ? "dark" : "light"} data-theme={look.theme} className={cn("rounded-[32px] bg-blue-surface px-3 pt-7 pb-3.5 text-foreground sm:px-6 lg:px-12 lg:pt-12 lg:pb-6.5", look.dark ? "dark" : "light")}>
+        <div data-typeface={look.typeface} className="font-sans"><ShapeProvider shape={look.shape}><ChartPair /></ShapeProvider></div>
+        <div className="mt-6.5 flex flex-wrap justify-center gap-2.5"><ThemePreview look={look} onLookChange={(l) => setOwn(l)} className="h-11" /><CustomizeButton look={look} onLookChange={show} buttonClassName="h-11 bg-card" /></div>
       </div></Rise>
       <Rise className="mt-8 text-center"><CopyButton variant="secondary" size="lg" text={SETUP_PROMPT} className="text-[17px]">Copy the set-up prompt</CopyButton><p className="mt-3 text-muted-foreground">Paste it into Claude Code, Grok Build, VS Code or Codex.</p></Rise>
     </section>
@@ -101,7 +102,7 @@ function Clinic() {
     <div className={WRAP}><Reasons items={TEMPLATE_REASONS.map((r, i) => ({ ...r, icon: [AdjustIcon, RefreshIcon, PadlockIcon, SmartphoneIcon][i] }))} /></div>
   </>
 }
-const SPECIALTIES = WEB.filter((d) => d.group === "Specialty screens")
+const SPECIALTIES = WEB.filter((d) => d.group === "Specialties" && d.name.endsWith("-screen"))
 const APPS: { drift: number; name: string; href: string; screen?: React.ReactNode; picture?: string }[] = [{ drift: 34, name: "Gym app", href: "gym-app", picture: "gymtoday" }, { drift: -18, name: "Health app", href: "health-app", screen: <HealthScreen /> }, { drift: 26, name: "Cycle app", href: "cycle-app", picture: "cycletoday" }, { drift: -30, name: "Meditation app", href: "meditation-app", screen: <BreathScreen /> }, { drift: 20, name: "Pharmacy app", href: "pharmacy-app", picture: "pharmacyhome" }, { drift: -24, name: "Trails app", href: "trails-app", picture: "trailsfind" }]
 /** Each phone drifts at its own speed while the page scrolls, and what is inside plays while it is in view. */
 function Apps() {
@@ -136,7 +137,8 @@ export default function Home() {
     <section className={cn(WRAP, GAP)}>
       <Head middle eyebrow="For coding agents" first="Your coding agent" second="already knows it.">It can find the right component, read its props and check its own work against the safety rules.</Head>
       <AgentFlow paused={paused} className="mx-auto mt-11 max-w-250" />
-      <div className="mt-11 flex flex-wrap justify-center gap-3"><a href="/docs/coding-agents" className={pill("main", "lg")}>Connect your agent</a><a href="/docs/coding-agents#skills" className={pill("grey", "lg")}>See the nine skills</a><PauseButton paused={paused} onChange={setPaused} what="the lines" className="h-13" /></div>
+      <ToolLogos className="mx-auto mt-9 max-w-250" />
+      <div className="mt-11 flex flex-wrap justify-center gap-3"><a href="/docs/mcp" className={pill("main", "lg")}>Connect your agent</a><a href="/docs/mcp/skills" className={pill("grey", "lg")}>See the nine skills</a><PauseButton paused={paused} onChange={setPaused} what="the lines" className="h-13" /></div>
     </section>
     <section className={cn(WRAP, GAP)}>
       <Head eyebrow="Open source" first="Built in the open." second="Free, all of it.">No paid tier and no account. Read every line, open an issue, or send a fix.</Head>
@@ -154,7 +156,7 @@ export default function Home() {
     </section>
     <section className={cn(WRAP, GAP, "text-center")}>
       <End />
-      <Rise className="mt-9 flex flex-wrap justify-center gap-3"><a href="/components" className={pill("main", "lg")}>Browse components</a><a href="/templates/full-ehr" className={pill("grey", "lg")}>Create a clinic app</a><a href="/docs/coding-agents" className={pill("grey", "lg")}>Connect your agent</a></Rise>
+      <Rise className="mt-9 flex flex-wrap justify-center gap-3"><a href="/components" className={pill("main", "lg")}>Browse components</a><a href="/templates/full-ehr" className={pill("grey", "lg")}>Create a clinic app</a><a href="/docs/mcp" className={pill("grey", "lg")}>Connect your agent</a></Rise>
     </section>
   </>
 }

@@ -36,10 +36,12 @@ rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true 
 const index = [], write = (item) => { writeFileSync(join(OUT, `${item.name}.json`), JSON.stringify(item, null, 2) + "\n"); index.push({ name: item.name, type: item.type, title: item.title, description: item.description }) }
 const css = readFileSync(join(WEB, "theme.css"), "utf8"), block = (sel) => Object.fromEntries([...css.split(sel + " {")[1].split("}")[0].matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]))
 // data-typeface="geist" on the html element changes the typeface.
-const FACES = Object.fromEntries(Object.keys(JSON.parse(readFileSync("tokens/tokens.json", "utf8")).font.typefaces).map((id) => [`:root[data-typeface="${id}"], [data-typeface="${id}"]`, { "--typeface": `var(--typeface-${id})` }]))
+const FACES = Object.fromEntries(Object.keys(JSON.parse(readFileSync("tokens/tokens.json", "utf8")).font.typefaces).map((id) => [`:root[data-typeface="${id}"], [data-typeface="${id}"]`, { "--typeface": `var(--typeface-${id})`, "--font-title": "initial" }]))
+// data-theme="sand" changes the colors. The rules are the ones in theme.css.
+const COLORS = Object.fromEntries([...css.matchAll(/^((?::root|\.dark)\[data-theme=[^{]+?) \{\n([\s\S]*?)\n\}/gm)].map(([, at, rules]) => [at, Object.fromEntries([...rules.matchAll(/(--[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]))]))
 write({ $schema: "https://ui.shadcn.com/schema/registry-item.json", name: "theme", type: "registry:theme", title: "Theme", description: "Colors, radius and type for light and dark.", cssVars: { theme: block("@theme inline"), light: block(":root"), dark: block(".dark") },
   // Without this the page around the components stays white in dark mode.
-  css: { "@layer base": { ":root": { "color-scheme": "light" }, ".dark": { "color-scheme": "dark" }, body: { "@apply bg-background font-sans text-foreground": {} }, "[data-typeface]": { "font-family": "var(--typeface)" } }, ...FACES } })
+  css: { "@layer base": { ":root": { "color-scheme": "light" }, ".dark": { "color-scheme": "dark" }, body: { "@apply bg-background font-sans text-foreground": {} }, "[data-typeface]": { "font-family": "var(--typeface)" }, "h1, h2, h3": { "font-family": "var(--font-title, inherit)" } }, ...COLORS, ...FACES } })
 for (const edition of ["sdk", "base"]) for (const it of ITEMS) {
   // An item that never touches UI SDK is the same in both editions, so it is listed once.
   if (edition === "base" && (it.sdkOnly || !collect(it.entry, "sdk").deps.has("@ui-sdk/react"))) continue

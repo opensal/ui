@@ -7,11 +7,13 @@ import { after, before, test } from "node:test"
 import { chromium } from "playwright-core"
 
 const ROOT = "dist/docs", TYPES = { "": "text/html", ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2" }, ITEMS = JSON.parse(readFileSync("registry/items.json", "utf8")), PHONES = JSON.parse(readFileSync("registry/native-items.json", "utf8"))
-const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikehr"])
+const NO_PICTURE = new Set(["clinical-agent", "data-mock", "data-server", "data-checks", "data-clinikapi"])
 /** The headers opensal.dev sends with every page, so a page that needs something they refuse fails here first. */
 const HEADERS = Object.fromEntries(readFileSync(`${ROOT}/_headers`, "utf8").split(/^(?=\/)/m)[0].trim().split("\n").slice(1).map((l) => l.trim().split(/: (.*)/).slice(0, 2)))
 /** The file behind an address, the way the host finds it: /docs is docs.html. */
 const fileOf = (path) => [path === "/" ? "/index.html" : path, `${path}.html`].map((x) => join(ROOT, x)).find((f) => existsSync(f) && statSync(f).isFile())
+/** The coding tools with a page of their own. */
+const TOOLS = readdirSync(`${ROOT}/docs/mcp`).filter((f) => f.endsWith(".html") && f !== "skills.html").map((f) => f.slice(0, -5))
 const PATHS = [...readFileSync(`${ROOT}/sitemap.xml`, "utf8").matchAll(/<loc>https:\/\/opensal\.dev([^<]*)<\/loc>/g)].map((m) => m[1] || "/")
 let browser, server, url
 before(async () => {
@@ -50,7 +52,7 @@ test("every page has a Markdown version for agents, whole and with links that op
     for (const [, href] of prose.matchAll(/\]\((https:\/\/opensal\.dev[^)]*)\)/g)) say(opens(href), `links to ${href}`)
   }
   assert.deepEqual(wrong, []); for (const [, href] of index.matchAll(/\]\((https:\/\/opensal\.dev[^)]*)\)/g)) assert.ok(opens(href), href)
-  const agents = readFileSync(`${ROOT}/docs/coding-agents.md`, "utf8"); for (const who of ["Claude Code", "Claude", "Grok Build", "VS Code", "Codex"]) assert.ok(agents.includes(`### ${who}\n`), `${who}'s setup, though its tab is closed on the page`)
+  for (const t of TOOLS) { const own = readFileSync(`${ROOT}/docs/mcp/${t}.md`, "utf8"); assert.match(own, /@opensal\/ui@latest|mcp\.opensal\.dev/, `${t} has its setup`); assert.ok(index.includes(`/docs/mcp/${t}.md)`), t) }
   for (const i of ITEMS) assert.ok(all.includes(`Page: https://opensal.dev/components/${i.name}.md`), i.name); assert.match(readFileSync(`${ROOT}/robots.txt`, "utf8"), /llms\.txt/); assert.match(readFileSync(`${ROOT}/_redirects`, "utf8"), /^\/items\/:file \/components\/:file 301$/m)
 })
 test("an old address with a # still arrives, and a wrong one says so", async () => {
@@ -117,21 +119,30 @@ test("dark is remembered and there before the page is drawn, and everything can 
   const calm = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" }); await calm.goto(url); await calm.waitForTimeout(400); assert.equal(await calm.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length), 0, "nothing moves for somebody who asked for less"); assert.ok(await calm.getByRole("heading", { level: 1 }).evaluate((h) => [...h.querySelectorAll("*")].every((e) => getComputedStyle(e).opacity === "1"))); await calm.close()
 })
 test("the pretend agent fills in freely, asks before it sends, and is refused the acknowledgement", async () => {
-  const { p, errors } = await open("/docs/agents-in-your-app"), ask = p.getByRole("alertdialog")
+  const { p, errors } = await open("/docs/build/ai-agents"), ask = p.getByRole("alertdialog")
   await p.getByRole("button", { name: "Acknowledge the result" }).click(); await p.getByText(/^Refused\. Only a person/).waitFor(); assert.equal(await ask.count(), 0)
   await p.getByRole("button", { name: "Fill in a latex allergy" }).click(); await p.getByText(/^Filled in/).waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), "Latex")
   await p.getByRole("button", { name: "Send it to the clinic" }).click(); await ask.getByText("Sends an allergy to Latex to the clinic for review").waitFor(); await ask.getByRole("button", { name: "No" }).click(); await p.getByText("Stopped, because you said no.").waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), "Latex")
   await p.getByRole("button", { name: "Send it to the clinic" }).click(); await ask.getByRole("button", { name: "Yes" }).click(); await p.getByText("Sent, because you said yes.").waitFor(); assert.equal(await p.getByLabel("Allergic to").inputValue(), ""); assert.deepEqual(errors, []); await p.close()
 })
 test("a coding agent page: the setup is right for each agent, the real tools answer, and an item can be copied whole", async () => {
-  const { p, errors } = await open("/docs/coding-agents"); await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: url })
-  await p.getByLabel("Setup for Claude Code").getByText("claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp").waitFor()
-  for (const [name, key] of [["Claude", "mcpServers"], ["Grok Build", "mcpServers"], ["VS Code", "servers"]]) { await p.getByRole("tab", { name, exact: true }).click(); const set = JSON.parse(await p.getByLabel(`Setup for ${name}`, { exact: true }).innerText()); assert.equal(set[key]["opensal-ui"].command, "npx"); assert.deepEqual(set[key]["opensal-ui"].args, ["-y", "@opensal/ui@latest", "mcp"]) }
+  const { p, errors } = await open("/docs/mcp/claude-code"); await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: url })
+  await p.getByLabel("Setup for Claude Code").getByText("claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp").waitFor(); assert.equal(TOOLS.length, 19)
+  for (const [id, name, key] of [["claude", "Claude", "mcpServers"], ["cursor", "Cursor", "mcpServers"], ["vscode", "VS Code", "servers"], ["windsurf", "Windsurf", "mcpServers"], ["kiro", "Kiro", "mcpServers"], ["gemini-cli", "Gemini CLI", "mcpServers"], ["zed", "Zed", "context_servers"], ["jetbrains", "JetBrains", "mcpServers"], ["antigravity", "Antigravity", "mcpServers"]]) { await p.goto(`${url}/docs/mcp/${id}`); const set = JSON.parse(await p.getByLabel(`Setup for ${name}`, { exact: true }).innerText()); assert.equal(set[key]["opensal-ui"].command, "npx"); assert.deepEqual(set[key]["opensal-ui"].args, ["-y", "@opensal/ui@latest", "mcp"]) }
+  for (const [id, name] of [["v0", "v0"], ["lovable", "Lovable"], ["replit", "Replit"], ["bolt", "Bolt"], ["base44", "Base44"]]) { await p.goto(`${url}/docs/mcp/${id}`); assert.equal((await p.getByLabel(`Setup for ${name}`, { exact: true }).innerText()).trim(), "https://mcp.opensal.dev") }
+  await p.goto(`${url}/docs/mcp`)
   const said = p.getByLabel("What the agent reads"), pick = async (tool) => { await p.getByLabel("Tool", { exact: true }).click(); await p.getByRole("option", { name: tool }).click(); await p.getByRole("button", { name: "Run" }).click() }
   await p.getByRole("button", { name: "Run" }).click(); await said.getByText("`lab-results`").waitFor(); await pick("View an item"); await said.getByText("Only a person can acknowledge").first().waitFor(); await pick("Get the add command"); await said.getByText("npx @opensal/ui@latest add").first().waitFor(); await pick("Safety checklist"); await said.getByText("### Lab results").waitFor(); await pick("Choose a data connection"); await said.getByText("createClinicalHandler").waitFor(); await pick("Get a skill"); await said.getByText("tired nurse").waitFor()
   await p.goto(`${url}/components/allergies`); await p.getByRole("button", { name: "Copy for your agent" }).click(); await p.getByRole("button", { name: "Copied" }).waitFor(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), readFileSync(`${ROOT}/components/allergies.md`, "utf8"))
   // The prompt sign before a command is never copied with it.
   await p.getByLabel("Command", { exact: true }).locator("xpath=..").getByRole("button", { name: "Copy code" }).first().click(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), "npx @opensal/ui@latest add allergies"); assert.deepEqual(errors, []); await p.close()
+})
+test("the list of pages folds, opens where you are, and an old address is sent on", async () => {
+  const { p, errors } = await open("/docs/mcp/kiro"), nav = p.getByRole("navigation", { name: "Pages" }), part = (name) => nav.getByRole("button", { name, exact: true })
+  assert.equal(await part("MCP server").getAttribute("aria-expanded"), "true"); assert.equal(await part("Build").getAttribute("aria-expanded"), "false"); assert.equal(await nav.getByRole("link", { name: "Patient chart", exact: true }).count(), 0)
+  await part("Build").focus(); await p.keyboard.press("Enter"); await nav.getByRole("link", { name: "Patient chart", exact: true }).click(); await p.getByRole("heading", { level: 1, name: "Patient chart" }).waitFor(); assert.equal(await nav.locator('[aria-current="page"]').innerText(), "Patient chart")
+  await p.goto(`${url}/components/teeth`); assert.equal(await part("Specialties").getAttribute("aria-expanded"), "true"); assert.equal(await nav.locator('[aria-current="page"]').innerText(), "Tooth chart"); assert.deepEqual(errors, []); await p.close()
+  const moves = [...readFileSync(`${ROOT}/_redirects`, "utf8").matchAll(/^(\/docs\/\S+|\/components\/data-\S+) (\S+) 301$/gm)]; assert.ok(moves.length >= 12); for (const [, from, to] of moves) { assert.ok(!fileOf(from), `${from} still has a page`); assert.ok(fileOf(to), to) }
 })
 test("search opens from the keyboard, knows everyday words and goes to a page", async () => {
   const { p } = await open("/"); const box = p.getByPlaceholder("Search everything"); await p.waitForFunction(() => Object.keys(document.querySelector("header") ?? {}).some((k) => k.startsWith("__reactFiber"))); await p.waitForTimeout(200); await p.keyboard.press("Control+k"); await box.fill("consent"); await p.keyboard.press("Enter"); await p.getByRole("heading", { level: 1, name: "Consent" }).waitFor(); assert.equal(new URL(p.url()).pathname, "/components/consent")
@@ -139,12 +150,12 @@ test("search opens from the keyboard, knows everyday words and goes to a page", 
 })
 for (const [width, height] of [[340, 700], [390, 844], [820, 1100], [1100, 800], [1440, 900]]) test(`at ${width} wide nothing scrolls sideways, and what can be pressed is big enough`, async () => {
   const touch = width < 1000, { p, errors } = await open("/", { viewport: { width, height }, hasTouch: touch, isMobile: touch, colorScheme: width === 390 ? "dark" : "light" }), wrong = []
-  for (const path of ["/", "/docs", "/components", "/react-native", "/components/lab-results", "/components/cms-1500", "/components/data-table", "/components/data-clinikehr", "/components/site-footer", "/react-native/health-app", "/docs/coding-agents", "/docs/your-data", "/docs/theming", "/docs/agents-in-your-app", "/templates/full-ehr", "/releases"]) {
+  for (const path of ["/", "/docs", "/components", "/react-native", "/components/lab-results", "/components/cms-1500", "/components/data-table", "/components/data-clinikapi", "/components/site-footer", "/react-native/health-app", "/docs/installation/vite", "/docs/mcp", "/docs/mcp/claude-code", "/docs/build/cms-1500-claims", "/docs/data", "/docs/data/clinikapi", "/docs/theming", "/docs/build/ai-agents", "/templates/full-ehr", "/releases"]) {
     await p.goto(url + path); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150); const wide = await p.evaluate(() => document.scrollingElement.scrollWidth); if (wide > width) wrong.push(`${path} is ${wide} wide`)
     if (touch) wrong.push(...await p.evaluate((at) => [...document.querySelectorAll("header a, header button, nav a, [data-page-text] > a")].filter((e) => { const r = e.getBoundingClientRect(), grown = parseFloat(getComputedStyle(e, "::after").height) || 0; return e.checkVisibility() && r.width > 1 && Math.max(r.height, grown) < 40 }).map((e) => `${at}: ${e.textContent.trim() || e.getAttribute("aria-label")} is small`), path))
   }
   assert.deepEqual(wrong, []); assert.deepEqual(errors, [])
-  if (touch) { await p.goto(`${url}/docs`); await p.getByRole("button", { name: "Pages" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Booking" }).click(); await p.getByRole("heading", { level: 1, name: "Booking" }).waitFor() }
+  if (touch) { await p.goto(`${url}/docs`); await p.getByRole("button", { name: "Pages" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Clinical components" }).click(); await p.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Booking" }).click(); await p.getByRole("heading", { level: 1, name: "Booking" }).waitFor() }
   await p.close()
 })
 test("before its script has run, every page already fits a phone", async () => {
@@ -158,9 +169,78 @@ test("the menus open from the keyboard, and Escape gives the place back", async 
 })
 test("the site serves the registry for its own address, and its headers let only our own scripts run", async () => {
   const button = JSON.parse(readFileSync(`${ROOT}/r/button.json`, "utf8")); assert.ok(button.registryDependencies.every((d) => d.startsWith("https://opensal.dev/r/")), "items point at the public address"); assert.match(HEADERS["Content-Security-Policy"], /default-src 'none'; script-src 'self';/); assert.doesNotMatch(HEADERS["Content-Security-Policy"], /script-src[^;]*unsafe|https?:/)
-  const page = await browser.newPage(), refused = []; page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) refused.push(m.text()) }); for (const at of ["/", "/components/lab-trend", "/components/chart-story-screen", "/components/dialog", "/docs/coding-agents", "/components/toast"]) { await page.goto(url + at); await page.getByRole("heading", { level: 1 }).first().waitFor(); await page.waitForTimeout(200) } assert.deepEqual(refused, []); await page.close()
+  const page = await browser.newPage(), refused = []; page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) refused.push(m.text()) }); for (const at of ["/", "/components/lab-trend", "/components/chart-story-screen", "/components/dialog", "/docs/mcp", "/components/toast"]) { await page.goto(url + at); await page.getByRole("heading", { level: 1 }).first().waitFor(); await page.waitForTimeout(200) } assert.deepEqual(refused, []); await page.close()
 })
 test("the site is built from the library, not from parts of its own", () => {
   const files = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (["examples", "generated", "public"].includes(e.name) ? [] : e.isDirectory() ? files(`${d}/${e.name}`) : e.name.endsWith(".tsx") ? [`${d}/${e.name}`] : []))
   for (const f of files("docs")) assert.doesNotMatch(readFileSync(f, "utf8"), /<(button|input|select|textarea|dialog)[ >]/, `${f} draws its own control instead of using the library's`)
+})
+
+test("every coding tool has its own logo, on the home page, in the list and on its page, and none is stretched or lost in the dark", async () => {
+  const { p, errors } = await open("/docs/mcp"); for (const id of TOOLS) assert.ok(existsSync(`docs/public/logos/${id}.svg`), id)
+  for (const path of ["/docs/mcp", "/"]) for (const dark of [false, true]) {
+    await p.goto(url + path); await p.evaluate((d) => { document.documentElement.classList.toggle("dark", d); document.querySelectorAll("img[src*='/logos/']").forEach((i) => { i.loading = "eager" }) }, dark); await p.waitForFunction(() => [...document.querySelectorAll("img[src*='/logos/']")].every((i) => i.complete))
+    const seen = await p.evaluate(() => [...document.querySelectorAll("main a img[src*='/logos/'], main li img[src*='/logos/']")].map((i) => { const r = i.getBoundingClientRect(); return { id: /logos\/([^.]+)/.exec(i.src)[1], ok: i.naturalWidth > 0 && Math.abs(r.width - r.height) < 1, turned: getComputedStyle(i).filter !== "none", one: null } }))
+    for (const id of TOOLS) assert.ok(seen.some((s) => s.id === id && s.ok), `${id} on ${path}`)
+    // A logo drawn in one dark color has to turn light on a dark page.
+    if (dark) for (const s of seen) { const file = readFileSync(`docs/public/logos/${s.id}.svg`, "utf8"); assert.equal(s.turned, !/fill="#(?!000)|url\(|stop-color/.test(file), `${s.id} in the dark`) }
+  }
+  assert.deepEqual(errors, []); await p.close()
+})
+test("an example alone in its window keeps its own size at every width: nothing is stretched, pulled apart, cut off or too wide", { timeout: 600_000 }, async () => {
+  const { p, errors } = await open("/preview#status", { viewport: { width: 390, height: 844 } }), wrong = []
+  for (const { name } of ITEMS.filter((i) => existsSync(`docs/examples/${i.name}.tsx`))) {
+    await p.evaluate((n) => { location.hash = `#${n}` }, name); await p.waitForTimeout(120); await p.locator("main > *").first().waitFor()
+    for (const width of [320, 390, 600, 820, 1024, 1440]) {
+      await p.setViewportSize({ width, height: 900 }); await p.evaluate(() => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))))
+      wrong.push(...(await p.evaluate(() => {
+        const out = [], root = document.querySelector("main > *"); if (document.scrollingElement.scrollWidth > innerWidth) out.push(`the page is ${document.scrollingElement.scrollWidth} wide`)
+        for (const e of root.querySelectorAll("[data-slot=status], [data-slot=tag]")) { if (!e.checkVisibility()) continue; const r = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect(); if (r.height > 30) out.push(`"${e.textContent}" is ${Math.round(r.height)} high`); if (r.right > box.right + 1 || r.left < box.left - 1) out.push(`"${e.textContent}" is outside its box`) }
+        return out
+      })).map((w) => `${name} at ${width}: ${w}`))
+    }
+  }
+  assert.deepEqual(wrong, [])
+  // Seven statuses on a phone are rows close together, in the middle. Long words go on to a second line, whole.
+  await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => { location.hash = "#status" }); await p.waitForTimeout(200)
+  const all = p.locator("[data-slot=status]"), tops = [...new Set(await all.evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top))))]; assert.equal(await all.count(), 7); for (let i = 1; i < tops.length; i++) assert.ok(tops[i] - tops[i - 1] <= 40, tops.join(" "))
+  const long = await all.nth(4).evaluate((e) => { e.lastChild.textContent = "Waiting for the clinician who ordered it to read and accept it"; const r = e.getBoundingClientRect(), t = e.lastChild.getBoundingClientRect(); return { inside: r.right <= innerWidth && t.bottom <= r.bottom && t.right <= r.right, lines: Math.round(t.height / 18) } }); assert.deepEqual(long, { inside: true, lines: 2 })
+  assert.deepEqual(errors, []); await p.close()
+})
+test("Colors: every pair can be read in every theme, the numbers follow the theme, and a press copies the class", async () => {
+  const { p, errors } = await open("/docs/colors"); await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: url })
+  const low = () => p.evaluate(() => [...document.querySelectorAll("main [role=group] button")].map((b) => /^Copy (\S+), (\w+)$/.exec(b.getAttribute("aria-label") ?? "") && [b.getAttribute("aria-label"), parseFloat(/, ([\d.]+) to 1/.exec(b.textContent)?.[1] ?? "21")]).filter((x) => x && x[1] < 4.5)), first = p.getByRole("button", { name: "Copy bg-primary, light" }), themes = p.getByRole("group", { name: "See them in" }).getByRole("button")
+  assert.equal(await themes.count(), 7); const mains = new Set()
+  for (let i = 0; i < 7; i++) { await themes.nth(i).click(); assert.equal(await themes.nth(i).getAttribute("aria-pressed"), "true"); mains.add(await first.locator("span").first().evaluate((e) => getComputedStyle(e).backgroundColor)); assert.deepEqual(await low(), []) }
+  assert.equal(mains.size, 7); await first.click(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), "bg-primary"); assert.deepEqual(errors, []); await p.close()
+})
+test("the design pages work: one card in two modes, a list that arrives or doesn't, and a component made from parts", async () => {
+  const { p, errors } = await open("/docs/dark-mode"), card = p.getByRole("region", { name: "One card, two modes" }); const ground = () => card.getByText("Potassium, 7:40 AM").locator("..").evaluate((e) => getComputedStyle(e).backgroundColor)
+  assert.equal(await ground(), "rgb(33, 33, 33)"); await card.getByRole("button", { name: "Light" }).click(); await p.waitForTimeout(400); assert.equal(await ground(), "rgb(255, 255, 255)")
+  await p.goto(`${url}/docs/animation`); const list = p.getByRole("region", { name: "A list arriving" }), row = list.getByRole("listitem").last(), opacity = () => row.evaluate((e) => Number(getComputedStyle(e).opacity)); await list.getByRole("button", { name: "Play it again" }).click(); assert.ok((await opacity()) < 1); await p.waitForTimeout(900); assert.equal(await opacity(), 1)
+  await list.getByRole("switch").click(); await list.getByRole("button", { name: "Play it again" }).click(); assert.equal(await opacity(), 1)
+  await p.goto(`${url}/docs/composition`); const mine = p.getByRole("region", { name: "A refill request" }); await mine.getByRole("button", { name: "Approve and send" }).click(); await mine.getByText("Sent", { exact: true }).waitFor(); assert.equal(await mine.getByRole("button", { name: "Approve and send" }).count(), 0); assert.deepEqual(errors, []); await p.close()
+})
+test("a picture in the gallery is the same size on a phone, a tablet and a computer, in the middle of its tile", async () => {
+  const { p, errors } = await open("/components"), sizes = {}
+  for (const width of [320, 390, 600, 680, 820, 1100, 1440]) {
+    await p.setViewportSize({ width, height: 900 }); await p.waitForTimeout(60)
+    sizes[width] = await p.evaluate(() => { const all = [...document.querySelectorAll("main img[src*='/tiles/']")].filter((i) => i.checkVisibility()).map((i) => { const r = i.getBoundingClientRect(), t = i.parentElement.getBoundingClientRect(); return [Math.round(r.width), Math.abs(r.left + r.width / 2 - t.left - t.width / 2), Math.abs(r.top + r.height / 2 - t.top - t.height / 2)] }); return { count: all.length, least: Math.min(...all.map((a) => a[0])), most: Math.max(...all.map((a) => a[0])), off: Math.max(...all.flatMap((a) => a.slice(1))) } })
+  }
+  for (const [width, s] of Object.entries(sizes)) assert.ok(s.count > 100 && s.least >= 180 && s.most <= 252 && s.off <= 1, `${width}: ${JSON.stringify(s)}`); assert.deepEqual(errors, []); await p.close()
+})
+
+test("Design system: the numbers on the page are the numbers in the components", async () => {
+  const { p, errors } = await open("/docs/design-system"), read = (sel) => p.locator(sel)
+  const type = await read("main li").evaluateAll((l) => l.map((li) => { const m = /^(\d+) \/ (\d+)/.exec(li.querySelector("b")?.textContent ?? ""); if (!m) return null; const s = getComputedStyle(li.firstElementChild); return [m[1], m[2], s.fontSize, s.lineHeight] }).filter(Boolean)); assert.equal(type.length, 9); for (const [size, leading, real, line] of type) assert.deepEqual([real, line], [`${size}px`, `${leading}px`])
+  const shapes = await read("main li").evaluateAll((l) => l.map((li) => { const m = /, (\d+) px/.exec(li.textContent), box = li.querySelector(":scope > span[aria-hidden]"); return m && box?.className.includes("h-20") ? [Number(m[1]), parseFloat(getComputedStyle(box).borderTopLeftRadius)] : null }).filter(Boolean)); assert.equal(shapes.length, 6); for (const [said, real] of shapes) assert.equal(said, real)
+  const said = Object.fromEntries(await Promise.all(["Status", "Small button", "Button", "Field", "Large button"].map(async (n) => [n, await p.locator("dl > div").evaluateAll((l, n) => Number(/(\d+) px/.exec(l.find((d) => d.querySelector("dt").textContent === n).querySelector("dd").textContent)[1]), n)])))
+  await p.goto(`${url}/preview#status`); const high = (l) => l.first().evaluate((e) => e.getBoundingClientRect().height); await p.locator("[data-slot=status]").first().waitFor(); assert.equal(await high(p.locator("[data-slot=status]")), said.Status)
+  await p.goto(`${url}/preview#button`); await p.getByRole("button", { name: "Save note" }).waitFor(); assert.equal(await high(p.getByRole("button", { name: "Save note" })), said.Button); const css = readFileSync("registry/web/ui/button.tsx", "utf8"); assert.equal(Number(/sm: "h-([\d.]+)/.exec(css)[1]) * 4, said["Small button"]); assert.equal(Number(/lg: "h-([\d.]+)/.exec(css)[1]) * 4, said["Large button"])
+  await p.goto(`${url}/preview#field`); await p.getByRole("textbox").first().waitFor(); assert.equal(await high(p.getByRole("textbox")), said.Field); assert.deepEqual(errors, []); await p.close()
+})
+test("the logo gets smaller on a phone and a tablet, in the bar and in the drawing of the server", async () => {
+  const { p, errors } = await open("/docs/mcp"), size = async (path, width) => { await p.setViewportSize({ width, height: 900 }); await p.goto(url + path); await p.waitForTimeout(250); return p.evaluate(() => ({ bar: Math.round([...document.querySelectorAll("a[href='/'] svg")].find((s) => s.checkVisibility()).getBoundingClientRect().height), tile: Math.round(document.querySelector("[role=img][aria-label^='OpenSal UI reaches'] > div.bg-blue-surface")?.getBoundingClientRect().height ?? 0) })) }
+  const phone = await size("/docs/mcp", 390), tablet = await size("/docs/mcp", 820), computer = await size("/docs/mcp", 1440); assert.deepEqual([phone.bar, tablet.bar, computer.bar], [22, 22, 28]); assert.deepEqual([phone.tile, tablet.tile, computer.tile], [84, 104, 104]); assert.equal((await size("/", 390)).bar, 22); assert.equal((await size("/", 1440)).tile, 132)
+  assert.deepEqual(errors, []); await p.close()
 })

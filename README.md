@@ -59,14 +59,14 @@ Health software has rules that a general library doesn't know about.
 | Group | What's in it |
 | --- | --- |
 | Components | Buttons, fields, pickers, dialogs, menus, tables, dates and navigation. A button can ask for a person's yes, or refuse agents entirely |
-| Clinical status | Normal, High, Low, Critical, Pending review, Draft and Stale |
 | Charts | Lab trend, vitals trend, blood pressure, medication timeline, growth chart, line, area, bar, donut and sparkline. Each is read out by pointer or arrow keys and turns into a table |
-| Clinical blocks | Patient summary, allergies, problems, medicines, prescriptions, booking, intake, note draft, vitals, lab results, immunizations, goals, care plan and consent |
-| Main screens | Patient chart, video visit, dashboard, form editor, intake form and signing, three designs each |
-| Specialty screens | Dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care and gynecology, and the parts they are made from |
+| Clinical components | Status, signature, patient summary, allergies, problems, medicines, prescriptions, booking, intake, note draft, vitals, lab results, immunizations, goals, care plan and consent |
+| Billing and insurance | CMS-1500 claim form, patient insurance, provider insurance and enrollment, and maps to 837P, FHIR and Stedi |
+| Screens | Patient charts, dashboards, video visits, forms and signing |
+| Specialties | Dentistry, mental health, urology, pediatrics, surgery, internal medicine, pregnancy care and gynecology: a screen for each, and its parts |
 | `clinical-agent` | The agent bridge, with the clinical limits built in |
 
-A block takes data and callbacks. It never picks a severity, an arm or a consent answer for anyone, and a save that fails keeps the words.
+A clinical component takes data and callbacks. It never picks a severity, an arm or a consent answer for anyone, and a save that fails keeps the words.
 
 ## Two editions, one source
 
@@ -91,6 +91,16 @@ import { ShapeProvider } from "@/components/opensal/shared/shape"
 
 One component can also have its own: `<Button shape="rounded">`.
 
+## Eight color themes
+
+Light, Dark, Sand, Ocean, Forest, Grape, Terminal and Editorial. Each has a light and a dark side, and critical, high, low, normal and pending look the same in all of them.
+
+```sh
+npx @opensal/ui@latest init --theme sand
+```
+
+To let people choose, add the `customize` item. The [design system](https://opensal.dev/docs/design-system) has the sizes, spacing, shapes and icon rules behind it all.
+
 ## Four typefaces
 
 It is Figtree, with Geist Mono for record and lot numbers, and `init` loads both on the web. Hanken Grotesk, SN Pro and Geist are one setting away, now or later:
@@ -106,7 +116,7 @@ To switch while a page is open, load the fonts and set `data-typeface="geist"` o
 Blocks don't know where records live. `data` is the interface between them and your backend, with React hooks for the web and React Native. You write one plain object, an adapter, and declare what it can do. A form only appears where your backend can take it.
 
 - `data-mock` is a backend of made-up people, for demos and tests.
-- `data-clinikehr` connects to a clinic on ClinikEHR through its [public API](https://docs.clinikehr.com). It needs an API key and runs on your server.
+- `data-clinikapi` connects to ClinikAPI, the headless EHR API ([its reference](https://docs.clinikehr.com)). It needs an API key and runs on your server.
 - `data-server` is a request handler for your own server and its client, so keys never reach a browser or a phone. You decide who may see which patient, in one function.
 - `data-checks` are the rules every adapter has to keep. For example, sending the same save twice makes one record, and a refused patient looks the same as one that doesn't exist.
 
@@ -124,7 +134,7 @@ They are styled with Tailwind CSS 4 classes, and move with React Native Reanimat
 
 ## Coding agents
 
-An MCP server lets Claude Code, Cursor, VS Code and Codex look up every item, its props, a working example and the safety rules it keeps. It only reads, and takes no keys or patient details. Run it on your own computer, or use the hosted one at `https://mcp.opensal.dev`.
+An MCP server lets nineteen coding tools, such as Claude Code, Cursor, VS Code, Codex and Kiro, look up every item, its props, a working example and the safety rules it keeps. It only reads, and takes no keys or patient details. Run it on your own computer, or use the hosted one at `https://mcp.opensal.dev`.
 
 ```bash
 # On your computer
@@ -134,7 +144,7 @@ claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
 claude mcp add --transport http opensal-ui https://mcp.opensal.dev
 ```
 
-`plugin/skills` has nine short playbooks, such as building a clinical form and connecting your backend. Every page of the docs is also Markdown, at its address with `.md` after it, and [llms.txt](https://opensal.dev/llms.txt) lists them. [The docs](https://opensal.dev/docs/coding-agents) have the setup for each agent and let you try the tools.
+`plugin/skills` has nine short playbooks, such as building a clinical form and connecting your backend. Every page of the docs is also Markdown, at its address with `.md` after it, and [llms.txt](https://opensal.dev/llms.txt) lists them. [The docs](https://opensal.dev/docs/mcp) have a page for each tool and let you try the tools.
 
 ## Agents in your app
 

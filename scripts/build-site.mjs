@@ -8,12 +8,12 @@ if (JSON.parse(readFileSync("public/r/button.json", "utf8")).registryDependencie
 cpSync("public/r", `${OUT}/r`, { recursive: true })
 
 // ---- HTML for every page, so a search engine and a slow phone get the words without running anything ----
-const { DOCS, draw, docAt, llms, llmsFull, markdown, mdOf, PATHS, seo, SITE } = await import(pathToFileURL(resolve("dist/docs-server/server.js"))), shell = readFileSync(`${OUT}/index.html`, "utf8"), manifest = JSON.parse(readFileSync(`${OUT}/.vite/manifest.json`, "utf8"))
+const { DOCS, draw, docAt, fileOf, MOVED, llms, llmsFull, markdown, mdOf, PATHS, seo, SITE } = await import(pathToFileURL(resolve("dist/docs-server/server.js"))), shell = readFileSync(`${OUT}/index.html`, "utf8"), manifest = JSON.parse(readFileSync(`${OUT}/.vite/manifest.json`, "utf8"))
 if (SITE !== homepage) throw new Error("docs/seo.ts and registry.config.json name different addresses")
 const text = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 /** The scripts a page asks for next, so the browser can fetch them at once. */
 function scripts(path) {
-  const doc = docAt(path), wants = path === "/" ? ["home/home.tsx"] : path === "/templates/full-ehr" ? ["pages/template.tsx"] : doc ? ["pages/item.tsx", `generated/pages/${doc.kind}-${doc.name}.json`, ...(doc.kind === "web" ? [`examples/${doc.name}.tsx`] : [])] : path === "/docs" ? ["pages/start.tsx"] : path === "/docs/coding-agents" ? ["pages/coding-agents.tsx"] : path === "/releases" ? ["pages/releases.tsx"] : ["/components", "/react-native"].includes(path) ? ["pages/gallery.tsx"] : ["pages/guides.tsx"]
+  const doc = docAt(path), wants = path === "/" ? ["home/home.tsx"] : path === "/templates/full-ehr" ? ["pages/template.tsx"] : doc ? ["pages/item.tsx", `generated/pages/${doc.kind}-${doc.name}.json`, ...(doc.kind === "web" ? [`examples/${doc.name}.tsx`] : [])] : ["/components", "/react-native"].includes(path) ? ["pages/gallery.tsx"] : [`pages/${fileOf(path)}.tsx`]
   const main = new Set(manifest["index.html"].imports), files = new Set(), add = (key) => { const m = manifest[key]; if (!m || main.has(key) || files.has(m.file)) return; files.add(m.file); (m.imports ?? []).forEach(add) }
   wants.forEach(add); return [...files].filter((f) => f.endsWith(".js"))
 }
@@ -43,8 +43,11 @@ write("robots.txt", `# Everybody is welcome: search engines, and AI agents too.\
 
 // ---- For agents ----
 write("llms.txt", llms()); write("llms-full.txt", await llmsFull(readdirSync("plugin/skills").sort().map((n) => readFileSync(`plugin/skills/${n}/SKILL.md`, "utf8"))))
-// Items used to be under /items.
-write("_redirects", `${DOCS.filter((d) => d.kind === "native" && !DOCS.some((w) => w.kind === "web" && w.name === d.name)).map((d) => `/items/${d.name}.md ${d.path}.md 301`).join("\n")}\n/items/:file /components/:file 301\n`)
+// Pages that moved, and items, which used to be under /items.
+write("_redirects", `${Object.entries(MOVED).flatMap(([from, to]) => [`${from} ${to} 301`, `${from}.md ${to}.md 301`]).join("\n")}
+/r/data-clinikehr.json /r/data-clinikapi.json 301
+/skills/connect-clinikehr.md /skills/connect-clinikapi.md 301
+${DOCS.filter((d) => d.kind === "native" && !DOCS.some((w) => w.kind === "web" && w.name === d.name)).map((d) => `/items/${d.name}.md ${d.path}.md 301`).join("\n")}\n/items/:file /components/:file 301\n`)
 
 // Only our own scripts run. Styles written on an element are allowed, because charts and drawings place things that way.
 const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"

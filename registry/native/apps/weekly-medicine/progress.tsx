@@ -45,7 +45,7 @@ function WeeklyMedicineProgressScreen({ weights, unit = "kg", doses, effects, vi
         </Svg>
         <Animated.View style={{ position: "absolute", opacity: on ? 0.55 : 0, transitionProperty: "opacity", transitionDuration: calm ? 0 : 700, transitionDelay: calm ? 0 : 600 }}><Svg width={350} height={200} aria-hidden><Path d={`${line}L${x(last).toFixed(1)} 176L${x(0)} 176Z`} fill={theme.tealSoft} /></Svg></Animated.View>
         <Svg width={350} height={200} aria-hidden style={{ position: "absolute", overflow: "visible" }}><Line d={line} color="teal" width={4} part={on ? 1 : 0} />{on && weights.map((v, i) => <Circle key={i} cx={x(i).toFixed(1)} cy={y(v).toFixed(1)} r={i === week ? 8 : 4} fill={theme.card} stroke={theme.teal} strokeWidth={3} />)}</Svg>
-        {doses.map((d, i) => { const from = i ? edge(ends[i - 1]) + 2 : 0, to = edge(ends[i]) - (i < doses.length - 1 ? 2 : 0); return <View key={i} aria-hidden className="absolute top-45 h-5 items-center justify-center" style={{ left: from, width: to - from }}><Text numberOfLines={1} className={cn("text-[13px]/5 font-semibold", i === doses.length - 1 ? "text-primary-foreground" : "text-teal-foreground")}>{d.label}</Text></View> })}
+        {doses.map((d, i) => { const from = i ? edge(ends[i - 1]) + 2 : 0, to = edge(ends[i]) - (i < doses.length - 1 ? 2 : 0); return <View key={i} aria-hidden className="absolute top-45 h-5 items-center justify-center" style={{ left: from, width: to - from }}><Text numberOfLines={1} className={cn("text-[13px]/5 font-semibold", i === doses.length - 1 ? "text-on-solid" : "text-teal-foreground")}>{d.label}</Text></View> })}
         {weights.map((v, i) => <Pressable key={i} role="button" aria-pressed={i === week} aria-label={`Week ${i + 1}, ${v} ${unit}`} onPress={() => setWeek(i)} className="absolute top-0 h-50 w-7.25" style={{ left: x(i) - 14.5 }} />)}
       </Stage>
     </>}>
@@ -56,7 +56,7 @@ function WeeklyMedicineProgressScreen({ weights, unit = "kg", doses, effects, vi
       </Panel>
       <Panel className="gap-3 px-4 py-3.5">
         <View className="flex-row items-center gap-3"><View className="size-11 items-center justify-center rounded-full bg-teal-surface"><Icon icon={VisitIcon} size={24} color="tealForeground" /></View><View className="min-w-0 flex-1"><Text className="font-semibold">{visit.who}, {visit.when}</Text><Text className="text-sm/5.5 text-muted-foreground">Share your doses, weight and how you felt</Text></View></View>
-        <Button size="lg" className={shared ? "bg-green-solid" : undefined} onPress={() => onShareForVisit(!shared)}>{shared && <Enter how="pop"><Icon icon={CheckIcon} size={22} strokeWidth={2.4} color="primaryForeground" /></Enter>}{shared ? `Shared with ${visit.who}` : "Share before my visit"}</Button>
+        <Button size="lg" className={shared ? "bg-green-solid" : undefined} onPress={() => onShareForVisit(!shared)}>{shared && <Enter how="pop"><Icon icon={CheckIcon} size={22} strokeWidth={2.4} color="onSolid" /></Enter>}{shared ? `Shared with ${visit.who}` : "Share before my visit"}</Button>
       </Panel>
     </AppScreen>
   )

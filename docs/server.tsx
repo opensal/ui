@@ -11,6 +11,7 @@ export async function draw(path: string) {
 }
 export { llms, llmsFull, markdown, mdOf } from "./markdown"
 export { DOCS } from "./content"
-export { PATHS } from "./routes"
+export { MOVED, PATHS } from "./routes"
+export { fileOf } from "./app"
 export { headline, seo, SITE } from "./seo"
 export { docAt } from "./content"

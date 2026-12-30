@@ -62,6 +62,14 @@ async function visit(p) {
   await step("4. Wrap-up"); await button(p, "Confirm", { exact: true }).click(); await button(p, "Confirm", { exact: true }).waitFor({ state: "detached" }); await step("99214"); await step("Use this level"); await button(p, "Use this level").waitFor({ state: "detached" }); await step("Close visit"); await button(p, "Close visit").last().click(); await said(p, "Visit closed")
   await step("Close the chart"); await button(p, "Close the chart").waitFor({ state: "detached" }); await p.getByRole("heading", { name: "Good morning" }).waitFor()
 }
+/** The colors somebody picks are there again on the next page, and nothing else moves. */
+async function colors(p) {
+  const html = p.locator("html"), pick = (n) => p.getByRole("group", { name: "Color theme" }).getByRole("button", { name: n }).click(), page = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor), look = "/account?page=profile"
+  await p.goto(U + look); const usual = await page(); await pick("Editorial"); await p.waitForFunction(() => document.documentElement.dataset.theme === "editorial"); const chosen = await page(); assert.notEqual(chosen, usual)
+  for (const path of ["/", "/billing", look]) { await p.goto(U + path); assert.equal(await html.getAttribute("data-theme"), "editorial", path); assert.equal(await page(), chosen, path); await fits(p, `Editorial: ${path}`); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/editorial${path.replace(/\W/g, "-")}.png` }) }
+  await p.emulateMedia({ colorScheme: "dark" }); await pick("Terminal"); await p.waitForFunction(() => document.documentElement.classList.contains("dark") && document.documentElement.dataset.theme === "terminal"); if (process.env.SHOTS) { for (const path of ["/", "/patients/esme", "/calendar", "/billing", look]) { await p.goto(U + path); await p.waitForTimeout(700); await p.screenshot({ path: `${process.env.SHOTS}/terminal${path.replace(/\W/g, "-")}.png` }) } }
+  await pick("Default"); await p.waitForFunction(() => !document.documentElement.dataset.theme || document.documentElement.dataset.theme === "default"); await p.emulateMedia({ colorScheme: "light" })
+}
 async function work(browser, size) {
   const context = await browser.newContext({ viewport: SIZES[size], reducedMotion: "reduce", hasTouch: size !== "desktop" }), p = await context.newPage(), wrong = []
   // A blocked script or style shows up here too, so this also checks the page's security policy.
@@ -72,7 +80,7 @@ async function work(browser, size) {
   for (const path of ["/team", "/team/invite", "/patients", "/calendar", "/inbox", "/orders", "/referrals", "/forms", "/telehealth", "/telehealth/room/maya", "/billing", "/billing?tab=payments", "/billing/new?patient=rowan", "/billing/1047", "/insurance", "/insurance?tab=coverage", "/insurance?tab=providers", "/insurance?tab=enrollments", "/insurance/patient/rowan", "/reports", ...["profile", "security", "notifications", "clinic", "staff", "services", "hours", "templates", "connections", "log"].map((x) => `/account?page=${x}`)]) { await p.goto(U + path); await p.getByRole("heading", { level: 1 }).waitFor(); await fits(p, `${size}: ${path}`) }
   for (const tab of ["summary", "review", "results", "trends", "problems", "medications", "orders", "notes", "allergies", "vaccines", "documents", "appointments", "details", "bills", "visit", "visit&step=2", "visit&step=3", "visit&step=4"]) { await p.goto(`${U}/patients/esme?tab=${tab}`); await p.getByRole("dialog").getByRole("region").first().waitFor(); await fits(p, `${size}: chart, ${tab}`) }
   if (size === "desktop") {
-    await day(p); await dates(p, size); await visit(p); await money(p)
+    await day(p); await dates(p, size); await visit(p); await money(p); await colors(p)
     await p.goto(U); await p.waitForTimeout(500); await p.keyboard.press("Control+k"); await p.getByPlaceholder(/A patient/).fill("esme"); await p.getByRole("dialog").getByText("DEMO-0029").waitFor(); await p.keyboard.press("Escape")
     await button(p, "Front desk").click(); await button(p, "Check in Maya Placeholder").click(); await button(p, "Next: insurance").click(); await said(p, "Check the name and birth date first"); await p.getByRole("switch").first().click()
     for (const n of ["insurance", "forms", "payment", "done"]) await button(p, `Next: ${n}`).click()

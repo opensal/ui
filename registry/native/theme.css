@@ -10,6 +10,7 @@
       --color-popover-foreground: #15171F;
       --color-primary: #2E6AFF;
       --color-primary-foreground: #FFFFFF;
+      --color-on-solid: #FFFFFF;
       --color-primary-hover: #2460EE;
       --color-secondary: #ECEEF2;
       --color-secondary-foreground: #15171F;
@@ -197,6 +198,7 @@
       --color-popover-foreground: #F0EFEC;
       --color-primary: #2E6AFF;
       --color-primary-foreground: #FFFFFF;
+      --color-on-solid: #FFFFFF;
       --color-primary-hover: #2460EE;
       --color-secondary: #2C2C2C;
       --color-secondary-foreground: #F0EFEC;
@@ -399,6 +401,7 @@
   --color-popover-foreground: #15171F;
   --color-primary: #2E6AFF;
   --color-primary-foreground: #FFFFFF;
+  --color-on-solid: #FFFFFF;
   --color-primary-hover: #2460EE;
   --color-secondary: #ECEEF2;
   --color-secondary-foreground: #15171F;

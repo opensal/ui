@@ -42,7 +42,7 @@ function TrailsFindScreen({ title = "Where to today?", subtitle, filters, find, 
             <View style={{ height }} className="overflow-hidden"><Picture picture={t.picture} width={width} height={height} fill="middle" /></View>
             <View className="px-4 pt-3 pb-3.5"><Text className="text-xl/6.5 font-bold tracking-[-0.3px]">{t.title}</Text><Text className="text-sm/5 text-muted-foreground">{t.place}</Text><View className="mt-2 flex-row flex-wrap gap-3.5">{t.facts.map((f) => <View key={f.text} className="flex-row items-center gap-1.25"><Icon icon={f.icon} size={17} color="greenForeground" /><Text className="text-sm/5 font-semibold">{f.text}</Text></View>)}</View></View>
           </Pressable>
-          <Pressable role="button" aria-pressed={on} aria-label={`Save ${t.title}`} onPress={() => onSavedChange(on ? saved.filter((s) => s !== t.id) : [...saved, t.id])} className={cn("absolute top-3 right-3 size-12 items-center justify-center rounded-full active:opacity-80", on ? "bg-green-solid" : "bg-primary-foreground")}><Icon icon={BookmarkIcon} size={22} strokeWidth={2} color={on ? "primaryForeground" : "forest"} /></Pressable>
+          <Pressable role="button" aria-pressed={on} aria-label={`Save ${t.title}`} onPress={() => onSavedChange(on ? saved.filter((s) => s !== t.id) : [...saved, t.id])} className={cn("absolute top-3 right-3 size-12 items-center justify-center rounded-full active:opacity-80", on ? "bg-green-solid" : "bg-on-solid")}><Icon icon={BookmarkIcon} size={22} strokeWidth={2} color={on ? "onSolid" : "forest"} /></Pressable>
         </Panel>) })}
       {!trails.length && <Text role="status" className="py-6 text-center text-muted-foreground">No trails like that nearby. Try fewer words or another filter.</Text>}
     </AppScreen>

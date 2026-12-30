@@ -1,32 +1,71 @@
 // Every page has an address of its own, and its own HTML. Nothing after a # decides what a page is.
-import { AdjustIcon, CompassIcon, RefreshIcon, AgentIcon, UserCircleIcon, SmartphoneIcon } from "@/components/opensal/shared/app-icons"
-import { HomeIcon, LinkIcon, LockIcon, MessageIcon, type IconShape } from "@/components/opensal/shared/icons"
-import { ColumnsIcon } from "@/components/opensal/shared/main-icons"
+import { AdjustIcon, AgentIcon, CompassIcon, HeartPulseIcon, RefreshIcon, SmartphoneIcon, UserCircleIcon } from "@/components/opensal/shared/app-icons"
+import { DownloadIcon, EditIcon, FileIcon, HomeIcon, LinkIcon, LockIcon, MessageIcon, MoonIcon, SunIcon, UserIcon, type IconShape } from "@/components/opensal/shared/icons"
+import { BrowserIcon, CodeIcon, ColumnsIcon } from "@/components/opensal/shared/main-icons"
+import { toolPath, TOOLS_LIST } from "./coding-tools"
 import { DOCS, WEB } from "./content"
 
 export interface Place { path: string; title: string; icon: IconShape; detail: string }
-export const START: Place[] = [
-  { path: "/docs", title: "Start here", icon: CompassIcon, detail: "From nothing to a screen." },
-  { path: "/components", title: "Components", icon: ColumnsIcon, detail: "Everything in the library." },
-  { path: "/docs/full-ehr-app", title: "A whole app", icon: HomeIcon, detail: "The Full EHR template." },
-  { path: "/docs/coding-agents", title: "Coding agents", icon: AgentIcon, detail: "Connect the MCP server." },
-  { path: "/releases", title: "Releases", icon: RefreshIcon, detail: "What changed for you." },
+/** Which file draws a page, so a page only brings its own. */
+export type PageFile = "overview" | "design" | "install" | "mcp" | "build" | "data" | "releases"
+export interface Section { title: string; file: PageFile; pages: Place[] }
+export const SECTIONS: Section[] = [
+  { title: "Overview", file: "overview", pages: [
+    { path: "/docs", title: "Introduction", icon: CompassIcon, detail: "What it is, and where it stands." },
+    { path: "/docs/safety-rules", title: "Safety rules", icon: LockIcon, detail: "What stays with you." },
+    { path: "/docs/accessibility", title: "Accessibility", icon: UserCircleIcon, detail: "Keyboard, contrast, motion." },
+    { path: "/releases", title: "Changelog", icon: RefreshIcon, detail: "What changed for you." },
+  ] },
+  { title: "Design", file: "design", pages: [
+    { path: "/docs/design-system", title: "Design system", icon: BrowserIcon, detail: "Type, spacing, grid, shapes, icons." },
+    { path: "/docs/theming", title: "Theming", icon: AdjustIcon, detail: "Color, type and shape." },
+    { path: "/docs/colors", title: "Colors", icon: SunIcon, detail: "Every color, and its job." },
+    { path: "/docs/dark-mode", title: "Dark mode", icon: MoonIcon, detail: "Light, dark, or the device." },
+    { path: "/docs/animation", title: "Animation", icon: RefreshIcon, detail: "What moves, and what must not." },
+    { path: "/docs/composition", title: "Composition", icon: ColumnsIcon, detail: "Make your own from parts." },
+  ] },
+  { title: "Installation", file: "install", pages: [
+    { path: "/docs/installation", title: "Installation", icon: DownloadIcon, detail: "One command, any project." },
+    { path: "/docs/installation/nextjs", title: "Next.js", icon: BrowserIcon, detail: "With the App Router." },
+    { path: "/docs/installation/vite", title: "Vite", icon: CodeIcon, detail: "React without a framework." },
+    { path: "/docs/installation/expo", title: "Expo", icon: SmartphoneIcon, detail: "React Native, on phones." },
+    { path: "/docs/installation/shadcn", title: "shadcn CLI", icon: ColumnsIcon, detail: "If you already use it." },
+  ] },
+  { title: "MCP server", file: "mcp", pages: [
+    { path: "/docs/mcp", title: "MCP server", icon: AgentIcon, detail: "Connect your coding agent." },
+    { path: "/docs/mcp/skills", title: "Agent skills", icon: FileIcon, detail: "Nine short playbooks." },
+    ...TOOLS_LIST.map((t) => ({ path: toolPath(t), title: t.name, icon: AgentIcon, detail: t.detail })),
+  ] },
+  { title: "Build", file: "build", pages: [
+    { path: "/docs/build/full-ehr-app", title: "Full EHR app", icon: HomeIcon, detail: "A whole clinic, from one command." },
+    { path: "/docs/build/patient-chart", title: "Patient chart", icon: UserIcon, detail: "The record on one page." },
+    { path: "/docs/build/intake-forms", title: "Intake forms", icon: EditIcon, detail: "Ask before the visit." },
+    { path: "/docs/build/video-visits", title: "Video visits", icon: HeartPulseIcon, detail: "Telehealth, with your notes." },
+    { path: "/docs/build/esignature", title: "eSignature", icon: EditIcon, detail: "Drawn or typed." },
+    { path: "/docs/build/cms-1500-claims", title: "CMS-1500 claims", icon: FileIcon, detail: "From a visit to a claim." },
+    { path: "/docs/build/ai-agents", title: "AI agents in your app", icon: MessageIcon, detail: "Let one help, safely." },
+  ] },
+  { title: "Connect your data", file: "data", pages: [
+    { path: "/docs/data", title: "Any backend", icon: LinkIcon, detail: "Your own API or database." },
+    { path: "/docs/data/clinikapi", title: "ClinikAPI", icon: LinkIcon, detail: "The headless EHR API." },
+    { path: "/docs/data/clinikapi-nextjs", title: "Build an EHR with ClinikAPI", icon: HomeIcon, detail: "Step by step, in Next.js." },
+    { path: "/docs/data/fhir", title: "FHIR", icon: LinkIcon, detail: "What works today." },
+    { path: "/docs/data/stedi", title: "Stedi", icon: LinkIcon, detail: "Coverage and claims." },
+  ] },
 ]
-export const GUIDES: Place[] = [
-  { path: "/docs/react-native", title: "React Native", icon: SmartphoneIcon, detail: "Set up an Expo app." },
-  { path: "/docs/your-data", title: "Your data", icon: LinkIcon, detail: "Connect any backend." },
-  { path: "/docs/agents-in-your-app", title: "Agents in your app", icon: MessageIcon, detail: "Let one help, safely." },
-  { path: "/docs/safety-rules", title: "Safety rules", icon: LockIcon, detail: "What stays with you." },
-  { path: "/docs/theming", title: "Theming", icon: AdjustIcon, detail: "Color, type and shape." },
-  { path: "/docs/accessibility", title: "Accessibility", icon: UserCircleIcon, detail: "Keyboard, contrast, motion." },
-]
-export const PLACES = [...START, ...GUIDES]
+/** Every page that isn't an item. */
+export const PLACES: Place[] = SECTIONS.flatMap((s) => s.pages)
+export const LIBRARY_PLACE: Place = { path: "/components", title: "Components", icon: ColumnsIcon, detail: "Everything in the library." }
+export const placeAt = (path: string) => (path === "/components" ? LIBRARY_PLACE : PLACES.find((p) => p.path === path))
+export const sectionOf = (path: string) => SECTIONS.find((s) => s.pages.some((p) => p.path === path))
 /** Every page there is, for the build, the sitemap and the tests. */
-export const PATHS: string[] = ["/", "/templates/full-ehr", "/react-native", ...PLACES.map((p) => p.path), ...DOCS.map((d) => d.path)]
+export const PATHS: string[] = ["/", "/templates/full-ehr", "/components", "/react-native", ...PLACES.map((p) => p.path), ...DOCS.map((d) => d.path)]
 /** The order for "next" and "before". */
-export const READING = [...START.map((p) => p.path), ...GUIDES.map((p) => p.path), ...WEB.map((d) => d.path)]
+export const READING = [...PLACES.map((p) => p.path), "/components", ...WEB.map((d) => d.path)]
+/** Pages that moved. The host sends the old address on to the new one. */
+export const MOVED: Record<string, string> = { "/docs/full-ehr-app": "/docs/build/full-ehr-app", "/docs/coding-agents": "/docs/mcp", "/docs/agents-in-your-app": "/docs/build/ai-agents", "/docs/your-data": "/docs/data", "/docs/react-native": "/docs/installation/expo", "/components/data-clinikehr": "/components/data-clinikapi" }
 
-const OLD: Record<string, string> = { start: "/docs", "whole-app": "/docs/full-ehr-app", "coding-agents": "/docs/coding-agents", safety: "/docs/safety-rules", agents: "/docs/agents-in-your-app", "your-data": "/docs/your-data", phones: "/docs/react-native", theming: "/docs/theming", accessibility: "/docs/accessibility" }
+const OLD: Record<string, string> = { start: "/docs", "whole-app": "/docs/build/full-ehr-app", "coding-agents": "/docs/mcp", safety: "/docs/safety-rules", agents: "/docs/build/ai-agents", "your-data": "/docs/data", phones: "/docs/installation/expo", theming: "/docs/theming", accessibility: "/docs/accessibility" }
 /** Where a link from before the pages had addresses goes now, like `#lab-results`. */
 export const fromHash = (hash: string) => { const name = decodeURIComponent(hash.replace(/^#/, "")); return OLD[name] ?? DOCS.find((d) => d.name === name)?.path }
 export const tidy = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path)

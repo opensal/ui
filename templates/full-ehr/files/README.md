@@ -27,6 +27,20 @@ Open http://localhost:3000 and sign in. In the sample app any password and any s
 2. **Sign-in.** Replace `lib/session.ts`. The sample one refuses to run in production.
 3. **Sections you don't need.** Delete the folder in `app` and in `features`, and its line in `features/frame/places.ts`.
 
+## Connect records with ClinikAPI
+
+[ClinikAPI](https://opensal.dev/docs/data/clinikapi) is the headless EHR API. It holds patients, allergies, problems, reported medicines, prescriptions, notes and visits, with a sandbox of made-up patients to build on.
+
+```
+npx @opensal/ui@latest connect clinikapi
+```
+
+That writes a server route that refuses everyone until you say who may see what. Use the same connection in your own `Source`, and answer the rest from your own database.
+
+## Colors
+
+Everyone can choose light, dark and a color theme under Account and settings. To change what the clinic starts with, run `npx @opensal/ui@latest init --theme sand`.
+
 ## Connect real services
 
 Copy `.env.example` to `.env.local` and fill in what you have. Each service is a test until then, and Account and settings, Connections, says which is which.

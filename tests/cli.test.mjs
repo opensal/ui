@@ -76,8 +76,8 @@ test("an Expo app gets the phone files, and Expo picks the versions of its own p
   bad(p.add("form-build-screen"), /no React Native version/); const { uniwind: _, ...rest } = EXPO["package.json"].dependencies; bad(project({ ...EXPO, "package.json": { dependencies: rest } }).run("init"), /Set up Uniwind first/); bad(p.run("connect", "mock"), /go through a server/)
 })
 test("the server route refuses everyone as it is written, holds no key, and never replaces one that is there", () => {
-  for (const [files, at, name] of [[VITE, "src/server/clinical.ts", "clinicalHandler"], [{ ...VITE, "package.json": { dependencies: { next: "16", react: "19" } }, "src/app/globals.css": `@import "tailwindcss";` }, "src/app/api/clinical/route.ts", "POST"], [{ "package.json": {} }, "server/clinical.ts", "clinicalHandler"]]) for (const backend of ["clinikehr", "own-api", "mock"]) {
-    const p = project(files), said = good(p.run("connect", backend, "--no-install")), text = p.text(at); assert.match(text, new RegExp(`export const ${name} = createClinicalHandler`)); assert.match(text, backend === "clinikehr" ? /if \(!apiKey\) return null/ : /NODE_ENV === "production"\) return null/); if (backend !== "mock") { assert.match(text, /sessionOf[\s\S]*return null[\s\S]*maySee[\s\S]*return false/); assert.match(said, /refuses everyone/) }
+  for (const [files, at, name] of [[VITE, "src/server/clinical.ts", "clinicalHandler"], [{ ...VITE, "package.json": { dependencies: { next: "16", react: "19" } }, "src/app/globals.css": `@import "tailwindcss";` }, "src/app/api/clinical/route.ts", "POST"], [{ "package.json": {} }, "server/clinical.ts", "clinicalHandler"]]) for (const backend of ["clinikapi", "own-api", "mock"]) {
+    const p = project(files), said = good(p.run("connect", backend, "--no-install")), text = p.text(at); assert.match(text, new RegExp(`export const ${name} = createClinicalHandler`)); assert.match(text, backend === "clinikapi" ? /if \(!apiKey\) return null/ : /NODE_ENV === "production"\) return null/); if (backend !== "mock") { assert.match(text, /sessionOf[\s\S]*return null[\s\S]*maySee[\s\S]*return false/); assert.match(said, /refuses everyone/) }
     for (const [, from] of text.matchAll(/from "(\.[^"]+)"/g)) assert.ok(existsSync(resolve(dirname(p.at(at)), `${from}.ts`)), from)
     p.put(at, "// ours\n"); bad(p.run("connect", backend, "--no-install", "--overwrite"), /never replaces/); assert.equal(p.text(at), "// ours\n")
   }
@@ -124,4 +124,12 @@ test("packages: only what is missing, with the project's own package manager, an
 test("the tool has no network code, no install scripts and no packages of its own, and can't be published by accident", () => {
   const pkg = JSON.parse(readFileSync("cli/package.json", "utf8")); assert.equal(pkg.private, true); assert.equal(pkg.scripts, undefined); assert.equal(pkg.dependencies, undefined)
   for (const f of ["opensal.mjs", ...readdirSync("cli/lib").map((x) => `lib/${x}`)]) { const text = readFileSync(join("cli", f), "utf8"); assert.doesNotMatch(text, /\bfetch\(|node:(?:https?|net|dns|tls)|homedir|process\.env\[/, f); for (const [, from] of text.matchAll(/^import .* from "([^"]+)"/gm)) assert.match(from, /^(?:node:|\.\.?\/)/, f) }
+})
+
+test("a color theme is a word away, light and dark, and later commands keep it", () => {
+  const p = project(VITE); good(p.run("init", "--no-install")); assert.ok(!existsSync(join(p.root, "src/components/opensal/colors.css")), "nothing extra for the default colors")
+  const said = good(p.run("init", "--theme", "editorial", "--no-install")), css = p.text("src/components/opensal/colors.css"); assert.match(said, /The color theme is Editorial/); assert.match(css, /:root \{\n  --background: #F9F6F0;/); assert.match(css, /\.dark \{\n  --background: #141412;/); assert.match(css, /--font-title: "Source Serif 4"/); assert.match(said, /@fontsource-variable\/source-serif-4@/); assert.doesNotMatch(css, /status-(critical|high|low|normal|pending)/)
+  assert.match(p.text("src/index.css"), /theme\.css";\n@import "[^"]*typeface\.css";\n@import "[^"]*colors\.css";/); assert.equal(JSON.parse(p.text("opensal.json")).theme, "editorial")
+  good(p.run("add", "button", "--no-install")); assert.equal(p.text("src/components/opensal/colors.css"), css, "adding an item leaves it alone"); assert.match(good(p.run("init", "--theme", "forest", "--no-install")), /best in the dark/)
+  good(p.run("init", "--theme", "default", "--no-install")); assert.doesNotMatch(p.text("src/components/opensal/colors.css"), /--background/); bad(p.run("init", "--theme", "neon"), /not one of the color themes/)
 })

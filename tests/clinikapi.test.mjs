@@ -1,4 +1,4 @@
-// The ClinikEHR connection, against a pretend server that follows the public API's documentation. No real clinic is involved.
+// The ClinikAPI connection, against a pretend server that follows the public API's documentation. No real clinic is involved.
 import assert from "node:assert/strict"
 import { resolve } from "node:path"
 import { after, test } from "node:test"
@@ -6,9 +6,9 @@ import { createServer } from "vite"
 
 const vite = await createServer({ configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } })
 after(() => vite.close())
-const load = (f) => vite.ssrLoadModule(resolve(`registry/shared/data/${f}.ts`)), { createClinikEhrAdapter, clinicInstant, clinicTime } = await load("clinikehr"), { adapterChecks } = await load("conformance")
+const load = (f) => vite.ssrLoadModule(resolve(`registry/shared/data/${f}.ts`)), { createClinikApiAdapter, clinicInstant, clinicTime } = await load("clinikapi"), { adapterChecks } = await load("conformance")
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`, CLINIC = id(1), ROWAN = id(42), ADA = id(17), DR = id(301), DR2 = id(302), FOLLOW = id(201), NEW = id(202)
-const SCOPES = ["patients:read", "allergies:read", "allergies:write", "conditions:read", "conditions:write", "medications:read", "medications:write", "appointments:read", "appointments:write", "notes:read"]
+const SCOPES = ["patients:read", "allergies:read", "allergies:write", "conditions:read", "conditions:write", "medications:read", "medications:write", "appointments:read", "appointments:write", "appointments.availability:read", "notes:read"]
 
 function pretendClinic({ scopes = SCOPES, granted = scopes, automatic = false } = {}) {
   let n = 1000; const seen = [], keys = new Map(), busy = new Set(), base = { review_status: "confirmed", verification_status: "confirmed", clinical_status: "active", accepted_by: "clinic", submission_id: null }
@@ -25,7 +25,7 @@ function pretendClinic({ scopes = SCOPES, granted = scopes, automatic = false } 
     const u = new URL(url), path = u.pathname.replace(/^\/v1/, ""), body = init.body && JSON.parse(init.body), key = init.headers["idempotency-key"]; seen.push({ method: init.method, path, query: u.searchParams, body, key, init })
     assert.equal(u.host, "api.clinikehr.com"); if (init.headers.authorization !== "Bearer ehr_test_x") return problem(401, "invalid_key")
     if (path === "/me") return reply(200, { key_id: "k", clinic_id: null, scopes }); if (path === "/connections") return reply(200, { data: [{ clinic_id: CLINIC, granted_scopes: granted }], has_more: false, next_cursor: null })
-    const [, , clinic, kind, item, act] = path.split("/"), scope = { "medication-statements": "medications", prescriptions: "medications" }[kind] ?? kind; if (clinic !== CLINIC) return problem(404, "not_found"); if (!granted.includes(`${scope}:${init.method === "GET" ? "read" : "write"}`)) return problem(403, "scope_missing")
+    const [, , clinic, kind, item, act] = path.split("/"), scope = { "medication-statements": "medications", prescriptions: "medications" }[kind] ?? kind; if (clinic !== CLINIC) return problem(404, "not_found"); const needs = kind === "appointments" && ["services", "clinicians", "availability"].includes(item) ? "appointments.availability:read" : `${scope}:${init.method === "GET" ? "read" : "write"}`; if (!granted.includes(needs)) return problem(403, "scope_missing")
     if (kind === "patients") return item === ROWAN ? reply(200, { data: { id: ROWAN, first_name: "Rowan", last_name: "Sample", gender: "female", date_of_birth: "1968-03-14", mrn: "DEMO-0042" } }) : problem(404, "not_found")
     if (init.method !== "GET" && kind !== "appointments") {
       if (!key) return problem(400, "invalid_request"); if (body.patient_id !== ROWAN) return problem(404, "not_found")
@@ -46,11 +46,11 @@ function pretendClinic({ scopes = SCOPES, granted = scopes, automatic = false } 
     const all = (rows[kind] ?? []).filter((r) => (!r.patient_id || r.patient_id === who) && (u.searchParams.get("review_status") === "all" || !r.review_status || r.review_status === "confirmed")), from = Number(u.searchParams.get("starting_after") ?? 0)
     return reply(200, { data: all.slice(from, from + 3), has_more: all.length > from + 3, next_cursor: all.length > from + 3 ? String(from + 3) : null })
   }
-  return { seen, rows, fetch, make: (o) => createClinikEhrAdapter({ apiKey: "ehr_test_x", clinicId: CLINIC, fetch, ...o }) }
+  return { seen, rows, fetch, make: (o) => createClinikApiAdapter({ apiKey: "ehr_test_x", clinicId: CLINIC, fetch, ...o }) }
 }
 const everything = async (a, type) => { const all = []; let cursor; do { const r = await a.list(ROWAN, type, { cursor }); assert.ok(r.ok, r.error?.kind); all.push(...r.value.items); cursor = r.value.next } while (cursor); return all }
 
-for (const [name, options] of [["ClinikEHR", {}], ["ClinikEHR, only allowed to read allergies", { scopes: ["patients:read", "allergies:read", "allergies:write"], granted: ["patients:read", "allergies:read"] }]])
+for (const [name, options] of [["ClinikAPI", {}], ["ClinikAPI, only allowed to read allergies", { scopes: ["patients:read", "allergies:read", "allergies:write"], granted: ["patients:read", "allergies:read"] }]])
   for (const c of adapterChecks({ make: () => pretendClinic(options).make(), patientId: ROWAN, forbiddenPatientId: ADA, otherPatientId: ADA })) test(`${name}: ${c.name}`, c.run)
 
 test("the chart shows what the clinic holds: plain names and unreviewed records too, never what was rejected or ruled out", async () => {
@@ -82,9 +82,14 @@ test("ids from a caller can't reach another address, and the key goes nowhere bu
 })
 test("a refused key is told to you, not to the person as a sign-in problem, and never with details", async () => {
   const told = [], a = pretendClinic({ granted: ["patients:read"] }).make({ onProblem: (p) => told.push(p) }), r = await a.list(ROWAN, "allergies"); assert.equal(r.error.kind, "unsupported"); assert.deepEqual(told, [{ code: "scope_missing", status: 403, requestId: "req_1" }]); assert.ok(!JSON.stringify([r, told]).includes("SECRET"))
-  assert.equal((await createClinikEhrAdapter({ apiKey: "k", clinicId: CLINIC, fetch: async () => { throw new Error("SECRET") } }).patient(ROWAN)).error.kind, "unreachable")
+  assert.equal((await createClinikApiAdapter({ apiKey: "k", clinicId: CLINIC, fetch: async () => { throw new Error("SECRET") } }).patient(ROWAN)).error.kind, "unreachable")
 })
-test("it refuses to run where a person could read the key", () => { globalThis.document = {}; try { assert.throws(() => createClinikEhrAdapter({ apiKey: "k", clinicId: CLINIC }), /on your server/) } finally { delete globalThis.document } assert.throws(() => createClinikEhrAdapter({ apiKey: "k", clinicId: "../x" }), /clinicId/) })
+test("booking needs the permission to see free times too, and a prescription says when it was not given out", async () => {
+  const few = SCOPES.filter((x) => x !== "appointments.availability:read"); assert.equal((await pretendClinic({ scopes: few }).make().capabilities()).value.booking, false); assert.equal((await pretendClinic().make().capabilities()).value.booking, true)
+  const p = pretendClinic(); p.rows.prescriptions.push({ id: id(532), medication: { name: "Metformin" }, status: "out_of_stock", prescribed_at: null }, { id: id(533), medication: { name: "Old" }, status: "cancelled", prescribed_at: null }); assert.deepEqual((await everything(p.make(), "prescriptions")).map((x) => x.status), [undefined, "Out of stock"])
+  assert.equal((await load("clinikehr")).createClinikEhrAdapter, createClinikApiAdapter, "the earlier name is the same thing")
+})
+test("it refuses to run where a person could read the key", () => { globalThis.document = {}; try { assert.throws(() => createClinikApiAdapter({ apiKey: "k", clinicId: CLINIC }), /on your server/) } finally { delete globalThis.document } assert.throws(() => createClinikApiAdapter({ apiKey: "k", clinicId: "../x" }), /clinicId/) })
 test("a time on the clinic's clock is the right instant all year, in any zone", () => {
   assert.equal(clinicInstant("2027-01-12T09:00", "America/New_York"), "2027-01-12T14:00:00Z"); assert.equal(clinicInstant("2027-07-12T09:00", "America/New_York"), "2027-07-12T13:00:00Z"); assert.equal(clinicInstant("2027-03-14T02:30", "America/New_York"), null, "the clocks skip this time"); assert.equal(clinicInstant("2027-01-12T09:00", "Africa/Lagos"), "2027-01-12T08:00:00Z")
   for (const zone of ["America/New_York", "America/Los_Angeles", "Africa/Lagos", "Asia/Kolkata", "Asia/Kathmandu", "Australia/Lord_Howe", "Pacific/Auckland", "Pacific/Apia", "UTC"]) for (let i = 0; i < 365 * 24; i += 7) { const at = new Date(Date.UTC(2027, 0, 1, i)).toISOString(), local = clinicTime(at, zone), back = clinicInstant(local, zone); assert.ok(back && clinicTime(back, zone) === local, `${zone} ${local}`) }

@@ -61,7 +61,7 @@ function Figure({ move, pose, at, paused, width, room = [200, 230], feet = [100,
   const bone = (length: number, thick: number, color: string, from = 0) => <View style={{ position: "absolute", left: (-thick / 2) * u, top: (from - thick / 2) * u, width: thick * u, height: (length + thick) * u, borderRadius: (thick / 2) * u, backgroundColor: color }} />
   const spot = (x: number, y: number, w: number, h: number, r: number, color: string) => <View style={{ position: "absolute", left: x * u, top: y * u, width: w * u, height: h * u, borderRadius: r * u, backgroundColor: color }} />
   const hold = <>{spot(-14, BODY.forearm - 2.5, 28, 5, 0, theme.input)}{spot(-19 - weight, BODY.forearm - 8 - weight, 9 + weight, 16 + 2 * weight, 4, theme.foreground)}{spot(10, BODY.forearm - 8 - weight, 9 + weight, 16 + 2 * weight, 4, theme.foreground)}</>
-  const leg = (l: "nearLeg" | "farLeg", a: number, b: number) => joint(JOINTS.thigh(l), <>{bone(BODY.thigh, a, theme[legs])}{joint(JOINTS.shin(l), <>{bone(BODY.shin, b, theme[legs])}{spot(-6, 40, 24, 10, 5, barefoot ? theme[skin] : theme.primaryForeground)}</>)}</>)
+  const leg = (l: "nearLeg" | "farLeg", a: number, b: number) => joint(JOINTS.thigh(l), <>{bone(BODY.thigh, a, theme[legs])}{joint(JOINTS.shin(l), <>{bone(BODY.shin, b, theme[legs])}{spot(-6, 40, 24, 10, 5, barefoot ? theme[skin] : theme.onSolid)}</>)}</>)
   const arm = (a: "nearArm" | "farArm") => joint(JOINTS.upperArm(a), <>{bone(BODY.upperArm, 14, theme[top])}{joint(JOINTS.forearm(a), <>{bone(BODY.forearm, 11, theme[skin])}{spot(-7, BODY.forearm - 5, 14, 14, 7, theme[skin])}{bells && hold}</>)}</>)
   const faded = (children: React.ReactNode) => <View style={[at0, { opacity: 0.72 }]}>{children}</View>
   return (

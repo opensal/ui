@@ -31,7 +31,7 @@ const STROKE: Record<InkColor, ThemeColor> = { rose: "rose", blue: "primary", gr
 
 /** A video visit where both sides look at the same picture. Draw on it with a finger. */
 function CallBoardScreen({ top = 0, bottom = 0, person, self, warning, media, onMediaChange, onLeave, board, agreed, ...ink }: CallBoardScreenProps) {
-  const list = agreed.filter((a) => a.on), name = (text: string) => <View className="absolute bottom-2 left-2 rounded-full bg-stage px-2.5 py-1"><Text className="text-[13px]/4.5 font-semibold text-primary-foreground">{text}</Text></View>
+  const list = agreed.filter((a) => a.on), name = (text: string) => <View className="absolute bottom-2 left-2 rounded-full bg-stage px-2.5 py-1"><Text className="text-[13px]/4.5 font-semibold text-on-solid">{text}</Text></View>
   return (
     <Frame contentClassName="pt-0 pb-4"
       head={<View className="w-full max-w-160 shrink-0 flex-row gap-2 self-center px-4 pb-3" style={{ paddingTop: top + 7 }}><Feed person={person} width={112} office className="h-32 min-w-0 flex-1 rounded-[24px]">{name(person.name)}</Feed>{media.camera ? <Feed person={{ ...self, name: "You" }} width={112} still className="h-32 min-w-0 flex-1 rounded-[24px]">{name("You")}</Feed> : <View className="h-32 min-w-0 flex-1 items-center justify-center rounded-[24px] bg-stage-back"><SelfView self={self} on={false} width={80} height={80} radius={20} ring="outline-transparent" />{name("You")}</View>}</View>}
@@ -57,7 +57,7 @@ function Board({ board, strokes, words, pointers, onDraw, ink = "rose" }: Pick<C
         {[...strokes, ...(line ? [{ id: "now", by: "", color: ink, path: line } as BoardStroke] : [])].map((s) => <Path key={s.id} d={f.place(s.path)} fill="none" stroke={theme[STROKE[s.color]]} strokeWidth={s.wide ? 22 : 5} strokeOpacity={s.wide ? 0.3 : 1} strokeLinecap="round" strokeLinejoin="round" />)}
         {words.map((w) => { const [x, y] = f.place(`${w.at[0]} ${w.at[1]}`).split(" "); return <SvgText key={w.id} x={x} y={y} fill={theme[WORDS[w.color]]} fontWeight="600" fontFamily={font} {...DIGITS} fontSize={27}>{w.text}</SvgText> })}
       </Svg>
-        {room.width > 0 && pointers.map((p) => <Loop key={p.name} name="point" className="absolute flex-row items-start" style={f.fromBoard(p.at, room.width, room.height)}><Icon icon={PointerIcon} size={26} strokeWidth={2} color={STROKE[p.color]} /><View className={cn("mt-4.5 rounded-full px-2.5 py-0.75", NAME[p.color])}><Text className="text-[13px]/4.5 font-semibold text-primary-foreground">{p.name}</Text></View></Loop>)}</View>
+        {room.width > 0 && pointers.map((p) => <Loop key={p.name} name="point" className="absolute flex-row items-start" style={f.fromBoard(p.at, room.width, room.height)}><Icon icon={PointerIcon} size={26} strokeWidth={2} color={STROKE[p.color]} /><View className={cn("mt-4.5 rounded-full px-2.5 py-0.75", NAME[p.color])}><Text className="text-[13px]/4.5 font-semibold text-on-solid">{p.name}</Text></View></Loop>)}</View>
     </View>
   )
 }

@@ -1,6 +1,8 @@
 // What each tool answers, from the catalog alone. No network, no files and no packages, so the docs site can run it too.
 /** @typedef {{ text: string, data: Record<string, unknown> } | { error: string }} Answer */
-export const GROUPS = ["Components", "Clinical components", "Clinical blocks", "Main screens", "Specialty screens", "Specialty parts", "Health apps", "Charts", "Data and agents", "Website parts"]
+export const GROUPS = ["Components", "Charts", "Clinical components", "Billing and insurance", "Screens", "Specialties", "Health apps", "Data and agents", "Website parts"]
+/** The group of an item, from where its file is. */
+export const groupOf = (entry) => (/^clinical\/(cms-1500|patient-insurance|provider-)|^shared\/(claims|insurance)\//.test(entry) ? "Billing and insurance" : /^(blocks|clinical)\//.test(entry) ? "Clinical components" : /^main\//.test(entry) ? "Screens" : /^(screens|specialty)\//.test(entry) ? "Specialties" : /^apps\//.test(entry) ? "Health apps" : /^charts\//.test(entry) ? "Charts" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : /^site\//.test(entry) ? "Website parts" : "Components")
 export const TARGETS = { web: "React, where AI agents can read and operate the screen (UI SDK)", "web-base": "React on Base UI, with no agent support", native: "React Native, in Expo with Uniwind" }
 export const TOOLS = {
   list_items: { title: "List items", description: "Every component, clinical block, chart and data item, by group." },
@@ -9,7 +11,7 @@ export const TOOLS = {
   view_source: { title: "View source", description: "The source of an item's main file, or of one file it brings." },
   get_add_command: { title: "Get the add command", description: "The command that adds items to a project. It is returned, not run." },
   which_adapter: { title: "Choose a data connection", description: "Which data connection fits a backend, and the skill that sets it up." },
-  clinikehr_rules: { title: "Rules for ClinikEHR", description: "What an app connected to ClinikEHR may and may not do." },
+  clinikapi_rules: { title: "Rules for ClinikAPI", description: "What an app connected to ClinikAPI, the headless EHR API, may and may not do." },
   safety_checklist: { title: "Safety checklist", description: "What to check before finishing a clinical screen. Name the items used to get their own rules too." },
   get_skill: { title: "Get a skill", description: "A step by step playbook. Leave the name out to list them." },
 }
@@ -29,6 +31,8 @@ const SAFETY = [
 ]
 /** The typefaces, with the one a project gets if nobody asks for another. */
 export const typefaceNote = ({ all, default: d, mono }) => `The typeface is ${all[d].name}, with ${mono} for record and lot numbers. The install tool loads both, so leave it alone unless the person asks. They can have ${Object.entries(all).filter(([id]) => id !== d).map(([id, f]) => `${f.name} (\`${id}\`: ${f.about[0].toLowerCase()}${f.about.slice(1)})`).join(", ")}. Never set \`font-family\` or a font class of your own.`
+/** The color themes, and when to use one. */
+export const themeNote = (all, chosen, target) => (chosen ? `It also sets the colors of the whole project to ${all[chosen].name}, light and dark${target === "native" ? ". On a phone that is one call, `setColorTheme`, which the tool shows" : ""}.` : `The colors are the default ones. Only if the person asks for others, there are ${Object.entries(all).filter(([id]) => id !== "default").map(([id, t]) => `${t.name} (\`${id}\`: ${t.about[0].toLowerCase()}${t.about.slice(1)})`).join(", ")}: pass \`theme\`. To let people choose, add \`customize\`. Never write a color of your own.`)
 /** Said on every item it changes, so an agent never has to guess. */
 const PILL = "Pill by default, on the web and on phones. There is nothing to set. Only if the person asks for small corners, wrap the app in `ShapeProvider shape=\"rounded\"` from `shared/shape`."
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -46,7 +50,7 @@ export function openLibrary(catalog) {
   const playbooks = (query) => { const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["the", "and", "for", "with"].includes(w)); return catalog.skills.map((s) => ({ s, n: words.filter((w) => new RegExp(`\\b${w}`).test(`${s.name} ${s.description}`.toLowerCase())).length + words.filter((w) => s.name.includes(w)).length / 2 })).filter((x) => x.n && x.n >= words.length / 2).sort((a, b) => b.n - a.n).slice(0, 2).map((x) => x.s) }
   const missing = (name) => { const near = rank(clean(name).replaceAll("-", " ")).slice(0, 4).map((i) => i.name); return { error: `There is no item called "${String(name).slice(0, 60)}".${near.length ? ` The closest are ${near.join(", ")}.` : " Use list_items to see them all."}` } }
   const without = (item, target) => ({ error: `${item.name} has no ${target} version. It has ${Object.keys(item.builds).join(", ")}.${target === "native" && item.phone ? ` On a phone, use ${item.phone}.` : ""}` })
-  const find = (name) => byName.get(clean(name))
+  const find = (name) => byName.get(clean(name)) ?? (clean(name) === "data-clinikehr" ? byName.get("data-clinikapi") : undefined)
   const props = (part) => (part.props.length ? part.props.map((p) => `- \`${p.name}\`${p.required ? " (required)" : ""}: \`${p.type.replace(/\s+/g, " ")}\`${p.about ? `. ${p.about}` : ""}`).join("\n") : "Takes the usual props of the element it draws.")
   const address = (item) => `${catalog.registry.homepage}/r/${item}.json`
 
@@ -59,7 +63,7 @@ export function openLibrary(catalog) {
       item.parts.some((p) => p.props.length || p.about) && `## Props\n\n${item.parts.map((p) => `### ${p.name}\n\n${p.about ? `${p.about}\n\n` : ""}${props(p)}`).join("\n\n")}`,
       item.functions.length && `## Functions\n\n${item.functions.map((f) => `\`\`\`ts\n${f.signature}\n\`\`\`${f.about ? `\n\n${f.about}` : ""}`).join("\n\n")}`,
       item.types.length && `## Shapes\n\n\`\`\`ts\n${item.types.map((t) => t.text).join("\n\n")}\n\`\`\``, /^data-/.test(item.name) && "The records and results it uses are on the `data` page.",
-      !item.parts.length && !item.functions.length && `Its source is in \`${own}\`.`, item.builds.native && `## React Native\n\nThe phone version is \`${item.builds.native.item}\`, in \`${item.builds.native.main}\`.${["Clinical blocks", "Main screens"].includes(item.group) ? " It is a whole screen, and takes `top` and `bottom` for the safe area." : item.group === "Health apps" ? " It is a set of whole screens, and each takes `top` and `bottom` for the safe area. Screens show what you give them and tell you what was pressed. They fetch and save nothing." : item.group === "Data and agents" ? " It is the same code." : " Its props can differ, so read the file first."}${item.builds.native.example ? `\n\n\`\`\`tsx\n${item.builds.native.example.trim()}\n\`\`\`` : ""}`,
+      !item.parts.length && !item.functions.length && `Its source is in \`${own}\`.`, item.builds.native && `## React Native\n\nThe phone version is \`${item.builds.native.item}\`, in \`${item.builds.native.main}\`.${["Clinical components", "Billing and insurance", "Screens", "Specialties"].includes(item.group) ? " It is a whole screen, and takes `top` and `bottom` for the safe area." : item.group === "Health apps" ? " It is a set of whole screens, and each takes `top` and `bottom` for the safe area. Screens show what you give them and tell you what was pressed. They fetch and save nothing." : item.group === "Data and agents" ? " It is the same code." : " Its props can differ, so read the file first."}${item.builds.native.example ? `\n\n\`\`\`tsx\n${item.builds.native.example.trim()}\n\`\`\`` : ""}`,
       !item.builds.native && item.phone && `## React Native\n\nOn a phone, use \`${item.phone}\`.`,
     ].filter(Boolean).join("\n\n") + "\n"
   }
@@ -82,24 +86,25 @@ export function openLibrary(catalog) {
       if (!code) return { error: `${item.name} does not bring a file called "${String(path).slice(0, 80)}". Its files are ${build.files.map((f) => f.path).join(", ")}.` }
       return { text: `\`${hit.path}\`\n\n\`\`\`tsx\n${code.trim()}\n\`\`\`\n\nThe other files it brings:\n\n${table(build.files.filter((f) => f !== hit).map((f) => [`\`${f.path}\``]))}`, data: { path: hit.path, sha256: hit.sha256, files: build.files.map((f) => f.path) } }
     },
-    get_add_command({ names, target = "web", typeface }) {
+    get_add_command({ names, target = "web", typeface, theme }) {
+      if (theme && !Object.hasOwn(catalog.themes, theme)) return { error: `There is no color theme called "${String(theme).slice(0, 40)}". There are ${Object.keys(catalog.themes).join(", ")}.` }
       const faces = catalog.typefaces; if (typeface && !Object.hasOwn(faces.all, typeface)) return { error: `There is no typeface called "${String(typeface).slice(0, 40)}". There are ${Object.keys(faces.all).join(", ")}.` }
       const chosen = []
       for (const n of names) { const item = find(n); if (!item) return missing(n); const build = item.builds[target] ?? (target === "web-base" ? item.builds.web : undefined); if (!build) return without(item, target); chosen.push(build) }
-      const command = `npx @opensal/ui@latest add ${[...new Set(names.map((n) => find(n).name))].join(" ")} --target ${target}${typeface ? ` --typeface ${typeface}` : ""}`, packages = [...new Set(chosen.flatMap((b) => b.dependencies))].sort(), files = new Set(chosen.flatMap((b) => b.files.map((f) => f.path))).size
-      return { text: [`\`\`\`bash\n${command}\n\`\`\``, `It adds ${plural(files, "file")} under \`components/${catalog.registry.namespace}/\` and installs ${packages.map((p) => `\`${p}\``).join(", ") || "no packages"}. Items bring what they need, so shared files are written once.`, target === "native" ? "The project needs Expo with Uniwind and Tailwind CSS 4." : "The project needs React 19 and Tailwind CSS 4.", typeface ? `It also sets the typeface of the whole project to ${faces.all[typeface].name}${typeface === faces.default ? "" : ", and later commands keep it"}.` : typefaceNote(faces)].filter(Boolean).join("\n\n"), data: { command, packages, typefaces: { default: faces.default, choices: Object.keys(faces.all), ...(typeface && { chosen: typeface }) } } }
+      const command = `npx @opensal/ui@latest add ${[...new Set(names.map((n) => find(n).name))].join(" ")} --target ${target}${typeface ? ` --typeface ${typeface}` : ""}${theme ? ` --theme ${theme}` : ""}`, packages = [...new Set(chosen.flatMap((b) => b.dependencies))].sort(), files = new Set(chosen.flatMap((b) => b.files.map((f) => f.path))).size
+      return { text: [`\`\`\`bash\n${command}\n\`\`\``, `It adds ${plural(files, "file")} under \`components/${catalog.registry.namespace}/\` and installs ${packages.map((p) => `\`${p}\``).join(", ") || "no packages"}. Items bring what they need, so shared files are written once.`, target === "native" ? "The project needs Expo with Uniwind and Tailwind CSS 4." : "The project needs React 19 and Tailwind CSS 4.", typeface ? `It also sets the typeface of the whole project to ${faces.all[typeface].name}${typeface === faces.default ? "" : ", and later commands keep it"}.` : typefaceNote(faces), themeNote(catalog.themes, theme, target)].filter(Boolean).join("\n\n"), data: { command, packages, typefaces: { default: faces.default, choices: Object.keys(faces.all), ...(typeface && { chosen: typeface }) }, themes: { default: "default", choices: Object.keys(catalog.themes), ...(theme && { chosen: theme }) } } }
     },
     which_adapter({ backend, platform = "web" }) {
       const pick = {
-        clinikehr: ["data-clinikehr", "Use `createClinikEhrAdapter` on your server, behind `createClinicalHandler` from `data-server`. The app itself uses `createHttpAdapter`.", "connect-clinikehr"],
+        clinikapi: ["data-clinikapi", "Use `createClinikApiAdapter` on your server, behind `createClinicalHandler` from `data-server`. The app itself uses `createHttpAdapter`.", "connect-clinikapi"],
         own_api: ["data-server", "Write an adapter: one plain object with the functions your backend can do, starting from `createMockAdapter`. Put it behind `createClinicalHandler`, and run `adapterChecks` on it.", "connect-your-backend"],
         fhir: ["data-server", "There is no ready FHIR connection yet. Write an adapter that maps your server's resources to the kit's records, and keep every code and its system.", "connect-your-backend"],
         none_yet: ["data-mock", "Use `createMockAdapter`. It has made-up patients, and changing to a real adapter later is one line.", "connect-your-backend"],
-      }[backend]
+      }[backend === "clinikehr" ? "clinikapi" : backend]
       return { text: [`Start with \`${pick[0]}\`. ${pick[1]}`, backend === "none_yet" ? "" : platform === "native" ? "On a phone, give `createHttpAdapter` the full https address and the person's own session in `headers`. Never a service key." : "In a browser, give `createHttpAdapter` your own route, like `/api/clinical`.", `The steps are in the \`${pick[2]}\` skill. Ask get_skill for it.`].filter(Boolean).join("\n\n"), data: { item: pick[0], skill: pick[2] } }
     },
-    clinikehr_rules() {
-      const rules = [["Allergies, problems and reported medicines wait for review", "What you send is `pending_review` until a clinician accepts it, unless the clinic chose to accept such items automatically. Never tell a person it is on their record before that."], ["There is no way to prescribe", "Prescriptions can be read. An API key can't write one."], ["Notes can be read, not signed", "A clinician signs in ClinikEHR. This connection doesn't draft notes yet."], ["The key stays on your server", "`createClinikEhrAdapter` throws in a browser and in React Native."], ["Keep your own record of who looked", "The clinic sees that your key read a chart. It can't see which of your people was looking."], ["Not in the API yet", "Vitals, lab results, immunizations, goals, care plans and consent. Those blocks need another backend."], ["Refused and missing look the same", "Don't try to tell them apart, and don't show a different message for each."]]
+    clinikapi_rules() {
+      const rules = [["Allergies, problems and reported medicines wait for review", "What you send is `pending_review` until a clinician accepts it, unless the clinic chose to accept such items automatically. Never tell a person it is on their record before that."], ["There is no way to prescribe", "Prescriptions can be read. An API key can't write one."], ["Notes can be read, not signed", "A clinician signs on the clinic's own screen."], ["The key stays on your server", "`createClinikApiAdapter` throws in a browser and in React Native."], ["Keep your own record of who looked", "The clinic sees that your key read a chart. It can't see which of your people was looking."], ["Ask what it can do", "It holds patients, allergies, problems, reported medicines, prescriptions, notes and visits. `capabilities` says what your key may read and send. A block for anything else needs your own backend."], ["Refused and missing look the same", "Don't try to tell them apart, and don't show a different message for each."]]
       return { text: `${table(rules.map(([a, b]) => [`**${a}**`, b]))}\n\nThe API is documented at https://docs.clinikehr.com.`, data: { rules: rules.map(([rule, why]) => ({ rule, why })) } }
     },
     safety_checklist({ names = [] } = {}) {
@@ -110,7 +115,7 @@ export function openLibrary(catalog) {
     },
     get_skill({ name } = {}) {
       if (!name) return { text: `Skills, each a short playbook:\n\n${table(catalog.skills.map((s) => [`\`${s.name}\``, s.description]))}`, data: { skills: catalog.skills.map(({ name: n, description }) => ({ name: n, description })) } }
-      const skill = catalog.skills.find((s) => s.name === clean(name)); return skill ? { text: skill.text, data: { name: skill.name, description: skill.description } } : { error: `There is no skill called "${String(name).slice(0, 60)}". There are ${catalog.skills.map((s) => s.name).join(", ")}.` }
+      const skill = catalog.skills.find((s) => s.name === (clean(name) === "connect-clinikehr" ? "connect-clinikapi" : clean(name))); return skill ? { text: skill.text, data: { name: skill.name, description: skill.description } } : { error: `There is no skill called "${String(name).slice(0, 60)}". There are ${catalog.skills.map((s) => s.name).join(", ")}.` }
     },
   }
 }

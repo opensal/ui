@@ -23,20 +23,20 @@ function StepsGoalScreen({ steps, message, week, onClose, onDay, onChangeGoal, t
     <View className="flex-1 bg-green-solid">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="grow justify-between" contentContainerStyle={{ paddingTop: Math.max(0, top - 47), paddingBottom: Math.max(16, bottom) }}>
         <Stage width={390} height={420} edge={0}>
-          <View className="absolute top-65.5 left-48.75"><Confetti key={burst} colors={["primaryForeground", "sand", "lilac", "petal", "aqua"]} /></View>
-          <Svg width={390} height={520} viewBox="0 0 390 520" aria-hidden style={{ position: "absolute" }}>{Array.from({ length: 24 }, (_, i) => <Line key={i} d={ray(i)} color={i % 2 ? "mintSoft" : "primaryForeground"} width={13} ms={800} delay={i * 22} part={on ? 1 : 0} />)}</Svg>
-          <Pressable role="button" aria-label={`${steps.toLocaleString("en-US")} steps. Celebrate again`} onPress={() => { setBurst(burst + 1); replay() }} className="absolute top-40.5 left-23.75 size-50 items-center justify-center rounded-full active:opacity-80"><Text className="text-[54px]/[58px] font-bold tracking-[-2px] text-primary-foreground tabular-nums">{count(steps)}</Text><Text className="font-semibold text-primary-foreground">steps</Text></Pressable>
+          <View className="absolute top-65.5 left-48.75"><Confetti key={burst} colors={["onSolid", "sand", "lilac", "petal", "aqua"]} /></View>
+          <Svg width={390} height={520} viewBox="0 0 390 520" aria-hidden style={{ position: "absolute" }}>{Array.from({ length: 24 }, (_, i) => <Line key={i} d={ray(i)} color={i % 2 ? "mintSoft" : "onSolid"} width={13} ms={800} delay={i * 22} part={on ? 1 : 0} />)}</Svg>
+          <Pressable role="button" aria-label={`${steps.toLocaleString("en-US")} steps. Celebrate again`} onPress={() => { setBurst(burst + 1); replay() }} className="absolute top-40.5 left-23.75 size-50 items-center justify-center rounded-full active:opacity-80"><Text className="text-[54px]/[58px] font-bold tracking-[-2px] text-on-solid tabular-nums">{count(steps)}</Text><Text className="font-semibold text-on-solid">steps</Text></Pressable>
         </Stage>
         <View className="gap-5.5 px-6">
-          <Enter><Text role="heading" className="text-center text-[34px]/9.5 font-bold tracking-[-1px] text-primary-foreground">You reached your goal</Text><Text className="mt-2 text-center text-lg/6.25 text-primary-foreground">{message}</Text></Enter>
-          <View role="img" aria-label={`Goal met on ${week.filter((d) => d.met).map((d) => d.day).join(", ")}`} className="flex-row justify-between">{week.map((d, i) => <Enter how="pop" delay={i * 60} key={d.day} className="w-10 items-center gap-1.5"><View className={cn("size-9 items-center justify-center rounded-full", d.met ? "bg-primary-foreground" : "border-2 border-mint-soft")}>{d.met && <Tick size={18} color="greenSolid" />}</View><Text className="text-sm/5 font-semibold text-primary-foreground">{d.day}</Text></Enter>)}</View>
+          <Enter><Text role="heading" className="text-center text-[34px]/9.5 font-bold tracking-[-1px] text-on-solid">You reached your goal</Text><Text className="mt-2 text-center text-lg/6.25 text-on-solid">{message}</Text></Enter>
+          <View role="img" aria-label={`Goal met on ${week.filter((d) => d.met).map((d) => d.day).join(", ")}`} className="flex-row justify-between">{week.map((d, i) => <Enter how="pop" delay={i * 60} key={d.day} className="w-10 items-center gap-1.5"><View className={cn("size-9 items-center justify-center rounded-full", d.met ? "bg-on-solid" : "border-2 border-mint-soft")}>{d.met && <Tick size={18} color="greenSolid" />}</View><Text className="text-sm/5 font-semibold text-on-solid">{d.day}</Text></Enter>)}</View>
           <View className="gap-2.5">
-            <Pressable role="button" onPress={onDay} className="h-12.5 items-center justify-center rounded-full bg-primary-foreground active:opacity-80"><Text className="text-base/5 font-semibold text-green-solid">See my day</Text></Pressable>
-            {onChangeGoal && <Pressable role="button" onPress={onChangeGoal} className="h-12.5 flex-row items-center justify-center gap-2 rounded-full border-[1.5px] border-mint-soft pr-6 pl-5 active:opacity-80"><Icon icon={TargetIcon} size={20} color="primaryForeground" /><Text className="text-base/5 font-semibold text-primary-foreground">Change my goal</Text></Pressable>}
+            <Pressable role="button" onPress={onDay} className="h-12.5 items-center justify-center rounded-full bg-on-solid active:opacity-80"><Text className="text-base/5 font-semibold text-green-solid">See my day</Text></Pressable>
+            {onChangeGoal && <Pressable role="button" onPress={onChangeGoal} className="h-12.5 flex-row items-center justify-center gap-2 rounded-full border-[1.5px] border-mint-soft pr-6 pl-5 active:opacity-80"><Icon icon={TargetIcon} size={20} color="onSolid" /><Text className="text-base/5 font-semibold text-on-solid">Change my goal</Text></Pressable>}
           </View>
         </View>
       </ScrollView>
-      <View className="absolute right-4" style={{ top: top + 7 }}><RoundButton icon={CloseIcon} label="Close" onPress={onClose} className="bg-primary-foreground" color="greenSolid" strokeWidth={2} /></View>
+      <View className="absolute right-4" style={{ top: top + 7 }}><RoundButton icon={CloseIcon} label="Close" onPress={onClose} className="bg-on-solid" color="greenSolid" strokeWidth={2} /></View>
     </View>
   )
 }

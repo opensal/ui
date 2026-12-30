@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { inside, Problem } from "./project.mjs"
 
+/** Items with a new name. A project that has one under its old name still updates. */
+export const RENAMED = { "data-clinikehr": "data-clinikapi" }
 export const LOCK = "opensal.json"
 export const sha = (text) => createHash("sha256").update(text).digest("hex")
 /** Git on Windows may change line endings. That is not somebody's edit. */
@@ -16,7 +18,7 @@ export function openFiles(path = new URL("../files.json", import.meta.url)) {
   const all = JSON.parse(readFileSync(path, "utf8"))
   /** The text of a file, only if it is exactly what this version was built with. */
   const text = (id) => { const t = Object.hasOwn(all.sources, id) ? all.sources[id] : undefined; if (t === undefined || sha(t) !== id) throw new Problem("A file in this copy of the tool isn't what it should be. Nothing was written. Reinstall the tool and try again."); return t }
-  const find = (name) => { const n = String(name).trim().toLowerCase(); return Object.hasOwn(all.items, n) ? all.items[n] : undefined }
+  const find = (name) => { const said = String(name).trim().toLowerCase(), n = RENAMED[said] ?? said; return Object.hasOwn(all.items, n) ? all.items[n] : undefined }
   const search = (words) => { const w = words.join(" ").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); return Object.values(all.items).filter((i) => w.every((x) => `${i.name} ${i.title} ${i.description} ${i.keywords}`.toLowerCase().includes(x))) }
   /** How many letters are wrong, missing, extra or swapped. */
   const apart = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1) } return d[a.length][b.length] }
@@ -38,7 +40,7 @@ export function openFiles(path = new URL("../files.json", import.meta.url)) {
     if (target !== "native" && names.length) files.set("theme.css", all.theme)
     return { files, packages: [...packages].sort() }
   }
-  return { version: all.version, items: all.items, typefaces: all.typefaces, text, find, search, build, collect }
+  return { version: all.version, items: all.items, typefaces: all.typefaces, themes: all.themes, text, find, search, build, collect }
 }
 
 export function readLock(root) {
@@ -46,7 +48,7 @@ export function readLock(root) {
   if (!existsSync(path)) return undefined
   let lock
   try { lock = JSON.parse(readFileSync(path, "utf8")) } catch { throw new Problem(`${LOCK} can't be read as JSON. Fix it, or bring it back from version control.`) }
-  if (!TARGETS.includes(lock?.target) || typeof lock.dir !== "string" || !Array.isArray(lock.items) || typeof lock.files !== "object" || !lock.files || ["css", "typeface"].some((k) => lock[k] !== undefined && typeof lock[k] !== "string")) throw new Problem(`${LOCK} is missing something it needs. Bring it back from version control, or delete it and run \`npx @opensal/ui init\`.`)
+  if (!TARGETS.includes(lock?.target) || typeof lock.dir !== "string" || !Array.isArray(lock.items) || typeof lock.files !== "object" || !lock.files || ["css", "typeface", "theme"].some((k) => lock[k] !== undefined && typeof lock[k] !== "string")) throw new Problem(`${LOCK} is missing something it needs. Bring it back from version control, or delete it and run \`npx @opensal/ui init\`.`)
   if (lock.template !== undefined && (typeof lock.template?.name !== "string" || typeof lock.template.version !== "string" || typeof lock.template.files !== "object" || !lock.template.files)) throw new Problem(`${LOCK} has lost what it knew about the template. Bring it back from version control.`)
   inside(root, lock.dir); if (lock.css) inside(root, lock.css)
   return lock
@@ -64,7 +66,7 @@ export function plan(root, lock, files) {
     if (!existsSync(at)) out.add.push(path)
     else { const now = shaOfFile(at); if (now === id) out.same.push(path); else if (now === base) out.update.push(path); else (base === id ? out.yours : out.behind).push(path) }
   }
-  out.unused = Object.keys(lock.files).filter((p) => !files.has(p) && p !== "typeface.css")
+  out.unused = Object.keys(lock.files).filter((p) => !files.has(p) && p !== "typeface.css" && p !== "colors.css")
   return out
 }
 

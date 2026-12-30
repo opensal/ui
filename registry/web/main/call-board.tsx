@@ -98,9 +98,9 @@ function Board({ board, strokes, words, pointers, width, height, tool, big, onDr
 }
 function Pointer({ pointer: p, at, small }: { pointer: BoardPointer; at: { left: number; top: number }; small?: boolean }) {
   const ref = useLoop<HTMLSpanElement>([{ transform: "none" }, { transform: "translate(-26px,-22px)" }, { transform: "none" }], 5000)
-  return <span ref={ref} aria-hidden="true" className="pointer-events-none absolute flex items-start" style={at}><Icon icon={PointerIcon} size={small ? 26 : 28} strokeWidth={2} className={POINT[p.color].mark} /><span className={cn("rounded-full px-2.5 py-0.75 text-[13px]/4.5 font-semibold text-primary-foreground", POINT[p.color].name, small ? "mt-4.5" : "mt-5")}>{p.name}</span></span>
+  return <span ref={ref} aria-hidden="true" className="pointer-events-none absolute flex items-start" style={at}><Icon icon={PointerIcon} size={small ? 26 : 28} strokeWidth={2} className={POINT[p.color].mark} /><span className={cn("rounded-full px-2.5 py-0.75 text-[13px]/4.5 font-semibold text-on-solid", POINT[p.color].name, small ? "mt-4.5" : "mt-5")}>{p.name}</span></span>
 }
-const NAME = "absolute flex items-center rounded-full bg-stage text-[13px]/4.5 font-semibold text-primary-foreground"
+const NAME = "absolute flex items-center rounded-full bg-stage text-[13px]/4.5 font-semibold text-on-solid"
 
 function Large({ side = "clinician", person, self, warning, seconds, media, onMediaChange, caption, onBack, onLeave, board, strokes, words, pointers, onDraw, onWrite, onPoint, onUndo, onClearMine, onAddPicture, onChangeBoard, view = "board", onViewChange, helper, shared, agreed, onAgreedChange, onAddAgreed, agreedDetail, sendDetail, onSaveBoard }: CallBoardScreenProps) {
   const [tool, setTool] = React.useState<Tool>("blue"), mine = side === "clinician", tools = (t: Tool) => ({ "aria-pressed": tool === t, onClick: () => setTool(t), className: tool === t ? "bg-muted text-foreground" : undefined })

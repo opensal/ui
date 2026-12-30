@@ -11,7 +11,7 @@ type FigureProps = {
   label: string
   /** Draws it for a width. */
   figure: (width: number) => FigureData
-  /** The width it was drawn for. In less room than that it is laid out again, so its words stay readable. */
+  /** The width it was drawn for. In much less or much more room it is laid out again, so its words stay readable. */
   width: number
   /** In less room than this it scrolls sideways in its own box. */
   minWidth?: number
@@ -29,7 +29,8 @@ function Figure({ label, figure, width, minWidth = 0, className }: FigureProps) 
     watch.observe(box.current)
     return () => watch.disconnect()
   }, [])
-  const f = figure(room < width * 0.92 ? Math.max(room, minWidth) : width), scrolls = room < minWidth
+  // Only a little wider or narrower is a plain zoom. Past that it is drawn again for the room it has, so its words keep their size.
+  const f = figure(room < width * 0.92 ? Math.max(room, minWidth) : room > width * 1.2 ? room : width), scrolls = room < minWidth
   return (
     <div ref={box} {...(scrolls && { tabIndex: 0, role: "region", "aria-label": `${label} Scrolls sideways.` })} className={cn("relative min-w-0", scrolls && "overflow-x-auto rounded-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring", className)}>
       <svg viewBox={`0 0 ${f.width} ${f.height}`} role="img" aria-label={label} style={scrolls ? { width: minWidth } : undefined} className="block h-auto w-full max-w-none"><Marks marks={f.marks} /></svg>

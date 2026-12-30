@@ -50,7 +50,7 @@ function Immunizations({ records, vaccines = [], onAdd, today = todayHere(), def
       )}
       {said && !e.open && <Alert role="status" title={said.title} className="mx-6 mb-4.5 py-3">{said.text}</Alert>}
       <Table density="list">
-        <thead><tr><th scope="col" className="w-[36%]">Vaccine</th><th scope="col" className="w-[21%]">Date</th><th scope="col" className="w-[24%] @max-2xl:hidden">Details</th><th scope="col" className="w-[19%] @max-2xl:hidden">Record</th></tr></thead>
+        <thead><tr><th scope="col" className="w-[36%] @max-[850px]:w-[32%]">Vaccine</th><th scope="col" className="w-[21%] @max-[850px]:w-[19%]">Date</th><th scope="col" className="w-[24%] @max-2xl:hidden">Details</th><th scope="col" className="w-[19%] @max-2xl:hidden @max-[850px]:w-[25%]">Record</th></tr></thead>
         <tbody>
           {records.map((r) => (
             <tr key={r.id}>

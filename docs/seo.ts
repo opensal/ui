@@ -1,6 +1,7 @@
 // What a search result and a shared link say about each page. Every title and description is different, and says only what is true.
 import { docAt, GROUPS, PHONES, RULES, WEB, type Doc } from "./content"
-import { GUIDES, PLACES } from "./routes"
+import { TOOLS_LIST, toolPath } from "./coding-tools"
+import { placeAt, sectionOf } from "./routes"
 import titles from "./seo-titles.json"
 
 export const SITE = "https://opensal.dev", NAME = "OpenSal UI", GITHUB = "https://github.com/opensal/ui"
@@ -11,16 +12,36 @@ const PAGES: Record<string, [title: string, description: string]> = {
   "/components": ["React components for healthcare apps", `Browse ${WEB.length} free React components for health apps: lab results, allergies, CMS-1500 claims, charts, dental and mental health screens, and more.`],
   "/react-native": ["React Native components for health apps", `Browse ${PHONES.length} free React Native components, clinical screens and health app templates for Expo, from a step counter to a CMS-1500 claim form.`],
   "/templates/full-ehr": ["Open source EHR template for Next.js", "Start an EHR from one command: patient charts, scheduling, telehealth, billing, CMS-1500 claims and reports in Next.js. MIT licensed, with sample data."],
-  "/docs": ["Get started with React EHR components", "Install OpenSal UI in Next.js, Vite or Expo with one command, add your first clinical component, and connect it to your own patient records."],
-  "/docs/full-ehr-app": ["Build an EHR app with Next.js", "Create a complete EHR app with one command, swap in your own records and sign-in, connect video, payments and claims, and keep it up to date."],
-  "/docs/coding-agents": ["MCP server for healthcare UI components", "Connect Claude Code, Grok Build (Cursor), VS Code or Codex to the OpenSal UI MCP server, so your agent can look up clinical components and check its work."],
-  "/docs/agents-in-your-app": ["Add an AI agent to a healthcare app safely", "Let an AI agent read a screen and fill in a form in your health app. It asks a person before it saves, and it can’t sign, consent or acknowledge a result."],
+  "/docs": ["Open source EHR UI library for React", "OpenSal UI is a free, open source EHR UI library: clinical React and React Native components, whole screens and a full EHR template, with AI agents in mind."],
   "/docs/safety-rules": ["Safety rules for clinical UI components", "What every OpenSal UI component does to keep a clinical screen clear: no color-only status, no silent failures, no answers chosen for a patient."],
-  "/docs/your-data": ["Connect React components to an EHR backend", "Connect clinical React components to your own API, ClinikEHR or a mock backend. Keep keys on your server and decide who may see which patient."],
-  "/docs/react-native": ["React Native healthcare UI with Expo", "Build a health app in Expo with React Native components: clinical screens, thirteen app templates, motion, light and dark, and 44-point touch areas."],
-  "/docs/theming": ["Theme a React healthcare design system", "Change the colors, typeface and shape of your health app in one place, for React and React Native. Light and dark, with contrast checked on every build."],
+  "/docs/theming": ["Theme a React healthcare design system", "Choose one of eight color themes or your own, with light, dark, typeface and shape in one place, for React and React Native. Contrast is checked."],
+  "/docs/design-system": ["Healthcare design system guide", "A design system for health apps, in pixels: type sizes and leading, spacing, grid, corner shapes, icon rules, color pairs with contrast, and screen patterns."],
+  "/docs/colors": ["Healthcare UI color system for React", "Every color token in OpenSal UI, light and dark, with its contrast ratio: clinical status colors, charts, and how to add your own brand in Tailwind CSS."],
+  "/docs/dark-mode": ["Dark mode for React healthcare apps", "Add dark mode to a React or Next.js health app with one class: a light, dark and device switch to copy, no white flash, and next-themes if you use it."],
+  "/docs/animation": ["Animation in clinical React components", "How to use motion in a health app: timings, arrivals in Tailwind CSS, reduced motion, the Motion library, and why a lab value should never count up."],
+  "/docs/composition": ["Compose clinical React components", "Build your own healthcare components from small React parts: cards, statuses, dialogs, links that look like buttons, and rules an AI agent can’t skip."],
   "/docs/accessibility": ["Accessible React components for healthcare", "How OpenSal UI works toward WCAG 2.2 AA: keyboard use, screen readers, contrast, charts you can read as tables, reduced motion, and the known gaps."],
-  "/releases": ["Release notes and changelog", "What changed in each version of OpenSal UI, in plain words: new clinical components, React Native screens, the Full EHR template and fixes."],
+  "/releases": ["Changelog and release notes", "What changed in each version of OpenSal UI, in plain words: new clinical components, React Native screens, the Full EHR template and fixes."],
+  "/docs/installation": ["Install React components for healthcare", "Install OpenSal UI with one command, add your first clinical component and keep it up to date. It works in Next.js, Vite and Expo projects."],
+  "/docs/installation/nextjs": ["Next.js healthcare components: set up", "Add clinical React components to a Next.js App Router project: setup, server and client components, dark mode, and a safe route for patient records."],
+  "/docs/installation/vite": ["Vite and React healthcare components", "Set up OpenSal UI in a Vite and React app: Tailwind CSS 4, the import path, your first clinical component, and why records need a server."],
+  "/docs/installation/expo": ["React Native healthcare UI with Expo", "Build a health app in Expo with React Native components: clinical screens, thirteen app templates, motion, light and dark, and 44-point touch areas."],
+  "/docs/installation/shadcn": ["shadcn registry for healthcare components", "Add clinical React components from the OpenSal UI registry with the shadcn CLI, on UI SDK or Base UI, and compare it with our own install tool."],
+  "/docs/mcp": ["MCP server for healthcare UI components", "Connect Claude Code, Cursor, Codex, Kiro and fifteen other coding tools to the OpenSal UI MCP server, so your agent builds with real clinical components."],
+  "/docs/mcp/skills": ["Agent skills for building health apps", "Nine free skills for coding agents: build a patient chart or a clinical form, bill an insurer, connect a backend and check the work. Plain Markdown."],
+  "/docs/build/full-ehr-app": ["Build an EHR app with Next.js", "Create a complete EHR app with one command, swap in your own records and sign-in, connect video, payments and claims, and keep it up to date."],
+  "/docs/build/patient-chart": ["Build a patient chart in React", "Build a patient chart in React with allergies, problems and lab results on one page, connected to your own records, for the web and for phones."],
+  "/docs/build/intake-forms": ["Patient intake form in React", "Build a patient intake form in React: short questions, pain scales and a body map, with nothing chosen for the patient and nothing lost when a save fails."],
+  "/docs/build/video-visits": ["Build a telehealth video visit in React", "Build a telehealth video visit page in React with your notes, the chart and messages beside the call. Bring LiveKit or any other video service."],
+  "/docs/build/esignature": ["eSignature component for React", "Add an eSignature to a React health app: drawn or typed, for consent and intake forms, with signing order, plain words and in-person signing."],
+  "/docs/build/cms-1500-claims": ["CMS-1500 claim form in React", "Fill in a CMS-1500 claim form in React from your own records, check every box, and turn it into an 837P file, a Stedi claim or a FHIR Claim."],
+  "/docs/build/ai-agents": ["Add an AI agent to a healthcare app safely", "Let an AI agent read a screen and fill in a form in your health app. It asks a person before it saves, and it can’t sign, consent or acknowledge a result."],
+  "/docs/data": ["Connect React components to an EHR backend", "Connect clinical React components to your own API or database with one small adapter. Keep keys on your server and decide who may see which patient."],
+  "/docs/data/clinikapi": ["ClinikAPI, a headless EHR API for React", "Use ClinikAPI, the headless EHR API, behind your React health app: patients, allergies, problems, prescriptions and booking, with test patients."],
+  "/docs/data/clinikapi-nextjs": ["Build an EHR with a headless EHR API", "Build your own EHR in Next.js on ClinikAPI, step by step: a patient chart with allergies, problems, prescriptions and booking, on made-up patients."],
+  "/docs/data/fhir": ["FHIR React components: what works today", "Show FHIR R4 data in React health components. See which resources map to which component, a worked AllergyIntolerance example, and what isn’t ready."],
+  "/docs/data/stedi": ["Stedi eligibility and claims in React", "Check insurance coverage and send professional claims through Stedi from React screens, with ready maps for eligibility, 837P claims and enrollment."],
+  ...Object.fromEntries(TOOLS_LIST.map((t) => [toolPath(t), [t.title, t.description] as [string, string]])),
 }
 /** Adds true sentences until there is enough to read in a search result, and never more than fits. */
 function describe(d: Doc) {
@@ -45,14 +66,14 @@ function words(path: string): Omit<Seo, "text"> | null {
   }
   const own = PAGES[path]
   if (!own) return null
-  const [title, description] = own, full = `${title} | ${NAME}`, guide = PLACES.find((p) => p.path === path), base = { title: full, description, picture: pictureOf(path), url: SITE + path }
+  const [title, description] = own, full = `${title} | ${NAME}`, guide = placeAt(path), section = sectionOf(path), up = section?.title === "Overview" || section?.title === "Build" ? undefined : section?.pages[0].path, base = { title: full, description, picture: pictureOf(path), url: SITE + path }
   const data: object[] = path === "/" ? [
     { "@context": "https://schema.org", "@type": "WebSite", name: NAME, url: SITE, description, publisher: org },
     { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: NAME, description, url: SITE, codeRepository: GITHUB, programmingLanguage: "TypeScript", runtimePlatform: ["React", "React Native"], license: "https://opensource.org/license/mit", isAccessibleForFree: true, author: org },
   ] : path === "/components" ? [crumbs([[NAME, "/"], ["Components", path]]), listOf(title, WEB)] : path === "/react-native" ? [crumbs([[NAME, "/"], ["React Native", path]]), listOf(title, PHONES)]
   : path === "/templates/full-ehr" ? [crumbs([[NAME, "/"], ["Full EHR template", path]]), { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Full EHR template", description, url: SITE + path, applicationCategory: "DeveloperApplication", operatingSystem: "Any", softwareRequirements: "Next.js, Node.js 22 or newer", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, author: org }]
-  : [crumbs([[NAME, "/"], ...(path.startsWith("/docs/") ? [["Docs", "/docs"] as [string, string]] : []), [guide?.title ?? title, path]]), { "@context": "https://schema.org", "@type": "TechArticle", headline: title, description, url: SITE + path, image: SITE + pictureOf(path), author: org, publisher: org, isAccessibleForFree: true }]
+  : [crumbs([[NAME, "/"], ...(path === "/docs" ? [] : [["Docs", "/docs"], ...(up && up !== path ? [[section!.title, up]] : [])] as [string, string][]), [guide?.title ?? title, path]]), { "@context": "https://schema.org", "@type": "TechArticle", headline: title, description, url: SITE + path, image: SITE + pictureOf(path), author: org, publisher: org, isAccessibleForFree: true }]
   return { title: full, description, picture: base.picture, type: path === "/" || !guide ? "website" : "article", data }
 }
 export const headline = (path: string) => { const doc = docAt(path); return doc ? (titles[doc.kind] as Record<string, string>)[doc.name] : PAGES[path]?.[0] }
-export { GROUPS, GUIDES }
+export { GROUPS }

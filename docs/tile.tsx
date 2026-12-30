@@ -14,8 +14,8 @@ export function Tile({ doc, heading = "h3" }: { doc: Doc; heading?: "h3" | "h4" 
     <LibraryTile title={doc.title} href={doc.path} tone={toneOf(doc)} web={doc.kind === "web"} phone={doc.kind === "native" || !!doc.twin} isNew={doc.isNew} heading={heading}>
       {shot ? <Both src={(t) => `phones/${shot}-${t}.webp`} alt="" width={780} height={1688} className="absolute top-6 left-1/2 h-auto w-40 -translate-x-1/2 rounded-t-[22px] border-4 border-b-0 border-device" />
         : DATA.has(doc.group) || !web ? <div className="flex h-full items-center justify-center text-muted-foreground"><Icon icon={doc.kind === "native" && !DATA.has(doc.group) ? SmartphoneIcon : CodeIcon} size={44} /></div>
-        // Always its whole width. In a narrow tile it stands on the bottom edge, and in a wide one it starts at the top.
-          : <div className="absolute inset-0 grid [align-content:safe_end]"><Both src={(t) => `tiles/${web}-${t}.webp`} alt="" width={640} height={488} className="h-auto w-full" /></div>}
+        // The same size on every screen, in the middle. A wide tile on a phone gets more room around it, never a bigger picture.
+          : <div className="absolute inset-0 flex items-center justify-center"><Both src={(t) => `tiles/${web}-${t}.webp`} alt="" width={640} height={488} className="h-auto w-full max-w-63" /></div>}
     </LibraryTile>
   )
 }

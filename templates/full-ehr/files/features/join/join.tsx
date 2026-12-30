@@ -23,7 +23,7 @@ import { useTask } from "../parts/use-task"
 import { Block, StepFoot, StepHead, Wizard } from "../parts/wizard"
 import { acceptInvite, askForNewInvite } from "./actions"
 
-const ME = person({ skin: "skin2", hair: "hair", clothes: "primaryForeground", shirt: "primary", bun: true })
+const ME = person({ skin: "skin2", hair: "hair", clothes: "onSolid", shirt: "primary", bun: true })
 const RULES = [{ icon: EyeIcon, hue: "blue", title: "Open only the charts you need", detail: "Every chart you open is recorded" }, { icon: LockIcon, hue: "violet", title: "Your account is yours alone", detail: "Never share it, not even for a minute" }, { icon: SmartphoneIcon, hue: "teal", title: "No patient details in texts or email", detail: "Use the messages in here" }, { icon: AlertCircleIcon, hue: "rose", title: "Tell us at once if something goes wrong", detail: "A lost phone, or a message to the wrong person" }] as const
 
 /** What an invited person sees: the invite, their own sign-in, a few details, the privacy rules, and their first day. */

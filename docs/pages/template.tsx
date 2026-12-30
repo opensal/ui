@@ -27,7 +27,7 @@ export default function Template() {
       <p className="font-semibold text-violet-foreground">Full EHR template</p>
       <h1 className="mt-3.5 text-[clamp(42px,6.4vw,72px)]/[1.06] font-semibold tracking-[-0.038em]"><span className="line"><span>A whole clinic, </span></span><span className="line text-muted-foreground" style={{ "--n": 1 } as React.CSSProperties}><span>from one command.</span></span></h1>
       <Rise n={3} className="mx-auto mt-5.5 max-w-155 text-[17px]/6.5 text-pretty text-muted-foreground md:text-lg/7"><p>An open source EHR template for Next.js, with sign-in, a patient chart, visits, telehealth, billing and reports. The code is yours, and so are the updates.</p></Rise>
-      <Rise n={4} className="mt-8 flex flex-wrap justify-center gap-3"><CommandLine>{CREATE}</CommandLine><a href="/docs/full-ehr-app" className={cn(pill(), "h-12")}>Read the guide</a></Rise>
+      <Rise n={4} className="mt-8 flex flex-wrap justify-center gap-3"><CommandLine>{CREATE}</CommandLine><a href="/docs/build/full-ehr-app" className={cn(pill(), "h-12")}>Read the guide</a></Rise>
     </section>
     <section aria-label="Its screens" className="mx-auto mt-10 w-[min(1376px,calc(100%-16px))] rounded-[40px] bg-violet-surface px-2 pt-2 pb-7 md:mt-14 md:px-20 md:pt-6 md:pb-12"><Screens paused={paused} /><div className="mt-6 flex justify-center"><PauseButton paused={paused} onChange={setPaused} what="the screens" className="bg-card" /></div></section>
     <div className={WRAP}><Reasons items={TEMPLATE_REASONS.map((r, i) => ({ ...r, icon: [AdjustIcon, RefreshIcon, PadlockIcon, SmartphoneIcon][i] }))} /></div>

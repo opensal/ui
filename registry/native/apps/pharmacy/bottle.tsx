@@ -17,7 +17,7 @@ function Bottle({ width, left }: { width: number; /** From 0 to 1. */ left: numb
       <Defs><ClipPath id={id}><Rect x={5} y={22} width={50} height={60} rx={12} /></ClipPath></Defs>
       <Rect x={5} y={22} width={50} height={60} rx={12} fill={theme.bottleEmpty} />
       <G clipPath={`url(#${id})`}>{calm ? <Rect x={5} y={22 + (1 - left) * 60} width={50} height={60} fill={theme.bottle} /> : <Fill x={5} width={50} height={60} fill={theme.bottle} animatedProps={y} />}</G>
-      <Rect x={11} y={42} width={38} height={24} rx={5} fill={theme.primaryForeground} /><Path d="M17 50h26M17 57h16" stroke={theme.input} strokeWidth={3} strokeLinecap="round" />
+      <Rect x={11} y={42} width={38} height={24} rx={5} fill={theme.onSolid} /><Path d="M17 50h26M17 57h16" stroke={theme.input} strokeWidth={3} strokeLinecap="round" />
     </Svg>
   )
 }

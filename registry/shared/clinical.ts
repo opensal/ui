@@ -13,7 +13,7 @@ export interface Allergy extends Item { substance: Coded; reaction?: string; sev
 export interface Problem extends Item { problem: Coded; /** A year, or a day. */ since?: string }
 /** What the patient says they take. Never a prescription. */
 export interface ReportedMedicine extends Item { medicine: Coded; dose?: string; frequency?: string }
-export interface Prescription { id: string; medicine: Coded; strength: string; /** "One tablet, once a day" */ directions: string; /** Short, for the summary: "once a day" */ frequency?: string; prescriber?: string; date?: PlainDate; refills?: number; /** Set once it has ended. */ ended?: PlainDate }
+export interface Prescription { id: string; medicine: Coded; strength: string; /** "One tablet, once a day" */ directions: string; /** Short, for the summary: "once a day" */ frequency?: string; prescriber?: string; date?: PlainDate; refills?: number; /** What to know about it now, such as "Out of stock". */ status?: string; /** Set once it has ended. */ ended?: PlainDate }
 export interface Patient { name: string; sex?: string; birthDate?: PlainDate; recordNumber?: string }
 export interface Visit { id: string; reason: string; /** "2027-01-05T10:30", in the clinic's own time. */ at: string; clinician?: string }
 export interface NoteSummary { id: string; title: string; status: "draft" | "signed"; date?: PlainDate }

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "../components/opensal/theme.css";
 @import "../components/opensal/typeface.css";
+/* Titles of the Editorial theme. A browser only downloads it when somebody chooses that theme. */
+@import "@fontsource-variable/source-serif-4";
 
 @source not "../.opensal";
 @custom-variant dark (&:where(.dark, .dark *));

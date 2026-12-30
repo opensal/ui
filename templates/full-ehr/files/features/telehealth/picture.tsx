@@ -7,7 +7,7 @@ import { Picture } from "@/components/opensal/main/parts"
 import { PEOPLE, person } from "@/components/opensal/shared/art/people"
 import type { Chart } from "@/data/chart"
 
-const DOCTOR = person({ skin: "skin1", hair: "hairBrown", clothes: "primaryForeground", shirt: "primary" })
+const DOCTOR = person({ skin: "skin1", hair: "hairBrown", clothes: "onSolid", shirt: "primary" })
 /** A living picture. Your own is turned around, as in a mirror. */
 export function Live({ track, mirror, className, label }: { track: MediaStreamTrack; mirror?: boolean; className?: string; label: string }) {
   const ref = React.useRef<HTMLVideoElement>(null)

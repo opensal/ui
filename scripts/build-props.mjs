@@ -83,6 +83,7 @@ if (process.argv[1]?.endsWith("build-props.mjs")) { mkdirSync("docs/generated", 
   for (const [name, { parts, functions, types }] of Object.entries(props)) { const web = onWeb.has(name), own = name.replace("native:", ""); writeFileSync(`${PAGES}/${web ? "web" : "native"}-${own}.json`, JSON.stringify({ parts, functions, types, code: web ? null : phoneCode(own) })) }
   writeFileSync("docs/generated/index.json", JSON.stringify(Object.fromEntries(Object.entries(props).map(([n, { file, pill }]) => [n, { file, pill }]))))
   // The light colors under a name, so one part of a dark page can stay light.
-  writeFileSync("docs/generated/light.css", `.light {${/:root \{([\s\S]*?)\n\}/.exec(readFileSync("registry/web/theme.css", "utf8"))[1]}\n}\n`)
+const css = readFileSync("registry/web/theme.css", "utf8"), themes = JSON.parse(readFileSync("tokens/tokens.json", "utf8")).themes
+  writeFileSync("docs/generated/light.css", `.light {${/:root \{([\s\S]*?)\n\}/.exec(css)[1]}\n}\n${Object.entries(themes).map(([id, t]) => `.light[data-theme="${id}"] {\n  color-scheme: light;\n${Object.entries(t.color).map(([n, v]) => `  --${n}: ${v[0]};`).join("\n")}\n}`).join("\n")}\n`)
   console.log("props read")
 }

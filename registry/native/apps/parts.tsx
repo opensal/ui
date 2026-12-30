@@ -69,8 +69,8 @@ function AppBar({ hue, items, value, onValueChange, bottom = 0, night }: AppBarP
         const on = t.value === value
         return (
           <Pressable key={t.value} role="tab" aria-selected={on} aria-label={t.label} onPress={() => onValueChange(t.value)} className="min-h-13 flex-1 items-center gap-0.75 active:opacity-70">
-            {on ? <Enter how="pop" className={cn("h-8 w-15 items-center justify-center rounded-full", night ? "bg-night-hill" : HUES[hue].surface)}><Icon icon={t.icon} size={22} strokeWidth={2} color={night ? "primaryForeground" : HUES[hue].ink} /></Enter> : <View className="h-8 w-15 items-center justify-center"><Icon icon={t.icon} size={22} color={night ? "nightMist" : "mutedForeground"} /></View>}
-            <Text numberOfLines={1} className={cn("text-[13px]/4.5 font-semibold", night ? (on ? "text-primary-foreground" : "text-night-mist") : on ? HUES[hue].text : "text-muted-foreground")}>{t.label}</Text>
+            {on ? <Enter how="pop" className={cn("h-8 w-15 items-center justify-center rounded-full", night ? "bg-night-hill" : HUES[hue].surface)}><Icon icon={t.icon} size={22} strokeWidth={2} color={night ? "onSolid" : HUES[hue].ink} /></Enter> : <View className="h-8 w-15 items-center justify-center"><Icon icon={t.icon} size={22} color={night ? "nightMist" : "mutedForeground"} /></View>}
+            <Text numberOfLines={1} className={cn("text-[13px]/4.5 font-semibold", night ? (on ? "text-on-solid" : "text-night-mist") : on ? HUES[hue].text : "text-muted-foreground")}>{t.label}</Text>
           </Pressable>
         )
       })}
@@ -99,7 +99,7 @@ function Picks({ options, value, onValueChange, tick, on = ["bg-foreground", "te
 }
 
 /** A small, bold check mark. */
-function Tick({ size = 14, color = "primaryForeground" }: { size?: number; color?: ThemeColor }) {
+function Tick({ size = 14, color = "onSolid" }: { size?: number; color?: ThemeColor }) {
   const theme = useTheme()
   return <Svg width={size} height={size} viewBox="0 0 16 16" aria-hidden fill="none" stroke={theme[color]} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><Path d="M3 8.5l3.3 3.3L13 4.7" /></Svg>
 }
@@ -111,7 +111,7 @@ function TickMark({ on, size = 30, className = "border-green-solid bg-green-soli
 
 /** The switch on its own, for a row that is one big switch. */
 function Knob({ on, className = "bg-blue", offClassName = "bg-input" }: { on: boolean; className?: string; offClassName?: string }) {
-  return <Glide ms={250} className={cn("h-8 w-13.5 rounded-full p-0.75", on ? className : offClassName)}><Glide ms={250} className="size-6.5 rounded-full bg-primary-foreground" style={{ transform: [{ translateX: on ? 22 : 0 }] }} /></Glide>
+  return <Glide ms={250} className={cn("h-8 w-13.5 rounded-full p-0.75", on ? className : offClassName)}><Glide ms={250} className="size-6.5 rounded-full bg-on-solid" style={{ transform: [{ translateX: on ? 22 : 0 }] }} /></Glide>
 }
 
 type SwitchRowProps = { title: string; detail?: string; detailClassName?: string; on: boolean; onChange: (on: boolean) => void; icon?: React.ReactNode; className?: string; knobClassName?: string }

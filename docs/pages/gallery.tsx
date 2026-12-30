@@ -7,7 +7,7 @@ import { GROUPS, PHONES, WEB } from "../content"
 import { Tile } from "../tile"
 import { H2 } from "../ui"
 
-const VIEWS = { all: GROUPS, components: ["Components", "Website parts"], clinical: ["Clinical blocks", "Clinical components", "Specialty parts"], charts: ["Charts"], screens: ["Main screens", "Specialty screens", "Health apps"] }
+const VIEWS = { all: GROUPS, components: ["Components", "Website parts"], clinical: ["Clinical components", "Billing and insurance"], charts: ["Charts"], screens: ["Screens", "Specialties", "Health apps"] }
 type View = keyof typeof VIEWS
 const LABELS: { value: View; label: string }[] = [{ value: "all", label: "All" }, { value: "components", label: "Components" }, { value: "clinical", label: "Clinical" }, { value: "charts", label: "Charts" }, { value: "screens", label: "Screens" }]
 /** Every item, by group, with a picture of each. */
@@ -20,6 +20,6 @@ export default function Gallery({ kind }: { kind: "web" | "native" }) {
       <div className="relative lg:w-60"><Icon icon={SearchIcon} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Find a component" placeholder="Find a component" value={words} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWords(e.target.value)} className="h-11 pl-10.5" /></div>
     </div>
     <p role="status" className={words ? "text-base/6 text-muted-foreground" : "sr-only"}>{found.length === 0 ? `Nothing here is called “${words}”. Try another word, or search the whole site.` : `${found.length} ${found.length === 1 ? "item" : "items"}`}</p>
-    {groups.map((g) => { const docs = found.filter((d) => d.group === g); return <section key={g} className="flex flex-col gap-5"><div className="flex items-baseline gap-2.5"><H2>{g}</H2><span className="text-base/6 text-muted-foreground">{docs.length} {docs.length === 1 ? "item" : "items"}</span></div><div className="grid gap-x-5.5 gap-y-7 sm:grid-cols-2 md:grid-cols-3">{docs.map((d) => <Tile key={d.path} doc={d} />)}</div></section> })}
+    {groups.map((g) => { const docs = found.filter((d) => d.group === g); return <section key={g} className="flex flex-col gap-5"><div className="flex items-baseline gap-2.5"><H2>{g}</H2><span className="text-base/6 text-muted-foreground">{docs.length} {docs.length === 1 ? "item" : "items"}</span></div>{[...new Set(docs.map((d) => d.sub))].map((sub) => <React.Fragment key={sub ?? ""}>{sub && <h3 className="-mb-1 text-[17px]/6 font-semibold text-muted-foreground">{sub}</h3>}<div className="grid gap-x-5.5 gap-y-7 sm:grid-cols-2 md:grid-cols-3">{docs.filter((d) => d.sub === sub).map((d) => <Tile key={d.path} doc={d} heading={sub ? "h4" : "h3"} />)}</div></React.Fragment>)}</section> })}
   </>
 }
