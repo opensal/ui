@@ -37,7 +37,7 @@ for (const { name, entry } of items.filter((i) => (!ONLY.length || ONLY.includes
 
 // ---- Shared links ----
 const TONES = ["blue", "rose", "teal", "green", "amber", "violet"], css = /href="(\/assets\/[^"]+\.css)"/.exec(readFileSync(`${ROOT}/index.html`, "utf8"))[1]
-const MARK = '<svg width="54" height="54" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="var(--primary)"/><path d="M8 12.5h20M8 24h20" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><path d="M7 21l6-3 5 2 5-9 6 4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+const MARK = '<svg width="43" height="56" viewBox="5.75 0 36.5 48" fill="var(--primary)"><path d="M13.24 32.36A18.8 18.8 0 0 1 25.25 1.68L25.60 10.75A9.8 9.8 0 0 0 19.65 25.95ZM34.76 15.64A18.8 18.8 0 0 1 8.29 42.12L14.70 35.70A9.8 9.8 0 0 0 28.35 22.05ZM28.81 7.82a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0 -11.6 0Z"/></svg>'
 const safe = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;"), page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
 await page.goto(`${url}/preview#none`)
 for (const path of PATHS.filter((p) => !ONLY.length || ONLY.includes(p))) {
@@ -49,5 +49,5 @@ for (const path of PATHS.filter((p) => !ONLY.length || ONLY.includes(p))) {
   await page.evaluate(async () => { await document.fonts.load("600 62px Figtree"); await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())) })
   writeFileSync(`docs/public${seo(path).picture}`, await page.screenshot({ type: "jpeg", quality: 72 }))
 }
-for (const [file, size] of [["favicon.png", 96], ["touch-icon.png", 180]]) { await page.setViewportSize({ width: size, height: size }); await page.setContent(`<body style="margin:0;background:#2E6AFF"><img src="/favicon.svg" style="display:block;width:${size}px">`); await page.locator("img").evaluate((i) => i.decode()); writeFileSync(`docs/public/${file}`, await page.screenshot()) }
+for (const [file, size] of [["favicon.png", 96], ["touch-icon.png", 180]]) { await page.setViewportSize({ width: size, height: size }); await page.setContent(`<body style="margin:0;background:${file === "touch-icon.png" ? "#2E6AFF" : "transparent"};display:grid;place-items:center;height:100vh"><img src="/favicon.svg" style="display:block;width:${file === "touch-icon.png" ? size * 0.66 : size}px${file === "touch-icon.png" ? ";filter:brightness(0) invert(1)" : ""}">`); await page.locator("img").evaluate((i) => i.decode()); writeFileSync(`docs/public/${file}`, await page.screenshot({ omitBackground: true })) }
 await browser.close(); server.close(); console.log(`pictures: ${ONLY.length ? ONLY.join(", ") : `${items.length} items and ${PATHS.length} pages`}`)

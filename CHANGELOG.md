@@ -6,6 +6,7 @@
 - [opensal.dev](https://opensal.dev) is new, and built from these parts. Every component has a page with an address of its own, its words are there before any script runs, and old links still arrive.
 - Every page of the site has a Markdown version, at its address with `.md` after it. [llms.txt](https://opensal.dev/llms.txt) lists them all, and there is a site map. The old `/items` files send you to the new ones.
 - Most props now say what they do, in the docs and to a coding agent.
+- A new logo: an O, slid open into an S, with a person at its tip. It is on the site, in the browser tab, on every shared picture and in the Full EHR template's sample clinic.
 - A new agent icon, `AgentIcon`, drawn for OpenSal UI: a calm face with a heartbeat along the top. It takes the place of the sparkle wherever an agent or AI wrote something.
 - A search result in `command` can have a second line, with `detail`. A choice in `segmented` can have an `icon`.
 - The Full EHR template is 0.3.3: `npm run dev` shows the sign-in page again. Next.js 16.5 is stricter about routes while you develop, and answered "There is nothing here" for sign-in, sign-up and the pages patients open. Built apps were not affected. Run `npx @opensal/ui@latest update` in an app you already made.
