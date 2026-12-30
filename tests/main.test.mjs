@@ -55,7 +55,8 @@ for (const edition of EDITIONS) for (const [width, height] of [[320, 640], [360,
         if (r.width < 2 || r.height < 2 || s.visibility === "hidden" || e.parentElement.getBoundingClientRect().width < 2) continue
         if ((own || press) && (r.right > W + 1 || r.left < -1) && !scrolls(e)) out.push(`off the side: ${name}`)
         if (own && e.scrollWidth > e.clientWidth + 2 && s.display !== "inline" && s.textOverflow !== "ellipsis" && !e.matches("textarea, input")) out.push(`wider than its box: ${name}`)
-        if (own && parseFloat(s.fontSize) < 13) out.push(`too small to read: ${name}`)
+        // A status is 12 on a phone and a tablet, the smallest the design allows.
+        if (own && parseFloat(s.fontSize) < (e.closest("[data-slot=status]") ? 12 : 13)) out.push(`too small to read: ${name}`)
         if (press && !name && !e.labels?.length) out.push(`no name: ${e.outerHTML.slice(0, 80)}`)
         if (touch && press && Math.min(r.width, r.height) < 24) out.push(`too small to press: ${name}, ${Math.round(r.width)} by ${Math.round(r.height)}`)
       }

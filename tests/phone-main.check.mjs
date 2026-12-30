@@ -36,7 +36,7 @@ test("nothing runs off the side or gets cut, from a small phone to a tablet", as
       const cs = getComputedStyle(e); if (cs.visibility === "hidden" || e.closest("svg, title") || ![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) return []
       const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), text = e.textContent.slice(0, 30)
       for (let a = e.parentElement; a; a = a.parentElement) if (getComputedStyle(a).overflowX === "auto" && a.scrollWidth > a.clientWidth) return []
-      return [...(b.right > w + 1 && cs.textOverflow !== "ellipsis" || b.left < -1 ? [`off the side: ${text}`] : []), ...(cs.overflow === "hidden" && cs.textOverflow !== "ellipsis" && e.scrollWidth > e.clientWidth + 1 ? [`cut: ${text}`] : []), ...(parseFloat(cs.fontSize) < 13 ? [`too small: ${text}`] : [])]
+      return [...(b.right > w + 1 && cs.textOverflow !== "ellipsis" || b.left < -1 ? [`off the side: ${text}`] : []), ...(cs.overflow === "hidden" && cs.textOverflow !== "ellipsis" && e.scrollWidth > e.clientWidth + 1 ? [`cut: ${text}`] : []), ...(parseFloat(cs.fontSize) < (e.previousElementSibling?.getAttribute("viewBox") === "0 0 16 16" ? 12 : 13) ? [`too small: ${text}`] : [])]
     }), width)).map((w) => `${name} at ${width}: ${w}`)); await p.close()
   }
   assert.deepEqual(wrong, [])

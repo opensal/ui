@@ -1,9 +1,9 @@
 {
   "name": "full-ehr",
   "title": "Full EHR",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A whole electronic health record app on OpenSal UI and Next.js, with sample data.",
-  "ui": "0.5.0",
+  "ui": "0.5.1",
   "items": [
     "alert",
     "avatar",
@@ -39,6 +39,7 @@
     "0.2.0": "Sign up, team and invites. Patients, the whole chart and the visit. Calendar, inbox, orders and results, referrals, and forms with a form builder. A connection for electronic prescribing, with a test service behind it.",
     "0.3.0": "Telehealth with a video room, billing and invoices, insurance with the CMS-1500, insurance profiles and enrollments, reports, and account settings. Connections for video, cards and claims, each with a test mode. The clinic’s name and address now come from one place. To keep an older look, compare features/parts/clinic.tsx.",
     "0.3.1": "Two unused lines removed. Nothing looks or works differently.",
-    "0.4.0": "Seven color themes, each light and dark, in Account and settings. The choice is kept on each person's own device. The README says how to connect ClinikAPI, the headless EHR API."
+    "0.4.0": "Seven color themes, each light and dark, in Account and settings. The choice is kept on each person's own device. The README says how to connect ClinikAPI, the headless EHR API.",
+    "0.4.1": "Clinical statuses are smaller on phones and tablets, and a word in one is never cut in two."
   }
 }

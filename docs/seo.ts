@@ -5,10 +5,10 @@ import { placeAt, sectionOf } from "./routes"
 import titles from "./seo-titles.json"
 
 export const SITE = "https://opensal.dev", NAME = "OpenSal UI", GITHUB = "https://github.com/opensal/ui"
-export interface Seo { title: string; description: string; /** Shared pictures are one per page. */ picture: string; type: "website" | "article"; data: object[]; /** The same page as Markdown, for an agent. */ text: string }
+export interface Seo { title: string; description: string; /** Shared pictures are one per page. */ picture: string; type: "website" | "article"; data: object[]; /** The same page as Markdown, for an agent. */ text: string; /** The title of a shared link. The name of the site stands beside it, so only the home page repeats it. */ shared: string; /** What the shared picture shows. */ alt: string; /** The part of the site it belongs to. */ section: string }
 
 const PAGES: Record<string, [title: string, description: string]> = {
-  "/": ["Open source EHR UI components for React", "Free React and React Native components, clinical screens and a full EHR template to build your own health app. AI agents can help. A person decides."],
+  "/": ["Open-source healthcare UI components for React", "Free React and React Native components for health apps: patient charts, lab results, scheduling, claims and a full EHR template. Accessible and MIT licensed."],
   "/components": ["React components for healthcare apps", `Browse ${WEB.length} free React components for health apps: lab results, allergies, CMS-1500 claims, charts, dental and mental health screens, and more.`],
   "/react-native": ["React Native components for health apps", `Browse ${PHONES.length} free React Native components, clinical screens and health app templates for Expo, from a step counter to a CMS-1500 claim form.`],
   "/templates/full-ehr": ["Open source EHR template for Next.js", "Start an EHR from one command: patient charts, scheduling, telehealth, billing, CMS-1500 claims and reports in Next.js. MIT licensed, with sample data."],
@@ -57,8 +57,15 @@ const listOf = (name: string, docs: Doc[]) => ({ "@context": "https://schema.org
 const pictureOf = (path: string) => `/og/${path === "/" ? "home" : path.slice(1).replaceAll("/", "-")}.jpg`
 
 /** Null for an address with no page. */
-export function seo(path: string): Seo | null { const s = words(path); return s && { ...s, text: `${path === "/" ? "/index" : path}.md` } }
-function words(path: string): Omit<Seo, "text"> | null {
+export function seo(path: string): Seo | null {
+  const s = words(path); if (!s) return null
+  const name = headline(path)!, doc = docAt(path)
+  return { ...s, text: `${path === "/" ? "/index" : path}.md`, shared: path === "/" ? s.title : name, alt: `The OpenSal UI logo and the words “${name}”, beside ${doc ? `a picture of ${doc.title}` : pictured(path)}.`, section: doc ? (doc.kind === "web" ? "React components" : "React Native components") : (sectionOf(path)?.title ?? NAME) }
+}
+/** What stands beside the words on the shared picture of a page that isn't an item. scripts/docs-pictures.mjs draws it. */
+const pictured = (path: string) => { const tool = TOOLS_LIST.find((t) => toolPath(t) === path); return tool ? `the logos of MCP and ${tool.name}` : path === "/docs/mcp" ? "the MCP logo" : ["/react-native", "/docs/installation/expo"].includes(path) ? "two health apps on phones" : path === "/docs/colors" ? "color swatches" : "a sample from the library, with made-up people" }
+
+function words(path: string): Omit<Seo, "text" | "shared" | "alt" | "section"> | null {
   const doc = docAt(path)
   if (doc) {
     const title = (titles[doc.kind] as Record<string, string>)[doc.name], description = describe(doc), up: [string, string] = doc.kind === "web" ? ["Components", "/components"] : ["React Native", "/react-native"]

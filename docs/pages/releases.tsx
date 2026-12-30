@@ -11,6 +11,7 @@ import { Note, Words } from "../ui"
 const phones = (names: string[]) => <div className="flex h-75 items-start justify-center gap-9 overflow-hidden rounded-[26px] bg-amber-surface pt-9 md:h-95">{names.map((n, i) => <DeviceFrame key={n} className={`w-55 ${i ? "max-md:hidden" : ""}`}><Both src={(t) => `phones/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
 /** A name for each version, in the words of somebody who uses it. The rest comes from CHANGELOG.md. */
 const ABOUT: Record<string, { title: string; picture?: React.ReactNode }> = {
+  "0.5.1": { title: "Smaller statuses on phones and tablets" },
   "0.5.0": { title: "Thirteen parts for your own website", picture: <div className="flex h-58 items-start justify-center overflow-hidden rounded-[26px] bg-violet-surface pt-9 md:h-90"><Both src={(t) => `home/site-${t}.webp`} alt="" width={1440} height={900} className="h-auto w-120 max-w-none rounded-[14px] border border-border md:w-165" /></div> },
   "0.4.0": { title: "Claims and insurance on phones and tablets", picture: phones(["cmsform", "patientinsurance", "providerenrollment"]) },
   "0.3.1": { title: "Clean builds in a new Vite app" },

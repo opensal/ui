@@ -1,4 +1,5 @@
 import * as React from "react"
+import { AgentLogo } from "../agents"
 import { AgentIcon } from "@/components/opensal/shared/app-icons"
 import { DownloadIcon, HomeIcon, LinkIcon } from "@/components/opensal/shared/icons"
 import { Status } from "@/components/opensal/clinical/status"
@@ -25,7 +26,7 @@ function Introduction() {
     <Facts head={["Part", "What you get"]} rows={[
       { name: <a className="font-sans text-base/6 font-semibold text-accent-foreground hover:underline" href="/components">Components</a>, cells: [`${WEB.length} for React and ${PHONES.length} for React Native, from a button to a CMS-1500 claim form.`] },
       { name: <a className="font-sans text-base/6 font-semibold text-accent-foreground hover:underline" href="/docs/build/full-ehr-app">Full EHR template</a>, cells: ["A Next.js app with sign-in, patients, visits, telehealth, billing and reports, from one command."] },
-      { name: <a className="font-sans text-base/6 font-semibold text-accent-foreground hover:underline" href="/docs/mcp">MCP server</a>, cells: ["Your coding agent looks up every component, its props and its rules, and checks its own work."] },
+      { name: <a className="flex w-fit items-center gap-2 font-sans text-base/6 font-semibold whitespace-nowrap text-accent-foreground hover:underline" href="/docs/mcp"><AgentLogo id="mcp" size={18} />MCP server</a>, cells: ["Your coding agent looks up every component, its props and its rules, and checks its own work."] },
       { name: <a className="font-sans text-base/6 font-semibold text-accent-foreground hover:underline" href="/docs/data">Data connections</a>, cells: ["One small object between the screens and any backend."] },
     ]} />
     <H2>What makes it different</H2>

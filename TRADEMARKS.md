@@ -7,3 +7,5 @@ You can say that your product is built with OpenSal UI. Please don't name your p
 Other names in this repository belong to their owners.
 
 The docs site shows the logos of Claude Code, Grok Build, Visual Studio Code and Codex to say which coding agents the MCP server works with. It shows the GitHub mark beside links to GitHub. They belong to Anthropic, SpaceX, Microsoft, OpenAI and GitHub, are shown unchanged, and are not covered by the MIT License. None of these companies made, sponsored or approved OpenSal UI.
+
+The OSI logo trademark is the trademark of Open Source Initiative. The site shows it because the MIT License is an OSI Approved License. The Model Context Protocol logo belongs to its project. Neither has made, sponsored or approved OpenSal UI.
