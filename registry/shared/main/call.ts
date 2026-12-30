@@ -24,7 +24,7 @@ export type CallPerson<V = unknown> = {
 export type HeardLine = { id: string; text: string; added?: boolean }
 export type NotePart = { id: string; label: string; text: string }
 export type CallMessage = { id: string; mine?: boolean; text?: string; file?: string }
-export type CallFact = { id: string; label: string; value: string; unit?: string; status?: { kind: StatusKind; label?: string }; trend?: number[] }
+export type CallFact = { id: string; label: string; value: string; unit?: string; status?: { kind: StatusKind; label?: string }; trend?: number[]; /** When each value was taken: "Mon". With them, each one can be read. */ trendLabels?: string[] }
 
 /** What the people in a visit look at together. */
 export type BoardReadings = {

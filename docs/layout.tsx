@@ -5,7 +5,7 @@ import { BrowserIcon, CodeIcon, ColumnsIcon } from "@/components/opensal/shared/
 import { OnThisPage, useHeadings } from "@/components/opensal/site/on-this-page"
 import { PageLinks } from "@/components/opensal/site/page-links"
 import { SiteBar } from "@/components/opensal/site/site-bar"
-import { SiteFooter } from "@/components/opensal/site/site-footer"
+import { HoldStill, SiteFooter } from "@/components/opensal/site/site-footer"
 import { SplitButton } from "@/components/opensal/site/split-button"
 import { Button } from "@/components/opensal/ui/button"
 import { CustomizeButton } from "@/components/opensal/ui/customize"
@@ -75,10 +75,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
 }
 const Skip = () => <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary focus:p-3 focus:text-primary-foreground">Skip to the page</a>
 function Foot({ className }: { className?: string }) {
-  const [still, setStill] = React.useState(false)
-  React.useEffect(() => { let kept = false; try { kept = localStorage.getItem("motion") === "still" } catch { /* Private windows have none. */ } if (kept) setStill(true) }, [])
-  React.useEffect(() => { if (still) document.documentElement.dataset.motion = "still"; else delete document.documentElement.dataset.motion; try { if (still) localStorage.setItem("motion", "still"); else localStorage.removeItem("motion") } catch { /* It just won't be remembered. */ } }, [still])
-  return <SiteFooter className={className} tools={<Button variant="secondary" className="h-11" aria-pressed={still} onClick={() => setStill(!still)}>{still ? "Let it move" : "Hold everything still"}</Button>} columns={[
+  return <SiteFooter className={className} tools={<HoldStill />} columns={[
     { title: "Library", links: [{ label: "Components", href: "/components" }, { label: "Lab results", href: "/components/lab-results" }, { label: "CMS-1500 claim form", href: "/components/cms-1500" }, { label: "Tooth chart", href: "/components/teeth" }, { label: "Growth chart", href: "/components/growth-chart" }] },
     { title: "Docs", links: links("/docs", "/docs/installation", "/docs/build/full-ehr-app", "/docs/data/clinikapi", "/docs/theming", "/docs/safety-rules").map((p) => ({ label: p.title, href: p.path })) },
     { title: "For phones", links: [{ label: "React Native", href: "/react-native" }, { label: "Set up Expo", href: "/docs/installation/expo" }, { label: "Health app", href: "/react-native/health-app" }, { label: "Steps app", href: "/react-native/steps-app" }] },

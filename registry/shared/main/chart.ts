@@ -20,7 +20,7 @@ export type ChartPerson = {
 }
 /** Something the patient wrote that isn't what the chart says. */
 export type ChartDifference = { id: string; kind: string; theirs: string; chart: string; /** Leave it out until a person has chosen. */ choice?: "theirs" | "chart" }
-export type ChartMeasure = { id: string; label: string; icon: IconShape; hue: Hue; value: string; unit?: string; status?: { kind: StatusKind; label?: string }; trend?: number[] }
+export type ChartMeasure = { id: string; label: string; icon: IconShape; hue: Hue; value: string; unit?: string; status?: { kind: StatusKind; label?: string }; trend?: number[]; /** When each value was taken: "Mon". With them, each one can be read. */ trendLabels?: string[] }
 export type ChartEventKind = "visit" | "result" | "money" | "message"
 export type ChartEvent = { id: string; kind: ChartEventKind; title: string; detail: string; when: string }
 export type ChartContact = { id: string; icon: IconShape; name: string; detail: string }
@@ -50,7 +50,7 @@ export function storyFigure(period: StoryPeriod, moments: StoryMoment[], lines: 
     moments: moments.filter((m) => inside(period, m.at)).map((m) => ({ id: m.id, left: `${Math.round((x(m.at) / width) * 10000) / 100}%` })),
     lines: lines.map((line, i) => {
       const top = 112 + 98 * i, tall = i ? 50 : 62, points = line.points.filter((p) => inside(period, p.at)), values = points.map((p) => p.value), low = line.low ?? Math.min(...values), high = line.high ?? Math.max(...values)
-      return { ...line, labelAt: top + (i ? 18 : 24), points: points.map((p) => ({ value: p.value, x: x(p.at), y: top + tall - ((p.value - low) / (high - low || 1)) * tall })) }
+      return { ...line, labelAt: top + (i ? 18 : 24), points: points.map((p) => ({ at: p.at, value: p.value, x: x(p.at), y: top + tall - ((p.value - low) / (high - low || 1)) * tall })) }
     }),
     medicineLabelAt: below + 16,
     medicines: taken.map((m, i) => { const from = x(Math.max(m.from, period.from)); return { id: m.id, name: m.name, y: below + i * 21, x: from, width: x(Math.min(m.to ?? period.to, period.to)) - from } }),
@@ -72,7 +72,7 @@ export type BodyArea = {
   status?: { kind: StatusKind; label?: string }
   since: string
   text: string
-  measure: { label: string; note?: string; value: string; values: number[]; /** A goal or a limit, drawn as a dashed line. */ line?: number }
+  measure: { label: string; note?: string; value: string; values: number[]; /** When each one was taken: "Mar". */ labels?: string[]; /** A goal or a limit, drawn as a dashed line. */ line?: number }
   medicines: { name: string; dose: string }[]
   lately: { when: string; what: string }[]
   /** What to think about before you change anything. Written by your clinic's rules, not by this screen. */

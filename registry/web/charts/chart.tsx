@@ -7,6 +7,7 @@ import { Status } from "../clinical/status"
 import { cn } from "../lib/utils"
 import { Button } from "../ui/button"
 import { Card, CardTitle } from "../ui/card"
+import { ReadingAreas, ReadingMark, useReadout } from "./chart-readout"
 
 const color = (ink?: Ink) => (ink ? `var(--${ink})` : undefined)
 
@@ -40,12 +41,9 @@ type ChartProps = ChartCardProps & {
   children?: React.ReactNode
 }
 
-/** The place to point at for one reading. It stops at the edge, so it never covers what is beside the chart. */
-const inside = (a: { x: number; y: number; width: number; height: number }, width: number) => { const x = Math.max(0, a.x); return { ...a, x, width: Math.max(0, Math.min(width, a.x + a.width) - x) } }
-
 /** The card every chart sits in: a sentence, a readout by pointer or arrow keys, and the same numbers as a table. */
 function Chart({ title, summary, scene, startWidth = 371, legend, stale, description = summary, empty = "No readings recorded", className, children, ...props }: ChartProps) {
-  const [table, setTable] = React.useState(false), [active, setActive] = React.useState<number | null>(null), [width, setWidth] = React.useState(startWidth)
+  const [table, setTable] = React.useState(false), [width, setWidth] = React.useState(startWidth)
   const box = React.useRef<HTMLDivElement>(null)
   React.useLayoutEffect(() => {
     if (!box.current) return
@@ -55,16 +53,9 @@ function Chart({ title, summary, scene, startWidth = 371, legend, stale, descrip
     watch.observe(box.current)
     return () => watch.disconnect()
   }, [])
-  const s = scene(width), count = s?.readings.length ?? 0, now = active === null ? null : (s?.readings[active] ?? null)
-  const move = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") return setActive(null)
-    const step = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity }[event.key]
-    if (!step || !count) return
-    event.preventDefault()
-    setActive((i) => (i === null ? (step < 0 && event.key !== "Home" ? count - 1 : step === Infinity ? count - 1 : 0) : Math.max(0, Math.min(count - 1, i + step))))
-  }
+  const s = scene(width), { active, setActive, area, readout } = useReadout(s?.readings.length ?? 0), now = active === null ? null : (s?.readings[active] ?? null)
   return (
-    <Card {...props} role="figure" aria-label={title} className={cn("gap-3.5", className)}>
+    <Card {...props} role="figure" aria-label={title} className={cn("w-full gap-3.5", className)}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1"><CardTitle>{title}</CardTitle><p className="mt-0.5 text-pretty text-muted-foreground">{summary}</p></div>
         {stale && <Status kind="stale">{stale}</Status>}
@@ -80,18 +71,13 @@ function Chart({ title, summary, scene, startWidth = 371, legend, stale, descrip
             </table>
           </div>
         ) : (
-          <div tabIndex={0} role="group" aria-label={`${title} chart. ${description} Use the arrow keys to read each value.`} onKeyDown={move} onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)} className={cn("relative rounded-sm outline-offset-6 focus-visible:outline-2 focus-visible:outline-ring", stale && "grayscale")} style={{ height: s.height }}>
+          <div {...area} role="group" aria-label={`${title} chart. ${description} Use the arrow keys to read each value.`} className={cn("relative rounded-sm outline-offset-6 focus-visible:outline-2 focus-visible:outline-ring", stale && "grayscale")} style={{ ...area.style, height: s.height }}>
             <svg width={s.width} height={s.height} viewBox={`0 0 ${s.width} ${s.height}`} aria-hidden="true" className="block overflow-visible [&_text]:pointer-events-none">
               <Marks marks={s.marks} />
-              {now && (now.outline ? <path d={now.outline} fill="none" strokeWidth={1.5} className="stroke-foreground" pointerEvents="none" /> : s.cross && <path d={`M${Math.round(now.x * 10) / 10} ${s.cross[0]}V${s.cross[1]}`} className="stroke-foreground" pointerEvents="none" />)}
-              {s.readings.map((r, i) => typeof r.area === "string" ? <path key={i} d={r.area} fill="transparent" onPointerEnter={() => setActive(i)} /> : <rect key={i} {...inside(r.area, s.width)} fill="transparent" onPointerEnter={() => setActive(i)} />)}
+              {now && <ReadingMark reading={now} cross={s.cross} />}
+              <ReadingAreas readings={s.readings} width={s.width} />
             </svg>
-            {now && (
-              <div role="status" className="pointer-events-none absolute top-0 z-2 flex min-w-29.5 flex-col gap-0.75 rounded-[14px] border border-border bg-popover px-3 py-2.25 whitespace-nowrap text-popover-foreground shadow-floating" style={{ left: now.x, transform: now.x > width * 0.55 ? "translateX(calc(-100% - 14px))" : "translateX(14px)" }}>
-                <span className="text-[13px]/4.5 text-muted-foreground">{now.label}</span>
-                {now.rows.map((r, i) => <span key={i} className="flex items-center gap-2"><span aria-hidden="true" className="h-0.75 w-3 rounded-[2px]" style={{ background: color(r.ink) }} /><b className="font-semibold tabular-nums">{r.value}</b><span className="text-muted-foreground">{r.name}</span></span>)}
-              </div>
-            )}
+            {readout(now)}
           </div>
         )}
       </div>

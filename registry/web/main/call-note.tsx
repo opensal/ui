@@ -73,7 +73,7 @@ function Large(props: Inner) {
         <Card aria-label="Side panel" className="col-span-2 min-h-70 gap-0 overflow-y-auto px-4.5 pt-3.5 pb-4.5 @min-[1190px]/main:col-span-1">
           <Segmented aria-label="Side panel" value={panel} onValueChange={setPanel} options={[{ value: "chart", label: "Chart" }, { value: "chat", label: "Chat" }, { value: "people", label: "People" }]} className="mb-3.5" />
           {panel === "chart" ? <div className={RISE}>
-            {home && <><h3 className="mt-1 mb-2 font-bold">From home this week</h3><div className="rounded-[24px] bg-violet-surface px-4 py-3.5"><span className="text-[13px]/4.5 font-semibold text-violet-foreground">{home.label}</span><div className="flex items-end justify-between"><BigNumber>{home.value}</BigNumber>{home.trend && <TrendLine values={home.trend} width={96} height={44} className="text-violet" />}</div></div></>}
+            {home && <><h3 className="mt-1 mb-2 font-bold">From home this week</h3><div className="rounded-[24px] bg-violet-surface px-4 py-3.5"><span className="text-[13px]/4.5 font-semibold text-violet-foreground">{home.label}</span><div className="flex items-end justify-between"><BigNumber>{home.value}</BigNumber>{home.trend && <TrendLine values={home.trend} labels={home.trendLabels} unit={home.unit} width={96} height={44} className="text-violet" />}</div></div></>}
             <div className="mt-3.5">{facts.map((f) => <Fact key={f.id} fact={f} />)}</div>
             {question && <><h3 className="mt-4 mb-2 font-bold">{question.title}</h3><div className="rounded-[24px] bg-accent px-4 py-3.5 text-[15px]/5.5">{`“${question.text}”`}</div></>}
             <Button variant="secondary" onClick={onOpenChart} className="mt-3 w-full">Open the full chart</Button>

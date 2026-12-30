@@ -1,6 +1,6 @@
 // Menstrual cycles, day by day. It shows what was written down. It predicts nothing.
 import type { SaveOptions, SaveResult } from "../clinical"
-import { round, type Mark } from "../chart"
+import { boxPath, round, type Mark, type Reading } from "../chart"
 import { addDays, daysBetween, formatDate, type PlainDate } from "../dates"
 import type { Figure } from "../figure"
 
@@ -38,8 +38,12 @@ export function cyclesFigure(cycles: Cycle[], today: PlainDate, width: number): 
     if (now) marks.push({ kind: "path", d: tight ? box(x(spans[r]) - 1.5, y - 33, wide + 3, 38, Math.min(4, wide / 2)) : box(x(spans[r]) - 3, y - 34, wide + 6, 40, 10), stroke: "accent-foreground", width: 1.5 }, { kind: "text", x: x(spans[r] + 1) + (tight ? 4 : 8), y: y - 1, text: "Today", ink: "accent-foreground", size: 13, bold: true })
     for (const d of c.days) if (d.flow === "spotting" && d.day > period) marks.push({ kind: "text", x: mid(d.day), y: y - 12, text: "Spotting", anchor: "middle", size: 13 })
   })
+  const readings = cycles.flatMap((c, r) => Array.from({ length: spans[r] }, (_, i): Reading => {
+    const d = i + 1, y = (tight ? 88 : 60) + r * row, day = c.days.find((v) => v.day === d)
+    return { x: mid(d), label: formatDate(addDays(c.start, i)), area: { x: x(d) - (step - wide) / 2, y: y - 38, width: step, height: 56 }, outline: boxPath(x(d) - 1.5, y - 33, wide + 3, 38, 6), rows: [{ value: `Day ${d}`, name: day ? (day.flow ? `${day.flow} ${day.flow === "spotting" ? "" : "bleeding"}`.trim() : "no bleeding") : "nothing written down", ink: day?.flow ? "accent-foreground" : undefined }], note: day?.cramps ? "Bad cramps" : undefined }
+  }))
   const words = (c: Cycle) => c.days.map((d) => [`Day ${d.day}: ${d.flow ?? "no bleeding"}`, d.cramps && "bad cramps"].filter(Boolean).join(", ")).join(". ")
-  return { width, height: (tight ? 106 : 80) + Math.max(0, cycles.length - 1) * row, marks, head: ["Started", "Length", "Days written down"], rows: cycles.map((c, i) => [formatDate(c.start), i === cycles.length - 1 ? `Day ${spans[i]} today` : `${spans[i]} days`, words(c)]) }
+  return { width, height: (tight ? 106 : 80) + Math.max(0, cycles.length - 1) * row, marks, readings, head: ["Started", "Length", "Days written down"], rows: cycles.map((c, i) => [formatDate(c.start), i === cycles.length - 1 ? `Day ${spans[i]} today` : `${spans[i]} days`, words(c)]) }
 }
 const box = (x: number, y: number, w: number, h: number, r: number) => `M${round(x + r)} ${y}H${round(x + w - r)}q${r} 0 ${r} ${r}V${y + h - r}q0 ${r} -${r} ${r}H${round(x + r)}q-${r} 0 -${r} -${r}V${y + r}q0 -${r} ${r} -${r}z`
 /** Monday to Sunday around a day. */

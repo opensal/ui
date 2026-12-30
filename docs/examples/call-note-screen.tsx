@@ -23,7 +23,7 @@ export default function Example() {
       caption="The headaches are less often now. Maybe once a week, and mostly in the evening."
       note={note} onNoteChange={(part, text) => write(part.id, text)}
       heard={heard} onAddHeard={(line, part) => { write(part.id, `${part.text}${part.text && "\n"}${line.text}`); setHeard((all) => all.map((h) => (h.id === line.id ? { ...h, added: true } : h))) }}
-      home={{ id: "bp", label: "Blood pressure", value: "128/80", trend: [146, 141, 139, 134, 131, 128] }}
+      home={{ id: "bp", label: "Blood pressure", value: "128/80", trend: [146, 141, 139, 134, 131, 128], trendLabels: ["Wed", "Thu", "Fri", "Sat", "Sun", "Mon"] }}
       facts={[{ id: "1", label: "Lisinopril", value: "10 mg, mornings" }, { id: "2", label: "Last visit", value: "16 November" }, { id: "3", label: "Potassium", value: "4.4", status: { kind: "normal" } }, { id: "4", label: "Pregnancy", value: "Not pregnant" }]}
       question={{ title: "She wants to ask", text: "Can I stop the tablets if my pressure stays good?" }}
       messages={messages} onSend={(text) => setMessages((all) => [...all, { id: String(all.length + 1), mine: true, text }])}

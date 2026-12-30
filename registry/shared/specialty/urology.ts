@@ -1,5 +1,5 @@
 // The bladder diary and the flow test, shared by the web and React Native.
-import { pathOf, round, type Mark } from "../chart"
+import { boxPath, columns, pathOf, round, type Mark, type Reading } from "../chart"
 import type { Figure } from "../figure"
 
 /** Times are "HH:MM", as the clock on the wall said. */
@@ -31,7 +31,11 @@ export function diaryFigure(day: DiaryDay, width: number): Figure {
   for (const d of day.drinks) { const at = x(hour(d.at)), tall = round(d.ml * 0.11); marks.push({ kind: "rect", x: round(at - (tight ? 8 : 14)), y: 188, width: tight ? 16 : 28, height: tall, r: 7, fill: "status-low-surface", stroke: "status-low" }, { kind: "text", x: at, y: 188 + tall + 17, text: tight ? String(d.ml) : `${d.what} ${d.ml}`, anchor: "middle", ink: "status-low", size: tight ? 11 : 13 }) }
   for (let h = START; h <= 30; h += tight ? 6 : 3) { const k = h % 24; marks.push({ kind: "text", x: x(h), y: 304, text: k === 12 ? "Noon" : k === 0 ? "Midnight" : `${k % 12} ${k < 12 ? "AM" : "PM"}`, anchor: "middle", size: 13 }) }
   const rows = [...day.voids.map((v) => ({ h: hour(v.at), r: [clock(v.at), `Passed ${v.ml} mL`, [v.urge && "sudden urge", v.leaked && "leaked", inBed(v.at, day) && "in bed"].filter(Boolean).join(", ")] })), ...day.drinks.map((d) => ({ h: hour(d.at), r: [clock(d.at), `Drank ${d.ml} mL`, d.what] }))]
-  return { width, height: 310, marks, head: ["Time", "What", "Details"], rows: rows.sort((a, b) => a.h - b.h).map((r) => r.r) }
+  const readings = [
+    ...day.voids.map((v): Reading & { h: number } => { const at = x(hour(v.at)), top = y(v.ml); return { h: hour(v.at), x: at, label: clock(v.at), area: { x: at - Math.max(bar, 24) / 2, y: top - 38, width: Math.max(bar, 24), height: 178 - top + 40 }, outline: boxPath(at - bar / 2 - 2, top - 2, bar + 4, 180 - top, 7), rows: [{ value: `${v.ml} mL`, name: "passed", ink: inBed(v.at, day) ? "foreground" : "accent-foreground" }], note: [v.urge && "Sudden urge", v.leaked && "Leaked", inBed(v.at, day) && "In bed"].filter(Boolean).join(", ") || undefined } }),
+    ...day.drinks.map((d): Reading & { h: number } => { const at = x(hour(d.at)), tall = d.ml * 0.11, w = tight ? 16 : 28; return { h: hour(d.at), x: at, label: clock(d.at), area: { x: at - Math.max(w, 24) / 2, y: 182, width: Math.max(w, 24), height: tall + 30 }, outline: boxPath(at - w / 2 - 2, 186, w + 4, tall + 4, 8), rows: [{ value: `${d.ml} mL`, name: d.what, ink: "status-low" }] } }),
+  ].sort((a, b) => a.h - b.h)
+  return { width, height: 310, readings, marks, head: ["Time", "What", "Details"], rows: rows.sort((a, b) => a.h - b.h).map((r) => r.r) }
 }
 
 /** Everything in the order it happened, for a narrow screen. */
@@ -49,5 +53,8 @@ export function flowFigure(points: FlowPoint[], limit: number, width: number): F
   marks.push({ kind: "line", d: `M${left} 196H${right}`, stroke: "input" })
   if (points.length > 1) marks.push({ kind: "circle", x: x(peak[0]), y: y(peak[1]), r: 5, fill: "accent-foreground" }, { kind: "text", x: x(peak[0]), y: y(peak[1]) - 12, text: String(peak[1]), anchor: "middle", ink: "accent-foreground", size: 16, bold: true, tabular: true })
   for (let i = 0; i <= 3; i++) marks.push({ kind: "text", x: x((span * i) / 3), y: 216, text: `${(span * i) / 3} s`, anchor: "middle", size: 13, tabular: true })
-  return { width, height: 222, marks, head: ["Second", "mL a second"], rows: points.filter((_, i) => i % 5 === 0 || i === points.length - 1).map(([t, v]) => [String(t), String(v)]) }
+  // A long test has a point every second or less, so the readout follows the nearest of at most forty.
+  const every = Math.max(1, Math.ceil(points.length / 40)), told = points.filter((p, i) => i % every === 0 || p === peak || i === points.length - 1), areas = columns(told.map(([t]) => x(t)), 222, width)
+  const readings = told.map(([t, v], i): Reading => ({ x: x(t), label: `${t} ${t === 1 ? "second" : "seconds"}`, area: areas[i], dots: [{ x: x(t), y: y(v), ink: "accent-foreground" }], rows: [{ value: String(v), name: "mL a second", ink: "accent-foreground" }], note: t === peak[0] && v === peak[1] ? "The fastest" : v < limit ? "Under the clinic’s line" : undefined }))
+  return { width, height: 222, cross: [8, 196], readings, marks, head: ["Second", "mL a second"], rows: points.filter((_, i) => i % 5 === 0 || i === points.length - 1).map(([t, v]) => [String(t), String(v)]) }
 }

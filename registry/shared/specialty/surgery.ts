@@ -1,5 +1,5 @@
 // The day of an operation, drawn as one line from arriving to going home.
-import { round, type Ink, type Mark } from "../chart"
+import { boxPath, round, type Ink, type Mark, type Reading } from "../chart"
 import type { Figure } from "../figure"
 
 /** Times are "HH:MM", in the clinic's own time. */
@@ -20,8 +20,12 @@ export function dayFigure(stages: DayStage[], now: string | undefined, width: nu
   const every = width / (last - first) < 60 ? 2 : 1
   for (let h = first; h <= last; h += every) marks.push({ kind: "text", x: x(h), y: 94, text: `${((h + 11) % 12) + 1} ${h % 24 < 12 ? "AM" : "PM"}`, anchor: "middle", size: 13, tabular: true })
   if (now) { const n = x(hour(now)), [h, m] = now.split(":").map(Number); marks.push({ kind: "line", d: `M${round(n)} 14V27M${round(n)} 69V80`, stroke: "destructive", width: 2 }, { kind: "text", x: n, y: 10, text: `Now, ${h % 12 || 12}:${String(m).padStart(2, "0")}`, anchor: "middle", ink: "destructive", size: 13, bold: true, tabular: true }) }
-  return { width, height: 100, marks, head: ["Stage", "From", "To"], rows: stages.map((s) => [s.name + (s.state === "done" ? ", done" : s.state === "now" ? ", now" : ""), s.from, s.to]) }
+  const readings = stages.map((s): Reading => { const a = x(hour(s.from)), b = x(hour(s.to)), minutes = Math.round((hour(s.to) - hour(s.from)) * 60), h = Math.floor(minutes / 60), m = minutes % 60; return { x: (a + b) / 2, label: s.name, area: { x: a, y: 14, width: b - a, height: 66 }, outline: boxPath(a + 2, 26, b - a - 4, 44, 22), rows: [{ value: `${clockText(s.from)} to ${clockText(s.to)}`, name: "" }], note: [[h && `${h} h`, m && `${m} min`].filter(Boolean).join(" "), s.state === "done" ? "done" : s.state === "now" ? "now" : ""].filter(Boolean).join(", ") } })
+  return { width, height: 100, readings, marks, head: ["Stage", "From", "To"], rows: stages.map((s) => [s.name + (s.state === "done" ? ", done" : s.state === "now" ? ", now" : ""), s.from, s.to]) }
 }
+
+/** True when every name fits in its own part of the line at this width. */
+export const dayFits = (stages: DayStage[], width: number) => { const a = Math.floor(hour(stages[0]?.from ?? "07:00")), b = Math.ceil(hour(stages[stages.length - 1]?.to ?? "16:00")); return stages.every((s) => ((hour(s.to) - hour(s.from)) * (width - 40)) / (b - a || 1) - 4 >= (s.name.length * 7.4 + 12) * 0.88) }
 
 export interface CheckItem { id: string; text: string; /** Who checked it and when, or what is known. */ detail?: string; /** "stopped" means the operation can't start until someone decides. */ state: "done" | "todo" | "waiting" | "stopped"; /** "Waiting for lab" */ status?: string }
 export interface CheckPhase { id: string; label: string; items: CheckItem[] }

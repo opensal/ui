@@ -9,10 +9,12 @@ export interface DonutData {
   pie?: boolean
 }
 
-export function donutScene({ items, noun, labelName, pie }: DonutData, width: number, height = 236): Scene | null {
+export function donutScene({ items, noun, labelName, pie }: DonutData, width: number, tall = 236): Scene | null {
   const total = items.reduce((sum, i) => sum + i.value, 0)
   if (!total) return null
-  const R = width < 350 ? 70 : 90, r = pie ? 0 : R - 32, cx = R + 4, cy = height / 2, side = 2 * R + 32, marks: Mark[] = [], readings: Scene["readings"] = []
+  // On a very small phone the names go under the ring, so they never meet their numbers.
+  const under = width < 292, height = under ? 188 + items.length * 42 - 14 : tall
+  const R = width < 350 ? 70 : 90, r = pie ? 0 : R - 32, cx = under ? width / 2 : R + 4, cy = under ? R + 6 : height / 2, side = under ? 0 : 2 * R + 32, marks: Mark[] = [], readings: Scene["readings"] = []
   let a = -Math.PI / 2
   items.forEach((item, i) => {
     if (!item.value) return
@@ -26,7 +28,7 @@ export function donutScene({ items, noun, labelName, pie }: DonutData, width: nu
     a = b
   })
   if (!pie) marks.push({ kind: "text", x: cx, y: cy + 4, text: percent(items[0].value, total), anchor: "middle", ink: "foreground", size: R < 90 ? 24 : 30, bold: true }, { kind: "text", x: cx, y: cy + (R < 90 ? 20 : 24), text: items[0].label.toLowerCase(), anchor: "middle", size: 13 })
-  const top = cy - 5 - (items.length - 1) * 21, right = width + 1
+  const top = under ? cy + R + 36 : cy - 5 - (items.length - 1) * 21, right = width + 1
   items.forEach((item, i) => {
     const y = top + i * 42
     marks.push({ kind: "rect", x: side, y: y - 10, width: 11, height: 11, r: 3, fill: seriesInk(i) }, { kind: "text", x: side + 20, y, text: item.label, ink: "foreground", size: 14 }, { kind: "text", x: right, y, text: percent(item.value, total), anchor: "end", ink: "foreground", size: 14, bold: true, tabular: true })

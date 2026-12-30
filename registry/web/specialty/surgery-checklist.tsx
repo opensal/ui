@@ -24,7 +24,7 @@ type SurgeryChecklistProps = Omit<VisitCardProps, "title" | "children"> & { titl
 function SurgeryChecklist({ title = "Ready for surgery", phases, defaultPhase, onCheck, className, ...props }: SurgeryChecklistProps) {
   const [id, setId] = React.useState(defaultPhase ?? phases[0]?.id), phase = phases.find((p) => p.id === id) ?? phases[0]
   return (
-    <VisitCard title={title} {...props} className={cn("pb-3", className)} action={<div className="flex flex-wrap items-center gap-3.5"><span className="text-muted-foreground"><b className="font-semibold text-foreground">{doneCount(phase.items)}</b> of {phase.items.length} done</span>{phases.length > 1 && <Segmented size="default" aria-label="Checklist" options={phases.map((p) => ({ value: p.id, label: p.label }))} value={phase.id} onValueChange={setId} />}</div>}>
+    <VisitCard title={title} {...props} className={cn("pb-3", className)} action={<div className="flex flex-wrap items-center gap-3.5"><span className="text-muted-foreground"><b className="font-semibold text-foreground">{doneCount(phase.items)}</b> of {phase.items.length} done</span>{phases.length > 1 && <Segmented size="default" aria-label="Checklist" className="max-[380px]:*:px-2.5" options={phases.map((p) => ({ value: p.id, label: p.label }))} value={phase.id} onValueChange={setId} />}</div>}>
       <ul className="-mx-3">
         {phase.items.map((i) => (
           <li key={i.id} className={cn("box-content flex min-h-14 flex-wrap items-center gap-x-3.5 px-3 @md:flex-nowrap", i.state === "stopped" ? "rounded-inset bg-destructive-surface" : "border-t border-border")}>

@@ -11,7 +11,7 @@ export default function Example() {
     <div className="flex w-full flex-wrap items-start justify-center gap-6">
       <div data-theme={look.theme} data-typeface={look.typeface} className={look.dark ? "dark" : "light"}>
         <ShapeProvider shape={look.shape}>
-          <div className="flex w-72 flex-col gap-3 rounded-card border border-border bg-background p-5 text-foreground">
+          <div className="flex w-full max-w-72 flex-col gap-3 rounded-card border border-border bg-background p-5 text-foreground">
             <h3 className="text-lg/6 font-semibold">Potassium</h3>
             <p className="flex items-center gap-2.5"><b className="text-2xl/8">6.2</b><span className="text-muted-foreground">mmol/L</span><Status kind="critical" /></p>
             <Button>Review the result</Button><Button variant="secondary">Message Rowan</Button>

@@ -54,6 +54,7 @@
   {"name": "area-chart", "title": "Area chart", "description": "One amount over time, with its peak and latest value.", "entry": "charts/area-chart.tsx"},
   {"name": "bar-chart", "title": "Bar chart", "description": "Amounts side by side, with room for long names.", "entry": "charts/bar-chart.tsx"},
   {"name": "donut-chart", "title": "Pie and donut", "description": "Two to four parts of a whole.", "entry": "charts/donut-chart.tsx"},
+  {"name": "chart-readout", "title": "Chart readout", "description": "What a chart says when someone points at it, touches it or uses the arrow keys. Every chart here has it, and it works on your own bars and shapes.", "entry": "charts/chart-readout.tsx"},
   {"name": "sparkline", "title": "Sparkline", "description": "Small trends for tables and summaries, and a plot that shows gaps and old data plainly.", "entry": "charts/sparkline.tsx"},
   {"name": "vitals-trend", "title": "Vitals trend", "description": "Several vital signs on one time line, each against its range.", "entry": "charts/vitals-trend.tsx"},
   {"name": "blood-pressure", "title": "Blood pressure", "description": "Systolic and diastolic together, against a target.", "entry": "charts/blood-pressure.tsx"},
@@ -124,6 +125,14 @@
   {"name": "app-access", "title": "What the app may see", "description": "One switch for each kind of record your app may see or add, and for how long, before the hospital asks the same.", "entry": "signin/app-access.tsx"},
   {"name": "open-chart", "title": "Whose chart is open", "description": "A bar with the patient's name, birth date and allergies, always in sight. It says when the record system moves on to somebody else, and when the sign-in is about to end.", "entry": "signin/open-chart.tsx"},
   {"name": "session-ended", "title": "Session ended", "description": "Covers the whole page when a sign-in is over, and asks to sign in again. What was being written stays.", "entry": "signin/session-ended.tsx"},
+  {"name": "sign-in-form", "title": "Sign-in form", "description": "A password, then a passkey or six numbers, with backup codes for a lost phone. It never says whether an email is known.", "entry": "signin/sign-in-form.tsx"},
+  {"name": "second-step", "title": "Second step", "description": "Sets up a passkey, or a sign-in app with a code to scan. There is no text message on purpose.", "entry": "signin/second-step.tsx"},
+  {"name": "backup-codes", "title": "Backup codes", "description": "Codes for the day a phone is lost, to copy or download. Nobody goes on without saying they saved them.", "entry": "signin/backup-codes.tsx"},
+  {"name": "new-password", "title": "New password", "description": "A new password that shows what it still needs, and can be shown instead of typed twice.", "entry": "signin/new-password.tsx"},
+  {"name": "code-input", "title": "Code boxes", "description": "Six boxes that work as one field. Pasting, suggested codes, Backspace and the arrow keys all work.", "entry": "signin/code-input.tsx"},
+  {"name": "lock-screen", "title": "Lock screen", "description": "Covers the app when nobody touched it for a while. What was being written stays underneath.", "entry": "signin/lock-screen.tsx"},
+  {"name": "confirm-identity", "title": "Is it you?", "description": "Asks for a passkey or six numbers once more, right before signing or changing who may do what.", "entry": "signin/confirm-identity.tsx"},
+  {"name": "sign-in-methods", "title": "Sign-in methods", "description": "Someone's passkeys, sign-in app and backup codes, and every device they are signed in on.", "entry": "signin/sign-in-methods.tsx"},
   {"name": "data-fhir", "title": "FHIR connection", "description": "Connects the blocks to a FHIR R4 server, such as a hospital's record system. It reads the chart and saves to it, as far as the server and the person allow. Runs on your server.", "entry": ["shared/data/fhir.ts"], "type": "registry:lib"},
   {"name": "smart-auth", "title": "SMART sign-in", "description": "Signs people in with SMART on FHIR, from inside a hospital's record system or from your own site. The tokens stay on your server.", "entry": ["shared/data/smart.ts"], "type": "registry:lib"},
   {"name": "chart-visit-screen", "title": "Patient visit chart", "description": "A patient chart around today's visit: what changed since last time, what the patient says that differs from the chart, and the plan.", "entry": "main/chart-visit.tsx"},
@@ -157,5 +166,5 @@
   {"name": "device-frame", "title": "Device frames", "description": "A phone, a tablet or a browser window around a picture or a live screen.", "entry": "site/device-frame.tsx"},
   {"name": "library-tile", "title": "Library tile", "description": "A picture of something, its name, and where it works.", "entry": "site/library-tile.tsx"},
   {"name": "flow-lines", "title": "Flow lines", "description": "What connects to what, with a dot that travels along each line.", "entry": "site/flow-lines.tsx"},
-  {"name": "site-footer", "title": "Site footer", "description": "Columns of links and the small print, and a pulse line that draws itself.", "entry": "site/site-footer.tsx"}
+  {"name": "site-footer", "title": "Site footer", "description": "Columns of links, the small print, a button that holds everything still, and your name as wide as the page, with a dot that hops along it.", "entry": "site/site-footer.tsx"}
 ]

@@ -1,4 +1,4 @@
-import { columns, fits, fromZero, gridLines, pathOf, place, seriesInk, type Mark, type Scene } from "../chart"
+import { change, columns, fits, fromZero, gridLines, pathOf, place, seriesInk, type Mark, type Scene } from "../chart"
 
 export interface LineSeries { name: string; values: (number | null)[] }
 export interface LineData {
@@ -40,6 +40,6 @@ export function lineScene({ series, labels, fullLabels = labels, labelName }: Li
   const areas = columns(xs, height, width), say = (v: number | null | undefined) => (v === null || v === undefined ? "No data" : v.toLocaleString("en-US"))
   return {
     width, height, marks, cross: [0, bottom], head: [labelName, ...series.map((s) => s.name)], rows: labels.map((l, i) => [l, ...series.map((s) => say(s.values[i]))]),
-    readings: xs.map((x, i) => ({ x, label: fullLabels[i], area: areas[i], rows: series.map((s, k) => ({ value: say(s.values[i]), name: s.name, ink: seriesInk(k) })) })),
+    readings: xs.map((x, i) => ({ x, label: fullLabels[i], area: areas[i], dots: series.flatMap((s, k) => { const v = s.values[i]; return v === null || v === undefined ? [] : [{ x, y: y(v), ink: seriesInk(k) }] }), rows: series.map((s, k) => ({ value: say(s.values[i]), name: s.name, ink: seriesInk(k) })), note: series.length === 1 && i ? change(series[0].values[i], series[0].values[i - 1], labels[i - 1]) : undefined })),
   }
 }

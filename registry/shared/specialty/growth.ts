@@ -1,5 +1,5 @@
 // Growth on a zoomed part of the curves, so one visit to the next can be seen.
-import { pathOf, round, type Mark } from "../chart"
+import { change, columns, pathOf, round, type Mark } from "../chart"
 import { ageText, percentileOf, percentileText, type GrowthReference } from "../charts/growth"
 import type { Figure } from "../figure"
 
@@ -29,5 +29,7 @@ export function growthFigure(measure: GrowthMeasure, from: number, to: number, w
   }
   const year = now && Math.round(now.months / 12) * 12
   for (let m = from; m <= to; m += 12) marks.push({ kind: "text", x: x(m), y: height - 12, text: width < 560 ? String(m / 12) : `${m / 12} years`, anchor: "middle", ink: m === year ? "accent-foreground" : "muted-foreground", size: 13, bold: m === year, tabular: true })
-  return { width, height, marks, head: ["Age", `${measure.label}, ${unit}`, ...(reference ? ["Percentile"] : [])], rows: points.map((p) => [ageText(p.months), p.value.toFixed(1), ...(reference ? [percentileText(percentileOf(reference, p.months, p.value))] : [])]) }
+  const areas = columns(seen.map((p) => x(p.months)), height, width)
+  const readings = seen.map((p, i) => ({ x: x(p.months), label: ageText(p.months), area: areas[i], dots: [{ x: x(p.months), y: y(p.value), ink: "accent-foreground" as const }], rows: [{ value: p.value.toFixed(1), name: reference ? `${unit}, ${percentileText(percentileOf(reference, p.months, p.value))}` : unit }], note: i ? change(p.value, seen[i - 1].value, ageText(seen[i - 1].months), 1) : undefined }))
+  return { width, height, cross: [8, height - 34], readings, marks, head: ["Age", `${measure.label}, ${unit}`, ...(reference ? ["Percentile"] : [])], rows: points.map((p) => [ageText(p.months), p.value.toFixed(1), ...(reference ? [percentileText(percentileOf(reference, p.months, p.value))] : [])]) }
 }

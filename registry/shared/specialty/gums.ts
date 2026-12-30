@@ -1,5 +1,5 @@
 // The gum depth chart: a bar for each spot, hanging from the edge of the gum.
-import { round, type Mark } from "../chart"
+import { boxPath, round, type Mark, type Reading } from "../chart"
 import type { Figure } from "../figure"
 import type { GumDepth, Tooth } from "./teeth"
 
@@ -17,7 +17,8 @@ export function gumFigure(teeth: GumDepth[], /** The clinic's own line, in milli
     })
     marks.push({ kind: "text", x: x + pitch + bar / 2, y: 16, text: name(t.tooth), anchor: "middle", ink: "foreground", size: 13, bold: true, tabular: true })
   })
-  return { width, height: foot + 32, marks, head: ["Tooth", "Depths in mm", "Bleeding"], rows: teeth.map((t) => [name(t.tooth), t.depths.map((d) => d ?? "not measured").join(", "), t.bleeding ? "Yes" : "No"]) }
+  const readings = teeth.map((t, i): Reading => ({ x: (i + 0.5) * step, label: `Tooth ${name(t.tooth)}`, area: { x: i * step, y: 0, width: step, height: foot + 32 }, outline: boxPath(i * step + 1, 2, step - 2, foot + 28, 8), rows: [...t.depths.map((d, k) => ({ value: d === null ? "?" : `${d} mm`, name: `${["first", "middle", "last"][k]} spot${d === null ? ", not measured" : d > limit ? `, over ${limit} mm` : ""}`, ...(d !== null && d > limit && { level: "high" as const }) }))], note: t.bleeding ? "Bleeding" : "No bleeding" }))
+  return { width, height: foot + 32, readings, marks, head: ["Tooth", "Depths in mm", "Bleeding"], rows: teeth.map((t) => [name(t.tooth), t.depths.map((d) => d ?? "not measured").join(", "), t.bleeding ? "Yes" : "No"]) }
 }
 export const spotsOver = (teeth: GumDepth[], limit: number) => teeth.reduce((n, t) => n + t.depths.filter((d) => d !== null && d > limit).length, 0)
 export const listWords = (words: string[]) => (words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`)

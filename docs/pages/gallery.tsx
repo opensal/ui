@@ -7,7 +7,7 @@ import { GROUPS, PHONES, WEB } from "../content"
 import { Tile } from "../tile"
 import { H2 } from "../ui"
 
-const VIEWS = { all: GROUPS, components: ["Components", "Website parts"], clinical: ["Clinical components", "Billing and insurance"], charts: ["Charts"], screens: ["Screens", "Specialties", "Health apps"] }
+const VIEWS = { all: GROUPS, components: ["Components", "Website parts"], clinical: ["Clinical components", "Billing and insurance", "Sign-in and access"], charts: ["Charts"], screens: ["Screens", "Specialties", "Health apps"] }
 type View = keyof typeof VIEWS
 const LABELS: { value: View; label: string }[] = [{ value: "all", label: "All" }, { value: "components", label: "Components" }, { value: "clinical", label: "Clinical" }, { value: "charts", label: "Charts" }, { value: "screens", label: "Screens" }]
 /** Every item, by group, with a picture of each. */
