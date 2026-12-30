@@ -83,6 +83,15 @@ test("the server route refuses everyone as it is written, holds no key, and neve
   }
   bad(project(VITE).run("connect", "constructor"), /Say what to connect to/); bad(project(VITE).run("connect"), /Say what to connect to/)
 })
+test("connect fhir writes the sign-in too, which does nothing until it is set up and never runs in production on a store that forgets", () => {
+  for (const [files, places] of [[VITE, ["src/server/clinical.ts", "src/server/smart.ts"]], [{ ...VITE, "package.json": { dependencies: { next: "16", react: "19" } }, "src/app/globals.css": `@import "tailwindcss";` }, ["src/app/api/clinical/route.ts", "src/server/smart.ts", "src/app/smart/[step]/route.ts"]], [{ "package.json": { dependencies: { next: "16", react: "19" } }, "app/globals.css": `@import "tailwindcss";` }, ["app/api/clinical/route.ts", "server/smart.ts", "app/smart/[step]/route.ts"]]]) {
+    const p = project(files), said = good(p.run("connect", "fhir", "--no-install")), kept = p.text(places[1]); assert.match(said, /refuses everyone until somebody has signed in/); assert.match(said, /never commit them/)
+    for (const at of places) for (const [, from] of p.text(at).matchAll(/from "(\.[^"]+)"/g)) assert.ok(existsSync(resolve(dirname(p.at(at)), `${from}.ts`)), `${at}: ${from}`)
+    assert.match(p.text(places[0]), /smart\?\.connection\(request\)[\s\S]*createFhirAdapter\(\{ \.\.\.connection/); assert.match(kept, /NODE_ENV === "production"\) return null/); assert.doesNotMatch(kept, /patient\/[\w*]+\.\w*[cud]/)
+    // One file that is already there stops all of them, before anything is written.
+    const q = project(files); q.put(places.at(-1), "// ours\n"); bad(q.run("connect", "fhir", "--no-install"), /never replaces/); assert.equal(q.text(places.at(-1)), "// ours\n"); assert.ok(!existsSync(q.at(places[0])))
+  }
+})
 test("a project that only had the server route still gets the colors when it adds a component", () => {
   const p = project({ "package.json": {} }); good(p.run("connect", "mock", "--no-install")); bad(p.add("button"), /No CSS file/); p.put("web/main.css", `@import "tailwindcss";`); good(p.run("add", "button", "--no-install", "--css", "web/main.css")); assert.equal(p.text("web/main.css"), `@import "tailwindcss";\n@import "../components/opensal/theme.css";\n@import "../components/opensal/typeface.css";\n`); good(p.add("card"))
 })

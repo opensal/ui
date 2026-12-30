@@ -116,7 +116,7 @@ claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
 claude mcp add --transport http opensal-ui https://mcp.opensal.dev
 ```
 
-It looks up every item, its props, an example and its safety rules. It only reads, and takes no keys or patient details. There is [a page for each of the nineteen tools](https://opensal.dev/docs/mcp), and [nine skills](https://opensal.dev/docs/mcp/skills) such as building a form and connecting your backend. Every page of the docs is Markdown too: see [llms.txt](https://opensal.dev/llms.txt).
+It looks up every item, its props, an example and its safety rules. It only reads, and takes no keys or patient details. There is [a page for each of the nineteen tools](https://opensal.dev/docs/mcp), and [ten skills](https://opensal.dev/docs/mcp/skills) such as building a form and connecting your backend. Every page of the docs is Markdown too: see [llms.txt](https://opensal.dev/llms.txt).
 
 ## An agent inside your app
 
@@ -145,10 +145,11 @@ You write one plain object, an adapter, and say what it can do. A form only appe
 | --- | --- |
 | `data-mock` | Made-up people, for demos and tests |
 | `data-server` | Your own server. Keys never reach a browser or a phone, and one function decides who may see what |
+| `data-fhir` and `smart-auth` | Any FHIR R4 server, such as a hospital's record system, with SMART on FHIR sign-in |
 | `data-clinikapi` | [ClinikAPI](https://docs.clinikehr.com), a headless EHR API, if you don't have a backend |
 | `data-checks` | Tests that any adapter has to pass |
 
-[Connect your data](https://opensal.dev/docs/data) · [FHIR](https://opensal.dev/docs/data/fhir) · [Stedi](https://opensal.dev/docs/data/stedi)
+[Connect your data](https://opensal.dev/docs/data) · [FHIR](https://opensal.dev/docs/data/fhir) · [SMART on FHIR](https://opensal.dev/docs/data/smart-on-fhir) · [Stedi](https://opensal.dev/docs/data/stedi)
 
 ## Two editions, one source
 

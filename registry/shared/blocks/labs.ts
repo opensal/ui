@@ -16,8 +16,12 @@ export interface LabValue {
   range?: PlotRange
   /** Only the lab or the clinic can call a result critical. High and low come from the range. */
   critical?: boolean
+  /** What the lab itself said about it. It counts for more than the range, and it is all there is when no range was given. */
+  flag?: "high" | "low" | "abnormal"
   /** Oldest first, without this one. */
   history?: { label: string; value: number }[]
+  /** Set when the backend can't say whether there were earlier results. */
+  earlier?: "unknown"
   /** What it said before, in a sentence. */
   corrected?: string
 }
@@ -26,6 +30,7 @@ export interface LabPanel {
   name: string
   /** For the button: "Acknowledge chemistry". */
   shortName?: string
+  /** Empty when the lab gave no day. */
   date: PlainDate
   /** "Taken today, 7:40 AM" */
   taken: string
@@ -38,11 +43,11 @@ export interface LabPanel {
 export type AcknowledgeResult = { ok: true } | { error: string }
 export interface LabsOptions { /** In any order. It opens on the first critical one nobody has acknowledged. */ panels: LabPanel[]; today: PlainDate; /** Say what happened. `{ error }` keeps the note on screen. Leave it out for someone who may only read. */ onAcknowledge?: (panel: LabPanel, note: string | undefined, options: SaveOptions) => AcknowledgeResult | Promise<AcknowledgeResult> }
 
-export const labLevel = (r: LabValue): Level | null => (r.critical ? "critical" : r.range && Number.isFinite(Number(r.value)) ? levelFor(Number(r.value), r.range) : null)
+export const labLevel = (r: LabValue): Level | null => (r.critical ? "critical" : r.flag === "high" || r.flag === "low" ? r.flag : r.range && Number.isFinite(Number(r.value)) ? levelFor(Number(r.value), r.range) : null)
 export const rangeWords = ({ low, high }: PlotRange) => (low === undefined ? `up to ${high}` : high === undefined ? `${low} or above` : `${low}–${high}`)
 export function changeWords(r: LabValue) {
   const last = r.history?.[r.history.length - 1]?.value, now = Number(r.value)
-  if (last === undefined || !Number.isFinite(now)) return "No earlier result"
+  if (last === undefined || !Number.isFinite(now)) return r.earlier === "unknown" ? "Earlier results not known" : "No earlier result"
   const by = Math.round((now - last) * 100) / 100
   return `${by === 0 ? "Same as" : `${by > 0 ? "Up" : "Down"} ${Math.abs(by)} from`} last time, ${last}`
 }
@@ -58,15 +63,17 @@ export function gauge(r: LabValue): Mark[] {
 }
 
 /** Opens on the first critical result nobody has acknowledged, wherever the lab put it. */
+/** For a panel with nothing outside its range. A result without a range is never called in range. */
+const calm = (results: LabValue[]) => { const known = results.filter((r) => labLevel(r) !== null).length; return known === results.length && known ? "All in range" : known ? "None flagged" : "No ranges given" }
 const opensOn = (panels: LabPanel[]) => panels.find((p) => !p.acknowledged && p.results.some((r) => r.critical)) ?? panels[0]
 
 export function useLabs({ panels, today, onAcknowledge }: LabsOptions) {
   const [panelId, setPanel] = React.useState(() => opensOn(panels)?.id), [resultId, setResult] = React.useState<string | undefined>(), [outside, setOutside] = React.useState(false), [note, setNote] = React.useState(""), [asking, setAsking] = React.useState(false), [tried, setTried] = React.useState(false), [error, setError] = React.useState<string | null>(null)
-  const key = React.useRef<string | null>(null), running = React.useRef(false), panel = panels.find((p) => p.id === panelId) ?? opensOn(panels), result = panel?.results.find((r) => r.id === resultId) ?? panel?.results.find((r) => r.critical) ?? panel?.results[0], off = (r: LabValue) => { const l = labLevel(r); return l !== null && l !== "normal" }
+  const key = React.useRef<string | null>(null), running = React.useRef(false), panel = panels.find((p) => p.id === panelId) ?? opensOn(panels), result = panel?.results.find((r) => r.id === resultId) ?? panel?.results.find((r) => r.critical) ?? panel?.results[0], off = (r: LabValue) => { const l = labLevel(r); return r.flag === "abnormal" || (l !== null && l !== "normal") }
   const needsNote = !!panel?.results.some((r) => r.critical), clear = () => { setAsking(false); setTried(false); setError(null) }
   return {
     panel, result, outside, setOutside, note, error, asking, needsNote,
-    list: panels.map((p) => { const count = p.results.filter(off).length; return { panel: p, day: p.date === today ? "Today" : formatDate(p.date).slice(0, -5), critical: p.results.some((r) => r.critical) && !p.acknowledged, words: count ? (p.acknowledged ? "Acknowledged" : `${count} outside range`) : "All in range", selected: p.id === panel?.id } }),
+    list: panels.map((p) => { const count = p.results.filter(off).length; return { panel: p, day: !p.date ? "No date" : p.date === today ? "Today" : formatDate(p.date).slice(0, -5), critical: p.results.some((r) => r.critical) && !p.acknowledged, words: count ? (p.acknowledged ? "Acknowledged" : `${count} outside range`) : calm(p.results), selected: p.id === panel?.id } }),
     rows: (panel?.results ?? []).filter((r) => !outside || labLevel(r) === null || off(r)),
     noteError: tried && !note.trim() ? "A critical result needs a note" : undefined,
     pickPanel: (id: string) => { setPanel(id); setResult(undefined); setOutside(false); setNote(""); key.current = null; clear() }, pickResult: setResult, write: (v: string) => { key.current = null; setNote(v) },

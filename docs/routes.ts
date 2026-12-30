@@ -33,7 +33,7 @@ export const SECTIONS: Section[] = [
   ] },
   { title: "MCP server", file: "mcp", pages: [
     { path: "/docs/mcp", title: "MCP server", icon: AgentIcon, detail: "Connect your coding agent." },
-    { path: "/docs/mcp/skills", title: "Agent skills", icon: FileIcon, detail: "Nine short playbooks." },
+    { path: "/docs/mcp/skills", title: "Agent skills", icon: FileIcon, detail: "Ten short playbooks." },
     ...TOOLS_LIST.map((t) => ({ path: toolPath(t), title: t.name, icon: AgentIcon, detail: t.detail })),
   ] },
   { title: "Build", file: "build", pages: [
@@ -49,7 +49,8 @@ export const SECTIONS: Section[] = [
     { path: "/docs/data", title: "Any backend", icon: LinkIcon, detail: "Your own API or database." },
     { path: "/docs/data/clinikapi", title: "ClinikAPI", icon: LinkIcon, detail: "The headless EHR API." },
     { path: "/docs/data/clinikapi-nextjs", title: "Build an EHR with ClinikAPI", icon: HomeIcon, detail: "Step by step, in Next.js." },
-    { path: "/docs/data/fhir", title: "FHIR", icon: LinkIcon, detail: "What works today." },
+    { path: "/docs/data/fhir", title: "FHIR", icon: LinkIcon, detail: "Read and save, on any R4 server." },
+    { path: "/docs/data/smart-on-fhir", title: "SMART on FHIR", icon: LockIcon, detail: "Sign in through a hospital." },
     { path: "/docs/data/stedi", title: "Stedi", icon: LinkIcon, detail: "Coverage and claims." },
   ] },
 ]

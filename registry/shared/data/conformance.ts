@@ -34,7 +34,7 @@ export function adapterChecks({ make, patientId, forbiddenPatientId, otherPatien
     check("it does what it says it can, and refuses the rest", async (a, can) => {
       for (const type of ALL) { const r = await attempt(() => a.list(patientId, type)); must(can.read[type] ? r.ok : refused(r) === "unsupported", `${type}: said ${can.read[type] ? "yes" : "no"}, answered ${refused(r)}`) }
       for (const type of TYPES) if (!can.add[type]) must(refused(await attempt(() => a.add(patientId, type, SAMPLE[type](unique()) as never, { idempotencyKey: unique() }))) === "unsupported", `${type} can be added, but it says not`)
-      const parts = { vitals: ["saveVitals"], acknowledge: ["acknowledge"], consent: ["consentWording", "answerConsent", "withdrawConsent"], goalsAndTasks: ["setGoalMet", "setTask"], booking: ["services", "slots", "book", "cancelVisit"], notes: ["saveNote", "sendNote", "takeBackNote"] } as const
+      const parts = { vitals: ["saveVitals"], acknowledge: ["acknowledge"], consent: ["consentWording", "answerConsent", "withdrawConsent"], goalsAndTasks: ["setGoalMet", "setTask"], goalMet: ["setGoalMet"], booking: ["services", "slots", "book", "cancelVisit"], notes: ["saveNote", "sendNote", "takeBackNote"] } as const
       for (const [part, names] of Object.entries(parts)) if (can[part as keyof typeof parts]) for (const n of names) must(typeof a[n] === "function", `It says it can do ${part}, but has no ${n}`)
       must(can.readAudit !== "adapter" || a.viewed, "It says it records views, but has no viewed")
     }),
@@ -90,7 +90,7 @@ export function adapterChecks({ make, patientId, forbiddenPatientId, otherPatien
         refuse(await a.book(patientId, { serviceId: service.id, slotId: free[1].id, replaces: theirs.id }, { idempotencyKey: unique() }), "Moving a visit"); refuse(await a.cancelVisit(patientId, theirs.id), "Cancelling a visit"); value(await a.cancelVisit(otherPatientId, theirs.id), "Cancelling")
       }
       const visible = async (use: boolean, type: RecordType) => (use && can.read[type] ? value(await a.list(otherPatientId, type), `Listing ${type}`).items[0]?.id : undefined), key = () => ({ idempotencyKey: unique() })
-      const lab = await visible(can.acknowledge, "labs"), consent = await visible(can.consent, "consents"), goal = await visible(can.goalsAndTasks, "goals"), note = await visible(can.notes, "notes")
+      const lab = await visible(can.acknowledge, "labs"), consent = await visible(can.consent, "consents"), goal = await visible(can.goalsAndTasks || !!can.goalMet, "goals"), note = await visible(can.notes, "notes")
       if (a.acknowledge && lab) refuse(await a.acknowledge(patientId, lab, "Checked", key()), "Acknowledging")
       if (a.withdrawConsent && consent) refuse(await a.withdrawConsent(patientId, consent, key()), "Withdrawing consent")
       if (a.setGoalMet && goal) refuse(await a.setGoalMet(patientId, goal, true), "Marking a goal")

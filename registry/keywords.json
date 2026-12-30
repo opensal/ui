@@ -63,6 +63,8 @@
   "data-server": "proxy route handler api key secure",
   "data-checks": "conformance test adapter",
   "customize": "theme themes color colors palette dark mode appearance brand skin sand ocean forest grape terminal editorial",
+  "data-fhir": "fhir r4 us core hospital ehr epic oracle cerner smart hl7 interoperability backend",
+  "smart-auth": "smart on fhir oauth openid launch sign in login session token epic oracle cerner ehr",
   "data-clinikapi": "clinikehr headless ehr emr api clinic backend",
   "lab-result": "blood test potassium observation acknowledge",
   "medicines": "medication meds drugs prescriptions taking",

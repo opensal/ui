@@ -13,10 +13,10 @@ export interface Allergy extends Item { substance: Coded; reaction?: string; sev
 export interface Problem extends Item { problem: Coded; /** A year, or a day. */ since?: string }
 /** What the patient says they take. Never a prescription. */
 export interface ReportedMedicine extends Item { medicine: Coded; dose?: string; frequency?: string }
-export interface Prescription { id: string; medicine: Coded; strength: string; /** "One tablet, once a day" */ directions: string; /** Short, for the summary: "once a day" */ frequency?: string; prescriber?: string; date?: PlainDate; refills?: number; /** What to know about it now, such as "Out of stock". */ status?: string; /** Set once it has ended. */ ended?: PlainDate }
+export interface Prescription { id: string; medicine: Coded; strength: string; /** "One tablet, once a day" */ directions: string; /** Short, for the summary: "once a day" */ frequency?: string; prescriber?: string; date?: PlainDate; refills?: number; /** What to know about it now, such as "Out of stock". */ status?: string; /** Set once it has ended. */ ended?: PlainDate; /** It has ended, and the backend doesn't say when. */ over?: boolean }
 export interface Patient { name: string; sex?: string; birthDate?: PlainDate; recordNumber?: string }
 export interface Visit { id: string; reason: string; /** "2027-01-05T10:30", in the clinic's own time. */ at: string; clinician?: string }
-export interface NoteSummary { id: string; title: string; status: "draft" | "signed"; date?: PlainDate }
+export interface NoteSummary { id: string; title: string; status: "draft" | "signed" | /** On the record. The backend doesn't say whether it was signed. */ "filed"; date?: PlainDate }
 
 /** What the backend did with a save. A screen has to be able to say every one of these. */
 export type SaveOutcome =
@@ -47,6 +47,7 @@ export const problemDetail = ({ problem, since, source }: Problem) => sentence([
 export const medicineName = ({ medicine, dose }: ReportedMedicine) => [medicine.text, dose].filter(Boolean).join(" ")
 export const medicineDetail = ({ frequency, source }: ReportedMedicine) => sentence(frequency ?? "How often not given", source)
 
+export const isOver = ({ ended, over }: Prescription) => !!ended || !!over
 /** "Dr. Test, 3 Feb 2026", with whatever is known. */
 export const prescribedBy = ({ prescriber, date }: Prescription) => [prescriber, date && formatDate(date)].filter(Boolean).join(", ") || "Not given"
 

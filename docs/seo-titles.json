@@ -120,6 +120,8 @@
     "claim-maps": "Map claims to CMS-1500, 837P and FHIR",
     "insurance-maps": "Map insurance to FHIR Coverage and Stedi",
     "customize": "React theme picker with eight color themes",
+    "data-fhir": "FHIR R4 client for React health apps",
+    "smart-auth": "SMART on FHIR sign-in for Next.js",
     "data-clinikapi": "Headless EHR API connection for React",
     "chart-visit-screen": "React patient chart for today’s visit",
     "chart-story-screen": "React patient chart as a timeline",

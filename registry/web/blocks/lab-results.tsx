@@ -7,7 +7,7 @@ import { changeWords, gauge, labLevel, rangeWords, useLabs, type LabsOptions, ty
 import { shortMonth } from "../../shared/chart"
 import { levelFor } from "../../shared/charts/range-plot"
 import { today as todayHere } from "../../shared/dates"
-import { ClockIcon } from "../../shared/icons"
+import { ClockIcon, TestTubeIcon } from "../../shared/icons"
 import { Marks } from "../charts/chart"
 import { RangePlot } from "../charts/range-plot"
 import { Status } from "../clinical/status"
@@ -23,7 +23,7 @@ import { Segmented } from "../ui/segmented"
 type LabResultsProps = Omit<React.ComponentProps<typeof Card>, "children"> & Omit<LabsOptions, "today"> & { title?: string; /** Today as "2026-12-25". The device's own date when left out. */ today?: string }
 
 const Preliminary = () => <Tag tone="draft" icon={ClockIcon}>Preliminary</Tag>
-const Level = ({ result, preliminary }: { result: LabValue; preliminary?: boolean }) => { const level = labLevel(result); return level ? <Status kind={level} /> : preliminary ? <Preliminary /> : null }
+const Level = ({ result, preliminary }: { result: LabValue; preliminary?: boolean }) => { const level = labLevel(result); return result.flag === "abnormal" && level !== "critical" ? <Tag tone="pending" icon={TestTubeIcon}>Abnormal</Tag> : level ? <Status kind={level} /> : preliminary ? <Preliminary /> : null }
 
 /** Results against their ranges. Only a person can acknowledge one, and a critical one needs a note about what was done. */
 function LabResults({ panels, today = todayHere(), onAcknowledge, title = "Lab results", className, ...props }: LabResultsProps) {
@@ -66,7 +66,7 @@ function LabResults({ panels, today = todayHere(), onAcknowledge, title = "Lab r
         <div><b className="text-[32px]/10 font-semibold tabular-nums">{result.value}</b> <span className="text-muted-foreground">{result.unit}</span><br /><span className="text-muted-foreground">{changeWords(result)}</span></div>
         {result.corrected && <Alert title="Corrected by the lab." className="py-3">{result.corrected}</Alert>}
         {panel.preliminary && <Alert title="Preliminary." className="py-3">{`The lab may still change it.${panel.expected ? ` ${panel.expected}` : ""}`}</Alert>}
-        {result.history && result.history.length > 0 && Number.isFinite(Number(result.value)) && <RangePlot label={result.name} range={result.range} points={[...result.history, { label: shortMonth(new Date(`${panel.date}T00:00`)), value: Number(result.value) }]} levelOf={(v, i) => (result.critical && i === result.history?.length ? "critical" : levelFor(v, result.range))} />}
+        {result.history && result.history.length > 0 && Number.isFinite(Number(result.value)) && <RangePlot label={result.name} range={result.range} points={[...result.history, { label: shortMonth(new Date(`${panel.date}T00:00`)), value: Number(result.value) }]} levelOf={(v, i) => (i === result.history?.length ? (labLevel(result) ?? "normal") : levelFor(v, result.range))} />}
         <div className="mt-auto flex flex-col gap-2.5">
           {panel.acknowledged ? <Alert variant="success" data-focus-next="" tabIndex={-1} className="py-3">{`Acknowledged by ${panel.acknowledged.by}, ${panel.acknowledged.when}.${panel.acknowledged.note ? ` ${panel.acknowledged.note}` : ""}`}</Alert> : panel.preliminary ? <p className="text-muted-foreground">You can acknowledge this once it is final.</p> : onAcknowledge && <>
             {l.asking && <Field invalid={!!l.noteError}><FieldLabel>What did you do about it?</FieldLabel><Input placeholder="For example, called the patient" autoComplete="off" value={l.note} onValueChange={l.write} /><FieldError>{l.noteError}</FieldError></Field>}

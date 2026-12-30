@@ -190,13 +190,14 @@ async function main(argv) {
   if (command === "update") { if (rest.length) throw new Problem("update takes no names. Items share files, so they move together."); if (!readLock(root)?.items.length) throw new Problem("Nothing is installed here yet. Use `npx @opensal/ui add`."); if (readLock(root).template) return void (await updateTemplate(root, options)); if (options.template) throw new Problem("This project wasn't made from a template."); return void (await install(root, [], options)) }
   if (command === "connect") {
     const backend = backendOf(rest[0]), project = readProject(root); if (rest.length > 1) throw new Problem("Connect one backend at a time.")
-    const file = route(project, setUp(project, options).lock.dir, backend), at = inside(root, file.path)
-    if (existsSync(at)) throw new Problem(`${file.path} is already there, and this tool never replaces it. Move it away first if you want a new one.`)
+    const file = route(project, setUp(project, options).lock.dir, backend), all = [file, ...file.also].map((f) => ({ ...f, at: inside(root, f.path) }))
+    for (const f of all) if (existsSync(f.at)) throw new Problem(`${f.path} is already there, and this tool never replaces it. Move it away first if you want a new one.`)
     await install(root, BACKENDS[backend], options, { needsTheme: false })
-    if (options["dry-run"]) return say(`- write ${file.path}`)
-    mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, file.text)
-    say(`\nWrote ${file.path}. ${backend === "mock" ? "It only knows made-up patients, and refuses everyone in production." : "It refuses everyone until you write `sessionOf` and `maySee` in it."}`)
+    if (options["dry-run"]) return all.forEach((f) => say(`- write ${f.path}`))
+    for (const f of all) { mkdirSync(dirname(f.at), { recursive: true }); writeFileSync(f.at, f.text) }
+    say(`\nWrote ${all.map((f) => f.path).join(", ")}. ${backend === "fhir" ? "It refuses everyone until somebody has signed in through their record system." : backend === "mock" ? "It only knows made-up patients, and refuses everyone in production." : "It refuses everyone until you write `sessionOf` and `maySee` in it."}`)
     if (backend === "clinikapi") say("Put your key in your server's secrets as CLINIKAPI_API_KEY. Start with a test key. Never commit it.")
+    if (backend === "fhir") { say("Put these in your server's secrets, and never commit them: FHIR_URL, SMART_CLIENT_ID, APP_URL, and SMART_SECRET with 32 random characters or more. SMART_CLIENT_SECRET too, if you were given one."); say("Register your app with the record system: the launch address is /smart/launch, the redirect address is /smart/callback. In production, write `store` in " + file.also[0].path + " first."); if (!project.appFolder) say("Serve `smartHandler` from there on /smart/launch, /smart/start, /smart/callback and /smart/sign-out.") }
     if (!project.appFolder) say(`It exports \`${file.name}\`, which takes a Request and gives a Response. Serve it on POST /api/clinical.`)
     return say("It has no rate limit of its own, so put yours in front.")
   }

@@ -1,7 +1,8 @@
 import * as React from "react"
 import route from "../samples/clinikapi-route.ts?raw"
 import chart from "../samples/clinikapi-chart.tsx?raw"
-import fhir from "../samples/fhir-allergies.ts?raw"
+import fhirRoute from "../samples/fhir-route.ts?raw"
+import smartSetup from "../samples/fhir-setup.ts?raw"
 import own from "../samples/own-adapter.ts?raw"
 import stedi from "../samples/stedi.ts?raw"
 import { Code, Facts, go, H2, List, P, Run } from "../ui"
@@ -28,7 +29,7 @@ function AnyBackend() {
     <Code>{`// app/api/clinical/route.ts\nexport const POST = createClinicalHandler({\n  authorize: async (request, { patientId }) => {\n    const user = await sessionOf(request)\n    if (!user || (patientId && !(await maySee(user, patientId)))) return null\n    return { adapter: yourAdapter, context: { user: user.id } }\n  },\n})`}</Code>
     <List items={["It only answers JSON from your own site, up to 64 KB, and only calls it knows.", "Patient ids travel in the body, never in an address, a log or a browser's history.", "A refused patient looks exactly like one that doesn't exist.", "It has no rate limit of its own. Add yours in front.", "`authorize` checks the patient. Your adapter has to check that a record belongs to that patient before it changes it."]} />
     <H2>Backends we made one for</H2>
-    <ul className="flex flex-col gap-1 text-base/6"><li><a className={go} href="/docs/data/clinikapi">ClinikAPI, the headless EHR API</a></li><li><a className={go} href="/docs/data/stedi">Stedi, for coverage and claims</a></li><li><a className={go} href="/docs/data/fhir">FHIR, and what works today</a></li></ul>
+    <ul className="flex flex-col gap-1 text-base/6"><li><a className={go} href="/docs/data/clinikapi">ClinikAPI, the headless EHR API</a></li><li><a className={go} href="/docs/data/stedi">Stedi, for coverage and claims</a></li><li><a className={go} href="/docs/data/fhir">A FHIR server, such as a hospital's</a></li><li><a className={go} href="/docs/data/smart-on-fhir">SMART on FHIR sign-in</a></li></ul>
   </>
 }
 function ClinikApi() {
@@ -82,19 +83,55 @@ function ClinikApiNext() {
 }
 function Fhir() {
   return <>
-    <H2>What works today</H2>
-    <Table head={["Part", "Where it stands"]} rows={[["Claims, to and from a FHIR R4 Claim", "Ready, in claim-maps"], ["Insurance, to and from a FHIR R4 Coverage", "Ready, in insurance-maps"], ["Codes with their system, such as RxNorm, SNOMED CT and ICD-10", "Kept as they are, in every record"], ["A ready connection to any FHIR server", "Not yet. You write the adapter"]]} columns="md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" />
-    <P>FHIR servers differ in what they hold, how you sign in and what they let you write, so a connection that claims to fit all of them would let you down on the first one. The steps below get you there for yours.</P>
-    <H2>Turn a resource into a record</H2>
-    <P>One function for each kind of record. This one reads an AllergyIntolerance, leaves out what is over or was a mistake, and never drops an allergy because its name is missing.</P>
-    <Code label="From AllergyIntolerance">{fhir}</Code>
-    <H2>Which resource goes where</H2>
-    <Table head={["Resource", "Record"]} rows={[["Patient", "The patient summary"], ["AllergyIntolerance", "allergies"], ["Condition", "problems"], ["MedicationStatement", "reportedMedicines"], ["MedicationRequest", "prescriptions"], ["Immunization", "immunizations"], ["DiagnosticReport with its Observations", "labs"], ["Goal", "goals"], ["Consent", "consents"], ["Appointment", "visits"], ["DocumentReference or Composition", "notes"]]} />
-    <P>Put the functions in an adapter, the way the page about any backend shows, and run the same checks on it.</P>
-    <H2>Signing in with SMART on FHIR</H2>
-    <P>Hospital systems usually ask your app to sign in with SMART on FHIR. Do that on your server and keep the token there. The browser only ever knows your own address.</P>
-    <H2>Get it right</H2>
-    <List items={["Follow `next` links. A chart cut off at the first page can hide an allergy.", "Read `verificationStatus` and `clinicalStatus` before you show anything.", "Keep the code and its system together. A number alone means nothing.", "A resource you can't read is a problem to show, not an empty list."]} />
+    <P>FHIR is the standard way health systems share records. This connection speaks FHIR R4, the version US hospitals have to offer. It asks the server what it can do and shows only that.</P>
+    <H2>Connect it</H2>
+    <Run label="Connect a FHIR server">npx @opensal/ui@latest connect fhir</Run>
+    <P>It adds the connection and the sign-in, and writes the routes. Everybody is refused until they have signed in through their record system.</P>
+    <Code label="app/api/clinical/route.ts">{fhirRoute}</Code>
+    <P>`timeZone` is the clinic's own. FHIR times are instants, and a chart shows them on the clinic's clock.</P>
+    <H2>What each component gets</H2>
+    <Facts head={["Component", "Reads", "Saves"]} columns="md:grid-cols-[200px_minmax(0,1.2fr)_minmax(0,1fr)]" rows={[["Patient summary", "Patient", "Nothing"], ["Allergies", "AllergyIntolerance", "New ones, and \"no known allergies\""], ["Problems", "Condition, without what a visit was only billed for", "New ones"], ["Reported medicines", "MedicationStatement, and orders marked as reported", "New ones"], ["Prescriptions", "MedicationRequest", "Nothing. There is no way to prescribe"], ["Immunizations", "Immunization", "New ones, with lot and arm"], ["Lab results", "DiagnosticReport and Observation, with earlier results", "Nothing"], ["Vitals", "Nothing yet", "Observation, with LOINC codes and units"], ["Goals", "Goal", "New ones, and that one was met"], ["Consent", "Consent", "Nothing"], ["Visits", "Appointment and Encounter", "Nothing"], ["Notes", "DocumentReference: the title, the date and whether it is signed", "Nothing"]].map(([name, ...cells]) => ({ name: <span className="font-sans text-base/6">{name}</span>, cells: cells.map((c, i) => <React.Fragment key={i}><span className="text-muted-foreground md:sr-only">{i ? "Saves: " : "Reads: "}</span>{c}</React.Fragment>) }))} />
+    <H2>When a save is offered</H2>
+    <P>Three things have to be true: the server says it takes that kind of record, the person allowed it when they signed in, and you didn't set `saves` to false. If one is missing, the form doesn't show. Nobody types something that can't be kept.</P>
+    <List items={["What is saved goes straight onto the record and is marked as not confirmed, so a clinician knows to check it.", "A save sent twice makes one record, even when the first answer was lost.", "A goal is only changed if nobody else changed it in the meantime.", "Nothing can be taken back or deleted from here. A clinician corrects it in the record system."]} />
+    <H2>What it doesn't do</H2>
+    <P>FHIR has no single way to acknowledge a result, answer a consent with its wording, find a free time or hand over a draft note. Hospitals each do these their own way, so the connection says it can't. If yours has a way, put your own function beside it.</P>
+    <Code>{`const fhir = createFhirAdapter({ ...connection, timeZone })\n\nconst yours: ClinicalAdapter = {\n  ...fhir,\n  // Your hospital's own way to acknowledge a result. Say so in capabilities too.\n  acknowledge: async (patientId, panelId, note, options) => yourSystem.acknowledge(patientId, panelId, note, options),\n}`}</Code>
+    <H2>What it takes care of</H2>
+    <List items={["It reads every page. A chart cut off at the first page can hide an allergy.", "Mistakes and things that are over are left out. An allergy with no name is still shown.", "A lab's own digits stay: 7.0 is never shown as 7. Its flags count for more than the range.", "If two ranges could apply, none is drawn.", "The token only ever goes to your server's address, never to a link in a record."]} />
+    <H2>Without a sign-in</H2>
+    <P>A practice server that is open to everyone needs no token. Use one with made-up patients only.</P>
+    <Code>{`createFhirAdapter({ baseUrl: "https://your-practice-server.example/r4", timeZone: "America/New_York" })`}</Code>
+    <H2>Claims and insurance</H2>
+    <P>`claim-maps` turns a claim into a FHIR Claim and back, and `insurance-maps` does the same for a Coverage.</P>
+    <a className={go} href="/docs/data/smart-on-fhir">Next: sign in with SMART on FHIR</a>
+  </>
+}
+function Smart() {
+  return <>
+    <P>SMART on FHIR is how a hospital's record system lets another app in. A clinician opens your app from inside a patient's chart, or a patient signs in from your site. Either way the record system asks who they are and what your app may see.</P>
+    <H2>Register your app</H2>
+    <P>Every hospital or vendor has its own page for this, and it takes time. You give them two addresses, and they give you a client id.</P>
+    <Facts head={["They ask for", "You give"]} rows={[["Launch URL", "https://your-app.example/smart/launch"], ["Redirect URL", "https://your-app.example/smart/callback"], ["Kind of app", "Confidential, if they offer it: it runs on your server"], ["Key address, if they ask", "A route that answers with smart.keys()"]].map(([name, about]) => ({ name: <span className="font-sans text-base/6">{name}</span>, cells: [about] }))} />
+    <H2>Set it up</H2>
+    <Run label="Add the sign-in">npx @opensal/ui@latest connect fhir</Run>
+    <Code label="server/smart.ts">{smartSetup}</Code>
+    <P>List every record system you work with. The sign-in never speaks to one that isn't in the list, whatever a link says.</P>
+    <H2>The routes</H2>
+    <Facts head={["Route", "What it does"]} rows={[["GET /smart/launch", "A record system opens this, with the patient already chosen"], ["GET /smart/start?server=city", "Your own Connect button goes here. The person picks who it is about"], ["GET /smart/callback", "The way back. Then the person lands on `home`"], ["POST /smart/sign-out", "Ends it here, and tells the record system"]].map(([name, about]) => ({ name, cells: [about.replaceAll("`", "")] }))} />
+    <H2>Who is signed in</H2>
+    <P>`smart.session(request)` says who it is, which patient, what they allowed and when it ends. There is no token in it, so your page can have it.</P>
+    <Code>{`const session = await smart.session(request)\n// { server: { id: "city", name: "City Hospital" }, patientId: "…", user: "Practitioner/…",\n//   scopes: ["patient/AllergyIntolerance.rs", …], needsPatientBanner: true, endsAt: "…" }`}</Code>
+    <List items={["When `needsPatientBanner` is true, always show whose chart is open.", "People can allow less than you asked for. The screens only offer what is left.", "Somebody who came in with one patient can open only that one."]} />
+    <H2>Inside another page</H2>
+    <P>Some record systems show your app in a frame. Set `embedded` to true, so the cookie works there, and let that system's address frame your pages in your own `frame-ancestors` rule.</P>
+    <H2>When it doesn't work</H2>
+    <P>The person goes to `failed`, with one of four words in the address. Say it in plain words.</P>
+    <Facts head={["problem", "What to say"]} rows={[["not_allowed", "You said no, or your hospital doesn't allow this app"], ["expired", "That took too long. Start again"], ["unknown_server", "We don't work with that hospital yet"], ["server_trouble", "Your hospital's system didn't answer. Try again in a minute"]].map(([name, about]) => ({ name, cells: [about] }))} />
+    <H2>What it takes care of</H2>
+    <List items={["Tokens stay on your server. The browser has one cookie with a random number in it.", "What your store keeps is sealed, under names that say nothing.", "It proves each sign-in with PKCE, a state and a nonce, and checks who signed the answer.", "A token is renewed before it runs out, once, even when ten requests ask at the same time."]} />
+    <H2>Before real patients</H2>
+    <List items={["Replace `memoryStore`. The route that `connect` writes refuses to run in production until you do.", "Try it on the record system's own test site first. We tested against the published standard, not against each vendor.", "Each hospital still has to approve your app. No library can skip that.", "Ask for the least you need. People say no to long lists."]} />
   </>
 }
 function StediPage() {
@@ -114,4 +151,4 @@ function StediPage() {
     <List items={["Start with a test key. A live one sends real claims.", "Only a person sends a claim.", "Use the same key when you send the same claim again, so it can't arrive twice.", "An answer that says active is not a promise to pay. Show it with its date.", "Before you send patient details to any company, sign the agreement the law where you are asks for."]} />
   </>
 }
-export default { "/docs/data": AnyBackend, "/docs/data/clinikapi": ClinikApi, "/docs/data/clinikapi-nextjs": ClinikApiNext, "/docs/data/fhir": Fhir, "/docs/data/stedi": StediPage } as Record<string, () => React.ReactNode>
+export default { "/docs/data": AnyBackend, "/docs/data/clinikapi": ClinikApi, "/docs/data/clinikapi-nextjs": ClinikApiNext, "/docs/data/fhir": Fhir, "/docs/data/smart-on-fhir": Smart, "/docs/data/stedi": StediPage } as Record<string, () => React.ReactNode>

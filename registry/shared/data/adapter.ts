@@ -52,6 +52,8 @@ export interface Capabilities {
   acknowledge: boolean
   consent: boolean
   goalsAndTasks: boolean
+  /** For a backend that can mark a goal as met, but has no tasks. */
+  goalMet?: boolean
   booking: boolean
   notes: boolean
   /** Who writes down that a chart was looked at. With "adapter", the hooks call `viewed`. With "none", nobody does yet, and in most places somebody has to. */

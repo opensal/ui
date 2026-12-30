@@ -39,7 +39,8 @@ export const LEADS: Record<string, string> = {
   "/docs/data": "An adapter is one plain object that connects the screens to your backend. You say what it can do, and a form only appears where your backend can take it.",
   "/docs/data/clinikapi": "Use the headless EHR API as the backend of your app, with these components as its screens.",
   "/docs/data/clinikapi-nextjs": "From an empty folder to a working patient chart on ClinikAPI, with made-up patients.",
-  "/docs/data/fhir": "Read a FHIR R4 server into these components. Some of it is ready, and some you write. Here is which.",
+  "/docs/data/fhir": "Read a chart from a FHIR R4 server, and save to it, as far as the server and the person allow.",
+  "/docs/data/smart-on-fhir": "Open your app from inside a hospital’s record system, or let people sign in from your own site. The tokens stay on your server.",
   "/docs/data/stedi": "Check a patient’s coverage and send professional claims through Stedi, from the same screens.",
   ...Object.fromEntries(TOOLS_LIST.map((t) => [toolPath(t), t.lead])),
 }

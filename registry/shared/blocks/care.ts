@@ -22,7 +22,7 @@ export const VACCINE_KINDS: { value: VaccineKind; label: string }[] = [{ value: 
 export const ARMS: { value: "left" | "right"; label: string }[] = [{ value: "left", label: "Left" }, { value: "right", label: "Right" }]
 export const NOT_GIVEN = ["Patient said no", "Unwell today", "Allergy", "Out of stock"].map((label) => ({ value: label, label }))
 export const vaccineDate = (date: string) => (isPlainDate(date) ? formatDate(date) : date)
-export const vaccineDetail = (r: Immunization) => (r.lot ? `, ${r.arm} arm` : r.status === "not_given" ? (r.reason ?? "No reason given") : (r.place ?? "Place not known"))
+export const vaccineDetail = (r: Immunization) => (r.lot ? (r.arm ? `, ${r.arm} arm` : r.place ? `, ${r.place}` : "") : r.status === "not_given" ? (r.reason ?? "No reason given") : (r.place ?? "Place not known"))
 
 export function useVaccineEntry({ records, vaccines, today, onAdd, defaultOpen }: { records: Immunization[]; vaccines: Coded[]; today: PlainDate; onAdd: (record: NewImmunization, options: SaveOptions) => SaveResult | Promise<SaveResult>; defaultOpen?: boolean }) {
   const entry = useEntry({

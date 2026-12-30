@@ -28,7 +28,7 @@ const PAGES: Record<string, [title: string, description: string]> = {
   "/docs/installation/expo": ["React Native healthcare UI with Expo", "Build a health app in Expo with React Native components: clinical screens, thirteen app templates, motion, light and dark, and 44-point touch areas."],
   "/docs/installation/shadcn": ["shadcn registry for healthcare components", "Add clinical React components from the OpenSal UI registry with the shadcn CLI, on UI SDK or Base UI, and compare it with our own install tool."],
   "/docs/mcp": ["MCP server for healthcare UI components", "Connect Claude Code, Cursor, Codex, Kiro and fifteen other coding tools to the OpenSal UI MCP server, so your agent builds with real clinical components."],
-  "/docs/mcp/skills": ["Agent skills for building health apps", "Nine free skills for coding agents: build a patient chart or a clinical form, bill an insurer, connect a backend and check the work. Plain Markdown."],
+  "/docs/mcp/skills": ["Agent skills for building health apps", "Ten free skills for coding agents: build a patient chart or a clinical form, bill an insurer, connect a backend and check the work. Plain Markdown."],
   "/docs/build/full-ehr-app": ["Build an EHR app with Next.js", "Create a complete EHR app with one command, swap in your own records and sign-in, connect video, payments and claims, and keep it up to date."],
   "/docs/build/patient-chart": ["Build a patient chart in React", "Build a patient chart in React with allergies, problems and lab results on one page, connected to your own records, for the web and for phones."],
   "/docs/build/intake-forms": ["Patient intake form in React", "Build a patient intake form in React: short questions, pain scales and a body map, with nothing chosen for the patient and nothing lost when a save fails."],
@@ -39,7 +39,8 @@ const PAGES: Record<string, [title: string, description: string]> = {
   "/docs/data": ["Connect React components to an EHR backend", "Connect clinical React components to your own API or database with one small adapter. Keep keys on your server and decide who may see which patient."],
   "/docs/data/clinikapi": ["ClinikAPI, a headless EHR API for React", "Use ClinikAPI, the headless EHR API, behind your React health app: patients, allergies, problems, prescriptions and booking, with test patients."],
   "/docs/data/clinikapi-nextjs": ["Build an EHR with a headless EHR API", "Build your own EHR in Next.js on ClinikAPI, step by step: a patient chart with allergies, problems, prescriptions and booking, on made-up patients."],
-  "/docs/data/fhir": ["FHIR React components: what works today", "Show FHIR R4 data in React health components. See which resources map to which component, a worked AllergyIntolerance example, and what isn’t ready."],
+  "/docs/data/fhir": ["Connect React components to a FHIR server", "Read a patient chart from any FHIR R4 server into React, and save allergies, problems, medicines, vaccines, goals and vital signs back, where it is allowed."],
+  "/docs/data/smart-on-fhir": ["SMART on FHIR sign-in for React apps", "Launch a React app from inside a hospital’s record system, or sign in from your own site, with SMART on FHIR. Tokens stay on your server."],
   "/docs/data/stedi": ["Stedi eligibility and claims in React", "Check insurance coverage and send professional claims through Stedi from React screens, with ready maps for eligibility, 837P claims and enrollment."],
   ...Object.fromEntries(TOOLS_LIST.map((t) => [toolPath(t), [t.title, t.description] as [string, string]])),
 }
