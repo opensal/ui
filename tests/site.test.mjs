@@ -62,5 +62,6 @@ both("nothing is wider than the window at any size", async (p) => { for (const w
 both("the cookie choice waits without getting in the way, both answers look the same, and an agent can't answer", async (p, spec) => {
   const s = spec("cookie-choice"), bar = s.getByRole("region", { name: "Analytics" }); await s.scrollIntoViewIfNeeded(); await bar.waitFor(); assert.equal(await bar.evaluate((e) => e.contains(document.activeElement)), false, "it doesn't take the focus")
   const look = (name) => bar.getByRole("button", { name }).evaluate((e) => { const c = getComputedStyle(e), b = e.getBoundingClientRect(); return [c.backgroundColor, c.color, c.fontWeight, Math.round(b.width), Math.round(b.height)] }); assert.deepEqual(await look("Accept"), await look("Decline")); assert.ok((await look("Accept"))[4] >= 44)
+  for (const name of ["Accept", "Decline"]) assert.equal(await bar.getByRole("button", { name }).getAttribute("data-person-only"), "", "only a person can answer")
   await bar.getByRole("button", { name: "Decline" }).click(); await s.getByText("Nothing is loaded.").waitFor(); await s.getByRole("button", { name: "Ask again" }).click(); await bar.getByRole("button", { name: "Accept" }).focus(); await p.keyboard.press("Enter"); await s.getByText("Analytics can start now.").waitFor()
 })
