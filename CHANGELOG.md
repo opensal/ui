@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0 (2026-12-30)
+## 0.9.0 (2026-12-31)
 
 A second whole app to start from: a staff app for phones and tablets.
 

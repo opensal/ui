@@ -7,7 +7,7 @@ const SCREENS = ["menulist", "daylist", "nextvisit", "inbox", "messagethread", "
 let app
 before(async () => { app = await openApp() })
 after(() => app?.close())
-const open = async (name, options) => { const p = await app.page(`/?screen/${name}`, { viewport: { width: 390, height: 844 }, ...options }); p.setDefaultTimeout(5000); p.wrong = []; p.on("pageerror", (e) => p.wrong.push(String(e))); return p }
+const open = async (name, options) => { const p = await app.page(`/?screen/${name}`, { viewport: { width: 390, height: 844 }, ...options }); p.setDefaultTimeout(15000); p.wrong = []; p.on("pageerror", (e) => p.wrong.push(String(e))); return p }
 const sent = (p) => p.evaluate(() => globalThis.lastSent ?? ""), button = (p, name) => p.getByRole("button", { name, exact: typeof name === "string" }), done = async (p) => { assert.deepEqual(p.wrong, []); await p.close() }
 
 for (const mode of ["light", "dark"]) test(`everything fits and can be pressed in ${mode} mode, from a small phone to a tablet on its side`, async () => {

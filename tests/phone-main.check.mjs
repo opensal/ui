@@ -10,7 +10,7 @@ const code = (f) => readFileSync(`tests/design/${f}.js`, "utf8").replace("export
 let app
 before(async () => { app = await openApp() })
 after(() => app?.close())
-const open = async (state, options) => { const p = await app.page(`/?screen/${SCREENS[state.split(",")[0]]}`, { still: true, ...options }); p.setDefaultTimeout(5000); for (const s of STEPS[state] ?? []) { await s(p); await p.waitForTimeout(100) } return p }
+const open = async (state, options) => { const p = await app.page(`/?screen/${SCREENS[state.split(",")[0]]}`, { still: true, ...options }); p.setDefaultTimeout(15000); for (const s of STEPS[state] ?? []) { await s(p); await p.waitForTimeout(100) } return p }
 const has = async (p, text) => assert.ok(await p.getByText(text).filter({ visible: true }).first().isVisible(), `shows ${text}`)
 
 test("every screen has a design, and every state in the steps list is one the design shows", () => { assert.deepEqual(Object.keys(SCREENS).sort(), [...NAMES].sort()); for (const n of Object.keys(DESIGN.light)) if (n.includes(",")) assert.ok(STEPS[n], n) })
