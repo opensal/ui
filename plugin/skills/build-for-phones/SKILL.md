@@ -14,6 +14,8 @@ description: Use when building a phone or tablet app with Expo or React Native, 
 
 ## An app for phones, in Expo
 
+For a whole app for clinic staff, start with the `staff-app` template: see `start-a-whole-app`. For anything else:
+
 1. **Add with `--target native`.** The project needs Expo with Uniwind and Tailwind CSS 4.
 2. **Use a whole screen.** Clinical and sign-in items are whole screens on a phone. Each takes `top` and `bottom` for the safe area, so give it `useSafeAreaInsets()` and put nothing around it.
 3. **Read the phone version first.** `view_item` shows it, with an example. Its props can differ from the web one, and some items have another name on a phone.

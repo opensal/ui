@@ -10,14 +10,14 @@ import { commands, missingPackages, run } from "./lib/packages.mjs"
 import { hasClash } from "./lib/merge.mjs"
 import { applyUpdate, checkTool, combine, keepOriginal, older, openTemplate, originalOf, planUpdate, recordOf, start, uncommitted } from "./lib/template.mjs"
 import { chooseTheme, COLOR_FILE, themeFile } from "./lib/colors.mjs"
-import { chooseTypeface, expoFonts, FONT_FILE, typefaceFiles } from "./lib/typeface.mjs"
+import { chooseTypeface, expoFonts, FONT_FILE, hasFont, typefaceFiles } from "./lib/typeface.mjs"
 import { inside, Problem, readProject, slash } from "./lib/project.mjs"
 
 const HELP = `OpenSal UI: adds components to your project. The files are yours to change.
 
 npx @opensal/ui <command>
 
-  create <folder>           Start a whole app from a template: --template full-ehr
+  create <folder>           Start a whole app from a template: --template full-ehr or staff-app
   init                      Set this project up: colors, type and a place for the files
   add <item...>             Add items, and everything they need
   connect <backend>         Add the server route for records: ${Object.keys(BACKENDS).join(", ")}
@@ -122,7 +122,7 @@ async function install(root, names, options, { needsTheme = true } = {}) {
     if (style) say(`Added the colors and type to ${css}.`)
     if (setFont && newFace && typeface !== "none") say(`The typeface is ${files.typefaces.all[typeface].name}.${lock.version && lock.typeface === undefined && options.typeface === undefined ? ` It is the one this project started with. New projects get ${files.typefaces.all[files.typefaces.default].name}: \`npx @opensal/ui init --typeface ${files.typefaces.default}\` moves this one too.` : ""}`)
     if (newTheme && !colorsAreYours) say(lock.target === "native" ? `The color theme is ${files.themes[theme].name}. Phones set it in code. Put this where your app starts:\nimport { setColorTheme } from "@/components/opensal/lib/use-theme"\n\nsetColorTheme("${theme}")` : `The color theme is ${files.themes[theme].name}, light and dark.${files.themes[theme].opens === "dark" ? ' It is at its best in the dark: put the class "dark" on the html element.' : ""}`)
-    if (setFont && newFace && typeface !== "none" && lock.target === "native") say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
+    if (setFont && newFace && typeface !== "none" && lock.target === "native" && !hasFont(root, files.typefaces.all[typeface].name)) say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
   }
   if (combined.length && !dry) say(`\nYour changes and ours are combined in:\n${listed([...done], lock.dir)}`)
   if (clashes.length) say(`\n${dry ? "In" : "You have to choose in"} ${clashes.length === 1 ? "this file" : "these files"}${dry ? " you would have to choose" : ""}, because both changed the same lines. Look for <<<<<<<:\n${listed(clashes, lock.dir)}`)
@@ -180,9 +180,10 @@ async function main(argv) {
     if (rest.length !== 1) throw new Problem("Say which folder to make, like `npx @opensal/ui create my-clinic --template full-ehr`.")
     if (options["dry-run"]) throw new Problem("create only ever writes in a new folder, so it has no dry run.")
     const template = openTemplate(options.template ?? "full-ehr"), files = openFiles(); checkTool(template, files.version)
-    if (options.target && !["web", "web-base"].includes(options.target)) throw new Problem("Templates are for the web: --target web or web-base.")
-    for (const n of template.items) files.build(n, options.target ?? "web")
-    const to = start(rest[0], template); writeLock(to, { version: "", target: options.target ?? "web", dir: "components/opensal", items: [], files: {}, template: recordOf(template) })
+    const target = template.target ?? options.target ?? "web"
+    if (options.target && (template.target ? options.target !== template.target : !["web", "web-base"].includes(options.target))) throw new Problem(template.target ? `${template.title} is for phones and tablets, so its target is ${template.target}.` : `${template.title} is for the web: --target web or web-base.`)
+    for (const n of template.items) files.build(n, target)
+    const to = start(rest[0], template); writeLock(to, { version: "", target, dir: "components/opensal", items: [], files: {}, template: recordOf(template) })
     say(`${template.title} ${template.version} in ${rest[0]}: ${count(template.files.size, "file")}.`)
     await install(to, template.items, { typeface: options.typeface, theme: options.theme, "no-install": true, quiet: true })
     const manager = using.name, project = readProject(to), need = missingPackages(project, packagesOf(files, readLock(to)))

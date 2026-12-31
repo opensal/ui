@@ -38,6 +38,7 @@ export const SECTIONS: Section[] = [
   ] },
   { title: "Build", file: "build", pages: [
     { path: "/docs/build/full-ehr-app", title: "Full EHR app", icon: HomeIcon, detail: "A whole clinic, from one command." },
+    { path: "/docs/build/staff-app", title: "Staff app for phones", icon: SmartphoneIcon, detail: "Phones and tablets, in Expo." },
     { path: "/docs/build/staff-sign-in", title: "Staff sign-in", icon: LockIcon, detail: "Two steps, rights and a log." },
     { path: "/docs/build/patient-chart", title: "Patient chart", icon: UserIcon, detail: "The record on one page." },
     { path: "/docs/build/intake-forms", title: "Intake forms", icon: EditIcon, detail: "Ask before the visit." },

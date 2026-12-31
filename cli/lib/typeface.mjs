@@ -1,4 +1,7 @@
 // The typeface: which one a project uses, the packages that hold it, and the small file that loads it.
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { Problem } from "./project.mjs"
 
 export const FONT_FILE = "typeface.css"
@@ -25,3 +28,6 @@ export function expoFonts(typefaces, id) {
   const sans = [["400Regular", 400], ["500Medium", 500], ["600SemiBold", 600], ["700Bold", 700]].map(([w, weight]) => ({ path: at(face.native, face.name, w), weight })), code = [{ path: at(mono.native, mono.name, "400Regular"), weight: 400 }]
   return ["expo-font", { android: { fonts: [{ fontFamily: face.name, fontDefinitions: sans }, { fontFamily: mono.name, fontDefinitions: code }] }, ios: { fonts: [...sans, ...code].map((f) => f.path) } }]
 }
+
+/** True when app.json builds this typeface in already. */
+export function hasFont(root, name) { const at = join(root, "app.json"); if (!existsSync(at)) return false; try { return JSON.stringify(JSON.parse(readFileSync(at, "utf8")).expo?.plugins ?? []).includes(`"fontFamily":${JSON.stringify(name)}`) } catch { return false } }

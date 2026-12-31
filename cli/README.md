@@ -37,6 +37,12 @@ Or start from a whole app, in Next.js, with made-up people:
 npx @opensal/ui@latest create my-app --template full-ehr
 ```
 
+Or one for phones and tablets, in Expo:
+
+```sh
+npx @opensal/ui@latest create my-staff-app --template staff-app
+```
+
 With pnpm it is `pnpm dlx @opensal/ui@latest`, with Bun `bunx @opensal/ui@latest`, and with Yarn 2 or later `yarn dlx @opensal/ui@latest`. The tool adds packages with the one your project uses.
 
 Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https://opensal.dev/docs/installation/vite) and [Expo](https://opensal.dev/docs/installation/expo).
@@ -61,6 +67,7 @@ Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https
 | **Billing or insurance software** | [The CMS-1500 claim form](https://opensal.dev/docs/build/cms-1500-claims), [coverage](https://opensal.dev/components/patient-insurance) and [enrollment](https://opensal.dev/components/provider-enrollment) |
 | **A dashboard or remote monitoring** | [Eleven charts](https://opensal.dev/components#charts) you can read by keyboard or as a table |
 | **An EHR or clinic software** | [A patient chart](https://opensal.dev/docs/build/patient-chart), screens for eight specialties, or [the whole app](https://opensal.dev/templates/full-ehr) from one command |
+| **A phone app for clinic staff** | [The staff app](https://opensal.dev/docs/build/staff-app), for phones and tablets, from one command |
 | **An AI agent for health** | [An agent bridge](https://opensal.dev/docs/build/ai-agents) that asks a person before it saves |
 
 ## Why builders use it
@@ -75,7 +82,7 @@ Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https
 
 | Command | What it does |
 |---|---|
-| `npx @opensal/ui create <folder> --template full-ehr` | Starts a whole app from a template, in a new folder. A preview, with made-up people |
+| `npx @opensal/ui create <folder> --template full-ehr` | Starts a whole app from a template, in a new folder. `staff-app` is the one for phones and tablets. A preview, with made-up people |
 | `npx @opensal/ui init` | Finds out what kind of project it is, writes the colors, loads the typeface and adds two lines to your CSS file |
 | `npx @opensal/ui init --typeface <name>` | Changes the typeface, at the start or later: `figtree` (what you get if you say nothing), `hanken-grotesk`, `sn-pro`, `geist`, or `none` to load your own |
 | `npx @opensal/ui init --theme <name>` | Changes the colors, light and dark, at the start or later: `sand`, `ocean`, `forest`, `grape`, `terminal`, `editorial`, or `default` |

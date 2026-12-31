@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0 (2026-12-30)
+
+A second whole app to start from: a staff app for phones and tablets.
+
+- `npx @opensal/ui@latest create my-staff-app --template staff-app` makes an Expo app for the people who work in a clinic: sign-in, today, patients, charts, results, visits with dictation, an inbox, refills and the calendar. It is a preview with made-up people, not for real patients.
+- On a tablet the places stand at the left edge, the list of patients stays beside the chart, and the inbox beside the message.
+- It locks after 5 minutes and keeps what was being written, keeps no records on the device, and covers itself in the list of open apps.
+- New guide: Staff app for phones. The MCP server and the skills know both templates.
+- `create` works for React Native templates too.
+- `lock-screen` takes `chosen`, so it doesn’t say that nobody was there when somebody locked it themselves.
+- In React Native, `sign-in-form`’s frame takes `art`, a picture for the panel on a tablet, as on the web.
+- A chart’s readout closes with Escape from the very first moment it is open.
+- The Full EHR template is 0.5.1, made with this version.
+
 ## 0.8.0 (2026-12-30)
 
 A real staff sign-in, its eight screens as components, twelve components for the daily work of a clinic, and a readout on every chart.

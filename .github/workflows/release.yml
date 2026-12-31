@@ -38,7 +38,7 @@ jobs:
       - name: Generated files are up to date
         run: git diff --exit-code
       - run: npm pack ./dist/npm
-      - run: npm pack ./dist/templates/full-ehr
+      - run: npm pack ./dist/templates/full-ehr ./dist/templates/staff-app
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: package
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: template
-          path: opensal-template-full-ehr-*.tgz
+          path: opensal-template-*.tgz
           if-no-files-found: error
 
   publish:
@@ -75,8 +75,12 @@ jobs:
 
   # A template has a version of its own, so a release without a new one changes nothing here. It comes after the tool it needs.
   template:
-    name: Publish the template to npm
+    name: Publish the ${{ matrix.template }} template to npm
     needs: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [full-ehr, staff-app]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -92,10 +96,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+          NAME: template-${{ matrix.template }}
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name template
-          file=$(ls opensal-template-full-ehr-*.tgz); version=${file#opensal-template-full-ehr-}; version=${version%.tgz}
-          if [ "$(npm view "@opensal/template-full-ehr@$version" version 2> /dev/null)" = "$version" ]; then echo "npm has $version already"; exit 0; fi
+          file=$(ls "opensal-$NAME"-*.tgz); version=${file#"opensal-$NAME-"}; version=${version%.tgz}
+          if [ "$(npm view "@opensal/$NAME@$version" version 2> /dev/null)" = "$version" ]; then echo "npm has $version already"; exit 0; fi
           case "$TAG" in *-*) channel=next ;; *) channel=latest ;; esac
           npm publish "./$file" --access public --tag "$channel" --ignore-scripts
 
