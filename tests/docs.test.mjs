@@ -176,7 +176,9 @@ test("the menus open from the keyboard, and Escape gives the place back", async 
   await library.click(); await p.getByRole("link", { name: /^Health apps/ }).first().click(); await p.waitForURL(/\/react-native#health-apps/); assert.deepEqual(errors, []); await p.close()
 })
 test("the site serves the registry for its own address, and its headers let only our own scripts run", async () => {
-  const button = JSON.parse(readFileSync(`${ROOT}/r/button.json`, "utf8")); assert.ok(button.registryDependencies.every((d) => d.startsWith("https://opensal.dev/r/")), "items point at the public address"); assert.match(HEADERS["Content-Security-Policy"], /default-src 'none'; script-src 'self';/); assert.doesNotMatch(HEADERS["Content-Security-Policy"], /script-src[^;]*unsafe|https?:/)
+  const button = JSON.parse(readFileSync(`${ROOT}/r/button.json`, "utf8")); assert.ok(button.registryDependencies.every((d) => d.startsWith("https://opensal.dev/r/")), "items point at the public address"); assert.match(HEADERS["Content-Security-Policy"], /default-src 'none'; script-src 'self';/); assert.doesNotMatch(HEADERS["Content-Security-Policy"], /script-src[^;]*(unsafe|https?:)/)
+  // Two addresses outside, only to send analytics to after somebody accepts (tests/visits.test.mjs). Nothing else is asked, and nothing is loaded from there.
+  assert.deepEqual(HEADERS["Content-Security-Policy"].match(/https?:[^\s;]+/g), ["https://eu.i.posthog.com", "https://eu-assets.i.posthog.com"]); assert.match(HEADERS["Content-Security-Policy"], /connect-src 'self' https:\/\/eu\.i\.posthog\.com https:\/\/eu-assets\.i\.posthog\.com;/)
   const page = await browser.newPage(), refused = []; page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) refused.push(m.text()) }); for (const at of ["/", "/components/lab-trend", "/components/chart-story-screen", "/components/dialog", "/docs/mcp", "/components/toast"]) { await page.goto(url + at); await page.getByRole("heading", { level: 1 }).first().waitFor(); await page.waitForTimeout(200) } assert.deepEqual(refused, []); await page.close()
 })
 test("the site is built from the library, not from parts of its own", () => {
