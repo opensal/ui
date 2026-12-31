@@ -50,6 +50,7 @@ function ClinikApi() {
     <List items={["An allergy, a problem or a medicine you send waits for the clinic. The components show it as waiting, and take it off if the clinic says no.", "A free time can be taken before it is booked. The booking component says so and books nothing.", "The clinic can see that your app read a chart, but not which of your people was looking. Keep that record yourself."]} />
     <H2>Permissions</H2>
     <P>A key and a clinic each grant permissions, and your app gets what both allow. The components only show what is allowed. If something is missing, `onProblem` tells you which permission, with nothing about a patient in it.</P>
+    <P>The clinic tells the patient about a visit your app books, moves or cancels, by the messages it already uses. If your app does that itself, set `notifyPatient` to false. The clinic then sends nothing about that visit, and no reminders later.</P>
     <H2>Next</H2>
     <a className={go} href="/docs/data/clinikapi-nextjs">Build an EHR with ClinikAPI, step by step</a>
   </>

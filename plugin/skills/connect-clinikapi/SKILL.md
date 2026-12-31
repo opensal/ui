@@ -11,6 +11,7 @@ Ask `clinikapi_rules` first. It says what an app may and may not do.
 2. **Keep the key in your server's secrets.** The adapter refuses to run in a browser or a phone app.
 3. **Choose the clinic on the server**, from who is signed in. Never take a clinic id from the browser.
 4. **Watch `onProblem`.** It says when the key is missing a permission. It never holds patient information.
+5. **Decide who tells the patient about a visit.** The clinic does. If the app sends its own messages, set `notifyPatient: false`. The clinic then sends no reminders for that visit either.
 
 ```ts
 import { createClinikApiAdapter } from "@/components/opensal/shared/data/clinikapi"

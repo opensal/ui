@@ -1,0 +1,216 @@
+{
+ "about": "The part of the ClinikAPI reference that the connection uses, taken from the published OpenAPI description at https://docs.clinikehr.com.",
+ "operations": {
+  "GET /me": {
+   "permission": null
+  },
+  "GET /connections": {
+   "permission": null
+  },
+  "GET /clinics/{clinic_id}/patients/{patient_id}": {
+   "permission": "patients:read"
+  },
+  "GET /clinics/{clinic_id}/allergies": {
+   "permission": "allergies:read",
+   "query": [
+    "clinical_status",
+    "limit",
+    "patient_id",
+    "review_status",
+    "starting_after",
+    "updated_since"
+   ]
+  },
+  "POST /clinics/{clinic_id}/allergies": {
+   "permission": "allergies:write",
+   "needsKey": true,
+   "body": [
+    "category",
+    "client_reference",
+    "clinical_status",
+    "criticality",
+    "no_known_allergies",
+    "note",
+    "onset_date",
+    "origin_assistant_name",
+    "patient_id",
+    "reactions",
+    "substance",
+    "type"
+   ],
+   "required": [
+    "patient_id"
+   ]
+  },
+  "GET /clinics/{clinic_id}/conditions": {
+   "permission": "conditions:read",
+   "query": [
+    "limit",
+    "patient_id",
+    "review_status",
+    "starting_after",
+    "updated_since"
+   ]
+  },
+  "POST /clinics/{clinic_id}/conditions": {
+   "permission": "conditions:write",
+   "needsKey": true,
+   "body": [
+    "client_reference",
+    "clinical_status",
+    "code",
+    "code_system",
+    "notes",
+    "onset_date",
+    "origin_assistant_name",
+    "patient_id",
+    "resolved_date",
+    "title"
+   ],
+   "required": [
+    "patient_id",
+    "title"
+   ]
+  },
+  "GET /clinics/{clinic_id}/medication-statements": {
+   "permission": "medications:read",
+   "query": [
+    "limit",
+    "patient_id",
+    "review_status",
+    "starting_after",
+    "status",
+    "updated_since"
+   ]
+  },
+  "POST /clinics/{clinic_id}/medication-statements": {
+   "permission": "medications:write",
+   "needsKey": true,
+   "body": [
+    "client_reference",
+    "dosage",
+    "effective_end",
+    "effective_start",
+    "medication",
+    "note",
+    "origin_assistant_name",
+    "patient_id",
+    "reason",
+    "status"
+   ],
+   "required": [
+    "medication",
+    "patient_id"
+   ]
+  },
+  "GET /clinics/{clinic_id}/prescriptions": {
+   "permission": "medications:read",
+   "query": [
+    "limit",
+    "patient_id",
+    "starting_after",
+    "status",
+    "updated_since"
+   ]
+  },
+  "GET /clinics/{clinic_id}/notes": {
+   "permission": "notes:read",
+   "query": [
+    "limit",
+    "patient_id",
+    "starting_after"
+   ]
+  },
+  "GET /clinics/{clinic_id}/appointments": {
+   "permission": "appointments:read",
+   "query": [
+    "clinician_id",
+    "from",
+    "limit",
+    "patient_id",
+    "starting_after",
+    "status",
+    "to",
+    "updated_since"
+   ]
+  },
+  "POST /clinics/{clinic_id}/appointments": {
+   "permission": "appointments:write",
+   "needsKey": true,
+   "body": [
+    "clinic_notes",
+    "clinician_id",
+    "location_id",
+    "notify_patient",
+    "patient_id",
+    "patient_notes",
+    "payment_amount",
+    "payment_method",
+    "payment_status",
+    "run_automations",
+    "service_id",
+    "start_at",
+    "status",
+    "symptoms_description",
+    "urgency_level",
+    "venue_type"
+   ],
+   "required": [
+    "patient_id",
+    "service_id",
+    "start_at"
+   ]
+  },
+  "GET /clinics/{clinic_id}/appointments/{appointment_id}": {
+   "permission": "appointments:read"
+  },
+  "PATCH /clinics/{clinic_id}/appointments/{appointment_id}": {
+   "permission": "appointments:write",
+   "needsKey": true,
+   "body": [
+    "clinic_notes",
+    "clinician_id",
+    "email_notifications",
+    "patient_notes",
+    "run_automations",
+    "sms_notifications",
+    "start_at",
+    "status",
+    "symptoms_description",
+    "urgency_level",
+    "venue_type",
+    "voice_notifications"
+   ],
+   "required": []
+  },
+  "POST /clinics/{clinic_id}/appointments/{appointment_id}/cancel": {
+   "permission": "appointments:write",
+   "needsKey": true,
+   "body": [
+    "notify_patient",
+    "reason",
+    "run_automations"
+   ],
+   "required": []
+  },
+  "GET /clinics/{clinic_id}/appointments/services": {
+   "permission": "appointments.availability:read"
+  },
+  "GET /clinics/{clinic_id}/appointments/clinicians": {
+   "permission": "appointments.availability:read",
+   "query": [
+    "service_id"
+   ]
+  },
+  "GET /clinics/{clinic_id}/appointments/availability": {
+   "permission": "appointments.availability:read",
+   "query": [
+    "clinician_id",
+    "from",
+    "location_id",
+    "service_id",
+    "to"
+   ]
+  }
+ }
+}

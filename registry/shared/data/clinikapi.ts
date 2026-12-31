@@ -11,6 +11,8 @@ export interface ClinikApiOptions {
   clinicId: string
   /** Told about a refusal you have to fix, like a missing permission. It gets a code and a request id, nothing about a patient. */
   onProblem?: (problem: { code: string; status: number; requestId?: string }) => void
+  /** Set it to false when your app tells the patient about visits itself, so nobody hears it twice. For a visit your app books, moves or cancels, the clinic then sends no messages, and no reminders later. Left out, the clinic tells the patient as usual. */
+  notifyPatient?: boolean
   baseUrl?: string
   fetch?: typeof fetch
 }
@@ -49,7 +51,7 @@ export function clinicInstant(local: string, timeZone: string): string | null {
   return null
 }
 
-export function createClinikApiAdapter({ apiKey, clinicId, onProblem, baseUrl = "https://api.clinikehr.com/v1", fetch: send = (...a) => fetch(...a) }: ClinikApiOptions): ClinicalAdapter {
+export function createClinikApiAdapter({ apiKey, clinicId, onProblem, notifyPatient = true, baseUrl = "https://api.clinikehr.com/v1", fetch: send = (...a) => fetch(...a) }: ClinikApiOptions): ClinicalAdapter {
   if (typeof document !== "undefined" || globalThis.navigator?.product === "ReactNative") throw new Error("This holds an API key. Run it on your server, and use createHttpAdapter in the browser or app.")
   if (!isPrivateAddress(baseUrl)) throw new Error("Use https for baseUrl. An API key can't travel in the clear.")
   if (!UUID.test(clinicId)) throw new Error("clinicId is not a clinic's id.")
@@ -190,7 +192,7 @@ export function createClinikApiAdapter({ apiKey, clinicId, onProblem, baseUrl = 
       }))
     },
     async book(id, { serviceId, slotId, replaces }, { idempotencyKey }, ctx) {
-      const [clinician, instant] = slotId.split("|"), body = { start_at: instant, ...(clinician && { clinician_id: clinician }) }
+      const [clinician, instant] = slotId.split("|"), body = { start_at: instant, ...(clinician && { clinician_id: clinician }) }, quiet = replaces ? { email_notifications: false, sms_notifications: false, voice_notifications: false } : { notify_patient: false }
       if (!patientOk(id) || !UUID.test(serviceId)) return missing()
       if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(instant ?? "") || (clinician && !UUID.test(clinician))) return fail({ kind: "invalid", message: "Pick a time." })
       if (replaces) {
@@ -198,13 +200,13 @@ export function createClinikApiAdapter({ apiKey, clinicId, onProblem, baseUrl = 
         if (!old.ok) return old
         if (old.value.service_id !== serviceId) return fail({ kind: "invalid", message: "To change the kind of visit, cancel this one and book another." })
       }
-      const r = await call<{ data: { id: string } }>(replaces ? "PATCH" : "POST", `${clinic}/appointments${replaces ? `/${replaces}` : ""}`, { body: replaces ? body : { patient_id: id, service_id: serviceId, ...body }, key: idempotencyKey, signal: ctx?.signal })
+      const r = await call<{ data: { id: string } }>(replaces ? "PATCH" : "POST", `${clinic}/appointments${replaces ? `/${replaces}` : ""}`, { body: { ...(!replaces && { patient_id: id, service_id: serviceId }), ...body, ...(!notifyPatient && quiet) }, key: idempotencyKey, signal: ctx?.signal })
       return r.ok ? ok({ id: r.value.data.id, outcome: "applied" }) : r
     },
     async cancelVisit(id, visitId, ctx) {
       const mine = await own(id, visitId, ctx?.signal)
       if (!mine.ok) return mine
-      const r = await call("POST", `${clinic}/appointments/${visitId}/cancel`, { body: {}, key: `cancel-${visitId}`, signal: ctx?.signal })
+      const r = await call("POST", `${clinic}/appointments/${visitId}/cancel`, { body: notifyPatient ? {} : { notify_patient: false }, key: `cancel-${visitId}`, signal: ctx?.signal })
       return r.ok ? ok(null) : r
     },
   }

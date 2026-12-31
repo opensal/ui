@@ -81,7 +81,8 @@
   ],
   "data-clinikapi": [
     "It holds an API key, so it refuses to run in a browser or a phone app.",
-    "A visit is only moved or cancelled for the patient it belongs to."
+    "A visit is only moved or cancelled for the patient it belongs to.",
+    "The clinic tells the patient about a visit, unless you set notifyPatient to false."
   ],
   "connect-hospital": ["A search that failed is never shown as nothing found.", "An older answer never replaces a newer one."],
   "app-access": ["Only a person can turn a switch or go on.", "Adding to the record is always off until the person turns it on, and so is staying connected.", "With nothing chosen, nobody goes on."],

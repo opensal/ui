@@ -1,5 +1,6 @@
 // The ClinikAPI connection, against a pretend server that follows the public API's documentation. No real clinic is involved.
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { after, test } from "node:test"
 import { createServer } from "vite"
@@ -10,6 +11,16 @@ const load = (f) => vite.ssrLoadModule(resolve(`registry/shared/data/${f}.ts`)),
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`, CLINIC = id(1), ROWAN = id(42), ADA = id(17), DR = id(301), DR2 = id(302), FOLLOW = id(201), NEW = id(202)
 const SCOPES = ["patients:read", "allergies:read", "allergies:write", "conditions:read", "conditions:write", "medications:read", "medications:write", "appointments:read", "appointments:write", "appointments.availability:read", "notes:read"]
 
+/** What the published reference says about each address the connection uses. Every call in this file is held to it. */
+const { operations } = JSON.parse(readFileSync("tests/clinikapi-contract.json", "utf8")), RULES = Object.entries(operations).map(([name, rule]) => { const [method, path] = name.split(" "); return { ...rule, name, method, fixed: !path.endsWith("}"), like: new RegExp(`^${path.replace(/\{\w+\}/g, "[^/]+")}$`) } }).sort((a, b) => b.fixed - a.fixed)
+const used = new Set()
+function inReference(method, path, query, body, key) {
+  const rule = RULES.find((r) => r.method === method && r.like.test(path)); assert.ok(rule, `${method} ${path} is not in the reference`); used.add(rule.name)
+  for (const q of query.keys()) assert.ok(rule.query?.includes(q), `${rule.name} takes no ${q}`)
+  for (const field of Object.keys(body ?? {})) assert.ok(rule.body?.includes(field), `${rule.name} takes no ${field}`)
+  for (const field of rule.required ?? []) assert.ok(field in (body ?? {}), `${rule.name} needs ${field}`)
+  if (rule.needsKey) assert.ok(key, `${rule.name} needs an idempotency key`)
+}
 function pretendClinic({ scopes = SCOPES, granted = scopes, automatic = false } = {}) {
   let n = 1000; const seen = [], keys = new Map(), busy = new Set(), base = { review_status: "confirmed", verification_status: "confirmed", clinical_status: "active", accepted_by: "clinic", submission_id: null }
   const rows = {
@@ -23,6 +34,7 @@ function pretendClinic({ scopes = SCOPES, granted = scopes, automatic = false } 
   const reply = (status, body) => new Response(JSON.stringify(body), { status }), problem = (status, code) => reply(status, { status, code, title: code, detail: "SECRET DETAIL Rowan", request_id: "req_1" })
   const fetch = async (url, init) => {
     const u = new URL(url), path = u.pathname.replace(/^\/v1/, ""), body = init.body && JSON.parse(init.body), key = init.headers["idempotency-key"]; seen.push({ method: init.method, path, query: u.searchParams, body, key, init })
+    inReference(init.method, path, u.searchParams, body, key)
     assert.equal(u.host, "api.clinikehr.com"); if (init.headers.authorization !== "Bearer ehr_test_x") return problem(401, "invalid_key")
     if (path === "/me") return reply(200, { key_id: "k", clinic_id: null, scopes }); if (path === "/connections") return reply(200, { data: [{ clinic_id: CLINIC, granted_scopes: granted }], has_more: false, next_cursor: null })
     const [, , clinic, kind, item, act] = path.split("/"), scope = { "medication-statements": "medications", prescriptions: "medications" }[kind] ?? kind; if (clinic !== CLINIC) return problem(404, "not_found"); const needs = kind === "appointments" && ["services", "clinicians", "availability"].includes(item) ? "appointments.availability:read" : `${scope}:${init.method === "GET" ? "read" : "write"}`; if (!granted.includes(needs)) return problem(403, "scope_missing")
@@ -75,6 +87,11 @@ test("a visit is only moved or cancelled for the patient it belongs to", async (
   assert.ok((await a.book(ROWAN, { serviceId: FOLLOW, slotId: slot.id, replaces: id(601) }, { idempotencyKey: "k" })).ok); assert.equal(c.rows.appointments[0].start_at, "2027-01-12T14:30:00Z"); assert.ok((await a.cancelVisit(ROWAN, id(601))).ok); assert.equal(c.rows.appointments[0].status, "cancelled")
   for (const slotId of ["", "|", `${DR}|2027-01-12`, `x|2027-01-12T14:30:00Z`]) assert.equal((await a.book(ROWAN, { serviceId: FOLLOW, slotId }, { idempotencyKey: "z" })).error.kind, "invalid")
 })
+test("the clinic tells the patient about a visit, unless your app says it does that itself", async () => {
+  const bodies = async (options) => { const c = pretendClinic(), a = c.make(options), slots = (await a.slots(ROWAN, { serviceId: FOLLOW, clinicianId: null })).value; await a.book(ROWAN, { serviceId: FOLLOW, slotId: slots[0].id }, { idempotencyKey: "n1" }); await a.book(ROWAN, { serviceId: FOLLOW, slotId: slots[1].id, replaces: id(601) }, { idempotencyKey: "n2" }); await a.cancelVisit(ROWAN, id(601)); return c.seen.filter((s) => s.method !== "GET").map((s) => Object.fromEntries(Object.entries(s.body).filter(([k]) => /notif/.test(k)))) }
+  assert.deepEqual(await bodies(), [{}, {}, {}], "nothing is said, so a choice the clinic made before stands"); assert.deepEqual(await bodies({ notifyPatient: true }), [{}, {}, {}])
+  assert.deepEqual(await bodies({ notifyPatient: false }), [{ notify_patient: false }, { email_notifications: false, sms_notifications: false, voice_notifications: false }, { notify_patient: false }])
+})
 test("ids from a caller can't reach another address, and the key goes nowhere but the header", async () => {
   const c = pretendClinic(), a = c.make(); for (const bad of ["../../me", "x", "", `${ROWAN}?x=1`, `${ROWAN}/..`]) { assert.equal((await a.patient(bad)).error.kind, "not_found_or_not_permitted"); assert.equal((await a.list(bad, "allergies")).error.kind, "not_found_or_not_permitted") }
   assert.equal(c.seen.length, 0); for (const type of ["constructor", "__proto__", "labs"]) assert.equal((await a.list(ROWAN, type)).error.kind, "unsupported"); await a.capabilities(); await a.list(ROWAN, "allergies")
@@ -93,4 +110,7 @@ test("it refuses to run where a person could read the key", () => { globalThis.d
 test("a time on the clinic's clock is the right instant all year, in any zone", () => {
   assert.equal(clinicInstant("2027-01-12T09:00", "America/New_York"), "2027-01-12T14:00:00Z"); assert.equal(clinicInstant("2027-07-12T09:00", "America/New_York"), "2027-07-12T13:00:00Z"); assert.equal(clinicInstant("2027-03-14T02:30", "America/New_York"), null, "the clocks skip this time"); assert.equal(clinicInstant("2027-01-12T09:00", "Africa/Lagos"), "2027-01-12T08:00:00Z")
   for (const zone of ["America/New_York", "America/Los_Angeles", "Africa/Lagos", "Asia/Kolkata", "Asia/Kathmandu", "Australia/Lord_Howe", "Pacific/Auckland", "Pacific/Apia", "UTC"]) for (let i = 0; i < 365 * 24; i += 7) { const at = new Date(Date.UTC(2027, 0, 1, i)).toISOString(), local = clinicTime(at, zone), back = clinicInstant(local, zone); assert.ok(back && clinicTime(back, zone) === local, `${zone} ${local}`) }
+})
+test("every address in the reference file is used here, with the permissions the pretend clinic asks for", () => {
+  assert.deepEqual([...used].sort(), Object.keys(operations).sort()); assert.deepEqual([...new Set(RULES.map((r) => r.permission).filter(Boolean))].sort(), [...SCOPES].sort())
 })
