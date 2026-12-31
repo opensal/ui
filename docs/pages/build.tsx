@@ -39,15 +39,19 @@ function ProviderApp() {
     <H2>Create it</H2>
     <Run label="An app for phones">{`npx @opensal/ui@latest create my-provider-app --template provider-app\ncd my-provider-app\nnpm run dev`}</Run>
     <P>Scan the code with a phone, or open it in a simulator or a browser. Any email, any password and any six numbers let you in.</P>
-    <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need your own server, a real sign-in, and a clinical, a security and a legal review.</P>
+    <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need your own server with real records, and a clinical, a security and a legal review.</P>
     <H2>What is in it</H2>
     <List items={["Sign-in with a passkey or a sign-in app, setting up the second step, and backup codes.", "Today: who comes next, what waits for you, and the rest of the day.", "Finding a patient, and the chart, with a critical result on top until somebody has acknowledged it.", "A visit that listens after the patient said yes, writes a draft, and waits for a person to read it and sign.", "An inbox for patients, results, refills and the team, and the calendar.", "Seven color themes, light and dark."]} />
     <H2>On a tablet</H2>
     <Both src={(t) => `provider-app/tablet-${t}.webp`} alt="A chart beside the list of patients on a tablet, with made-up people" width={1180} height={820} className="h-auto w-full rounded-[22px] border border-border" />
     <P>The five places move from the bottom to the left edge. The list of patients stays beside the chart, and the inbox beside the message.</P>
-    <H2>Connect your server</H2>
+    <H2>Connect it to the Full EHR</H2>
+    <P>Put the address of your Full EHR app in one line, and both work on the same records. Staff sign in with the account they have.</P>
+    <Code label=".env.local" plain>{`EXPO_PUBLIC_SERVER=https://ehr.example.com`}</Code>
+    <List items={["What a provider does on the phone, such as acknowledging a result, answering a message or signing a note, is there in the browser at once.", "The same second step, rights, lock and log count on both. Turning somebody off counts at once.", "The session stays in the phone's secure store. A face or a finger opens a locked app, and your server checks it too.", "Without a speech service of your own, the note is typed. Made-up words never go into a real note.", "Passkeys don't work in the phone app yet. The sign-in app and the backup codes do."]} />
+    <H2>Connect another server</H2>
     <P>The screens ask only two files, and your own server answers. `data/source.ts` is for records, and `data/door.ts` is for signing in. Write the same functions, and return them from `data/index.ts`.</P>
-    <List items={["Your server decides who may see what, and keeps the access log.", "When it wants a fresh proof before a signature or a refill, it says `NEEDS_PROOF`. The app asks, and tries again.", "Keep the session in the phone's secure store, and never put a key in the app.", "A real build has no made-up people in it. Until you have written the two files, it stops."]} />
+    <List items={["Your server decides who may see what, and keeps the access log.", "When it wants a fresh proof before a signature or a refill, it says `NEEDS_PROOF`. The app asks, and tries again.", "Keep the session in the phone's secure store, and never put a key in the app.", "A real build has no made-up people in it. Until it has a server, it stops."]} />
     <H2>What it does for safety</H2>
     <List items={["It locks after 5 minutes, or sooner if you say so. What was being written stays.", "It keeps no records on the device. With no connection it says so, and asks again when it is back.", "It covers itself in the list of open apps, and asks the phone to refuse screenshots.", "Only a person signs, acknowledges a critical result or answers a refill."]} />
     <H2>Its parts</H2>

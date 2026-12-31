@@ -178,5 +178,6 @@
   {"name": "device-frame", "title": "Device frames", "description": "A phone, a tablet or a browser window around a picture or a live screen.", "entry": "site/device-frame.tsx"},
   {"name": "library-tile", "title": "Library tile", "description": "A picture of something, its name, and where it works.", "entry": "site/library-tile.tsx"},
   {"name": "flow-lines", "title": "Flow lines", "description": "What connects to what, with a dot that travels along each line.", "entry": "site/flow-lines.tsx"},
-  {"name": "site-footer", "title": "Site footer", "description": "Columns of links, the small print, a button that holds everything still, and your name as wide as the page, with a dot that hops along it.", "entry": "site/site-footer.tsx"}
+  {"name": "site-footer", "title": "Site footer", "description": "Columns of links, the small print, a button that holds everything still, and your name as wide as the page, with a dot that hops along it.", "entry": "site/site-footer.tsx"},
+  {"name": "cookie-choice", "title": "Cookie choice", "description": "A slim bar that asks before analytics start. Accept and Decline look the same, and the page stays usable.", "entry": "site/cookie-choice.tsx"}
 ]

@@ -49,6 +49,15 @@ Lost phone: a backup code, or a colleague with the settings right presses Lost p
 
 Before you go live: serve it over https, keep `AUTH_SECRET` and the database out of the code, and set `IP_HEADER` to the one your host writes itself. Your host, your database and your email company may each need an agreement about patient data. When Better Auth has a security update, take it the same day: `npm install better-auth@latest @better-auth/passkey@latest`. An account belongs to one clinic. Patients don't sign in here.
 
+## Connect the Provider app
+
+The [Provider app](https://opensal.dev/docs/build/provider-app) is for phones and tablets. Set `EXPO_PUBLIC_SERVER` in that app to the address of this one, such as `https://ehr.example.com`. Nothing else is needed here: staff sign in with the same account and both steps, and see what their rights allow.
+
+- `app/api/phone` answers it, `lib/phone.ts` is the sign-in, and `data/phone.ts` makes its answers from your `Source`.
+- The app sends its session in a header. Cookies count for nothing there, so no website can ask in somebody's name.
+- A lost phone: turn that session off in Account and settings, under the devices, or press Lost phone on the team page.
+- No use for it? Delete `app/api/phone`, and nothing can ask there.
+
 To use Clerk or another service instead, see [Staff sign-in](https://opensal.dev/docs/build/staff-sign-in).
 
 ## Connect records with ClinikAPI
