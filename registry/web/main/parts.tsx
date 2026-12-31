@@ -9,6 +9,8 @@ import { ChevronLeftIcon } from "../../shared/icons"
 import type { Hue } from "../../shared/main/hue"
 import { INK_HEIGHT, INK_WIDTH, toInk, useInk } from "../../shared/main/ink"
 import { linePath, trendPoints } from "../../shared/main/trend"
+import { change, columns } from "../../shared/chart"
+import { useReadout } from "../charts/chart-readout"
 import { cn } from "../lib/utils"
 import { Icon } from "../ui/icon"
 
@@ -143,9 +145,10 @@ function BigNumber({ children, unit, className, unitClassName }: { children: Rea
   const look = cn("text-[34px]/9.5 font-bold tracking-[-1px] whitespace-nowrap tabular-nums", className)
   return unit ? <span className="whitespace-nowrap"><span className={look}>{children}</span><span className={cn("text-[13px]/4.5", unitClassName)}> {unit}</span></span> : <span className={look}>{children}</span>
 }
-/** A small line with a dot on the newest value. Say what it shows in the words around it. */
-function TrendLine({ values, width, height, className }: { values: readonly number[]; width: number; height: number; className?: string }) {
-  const p = trendPoints(values, width, height), [x, y] = p[p.length - 1]
+/** A small line with a dot on the newest value. Say what it shows in the words around it. With `labels` each value can be read. */
+function TrendLine({ values, labels, unit = "", width, height, className }: { values: readonly number[]; /** When each value was taken: "Mon". */ labels?: readonly string[]; unit?: string; width: number; height: number; className?: string }) {
+  const p = trendPoints(values, width, height), [x, y] = p[p.length - 1], areas = columns(p.map((v) => v[0]), height, width), { active, area, readout } = useReadout(labels ? p.length : 0, { keys: false })
+  if (labels) return <div {...area} aria-hidden="true" className={cn("shrink-0", className)}><svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block h-auto max-w-full overflow-visible stroke-current"><path d={linePath(p)} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /><circle cx={p[active ?? p.length - 1][0]} cy={p[active ?? p.length - 1][1]} r={5} fill="currentColor" stroke="none" {...(active !== null && { "data-anchor": "dot" })} />{areas.map((a, i) => <rect key={i} data-reading={i} {...a} fill="transparent" stroke="none" />)}</svg>{active !== null && readout({ label: labels[active] ?? "", rows: [{ value: String(values[active]), name: unit }], note: active ? change(values[active], values[active - 1], labels[active - 1] ?? "") : undefined })}</div>
   return <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" className={cn("block shrink-0 stroke-current", className)}><path d={linePath(p)} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" /><circle cx={x} cy={y} r={5} fill="currentColor" stroke="none" /></svg>
 }
 

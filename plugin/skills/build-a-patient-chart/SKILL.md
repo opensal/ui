@@ -5,6 +5,8 @@ description: Use when building a screen that shows one patient, such as a summar
 
 # Build a patient chart
 
+**Look for a whole screen first.** `chart-visit-screen`, `chart-story-screen` and `chart-body-screen` are three designs of a finished chart, and each specialty has its own, such as `pediatrics-screen` or `internal-medicine-screen`. Build your own page from blocks when none fits.
+
 1. **Put what needs action first.** A critical result comes above everything else, then allergies, then the rest.
 2. **Always show whose chart it is.** The name, the birth date and the record number stay in view while the page scrolls.
 3. **Use the blocks.** `lab-results`, `allergies`, `problems`, `prescriptions`, `reported-medicines` and `vitals-history` already say when something is missing, waiting or old. `patient-summary` shows allergies, problems and medicines too, so use it on an overview, not beside the same blocks.
@@ -55,5 +57,7 @@ export default function App() {
   return <ClinicalProvider adapter={adapter}><Chart patientId={MOCK_PATIENTS.rowan} /></ClinicalProvider>
 }
 ```
+
+On a phone, a tablet and a desktop the blocks lay themselves out: give them the whole width. For trends, read `show-numbers-in-charts`.
 
 Don't add up, grade or explain results yourself. Reference ranges and critical flags come from the lab or the clinic.

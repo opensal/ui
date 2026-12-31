@@ -30,6 +30,6 @@ export function pressureScene({ readings, target, spacing = "time", formatDate =
   marks.push({ kind: "text", x: right + 2, y: y(now.diastolic) + 30, text: `${now.systolic}/${now.diastolic}`, anchor: "end", ink: "foreground", size: 14, bold: true, tabular: true })
   return {
     width, height, marks, cross: [0, height - 44], head: ["Date", "Systolic", "Diastolic"], rows: all.map((r) => [formatFullDate(r.at), String(r.systolic), String(r.diastolic)]),
-    readings: all.map((r, i) => ({ x: xs[i], label: formatFullDate(r.at), area: areas[i], rows: [{ value: String(r.systolic), name: "systolic" }, { value: String(r.diastolic), name: "diastolic" }] })),
+    readings: all.map((r, i) => ({ x: xs[i], label: formatFullDate(r.at), area: areas[i], dots: [{ x: xs[i], y: y(r.systolic) }, { x: xs[i], y: y(r.diastolic) }], rows: [{ value: String(r.systolic), name: "systolic" }, { value: String(r.diastolic), name: "diastolic" }], note: target ? `Target ${target.systolic}/${target.diastolic}` : undefined })),
   }
 }

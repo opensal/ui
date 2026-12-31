@@ -35,6 +35,7 @@ export const LEADS: Record<string, string> = {
   "/docs/build/video-visits": "A telehealth visit with your notes beside it, on the video service you choose.",
   "/docs/build/esignature": "Let a patient sign a consent or a form, drawn or typed, on the web or on a phone.",
   "/docs/build/cms-1500-claims": "Fill in a CMS-1500 claim form from your own records, check it, and send it wherever you bill.",
+  "/docs/build/staff-sign-in": "The Full EHR template comes with a real sign-in for clinic staff. It runs in your app and on your own database, and you can put another service in its place.",
   "/docs/build/ai-agents": "In the UI SDK edition, an agent can read the screen and help fill it in. It does nothing until your app switches it on. Whatever it can read goes to the model you connect, so make sure you are allowed to send it there first.",
   "/docs/data": "An adapter is one plain object that connects the screens to your backend. You say what it can do, and a form only appears where your backend can take it.",
   "/docs/data/clinikapi": "Use the headless EHR API as the backend of your app, with these components as its screens.",

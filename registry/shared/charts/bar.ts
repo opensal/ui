@@ -22,6 +22,6 @@ export function barScene({ items, noun, labelName }: BarData, width: number): Sc
       ...(b.d ? [{ kind: "path" as const, d: b.d, fill: b.rest ? ("input" as const) : ("chart-1" as const) }] : []),
       { kind: "text" as const, x: 116 + b.w, y: b.y + 16, text: String(b.value), ink: "foreground" as const, size: 13, bold: true, tabular: true },
     ])],
-    readings: bars.map((b) => ({ x: 108 + b.w / 2, label: b.label, outline: b.d, area: { x: 0, y: b.y - 7, width, height: 37 }, rows: [{ value: String(b.value), name: `${noun}, ${percent(b.value, total)}`, ink: b.rest ? "input" : "chart-1" }] })),
+    readings: bars.map((b) => ({ x: 108 + b.w / 2, label: b.label, after: true, outline: b.d, area: { x: 0, y: b.y - 7, width, height: 37 }, rows: [{ value: String(b.value), name: `${noun}, ${percent(b.value, total)}`, ink: b.rest ? "input" : "chart-1" }] })),
   }
 }

@@ -45,7 +45,7 @@ type Props = Record<string, unknown> & { children?: React.ReactNode }
 const GUIDES: Record<string, () => React.ReactNode> = { ...overview, ...design, ...install, ...mcp, ...build, ...data }, HIDDEN = new Set<unknown>([Icon, AgentLogo, LogoTile, CopyButton, AllergiesExample])
 /** What needs a browser, and what to read instead. */
 const INSTEAD = new Map<unknown, string>([
-  [AgentFlow, "The MCP server reads the library and answers Claude Code, Grok Build, VS Code and Codex. It has nine tools and changes nothing."],
+  [AgentFlow, "The MCP server reads the library and answers Claude Code, Grok Build, VS Code and Codex. It only reads, and changes nothing."],
   [TryIt, "On the page itself you can run each tool. An agent can call the hosted server at https://mcp.opensal.dev."],
   [AgentDemo, "On the page itself a pretend agent fills in a field freely, asks before it sends, and is refused when it tries to acknowledge a result."],
   [TypeScale, table(["Size / leading in px", "Weight", "Tailwind", "For"], TYPE.map(([s, l, w, c, , use]) => [`${s} / ${l}`, String(w), `\`${c}\``, use]))],

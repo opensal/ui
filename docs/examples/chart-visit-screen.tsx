@@ -26,7 +26,7 @@ export default function Example() {
       measures={[
         { id: "k", label: "Potassium", icon: LabResultIcon, hue: "rose", value: "6.2", unit: "mmol/L", status: { kind: "critical" } },
         { id: "bp", label: "Blood pressure", icon: BloodPressureIcon, hue: "violet", value: "136/82", status: { kind: "high" } },
-        { id: "w", label: "Weight", icon: WeightIcon, hue: "teal", value: "71.4", unit: "kg", trend: [74, 73.6, 73, 72.4, 72, 71.4] },
+        { id: "w", label: "Weight", icon: WeightIcon, hue: "teal", value: "71.4", unit: "kg", trend: [74, 73.6, 73, 72.4, 72, 71.4], trendLabels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
       ]}
       differences={differences}
       // Save the choice in your own system, then show it here.

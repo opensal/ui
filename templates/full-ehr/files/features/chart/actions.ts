@@ -60,7 +60,7 @@ export async function signOrders(patient: string, orders: string[]) { await sour
 export async function addToRecord(patient: string, record: string, words: string) { await source().addToRecord(await requireSession(), some(patient), some(record), some(words, 10000)); done() }
 export async function findOrders(patient: string, words: string, kind: OrderKind | null) { return source().orderables(await requireSession(), some(patient), text(words, 100), kind === null ? null : one(kind, KINDS)) }
 /** One chart, for a panel on another page. */
-export async function loadChart(patient: string) { const me = await requireSession(), chart = await source().chart(me, some(patient)); return chart && { chart, me: { name: me.name, npi: me.npi, clinician: me.role === "clinician" } } }
+export async function loadChart(patient: string) { const me = await requireSession(), chart = await source().chart(me, some(patient)); return chart && { chart, me: { name: me.name, npi: me.npi, clinician: me.rights.includes("sign") } } }
 export async function freeTimes(staff: string) { return source().freeTimes(await requireSession(), some(staff)) }
 export async function draftOf(patient: string) { return source().draftNote(await requireSession(), some(patient)) }
 export async function checkRegistry(patient: string) { return source().checkRegistry(await requireSession(), some(patient)) }

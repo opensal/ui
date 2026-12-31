@@ -1,6 +1,6 @@
 "use client"
 
-import { columns, monthYear, type Ink, type Mark, type Scene } from "../../shared/chart"
+import { change, columns, monthYear, type Ink, type Mark, type Scene } from "../../shared/chart"
 import { decimalsOf, trendGeometry, trendSummary, WEB_LAYOUT, type PointStatus, type TrendPoint, type TrendRange } from "../../shared/lab-trend"
 import { STATUS } from "../../shared/status"
 import { Chart, type ChartProps } from "./chart"
@@ -39,7 +39,7 @@ function LabTrend({ name, unit, points, range, spacing, height = 282, formatDate
     ]
     return {
       width, height, marks, cross: [0, height - 28], head: ["Date", `${name} ${unit}`, "Status"], rows: dots.map((d) => [formatFullDate(d.at), show(d.value), STATUS[d.status].label]),
-      readings: dots.map((d, i) => ({ x: d.x, label: formatFullDate(d.at), area: areas[i], rows: [{ value: show(d.value), name: `${unit}, ${STATUS[d.status].label.toLowerCase()}` }] })),
+      readings: dots.map((d, i) => ({ x: d.x, label: formatFullDate(d.at), area: areas[i], dots: [{ x: d.x, y: d.y, ink: INK[d.status] }], rows: [{ value: show(d.value), name: `${unit}, ${STATUS[d.status].label.toLowerCase()}`, ...(d.status !== "normal" && { level: d.status }) }], note: [i ? change(d.value, dots[i - 1].value, formatDate(dots[i - 1].at), digits) : undefined, range && `Range ${show(range.low)} to ${show(range.high)}`].filter(Boolean).join(". ") || undefined })),
     }
   }
   return <Chart {...props} description={trendSummary(points, { name, unit, range })} scene={scene} />

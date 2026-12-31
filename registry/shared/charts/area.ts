@@ -1,4 +1,4 @@
-import { columns, fits, fromZero, gridLines, pathOf, place, type Mark, type Scene } from "../chart"
+import { change, columns, fits, fromZero, gridLines, pathOf, place, type Mark, type Scene } from "../chart"
 
 export interface AreaData {
   points: { label: string; value: number }[]
@@ -19,5 +19,5 @@ export function areaScene({ points, noun, labelName }: AreaData, width: number, 
   const named = fits(points.length, xs.length > 1 ? xs[1] - xs[0] : width, 80).filter((i) => i !== last && xs[last] - xs[i] >= 80)
   marks.push(...named.map((i): Mark => ({ kind: "text", x: xs[i], y: height - 6, text: points[i].label, anchor: "middle" })), { kind: "text", x: xs[last] + 4, y: height - 6, text: points[last].label, anchor: "end" })
   const areas = columns(xs, height, width)
-  return { width, height, marks, cross: [0, bottom], head: [labelName, noun[0].toUpperCase() + noun.slice(1)], rows: points.map((p) => [p.label, String(p.value)]), readings: points.map((p, i) => ({ x: xs[i], label: p.label, area: areas[i], rows: [{ value: String(p.value), name: noun, ink: "chart-1" }] })) }
+  return { width, height, marks, cross: [0, bottom], head: [labelName, noun[0].toUpperCase() + noun.slice(1)], rows: points.map((p) => [p.label, String(p.value)]), readings: points.map((p, i) => ({ x: xs[i], label: p.label, area: areas[i], dots: [{ x: xs[i], y: y(p.value), ink: "chart-1" }], rows: [{ value: String(p.value), name: noun, ink: "chart-1" }], note: i ? change(p.value, points[i - 1].value, points[i - 1].label) : undefined })) }
 }

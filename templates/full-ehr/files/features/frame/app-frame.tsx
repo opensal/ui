@@ -12,10 +12,13 @@ import { NavLink, Sidebar, SidebarAccount, SidebarFooter, SidebarLabel, SidebarN
 import { Logo } from "../parts/logo"
 import { SidePanel } from "../parts/side-panel"
 import { signOut } from "../sign-in/actions"
+import type { Right } from "@/data/team"
+import { IdleLock } from "../prove/idle-lock"
+import { ProveHost } from "../prove/prove"
 import { isAt, PHONE, PLACES } from "./places"
 import { Search } from "./search"
 
-export type Me = { name: string; initials: string; clinic: { name: string; place: string } }
+export type Me = { name: string; initials: string; clinic: { name: string; place: string }; rights: Right[]; /** Minutes until the app locks. Null in the sample. */ lock: number | null }
 
 /** Plain links inside move without loading the whole page again. */
 function useFastLinks() {
@@ -38,7 +41,8 @@ export function AppFrame({ me, children }: { me: Me; children: React.ReactNode }
   }, [])
   // The video room covers everything, so nothing behind it can be reached.
   const covered = path.startsWith("/telehealth/room/")
-  const groups = [...new Set(PLACES.map((p) => p.group))], main = PLACES.filter((p) => p.href !== "/account"), clinic = <SidebarAccount mark={<Logo />} name={me.clinic.name} detail={me.clinic.place} icon={SwitchIcon} onClick={() => setAccount(true)} />
+  const places = PLACES.filter((p) => !p.needs || p.needs.some((r) => me.rights.includes(r)))
+  const main = places.filter((p) => p.href !== "/account"), groups = [...new Set(main.map((p) => p.group))], clinic = <SidebarAccount mark={<Logo />} name={me.clinic.name} detail={me.clinic.place} icon={SwitchIcon} onClick={() => setAccount(true)} />
   return (
     <div onClick={go} className="contents">
       <SidebarProvider foldBelow={1100}>
@@ -56,10 +60,11 @@ export function AppFrame({ me, children }: { me: Me; children: React.ReactNode }
         </div>
       </SidebarProvider>
       <nav aria-label="Main" inert={covered} className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-card px-2 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] sm:hidden">
-        {PLACES.filter((p) => PHONE.includes(p.href)).sort((a, b) => PHONE.indexOf(a.href) - PHONE.indexOf(b.href)).map((p) => { const on = isAt(path, p.href); return <a key={p.href} href={p.href} aria-current={on ? "page" : undefined} className={cn(TAB, on && "font-semibold text-accent-foreground")}><span className={cn(SPOT, on && "bg-accent")}><Icon icon={p.icon} size={22} />{!!p.count && <i aria-hidden="true" className="absolute top-0.75 right-2.5 size-2 rounded-full bg-primary" />}</span>{p.short ?? p.label}{!!p.count && <span className="sr-only">, {p.count} waiting</span>}</a> })}
+        {places.filter((p) => PHONE.includes(p.href)).sort((a, b) => PHONE.indexOf(a.href) - PHONE.indexOf(b.href)).map((p) => { const on = isAt(path, p.href); return <a key={p.href} href={p.href} aria-current={on ? "page" : undefined} className={cn(TAB, on && "font-semibold text-accent-foreground")}><span className={cn(SPOT, on && "bg-accent")}><Icon icon={p.icon} size={22} />{!!p.count && <i aria-hidden="true" className="absolute top-0.75 right-2.5 size-2 rounded-full bg-primary" />}</span>{p.short ?? p.label}{!!p.count && <span className="sr-only">, {p.count} waiting</span>}</a> })}
         <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} className={cn(TAB, !PHONE.some((h) => isAt(path, h)) && "font-semibold text-accent-foreground")}><span className={cn(SPOT, !PHONE.some((h) => isAt(path, h)) && "bg-accent")}><Icon icon={MenuIcon} size={22} /></span>More</button>
       </nav>
-      <SidePanel open={more} onClose={() => setMore(false)} title="More"><button type="button" onClick={() => { setMore(false); setSearch(true) }} className="flex h-11.5 w-full cursor-pointer items-center gap-3 rounded-full border border-border-strong bg-card px-4 text-left text-muted-foreground outline-ring focus-visible:outline-2"><Icon icon={SearchIcon} size={18} />Search everything</button><div className="-mx-2 flex flex-col">{PLACES.filter((p) => !PHONE.includes(p.href)).map((p) => <a key={p.href} href={p.href} className="flex min-h-13 items-center gap-3.5 rounded-full px-3 text-base font-semibold text-foreground no-underline outline-ring hover:bg-muted focus-visible:outline-2"><HueIcon icon={p.icon} hue={p.hue} size={38} iconSize={19} /><span className="flex-1">{p.label}</span>{!!(p.critical ?? p.count) && <span className="rounded-full bg-muted px-2 text-[13px]/5 tabular-nums">{p.critical ? `${p.critical} critical` : p.count}</span>}</a>)}</div></SidePanel>
+      <SidePanel open={more} onClose={() => setMore(false)} title="More"><button type="button" onClick={() => { setMore(false); setSearch(true) }} className="flex h-11.5 w-full cursor-pointer items-center gap-3 rounded-full border border-border-strong bg-card px-4 text-left text-muted-foreground outline-ring focus-visible:outline-2"><Icon icon={SearchIcon} size={18} />Search everything</button><div className="-mx-2 flex flex-col">{places.filter((p) => !PHONE.includes(p.href)).map((p) => <a key={p.href} href={p.href} className="flex min-h-13 items-center gap-3.5 rounded-full px-3 text-base font-semibold text-foreground no-underline outline-ring hover:bg-muted focus-visible:outline-2"><HueIcon icon={p.icon} hue={p.hue} size={38} iconSize={19} /><span className="flex-1">{p.label}</span>{!!(p.critical ?? p.count) && <span className="rounded-full bg-muted px-2 text-[13px]/5 tabular-nums">{p.critical ? `${p.critical} critical` : p.count}</span>}</a>)}</div></SidePanel>
+      {me.lock !== null && <><IdleLock after={me.lock} name={me.name} initials={me.initials} /><ProveHost /></>}
       {search && <Search onClose={() => setSearch(false)} />}
       <SidePanel open={account} onClose={() => setAccount(false)} title={me.name} detail={`${me.clinic.name}, ${me.clinic.place}`} footer={<form action={signOut} className="contents"><Button type="submit" variant="secondary">Sign out</Button></form>}><a href="/account" className="flex min-h-13 items-center gap-3 rounded-full border border-border px-4 font-semibold text-foreground no-underline hover:bg-background"><Icon icon={SettingsIcon} size={20} />Account and settings</a><p className="text-muted-foreground">To work at another clinic, sign out and choose it when you sign in again.</p></SidePanel>
     </div>

@@ -16,7 +16,7 @@ export default function Example() {
       caption="The headaches are less often now. Maybe once a week, and mostly in the evening."
       waiting={waiting} onLetIn={(p) => { setGuests((all) => [...all, p]); setWaiting(undefined) }} onTurnAway={() => setWaiting(undefined)} guests={guests}
       factsTitle="From home this week"
-      facts={[{ id: "1", label: "Blood pressure", value: "128/80", unit: "mmHg", trend: [146, 141, 139, 134, 131, 128] }, { id: "2", label: "Pulse", value: "72", unit: "bpm" }, { id: "3", label: "Sleep", value: "6 h 40", unit: "a night" }, { id: "4", label: "Medicine taken", value: "7 of 7", unit: "days" }]}
+      facts={[{ id: "1", label: "Blood pressure", value: "128/80", unit: "mmHg", trend: [146, 141, 139, 134, 131, 128], trendLabels: ["Wed", "Thu", "Fri", "Sat", "Sun", "Mon"] }, { id: "2", label: "Pulse", value: "72", unit: "bpm" }, { id: "3", label: "Sleep", value: "6 h 40", unit: "a night" }, { id: "4", label: "Medicine taken", value: "7 of 7", unit: "days" }]}
       onShare={NOTHING} onDraw={NOTHING} onNote={NOTHING} onChat={NOTHING} onMore={NOTHING} onBack={NOTHING} onLeave={NOTHING}
     />
   )

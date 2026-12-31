@@ -1,5 +1,5 @@
 // Weeks of pregnancy, counted from the due date. A clinician sets the due date; this only counts.
-import { pathOf, round, type Mark } from "../chart"
+import { change, columns, pathOf, round, type Mark, type Reading } from "../chart"
 import { addDays, daysBetween, formatDate, type PlainDate } from "../dates"
 import type { Figure } from "../figure"
 
@@ -36,7 +36,9 @@ export function pregnancyFigure(due: PlainDate, today: PlainDate, events: Pregna
   // Next to the due date there is no room for both, so the week moves the due date to the card's words.
   if (at < width - 190) marks.push({ kind: "text", x: x(40), y: tight ? 14 : 36, text: `Due ${shortDate(due)}`, anchor: "end", ink: "foreground", size: 16, bold: true, tabular: true })
   if (at > 250) marks.push({ kind: "text", x: x(0), y: tight ? 14 : 36, text: `Last period ${shortDate(start)}`, size: 13, tabular: true })
-  return { width, height: 200, marks, head: ["What", "When", "Done"], rows: events.map((e) => [e.name, `Week ${Math.floor(e.week)}, ${shortDate(addDays(start, Math.round(e.week * 7)))}`, e.done ? "Yes" : "No"]) }
+  const told = [...events.map((e) => ({ week: e.week, name: e.name, note: e.done ? "Done" : "Not done yet" })), { week: now, name: "Today", note: weeksText(days) }].sort((a, b) => a.week - b.week), spots = columns(told.map((e) => x(e.week)), 200, width)
+  const readings = told.map((e, i): Reading => ({ x: x(e.week), label: e.name, area: spots[i], dots: [{ x: x(e.week), y: 148, ink: e.name === "Today" ? "accent-foreground" : e.note === "Done" ? "status-normal" : "muted-foreground" }], rows: [{ value: `Week ${Math.floor(e.week)}`, name: shortDate(addDays(start, Math.round(e.week * 7))) }], note: e.note }))
+  return { width, height: 200, readings, marks, head: ["What", "When", "Done"], rows: events.map((e) => [e.name, `Week ${Math.floor(e.week)}, ${shortDate(addDays(start, Math.round(e.week * 7)))}`, e.done ? "Yes" : "No"]) }
 }
 
 export interface BellyPoint { week: number; cm: number }
@@ -52,5 +54,7 @@ export function bellyFigure(points: BellyPoint[], within: number, width: number,
   const now = points[points.length - 1]
   if (now) marks.push({ kind: "text", x: x(now.week) - 10, y: y(now.cm) - 14, text: `${now.cm} cm`, anchor: "end", ink: "accent-foreground", size: 16, bold: true, tabular: true })
   for (let w = 16; w <= 40; w += 4) marks.push({ kind: "text", x: x(w), y: height - 10, text: String(w), anchor: "middle", size: 13, tabular: true })
-  return { width, height, marks, head: ["Week", "Height in cm"], rows: points.map((p) => [String(Math.floor(p.week)), String(p.cm)]) }
+  const areas = columns(points.map((p) => x(p.week)), height, width)
+  const readings = points.map((p, i): Reading => { const off = bellyOff(p, within); return { x: x(p.week), label: `Week ${Math.floor(p.week)}`, area: areas[i], dots: [{ x: x(p.week), y: y(p.cm), ink: "accent-foreground" }], rows: [{ value: `${p.cm} cm`, name: off ?? "as expected", ...(off && { level: off }) }], note: i ? change(p.cm, points[i - 1].cm, `week ${Math.floor(points[i - 1].week)}`) : undefined } })
+  return { width, height, cross: [8, height - 30], readings, marks, head: ["Week", "Height in cm"], rows: points.map((p) => [String(Math.floor(p.week)), String(p.cm)]) }
 }

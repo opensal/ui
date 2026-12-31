@@ -50,4 +50,6 @@ export const POST = createClinicalHandler({
 
 Start from the mock to build, and replace all of it before real patients: whatever is left over answers with made-up data.
 
+`authorize` needs to know who is asking. For signing staff in, read `add-staff-sign-in`.
+
 Put a rate limit in front of the handler. It has none of its own.

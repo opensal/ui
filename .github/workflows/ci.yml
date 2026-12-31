@@ -35,6 +35,8 @@ jobs:
         run: npm run check:tool
       - name: Every template makes an app that builds and works
         run: npm run check:template
+      - name: The real sign-in works, and nobody gets around it
+        run: npm run check:sign-in
       - name: Generated themes are up to date
         run: git diff --exit-code
 

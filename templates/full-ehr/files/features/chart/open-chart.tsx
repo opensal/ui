@@ -10,5 +10,5 @@ export async function OpenChart({ params, searchParams, over }: Props & { over?:
   const me = await requireSession(), { id } = await params, { tab, step } = await searchParams, chart = await source().chart(me, id)
   if (!chart) notFound()
   const people = (await source().patients(me)).map((p) => ({ id: p.id, name: p.name, face: p.face })), n = Number(step)
-  return <ChartSheet key={chart.id} chart={chart} people={people} me={{ name: me.name, npi: me.npi, clinician: me.role === "clinician" }} tab={tab} step={n >= 1 && n <= 4 ? n - 1 : 0} over={over} />
+  return <ChartSheet key={chart.id} chart={chart} people={people} me={{ name: me.name, npi: me.npi, clinician: me.rights.includes("sign") }} tab={tab} step={n >= 1 && n <= 4 ? n - 1 : 0} over={over} />
 }

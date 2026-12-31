@@ -1,5 +1,5 @@
 // A small trend of one lab value, with the lab's own range behind it.
-import { pathOf, round, type Mark } from "../chart"
+import { change, columns, pathOf, round, type Mark, type Reading } from "../chart"
 import type { Figure } from "../figure"
 import type { StatusKind } from "../status"
 
@@ -27,5 +27,7 @@ export function resultFigure(points: ResultPoint[], range: ResultRange, width: n
     marks.push(p.status ? { kind: "path", d: pointShape(p.status, x(i), y(p.value)), fill: ink } : { kind: "circle", x: x(i), y: y(p.value), r: 4, fill: ink })
     marks.push({ kind: "text", x: x(i), y: p.status === "low" ? y(p.value) + 27 : y(p.value) - (p.status ? 17 : 11), text: show(p.value), anchor: "middle", ink, size: now ? 16 : 13, bold: true, tabular: true }, ...((last - i) % every ? [] : [{ kind: "text", x: x(i), y: 216, text: p.when, anchor: "middle", ink: now ? "accent-foreground" : "muted-foreground", size: 13, bold: now, tabular: true } as Mark]))
   })
-  return { width, height: 222, marks, head: ["When", "Value"], rows: points.map((p) => [p.when, `${show(p.value)}${p.status ? `, ${p.status}` : ""}`]) }
+  const xs = points.map((_, i) => x(i)), areas = columns(xs, 222, width)
+  const readings = points.map((p, i): Reading => ({ x: xs[i], label: p.when, area: areas[i], dots: [{ x: xs[i], y: y(p.value), ink: p.status ? INK[p.status] : "foreground" }], rows: [{ value: show(p.value), name: p.status ?? "", ...(p.status && { level: p.status }) }], note: i ? change(p.value, points[i - 1].value, points[i - 1].when, digits) : undefined }))
+  return { width, height: 222, cross: [8, 196], readings, marks, head: ["When", "Value"], rows: points.map((p) => [p.when, `${show(p.value)}${p.status ? `, ${p.status}` : ""}`]) }
 }

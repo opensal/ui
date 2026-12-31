@@ -2,7 +2,8 @@ import * as React from "react"
 import { ScrollView, View, type GestureResponderEvent } from "react-native"
 import { Circle, G, Path, Rect, Svg, Text as SvgText, TSpan } from "react-native-svg"
 
-import type { Ink, Mark, Scene } from "../../shared/chart"
+import type { Ink, Mark, Reading, Scene } from "../../shared/chart"
+import { statusShapes } from "../../shared/status"
 import { Status } from "../clinical/status"
 import { DIGITS, useFont } from "../lib/use-font"
 import { useTheme } from "../lib/use-theme"
@@ -29,6 +30,24 @@ function Marks({ marks, theme }: { marks: Mark[]; theme: Theme }) {
     if (m.kind === "circle") return <Circle key={i} cx={m.x} cy={m.y} r={m.r} fill={colorOf(theme, m.fill)} stroke={colorOf(theme, m.stroke)} strokeWidth={2} />
     return <SvgText key={i} x={m.x} y={m.y} textAnchor={m.anchor ?? "start"} fontFamily={font} {...DIGITS} fontSize={m.size ?? 12} fontWeight={m.bold ? "600" : "400"} fill={colorOf(theme, m.ink ?? "muted-foreground")}>{m.text + (m.digits ?? "") + (m.strong ? " " : "")}{m.strong && <TSpan fontWeight="600">{m.strong}</TSpan>}</SvgText>
   })
+}
+
+const LEVEL = { high: "status-high", low: "status-low", critical: "destructive" } as const
+/** What a finger is on: where, the values, and what changed. It stays inside the chart, and to the side of the line, so nothing is hidden under it. */
+function Readout({ reading: r, width }: { reading: Pick<Reading, "x" | "label" | "rows" | "note">; width: number }) {
+  const theme = useTheme(), [size, setSize] = React.useState(0), left = r.x + 14 + size <= width ? r.x + 14 : r.x - 14 - size >= 0 ? r.x - 14 - size : Math.max(0, Math.min(r.x - size / 2, width - size))
+  return (
+    <View pointerEvents="none" role="status" aria-live="polite" onLayout={(e) => setSize(Math.ceil(e.nativeEvent.layout.width))} className="absolute top-0 min-w-30 gap-0.75 rounded-[14px] border border-border bg-popover px-3 py-2.25 shadow-floating" style={{ left, maxWidth: Math.min(280, width), opacity: size ? 1 : 0 }}>
+      <Text className="text-[13px]/4.5 text-muted-foreground">{r.label}</Text>
+      {r.rows.map((row, i) => <View key={i} className="flex-row items-center gap-2">{row.level ? <Svg width={12} height={12} viewBox="0 0 16 16">{statusShapes(row.level).filter((s) => !s.cut).map((s) => <Path key={s.d} d={s.d} fill={colorOf(theme, LEVEL[row.level!])} />)}</Svg> : row.ink && <View className="size-2.5 rounded-full" style={{ backgroundColor: colorOf(theme, row.ink) }} />}<Text className="text-sm/5 font-semibold tabular-nums">{row.value}</Text>{!!row.name && <Text className="shrink text-sm/5 text-muted-foreground">{row.name}</Text>}</View>)}
+      {r.note && <Text className="mt-0.5 border-t border-border pt-1.25 text-[13px]/4.5 text-muted-foreground tabular-nums">{r.note}</Text>}
+    </View>
+  )
+}
+/** The line through a reading, and its points larger. */
+function ReadingMark({ reading: r, cross, theme }: { reading: Pick<Reading, "x" | "outline" | "dots">; cross?: [number, number]; theme: Theme }) {
+  if (r.outline) return <Path d={r.outline} fill="none" stroke={theme.foreground} strokeWidth={1.5} />
+  return <G>{cross && <Path d={`M${r.x} ${cross[0]}V${cross[1]}`} stroke={theme.foreground} strokeDasharray="3 3" />}{r.dots?.map((d, i) => <G key={i}><Circle cx={d.x} cy={d.y} r={11} fill={colorOf(theme, d.ink ?? "foreground")} fillOpacity={0.18} /><Circle cx={d.x} cy={d.y} r={6} fill={colorOf(theme, d.ink ?? "foreground")} stroke={theme.card} strokeWidth={2} /></G>)}</G>
 }
 
 type ChartProps = Omit<React.ComponentProps<typeof View>, "children"> & {
@@ -72,16 +91,11 @@ function Chart({ title, summary, scene, legend, stale, empty = "No readings reco
             <View pointerEvents={typeof s.readings[0]?.area === "string" ? "auto" : "none"} style={stale ? { opacity: 0.6 } : undefined}>
               <Svg width={s.width} height={s.height} viewBox={`0 0 ${s.width} ${s.height}`}>
                 <Marks marks={s.marks} theme={theme} />
-                {now && (now.outline ? <Path d={now.outline} fill="none" stroke={theme.foreground} strokeWidth={1.5} /> : s.cross && <Path d={`M${now.x} ${s.cross[0]}V${s.cross[1]}`} stroke={theme.foreground} />)}
+                {now && <ReadingMark reading={now} cross={s.cross} theme={theme} />}
                 {s.readings.map((r, i) => typeof r.area === "string" && <Path key={i} d={r.area} fill="transparent" onPressIn={() => setActive(i)} />)}
               </Svg>
             </View>
-            {now && (
-              <View pointerEvents="none" className="absolute top-0 gap-0.75 rounded-[14px] border border-border bg-popover px-3 py-2.25 shadow-floating" style={now.x > width * 0.5 ? { right: Math.min(width - now.x + 14, width - 150) } : { left: Math.min(now.x + 14, width - 150) }}>
-                <Text className="text-[13px]/4.5 text-muted-foreground">{now.label}</Text>
-                {now.rows.map((r, i) => <View key={i} className="flex-row items-center gap-2">{r.ink && <View className="h-0.75 w-3 rounded-[2px]" style={{ backgroundColor: colorOf(theme, r.ink) }} />}<Text className="text-sm/5 font-semibold tabular-nums">{r.value}</Text><Text className="text-sm/5 text-muted-foreground">{r.name}</Text></View>)}
-              </View>
-            )}
+            {now && <Readout reading={now} width={width} />}
           </View>
         )}
       </View>
@@ -90,4 +104,4 @@ function Chart({ title, summary, scene, legend, stale, empty = "No readings reco
   )
 }
 
-export { Chart, Marks, type ChartProps }
+export { Chart, Marks, ReadingMark, Readout, type ChartProps }

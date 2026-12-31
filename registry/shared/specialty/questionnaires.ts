@@ -1,6 +1,6 @@
 // Questionnaires and their scores. A score needs every answer: a missing one is never counted as zero.
 import type { Mark } from "../chart"
-import { pathOf, round } from "../chart"
+import { columns, pathOf, round, type Reading } from "../chart"
 import type { Figure } from "../figure"
 
 export interface Band { /** The lowest score in this band. */ from: number; name: string; /** For a narrow space: "Mod. severe" */ short?: string }
@@ -43,6 +43,7 @@ export interface TrendMedicine { name: string; /** Which date it started on, cou
 export function scoresFigure(series: ScoreSeries[], dates: string[], medicines: TrendMedicine[], width: number): Figure {
   const tight = width < 480, left = tight ? 84 : 132, edge = tight ? 12 : 24, right = width - (tight ? 4 : 16), xs = dates.map((_, i) => left + edge + (dates.length > 1 ? (i * (right - left - edge * 2)) / (dates.length - 1) : right - left - edge * 2)), marks: Mark[] = [], last = dates.length - 1
   let top = 34
+  const at: NonNullable<Reading["dots"]>[] = dates.map(() => [])
   series.forEach(({ form, scores }, n) => {
     const height = n ? 110 : 186, high = topScore(form), y = (v: number) => top + height - (v * height) / high
     form.bands.forEach((b, i) => {
@@ -54,7 +55,7 @@ export function scoresFigure(series: ScoreSeries[], dates: string[], medicines: 
     let run: [number, number][] = []; const runs = [run]
     scores.forEach((v, i) => { if (v === null) runs.push((run = [])); else run.push([xs[i], y(v)]) })
     for (const r of runs) if (r.length > 1) marks.push({ kind: "path", d: pathOf(r), stroke: "foreground", width: 2, butt: true })
-    for (const { v, i } of points) { const now = i === last, ink = now ? "accent-foreground" : "foreground"; marks.push({ kind: "circle", x: xs[i], y: y(v), r: now ? 5 : 4, fill: ink }, { kind: "text", x: xs[i], y: y(v) - 11, text: String(v), anchor: "middle", ink, size: now ? 16 : 13, bold: true, tabular: true }) }
+    for (const { v, i } of points) { at[i]?.push({ x: xs[i], y: y(v), ink: i === last ? "accent-foreground" : "foreground" }); const now = i === last, ink = now ? "accent-foreground" : "foreground"; marks.push({ kind: "circle", x: xs[i], y: y(v), r: now ? 5 : 4, fill: ink }, { kind: "text", x: xs[i], y: y(v) - 11, text: String(v), anchor: "middle", ink, size: now ? 16 : 13, bold: true, tabular: true }) }
     marks.push({ kind: "text", x: 0, y: top - 14, text: form.measures, ink: "foreground", size: 15, bold: true }, { kind: "text", x: form.measures.length * 8.4 + 6, y: top - 14, text: `${form.name}, out of ${high}`, size: 13, tabular: true })
     top += height + 48
   })
@@ -62,7 +63,9 @@ export function scoresFigure(series: ScoreSeries[], dates: string[], medicines: 
   const gap = dates.length > 1 ? (right - left - edge * 2) / (dates.length - 1) : 100, every = Math.max(1, Math.ceil(56 / gap))
   dates.forEach((d, i) => (last - i) % every || marks.push({ kind: "text", x: tight && i === last ? right + 4 : xs[i], y: foot, text: d, anchor: tight && i === last ? "end" : "middle", ink: i === last ? "accent-foreground" : "muted-foreground", size: 13, bold: i === last, tabular: true }))
   medicines.forEach((m, i) => { const y = foot + 14 + i * 32, x = xs[m.from]; marks.push({ kind: "rect", x, y, width: (m.to === undefined ? right : xs[m.to]) - x, height: 26, r: 13, fill: "accent" }, { kind: "text", x: x + (tight ? 8 : 14), y: y + 17.5, text: right - x > (m.name.length + 20) * 6.6 ? `${m.name}, started ${dates[m.from]}` : m.name, ink: "accent-foreground", size: tight ? 12 : 13 }, ...(i ? [] : [{ kind: "text", x: left - 10, y: y + 17.5, text: "Medicine", anchor: "end", size: 13 } as Mark])) })
-  return { width, height: foot + (medicines.length ? 12 + 32 * medicines.length : 4), marks, head: ["Date", ...series.map((s) => `${s.form.measures}, ${s.form.name}`)], rows: dates.map((d, i) => [d, ...series.map((s) => (s.scores[i] === null || s.scores[i] === undefined ? "Not filled in" : `${s.scores[i]}, ${bandOf(s.form.bands, s.scores[i] as number).name.toLowerCase()}`))]) }
+  const areas = columns(xs, foot, width)
+  const readings = dates.map((d, i): Reading => ({ x: xs[i], label: d, area: areas[i], dots: at[i], rows: series.map((s) => { const v = s.scores[i]; return v === null || v === undefined ? { value: "Not filled in", name: s.form.name } : { value: String(v), name: `${s.form.name}, ${bandOf(s.form.bands, v).name.toLowerCase()}` } }), note: medicines.filter((m) => m.from <= i && (m.to === undefined || m.to >= i)).map((m) => (m.from === i ? `${m.name} started` : `Taking ${m.name}`)).join(", ") || undefined }))
+  return { width, cross: [20, foot - 18], readings, height: foot + (medicines.length ? 12 + 32 * medicines.length : 4), marks, head: ["Date", ...series.map((s) => `${s.form.measures}, ${s.form.name}`)], rows: dates.map((d, i) => [d, ...series.map((s) => (s.scores[i] === null || s.scores[i] === undefined ? "Not filled in" : `${s.scores[i]}, ${bandOf(s.form.bands, s.scores[i] as number).name.toLowerCase()}`))]) }
 }
 export const scoreSentence = ({ form, scores }: ScoreSeries, dates: string[]) => {
   const seen = scores.flatMap((v, i) => (v === null ? [] : [{ v, d: dates[i] }])), a = seen[0], b = seen[seen.length - 1]

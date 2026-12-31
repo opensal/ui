@@ -26,6 +26,7 @@ export async function cancelInvite(id: string) { await source().cancelInvite(awa
 export async function approveLicense(id: string, can: { sign: boolean; prescribe: boolean }) { await source().approveLicense(await requireSession(), some(id), { sign: yes(can.sign), prescribe: yes(can.prescribe) }); done() }
 export async function changeAccess(id: string, x: { job: string; rights: Right[]; reach: string; reason: string }) { await source().changeAccess(await requireSession(), some(id), { job: one(x.job, JOB_IDS), rights: many(x.rights, RIGHT_IDS), reach: one(x.reach, REACHES), reason: some(x.reason, 500) }); done() }
 export async function turnOff(id: string, x: { patientsTo: string; inboxTo: string; reason: string }) { await source().turnOff(await requireSession(), some(id), { patientsTo: some(x.patientsTo), inboxTo: some(x.inboxTo), reason: some(x.reason) }); done() }
+export async function resetSignIn(id: string) { await source().resetSignIn(await requireSession(), some(id)); done() }
 export async function turnOn(id: string) { await source().turnOn(await requireSession(), some(id)); done() }
 export async function noteTo(id: string, words: string) { await source().noteTo(await requireSession(), some(id), some(words, 2000)) }
 export async function addJob(name: string, rights: Right[]) { await source().addJob(await requireSession(), some(name, 60), many(rights, RIGHT_IDS)); done() }

@@ -107,7 +107,7 @@ function ToothPanel({ chart, onAddToPlan, className, ...props }: ToothPanelProps
       <div className="flex flex-col gap-1.5"><span className="font-semibold">Whole tooth</span><div className="flex flex-wrap gap-2">{WHOLE.map((w) => <Button key={w.key} variant="ghost" aria-pressed={!!f[w.key]} onClick={() => chart.change({ [w.key]: !f[w.key] })} className={cn("border-border bg-card px-3.5", f[w.key] && "border-accent-foreground bg-accent text-accent-foreground hover:bg-accent")}>{w.label}</Button>)}</div></div>
       <Field><FieldLabel>Note</FieldLabel><Input autoComplete="off" value={f.note ?? ""} onValueChange={(note) => chart.change({ note })} /></Field>
       {chart.message && (chart.message.error ? <Alert variant="destructive" title="Not saved." className="py-3">{chart.message.error}</Alert> : <Alert variant="success" className="py-3">Tooth {chart.number(n)} is saved.</Alert>)}
-      <div className="mt-auto flex gap-2"><Button disabled={!unsaved} agentConfirm={`Saves tooth ${chart.number(n)}, ${toothName(n)}: ${findingText(n, f)}`} onClick={chart.save}>Save finding</Button>{onAddToPlan && <Button variant="secondary" onClick={() => onAddToPlan(n)}>Add to plan</Button>}</div>
+      <div className="mt-auto flex flex-wrap gap-2"><Button disabled={!unsaved} agentConfirm={`Saves tooth ${chart.number(n)}, ${toothName(n)}: ${findingText(n, f)}`} onClick={chart.save}>Save finding</Button>{onAddToPlan && <Button variant="secondary" onClick={() => onAddToPlan(n)}>Add to plan</Button>}</div>
     </Card>
   )
 }

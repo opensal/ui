@@ -29,6 +29,7 @@ export function vitalsScene({ times, vitals, now }: VitalsData, width: number): 
   const start = at[0].getTime(), span = at[at.length - 1].getTime() - start, xs = at.map((d) => (span ? left + ((d.getTime() - start) / span) * (right - left) : right)), marks: Mark[] = [], last = at.length - 1
   const shown = vitals.map((v) => { const digits = decimals([v.range.low, v.range.high, ...v.values]); return { ...v, say: (n: number) => n.toFixed(digits), rangeText: `${v.range.low.toFixed(decimals([v.range.low, v.range.high, ...v.values]))}–${v.range.high.toFixed(digits)}` } })
   const off = (v: VitalSeries, n: number) => (n > v.range.high ? "high" : n < v.range.low ? "low" : null)
+  const dots: Reading["dots"][] = at.map(() => [])
   shown.forEach((v, j) => {
     const top = 20 + j * panel + (narrow ? 40 : 0), seen = v.values.filter((n) => n !== null), pad = (v.range.high - v.range.low) * 0.4, scale = v.scale ?? [v.range.low - pad, v.range.high + pad]
     const y = scaleLinear().domain([Math.min(scale[0], ...seen), Math.max(scale[1], ...seen)]).range([top + 88, top])
@@ -42,6 +43,7 @@ export function vitalsScene({ times, vitals, now }: VitalsData, width: number): 
     v.values.forEach((n, i) => {
       if (n === null) return
       const x = Math.round(xs[i] * 10) / 10, cy = Math.round(y(n) * 10) / 10, kind = off(v, n)
+      dots[i]?.push({ x, y: cy, ink: kind === "high" ? "status-high" : kind === "low" ? "status-low" : "foreground" })
       if (kind === "high") marks.push({ kind: "path", d: `M${x} ${cy - 6}l6 10h-12z`, fill: "status-high", ring: true })
       else if (kind === "low") marks.push({ kind: "path", d: `M${x} ${cy + 6}l-6 -10h12z`, fill: "status-low", ring: true })
       else if (i === last) marks.push({ kind: "circle", x, y: cy, r: 4, fill: "foreground", stroke: "card" })
@@ -60,6 +62,6 @@ export function vitalsScene({ times, vitals, now }: VitalsData, width: number): 
   const areas = columns(xs, height, width)
   return {
     width, height, marks, cross: [4, height - 26], head: ["Time", ...shown.map((v) => v.short ?? v.name)], rows: at.map((_, i) => [names[i], ...shown.map((v) => { const n = v.values[i]; return n === null ? "Not taken" : v.say(n) })]),
-    readings: at.map((d, i): Reading => ({ x: xs[i], label: `${dayName(d, today)}, ${names[i]}`, area: areas[i], rows: shown.map((v) => { const n = v.values[i], kind = n === null ? null : off(v, n); return { value: n === null ? "Not taken" : v.say(n), name: v.name + (kind ? `, ${kind}` : "") } }) })),
+    readings: at.map((d, i): Reading => ({ x: xs[i], label: `${dayName(d, today)}, ${names[i]}`, area: areas[i], dots: dots[i], rows: shown.map((v) => { const n = v.values[i], kind = n === null ? null : off(v, n); return { value: n === null ? "Not taken" : v.say(n), name: v.name + (kind ? `, ${kind}` : ""), ...(kind && { level: kind }) } }) })),
   }
 }

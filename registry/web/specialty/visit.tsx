@@ -72,7 +72,7 @@ type VisitCardProps = Omit<React.ComponentProps<typeof Card>, "title"> & { title
 /** One part of the visit, with its heading and what you can do about it. */
 function VisitCard({ title, description, action, className, children, ...props }: VisitCardProps) {
   return (
-    <Card aria-label={title} {...props} className={cn("gap-3.5 px-5 pt-4.5 pb-5", className)}>
+    <Card aria-label={title} {...props} className={cn("w-full gap-3.5 px-5 pt-4.5 pb-5", className)}>
       <div className="flex min-h-6.5 flex-wrap items-center justify-between gap-x-3 gap-y-2"><div className="flex min-w-0 flex-col gap-0.5"><h2 className="text-lg/6 font-semibold">{title}</h2>{description && <span className="text-muted-foreground">{description}</span>}</div>{action}</div>
       {children}
     </Card>

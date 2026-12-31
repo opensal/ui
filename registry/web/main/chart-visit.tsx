@@ -84,7 +84,7 @@ function Measure({ measure: m }: { measure: ChartMeasure }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-2 rounded-[24px] px-4 py-3.5", HUES[m.hue].surface)}>
       <span className={cn("flex items-center gap-1.5 font-semibold", HUES[m.hue].text)}><Icon icon={m.icon} />{m.label}</span>
-      <div className="mt-auto flex items-end justify-between gap-2"><BigNumber unit={m.unit} className="text-[28px]/8">{m.value}</BigNumber>{m.status ? <Status kind={m.status.kind}>{m.status.label}</Status> : m.trend && <TrendLine values={m.trend} width={84} height={34} className="text-teal" />}</div>
+      <div className="mt-auto flex items-end justify-between gap-2"><BigNumber unit={m.unit} className="text-[28px]/8">{m.value}</BigNumber>{m.status ? <Status kind={m.status.kind}>{m.status.label}</Status> : m.trend && <TrendLine values={m.trend} labels={m.trendLabels} unit={m.unit} width={84} height={34} className="text-teal" />}</div>
     </div>
   )
 }

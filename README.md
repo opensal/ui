@@ -118,7 +118,7 @@ claude mcp add opensal-ui -- npx -y @opensal/ui@latest mcp
 claude mcp add --transport http opensal-ui https://mcp.opensal.dev
 ```
 
-It looks up every item, its props, an example and its safety rules. It only reads, and takes no keys or patient details. There is [a page for each of the nineteen tools](https://opensal.dev/docs/mcp), and [ten skills](https://opensal.dev/docs/mcp/skills) such as building a form and connecting your backend. Every page of the docs is Markdown too: see [llms.txt](https://opensal.dev/llms.txt).
+It looks up every item, its props, an example and its safety rules. It also knows the templates, the guides and what each version brought, so it can update a project too. It only reads, and takes no keys or patient details. There is [a page for each of the nineteen tools](https://opensal.dev/docs/mcp), and [step by step skills](https://opensal.dev/docs/mcp/skills) such as a staff sign-in, charts, a form and connecting your backend. Every page of the docs is Markdown too: see [llms.txt](https://opensal.dev/llms.txt).
 
 ## An agent inside your app
 

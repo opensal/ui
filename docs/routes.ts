@@ -33,11 +33,12 @@ export const SECTIONS: Section[] = [
   ] },
   { title: "MCP server", file: "mcp", pages: [
     { path: "/docs/mcp", title: "MCP server", icon: AgentIcon, detail: "Connect your coding agent." },
-    { path: "/docs/mcp/skills", title: "Agent skills", icon: FileIcon, detail: "Ten short playbooks." },
+    { path: "/docs/mcp/skills", title: "Agent skills", icon: FileIcon, detail: "Short playbooks, step by step." },
     ...TOOLS_LIST.map((t) => ({ path: toolPath(t), title: t.name, icon: AgentIcon, detail: t.detail })),
   ] },
   { title: "Build", file: "build", pages: [
     { path: "/docs/build/full-ehr-app", title: "Full EHR app", icon: HomeIcon, detail: "A whole clinic, from one command." },
+    { path: "/docs/build/staff-sign-in", title: "Staff sign-in", icon: LockIcon, detail: "Two steps, rights and a log." },
     { path: "/docs/build/patient-chart", title: "Patient chart", icon: UserIcon, detail: "The record on one page." },
     { path: "/docs/build/intake-forms", title: "Intake forms", icon: EditIcon, detail: "Ask before the visit." },
     { path: "/docs/build/video-visits", title: "Video visits", icon: HeartPulseIcon, detail: "Telehealth, with your notes." },

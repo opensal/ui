@@ -11,7 +11,7 @@ This needs the `web` version, on UI SDK. Nothing happens until your app switches
 2. **Show the whole sentence** it hands to `confirm`, and wait for a real answer. Don't answer yes for the person, and don't remember a yes.
 3. **Give every button that saves or sends an `agentConfirm`** with the names and numbers in it.
 4. **Look for controls that save as soon as they change**, like a tick box that closes a task. An agent may fill in fields freely, so give a `Checkbox`, `Switch` or `Select` like that an `agentConfirm` too.
-5. **Put `personOnly` on what only a person may do**, and `agentSecret` on fields it must not read.
+5. **Put `personOnly` on what only a person may do**, and `agentSecret` on fields it must not read. The sign-in items have both already: an agent can't read a password or a code, or press on for the person.
 
 ```tsx
 import { createClinicalAgent } from "@/components/opensal/lib/clinical-agent"

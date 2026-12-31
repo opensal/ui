@@ -52,7 +52,7 @@ export type NumbersPeriod = {
   note: string
   shortNote?: string
   missed: { count: number; note: string }
-  wait: { minutes: number; note: string; /** By hour, first to last. */ hours: number[] }
+  wait: { minutes: number; note: string; /** By hour, first to last. */ hours: number[]; /** The first hour, such as 9, so each bar can say its hour. */ from?: number }
   /** Visits out of ten that had their forms in before. */
   forms: { outOfTen: number; note: string }
   results: { count: number; note: string; /** Days each one has waited. */ days: number[]; late: number }

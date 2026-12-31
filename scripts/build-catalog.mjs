@@ -19,10 +19,10 @@ function build(name) {
 }
 const main = (it, entry) => `components/${CONFIG.name}/${[entry].flat()[0]}`
 /** The example app's files, cut where a comment names an item. */
-const DEMO = ["Apps", "Main", "Billing", "SignIn"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z0-9]+)+\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
+const DEMO = ["Apps", "Main", "Billing", "SignIn", "Staff", "Daily"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z0-9]+)*\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
 /** An item's own part of the example app, with only the imports it uses. */
 function appExample(name) {
-  const file = DEMO.find((d) => d.parts.some((x) => x.startsWith(`// ${name}\n`))), part = file?.parts.find((d) => d.startsWith(`// ${name}\n`)).split(/\nexport const (?:APPS|MAIN|BILLING)/)[0].replace(/^.*\n/, "").trim()
+  const file = DEMO.find((d) => d.parts.some((x) => x.startsWith(`// ${name}\n`))), part = file?.parts.find((d) => d.startsWith(`// ${name}\n`)).split(/\nexport const (?:APPS|MAIN|BILLING|SIGN_IN|STAFF|DAILY)/)[0].replace(/^.*\n/, "").trim()
   if (!part) return null
   const used = (w) => new RegExp(`\\b${w}\\b`).test(`${above.join("\n")}\n${part}`), at = (l) => l.replace("./src/native/", `@/components/${CONFIG.name}/`).replace("./src/shared/", `@/components/${CONFIG.name}/shared/`)
   // The made-up people and small helpers it uses from the top of the file, one line each.
@@ -42,7 +42,12 @@ for (const n of NATIVE.filter((n) => !ITEMS.some((i) => i.name === n.name))) ite
 
 for (const i of items) if (i.phone && !items.find((x) => x.name === i.phone)?.builds.native) throw new Error(`${i.name} points to ${i.phone}, which has no phone version`)
 const SKILLS = "plugin/skills", skills = existsSync(SKILLS) ? readdirSync(SKILLS).sort().map((name) => { const text = readFileSync(join(SKILLS, name, "SKILL.md"), "utf8"); return { name, description: /^description: (.+)$/m.exec(text)[1], text } }) : []
-const catalog = { name: "OpenSal UI", registry: { namespace: CONFIG.name, homepage: CONFIG.homepage, released: CONFIG.released }, themes: THEMES, typefaces: { default: FONT.default, mono: FONT.mono, all: FONT.typefaces }, items, skills, sources }
+// The docs pages, the templates and the versions, from where the site and the tool read them too.
+const ROUTES = readFileSync("docs/routes.ts", "utf8"), guides = ROUTES.split(/(?=\{ title: "[^"]+", file: ")/).slice(1).flatMap((part) => { const section = /title: "([^"]+)"/.exec(part)[1]; return [...part.matchAll(/\{ path: "(\/docs[^"]*)", title: "([^"]+)", icon: \w+, detail: "([^"]+)" \}/g)].map(([, path, title, detail]) => ({ path, title, detail, section })) })
+if (guides.length < 25) throw new Error(`Only ${guides.length} guides were found in docs/routes.ts`)
+const templates = readdirSync("templates").filter((t) => existsSync(`templates/${t}/template.json`)).map((t) => { const { name, title, version, description, ui, after, notes } = json(`templates/${t}/template.json`); return { name, title, version, description, ui, after, notes } })
+const releases = readFileSync("CHANGELOG.md", "utf8").split(/^## /m).slice(1).flatMap((r) => { const head = /^(\d+\.\d+\.\d+) \((\d{4}-\d\d-\d\d)\)\n/.exec(r); return head ? [{ version: head[1], date: head[2], text: r.slice(head[0].length).trim() }] : [] })
+const catalog = { name: "OpenSal UI", registry: { namespace: CONFIG.name, homepage: CONFIG.homepage, released: CONFIG.released }, themes: THEMES, typefaces: { default: FONT.default, mono: FONT.mono, all: FONT.typefaces }, library: json("cli/package.json").version, guides, templates, releases, items, skills, sources }
 const full = { version: sha(JSON.stringify(catalog)).slice(0, 12), ...catalog }, write = (file, text) => { mkdirSync(join(file, ".."), { recursive: true }); writeFileSync(file, text) }
 write("dist/mcp/catalog.json", JSON.stringify(full))
 write("docs/generated/catalog.json", JSON.stringify(full))

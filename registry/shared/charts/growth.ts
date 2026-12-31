@@ -1,4 +1,4 @@
-import { pathOf, round, type Mark, type Scene } from "../chart"
+import { change, pathOf, round, type Mark, type Scene } from "../chart"
 
 export interface GrowthReference {
   measure: string
@@ -68,6 +68,6 @@ export function growthScene({ reference, points }: GrowthData, width: number, he
   const step = (12 / (last - first)) * (right - 44)
   return {
     width, height, marks, cross: [8, bottom], head: ["Age", `${measure} ${unit}`, "Percentile"], rows: all.map((p) => [ageText(p.months), say(p.value), percentileText(percentileOf(reference, p.months, p.value)).replace(" percentile", "")]),
-    readings: seen.map((p, i) => { const a = i ? (x(seen[i - 1].months) + x(p.months)) / 2 : x(p.months) - step / 2, b = i < seen.length - 1 ? (x(seen[i + 1].months) + x(p.months)) / 2 : x(p.months) + step / 2; return { x: x(p.months), label: ageText(p.months), area: { x: a, y: 0, width: b - a, height }, rows: [{ value: say(p.value), name: `${unit}, ${percentileText(percentileOf(reference, p.months, p.value))}` }] } }),
+    readings: seen.map((p, i) => { const a = i ? (x(seen[i - 1].months) + x(p.months)) / 2 : x(p.months) - step / 2, b = i < seen.length - 1 ? (x(seen[i + 1].months) + x(p.months)) / 2 : x(p.months) + step / 2; return { x: x(p.months), label: ageText(p.months), area: { x: a, y: 0, width: b - a, height }, dots: [{ x: x(p.months), y: y(p.value) }], note: i ? change(p.value, seen[i - 1].value, ageText(seen[i - 1].months), 1) : undefined, rows: [{ value: say(p.value), name: `${unit}, ${percentileText(percentileOf(reference, p.months, p.value))}` }] } }),
   }
 }

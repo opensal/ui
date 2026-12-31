@@ -1,4 +1,4 @@
-import { pathOf, round, type Ink, type Mark, type Scene } from "../chart"
+import { change, columns, pathOf, round, type Ink, type Mark, type Reading, type Scene } from "../chart"
 
 export type Level = "normal" | "high" | "low" | "critical"
 export interface PlotRange { /** Leave out when there is no lower limit. */ low?: number; /** Leave out when there is no upper limit. */ high?: number }
@@ -39,5 +39,7 @@ export function rangePlotScene({ points, range, levelOf = (v) => levelFor(v, ran
   marks.push({ kind: "path", d: pathOf(xs.map((x, i) => [x, y(values[i])])), stroke: "foreground", width: 2, butt: true })
   values.forEach((v, i) => marks.push(levelMark(levelOf(v, i), xs[i], y(v), i === values.length - 1 ? 6 : 4)))
   points.forEach((p, i) => marks.push({ kind: "text", x: xs[i], y: height - 4, text: p.label, anchor: "middle" }))
-  return { width, height, marks: [...marks, ...scale], readings: [], head: [], rows: [] }
+  const areas = columns(xs, height, width), usual = range && (range.low !== undefined && range.high !== undefined ? `Range ${range.low} to ${range.high}` : range.high !== undefined ? `Range up to ${range.high}` : range.low !== undefined ? `Range from ${range.low}` : undefined)
+  const readings = points.map((p, i): Reading => { const level = levelOf(p.value, i), said = level === "normal" ? (usual ? "in range" : "") : level; return { x: xs[i], label: p.label, area: areas[i], dots: [{ x: xs[i], y: y(p.value), ink: LEVEL_INK[level] }], rows: [{ value: String(p.value), name: said, ...(level !== "normal" && { level }) }], note: [i ? change(p.value, values[i - 1], points[i - 1].label) : undefined, usual].filter(Boolean).join(". ") || undefined } })
+  return { width, height, marks: [...marks, ...scale], cross: [4, height - 20], readings, head: [], rows: [] }
 }

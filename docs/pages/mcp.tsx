@@ -17,20 +17,22 @@ import { Code, Facts, go, H2, H3, List, P } from "../ui"
 
 const file = import.meta.glob<string>("../../plugin/skills/*/SKILL.md", { query: "?raw", import: "default", eager: true })
 export const SKILLS = Object.values(file).map((t) => ({ name: /^name: (.+)$/m.exec(t)![1], when: /^description: (.+)$/m.exec(t)![1] }))
-const TRY: ToolName[] = ["search_items", "view_item", "get_add_command", "safety_checklist", "which_adapter", "get_skill"], NEEDS_ITEM = ["view_item", "get_add_command", "safety_checklist"]
+const COUNT = Object.keys(TOOLS).length
+const TRY: ToolName[] = ["search_items", "view_item", "get_add_command", "safety_checklist", "which_adapter", "get_skill", "find_guide", "get_template", "whats_new"], NEEDS_ITEM = ["view_item", "get_add_command", "safety_checklist"]
 /** Runs the real tools on the real catalog, here in the page. */
 export function TryIt() {
-  const [tool, setTool] = React.useState<ToolName>("search_items"), [query, setQuery] = React.useState("blood test result"), [item, setItem] = React.useState("lab-results"), [target, setTarget] = React.useState("web"), [backend, setBackend] = React.useState("own_api"), [skill, setSkill] = React.useState("check-your-work"), [answer, setAnswer] = React.useState<{ call: string; said: Answer } | null>(null), [busy, setBusy] = React.useState(false)
-  const input = tool === "search_items" ? { query } : tool === "view_item" ? { name: item } : tool === "get_add_command" ? { names: [item], target } : tool === "safety_checklist" ? { names: [item] } : tool === "which_adapter" ? { backend } : { name: skill }
+  const [tool, setTool] = React.useState<ToolName>("search_items"), [query, setQuery] = React.useState("blood test result"), [item, setItem] = React.useState("lab-results"), [target, setTarget] = React.useState("web"), [backend, setBackend] = React.useState("own_api"), [skill, setSkill] = React.useState("check-your-work"), [answer, setAnswer] = React.useState<{ call: string; said: Answer } | null>(null), [since, setSince] = React.useState("0.7.0"), [busy, setBusy] = React.useState(false)
+  const input = tool === "search_items" || tool === "find_guide" ? { query } : tool === "get_template" ? {} : tool === "whats_new" ? { since } : tool === "view_item" ? { name: item } : tool === "get_add_command" ? { names: [item], target } : tool === "safety_checklist" ? { names: [item] } : tool === "which_adapter" ? { backend } : { name: skill }
   const run = async () => { setBusy(true); const call = `${tool}(${JSON.stringify(input)})`; try { const library = await loadLibrary(); setAnswer({ call, said: library[tool](input) }) } catch { setAnswer({ call, said: { error: "The catalog didn't load. Check your connection and try again." } }) } setBusy(false) }
   return (
     <div className="flex flex-col gap-4">
       <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); void run() }}>
         <Field className="w-full sm:w-56"><FieldLabel>Tool</FieldLabel><Select options={TRY.map((t) => ({ value: t, label: TOOLS[t].title }))} value={tool} onValueChange={(v) => setTool(v as ToolName)} /></Field>
-        {tool === "search_items" && <Field className="w-full sm:w-72"><FieldLabel>Looking for</FieldLabel><Input value={query} maxLength={120} onChange={(e) => setQuery(e.target.value)} /></Field>}
+        {(tool === "search_items" || tool === "find_guide") && <Field className="w-full sm:w-72"><FieldLabel>Looking for</FieldLabel><Input value={query} maxLength={120} onChange={(e) => setQuery(e.target.value)} /></Field>}
         {NEEDS_ITEM.includes(tool) && <Field className="w-full sm:w-64"><FieldLabel>Item</FieldLabel><Combobox options={WEB.map((d) => ({ value: d.name, label: d.title }))} value={item} onValueChange={(v) => setItem(v ?? "lab-results")} /></Field>}
         {tool === "get_add_command" && <Field className="w-full sm:w-44"><FieldLabel>Version</FieldLabel><Select options={Object.keys(TARGETS).map((t) => ({ value: t, label: { web: "React", "web-base": "React, Base UI", native: "React Native" }[t]! }))} value={target} onValueChange={(v) => setTarget(v!)} /></Field>}
         {tool === "which_adapter" && <Field className="w-full sm:w-64"><FieldLabel>Your backend</FieldLabel><Select options={[{ value: "own_api", label: "My own API" }, { value: "clinikapi", label: "ClinikAPI" }, { value: "fhir", label: "A FHIR server" }, { value: "none_yet", label: "None yet" }]} value={backend} onValueChange={(v) => setBackend(v!)} /></Field>}
+        {tool === "whats_new" && <Field className="w-full sm:w-40"><FieldLabel>Since version</FieldLabel><Input value={since} maxLength={20} onChange={(e) => setSince(e.target.value)} /></Field>}
         {tool === "get_skill" && <Field className="w-full sm:w-64"><FieldLabel>Skill</FieldLabel><Select options={SKILLS.map((s) => ({ value: s.name, label: s.name }))} value={skill} onValueChange={(v) => setSkill(v!)} /></Field>}
         <Button type="submit" disabled={busy || (tool === "search_items" && !query.trim())}>{busy && <Spinner />}Run</Button>
       </form>
@@ -39,8 +41,8 @@ export function TryIt() {
   )
 }
 
-const SKILL_NAMES: Record<string, string> = { "bill-an-insurer": "Bill an insurer", "build-a-clinical-form": "Build a clinical form", "build-a-patient-chart": "Build a patient chart", "check-your-work": "Check your work", "connect-clinikapi": "Connect ClinikAPI", "connect-fhir": "Connect a FHIR server", "connect-your-backend": "Connect your backend", "let-an-agent-help": "Let an agent help", "set-up-opensal": "Set up OpenSal", "start-a-whole-app": "Start a whole app" }
-export const AgentFlow = ({ paused, className }: { paused?: boolean; className?: string }) => <FlowLines paused={paused} className={className} label="OpenSal UI reaches Claude Code, Grok Build, VS Code and Codex through its MCP server, which has nine tools and only reads." from={<Mark size={76} />} through={{ label: "MCP server", detail: "9 tools, read only", mark: <AgentLogo id="mcp" size={20} /> }} to={AGENTS.map((a) => ({ label: a.name, mark: <AgentLogo id={a.id} /> }))} />
+const SKILL_NAMES: Record<string, string> = { "add-staff-sign-in": "Add a staff sign-in", "build-the-daily-work": "Build the daily work", "show-numbers-in-charts": "Show numbers in charts", "build-for-phones": "Build for phones", "build-a-website": "Build a website", "bill-an-insurer": "Bill an insurer", "build-a-clinical-form": "Build a clinical form", "build-a-patient-chart": "Build a patient chart", "check-your-work": "Check your work", "connect-clinikapi": "Connect ClinikAPI", "connect-fhir": "Connect a FHIR server", "connect-your-backend": "Connect your backend", "let-an-agent-help": "Let an agent help", "set-up-opensal": "Set up OpenSal", "start-a-whole-app": "Start a whole app" }
+export const AgentFlow = ({ paused, className }: { paused?: boolean; className?: string }) => <FlowLines paused={paused} className={className} label={`OpenSal UI reaches Claude Code, Grok Build, VS Code and Codex through its MCP server, which has ${COUNT} tools and only reads.`} from={<Mark size={76} />} through={{ label: "MCP server", detail: `${COUNT} tools, read only`, mark: <AgentLogo id="mcp" size={20} /> }} to={AGENTS.map((a) => ({ label: a.name, mark: <AgentLogo id={a.id} /> }))} />
 
 const HEADS = ["Editors", "Terminals and chat", "App builders on the web"] as const
 /** Every coding tool with a page of its own. */
@@ -74,11 +76,11 @@ function Server() {
 function Skills() {
   return <>
     <P>A skill is a short playbook: the steps, in order, with the mistakes to avoid. They are plain Markdown, and their code samples are type-checked on every build.</P>
-    <H2>The ten skills</H2>
+    <H2>The skills</H2>
     <ul className="grid gap-3.5 text-base/6 sm:grid-cols-2">{SKILLS.map((s) => <li key={s.name} className="rounded-[22px] border border-border bg-card px-5 py-4.5"><h3 className="text-[17px]/6 font-semibold"><a href={asset(`skills/${s.name}.md`)} className="hover:underline">{SKILL_NAMES[s.name] ?? s.name}</a></h3><p className="mt-1 text-[15px]/5.5 text-muted-foreground">{s.when}</p></li>)}</ul>
     <H2>Read one through the server</H2>
     <P>An agent connected to the MCP server can already read them with `get_skill`. Name one in your prompt.</P>
-    <Prompts items={["Read the OpenSal UI skill for a clinical form, then build a form for reported medicines.", "Follow the OpenSal UI skill check-your-work on the files I changed today."]} />
+    <Prompts items={["Read the OpenSal UI skill for a clinical form, then build a form for reported medicines.", "Follow the OpenSal UI skill check-your-work on the files I changed today.", "Read the OpenSal UI skill for staff sign-in, then add a lock screen to this app.", "Ask OpenSal UI what is new since the version this project has, and update it."]} />
     <H2>Load them in Claude Code</H2>
     <P>To have Claude Code pick them up by itself, start it with the plugin folder of our repository.</P>
     <Code label="Load the skills">claude --plugin-dir /path/to/ui/plugin</Code>
@@ -96,13 +98,13 @@ const toolPage = (t: Tool) => function ToolPage() {
     <P>{t.check}</P>
     <H2>Ask for something</H2>
     <Prompts items={t.prompts} />
-    <P>Your agent can also follow a step by step playbook. Read about the ten skills on the Agent skills page.</P>
+    <P>Your agent can also follow a step by step playbook. Read about them on the Agent skills page.</P>
     <H2>What your agent can't do with it</H2>
     <List items={CANT} />
     <H2>If something goes wrong</H2>
     {t.fixes.map(([problem, answer]) => <React.Fragment key={problem}><H3>{problem}</H3><P>{answer}</P></React.Fragment>)}
     <H2>Read more</H2>
-    <ul className="flex flex-col gap-1 text-base/6"><li><a className={go} href="/docs/mcp">What each of the nine tools does</a></li><li><a className={go} href="/docs/mcp/skills">The ten skills</a></li><li><a className={go} href={t.docs}>{`MCP in the documentation of ${t.name}`}</a></li></ul>
+    <ul className="flex flex-col gap-1 text-base/6"><li><a className={go} href="/docs/mcp">What each tool does</a></li><li><a className={go} href="/docs/mcp/skills">Agent skills</a></li><li><a className={go} href={t.docs}>{`MCP in the documentation of ${t.name}`}</a></li></ul>
   </>
 }
 export default { "/docs/mcp": Server, "/docs/mcp/skills": Skills, ...Object.fromEntries(TOOLS_LIST.map((t) => [toolPath(t), toolPage(t)])) } as Record<string, () => React.ReactNode>
