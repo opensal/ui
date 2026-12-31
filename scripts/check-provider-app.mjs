@@ -1,5 +1,5 @@
-// Makes the staff app the way anybody would, bundles it for iPhone, Android and the browser, and works in it at four sizes.
-//   npm run templates && npm run check:staff-app
+// Makes the provider app the way anybody would, bundles it for iPhone, Android and the browser, and works in it at four sizes.
+//   npm run templates && npm run check:provider-app
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { createServer } from "node:http"
@@ -10,7 +10,7 @@ import { run } from "./new-app.mjs"
 
 const PORT = 4392, U = `http://localhost:${PORT}`, SIZES = { small: [320, 640], phone: [390, 844], tablet: [820, 1180], wide: [1180, 820] }
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".ttf": "font/ttf" }
-const box = mkdtempSync(join(tmpdir(), "opensal-staff-")), app = process.env.APP ?? join(box, "staff"), out = join(app, "dist")
+const box = mkdtempSync(join(tmpdir(), "opensal-provider-")), app = process.env.APP ?? join(box, "staff"), out = join(app, "dist")
 const bundle = (platform, env = {}, to = out) => run(app, "env", ...Object.entries({ EXPO_NO_TELEMETRY: "1", ...env }).map(([k, v]) => `${k}=${v}`), "npx", "expo", "export", "--platform", platform, "--output-dir", to)
 const button = (p, name) => p.getByRole("button", { name, exact: typeof name === "string" }).last(), press = (p, name) => button(p, name).click(), sees = (p, text) => p.getByText(text).last().waitFor(), tab = (p, name) => p.getByRole("tablist").filter({ hasText: "Calendar" }).getByRole("tab", { name: new RegExp(`^${name}`) }).click()
 
@@ -87,12 +87,12 @@ async function offline(p, size) {
 /** Locking by hand, and somebody else after them. */
 async function leave(p) { if (await button(p, "Back").isVisible().catch(() => false)) await press(p, "Back"); await tab(p, "More"); await press(p, "Lock now"); await sees(p, "Dr. Test, you locked this."); await press(p, "Sign in as somebody else"); await button(p, "Use a passkey").waitFor(); assert.equal(await p.getByText("Rowan Sample").count(), 0, "signed out means out") }
 
-/** The pictures of the guide: PICTURES=yes writes them to docs/public/staff. On a phone there is room on top for its clock. */
+/** The pictures of the guide: PICTURES=yes writes them to docs/public/provider-app. On a phone there is room on top for its clock. */
 async function pictures() {
-  mkdirSync("docs/public/staff", { recursive: true })
+  mkdirSync("docs/public/provider-app", { recursive: true })
   for (const colorScheme of ["light", "dark"]) for (const [width, height, room] of [[390, 797, 47], [1180, 820, 0]]) {
     const p = await browser.newPage({ viewport: { width, height }, colorScheme, deviceScaleFactor: 2, reducedMotion: "reduce" }); p.setDefaultTimeout(9000)
-    const keep = async (name) => { await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400); const png = (await p.screenshot()).toString("base64"); const webp = await p.evaluate(async ([data, top]) => { const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height + top; const x = c.getContext("2d"); x.drawImage(i, 0, top); if (top) x.drawImage(i, 0, 0, i.width, 1, 0, 0, i.width, top); return c.toDataURL("image/webp", 0.86).split(",")[1] }, [png, room * 2]); writeFileSync(`docs/public/staff/${name}-${colorScheme}.webp`, Buffer.from(webp, "base64")) }
+    const keep = async (name) => { await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400); const png = (await p.screenshot()).toString("base64"); const webp = await p.evaluate(async ([data, top]) => { const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height + top; const x = c.getContext("2d"); x.drawImage(i, 0, top); if (top) x.drawImage(i, 0, 0, i.width, 1, 0, 0, i.width, top); return c.toDataURL("image/webp", 0.86).split(",")[1] }, [png, room * 2]); writeFileSync(`docs/public/provider-app/${name}-${colorScheme}.webp`, Buffer.from(webp, "base64")) }
     await enter(p); if (!room) { await tab(p, "Patients"); await press(p, /^Rowan Sample/); await sees(p, "Allergic to penicillin"); await keep("tablet"); await p.close(); continue }
     await keep("today"); await press(p, "Open chart"); await sees(p, "Allergic to penicillin"); await keep("chart"); await press(p, "Start visit"); await press(p, "Rowan said yes"); await press(p, "Start listening"); await sees(p, /do an ECG/); await p.evaluate(() => { for (const e of document.querySelectorAll("div")) if (e.scrollTop) e.scrollTop = 0 }); await keep("visit"); await p.close()
   }
@@ -100,7 +100,7 @@ async function pictures() {
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
 try {
-  if (!process.env.APP) await run(box, process.execPath, resolve("cli/opensal.mjs"), "create", "staff", "--template", resolve("dist/templates/staff-app"))
+  if (!process.env.APP) await run(box, process.execPath, resolve("cli/opensal.mjs"), "create", "staff", "--template", resolve("dist/templates/provider-app"))
   await run(app, "npm", "run", "typecheck"); await run(app, "npx", "tsc", "--noEmit", "--noUnusedLocals", "--noUnusedParameters")
   // A real app must never answer with the made-up sign-in and the made-up people by accident.
   await bundle("web"); let close = await serve(out); { const p = await browser.newPage(); await p.goto(U); await p.waitForTimeout(1500); if (await p.getByLabel("Work email").count()) { await p.getByLabel("Work email").fill("dr.test@example.com"); await p.getByLabel("Password").fill("x"); await press(p, "Continue"); await p.waitForTimeout(600) } assert.equal(await p.getByText(/Check your phone|Rowan Sample/).count(), 0, "a real build shows no sample without being asked to"); await p.close() } await close()
@@ -109,11 +109,11 @@ try {
   for (const size of process.env.SIZE ? process.env.SIZE.split(",") : Object.keys(SIZES)) {
     const [width, height] = SIZES[size], context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", hasTouch: true }), wrong = [], open = async () => { const p = await context.newPage(); p.setDefaultTimeout(9000); await p.clock.install({ time: new Date("2026-12-30T09:28:00") }); p.on("pageerror", (e) => wrong.push(String(e))); p.on("console", (m) => { if (m.type() === "error" && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) wrong.push(m.text()) }); return p }
     let p = await open(); await door(p, size); await p.close(); p = await open()
-    for (const part of [places, critical, visit, inbox, offline, leave]) await part(p, size).catch(async (e) => { await p.screenshot({ path: "/tmp/staff-app-failed.png" }).catch(() => {}); e.message = `${size}, ${part.name}: ${e.message}`; throw e })
-    assert.deepEqual(wrong, [], size); await context.close(); console.log(`staff-app: used on ${size}, ${width} by ${height}`)
+    for (const part of [places, critical, visit, inbox, offline, leave]) await part(p, size).catch(async (e) => { await p.screenshot({ path: "/tmp/provider-app-failed.png" }).catch(() => {}); e.message = `${size}, ${part.name}: ${e.message}`; throw e })
+    assert.deepEqual(wrong, [], size); await context.close(); console.log(`provider-app: used on ${size}, ${width} by ${height}`)
   }
   await close()
   // The phones themselves: everything an iPhone and an Android phone would be given.
   if (!process.env.APP) for (const platform of ["ios", "android"]) { const to = join(box, platform); await bundle(platform, {}, to); assert.ok(readdirSync(join(to, "_expo/static/js", platform)).length, `${platform} has a bundle`) }
-  await run(app, process.execPath, resolve("cli/opensal.mjs"), "status", ...(process.env.APP ? [] : ["--strict"])); console.log("staff-app: made, typed, and bundled for iPhone, Android and the browser")
+  await run(app, process.execPath, resolve("cli/opensal.mjs"), "status", ...(process.env.APP ? [] : ["--strict"])); console.log("provider-app: made, typed, and bundled for iPhone, Android and the browser")
 } finally { await browser.close(); rmSync(box, { recursive: true, force: true }) }

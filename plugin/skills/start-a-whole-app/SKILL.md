@@ -1,11 +1,11 @@
 ---
 name: start-a-whole-app
-description: Use when somebody wants a complete EHR app or a phone app for clinic staff to begin from, or wants to update an app made from a template.
+description: Use when somebody wants a complete EHR app or a phone app for providers to begin from, or wants to update an app made from a template.
 ---
 
 # Start a whole app
 
-There are two. `full-ehr` is a Next.js app for a whole clinic. `staff-app` is an Expo app for phones and tablets. Ask `get_template` for what one has, its version and its commands.
+There are two. `full-ehr` is a Next.js app for a whole clinic. `provider-app` is an Expo app for phones and tablets. Ask `get_template` for what one has, its version and its commands.
 
 ## The Full EHR
 
@@ -17,9 +17,9 @@ There are two. `full-ehr` is a Next.js app for a whole clinic. `staff-app` is an
 4. **Services.** Video, cards and claims are tests until their keys are in `.env.local`. Never ask for a key in a chat, never print one, and never commit that file.
 5. **Take out what isn't needed.** Delete the folder in `app` and in `features`, and its line in `features/frame/places.ts`.
 
-## The staff app
+## The provider app
 
-`npx @opensal/ui@latest create my-staff-app --template staff-app` makes an Expo app for the people who work in a clinic: sign-in, today, patients, charts, results, a visit with dictation, an inbox, refills and the calendar. It is a preview with made-up people too, and needs the same reviews.
+`npx @opensal/ui@latest create my-provider-app --template provider-app` makes an Expo app for doctors, nurse practitioners and other providers: sign-in, today, patients, charts, results, a visit with dictation, an inbox, refills and the calendar. It is a preview with made-up people too, and needs the same reviews.
 
 1. **Records and sign-in.** Write a `Source` for `data/source.ts` and a `Door` for `data/door.ts`, and return them from `data/index.ts`. Both only ask the clinic's own server, which decides everything. Throw `Refused` with the word that fits: `NEEDS_PROOF` makes the app ask who it is again.
 2. **Keep nothing on the device.** Not in storage, not in an address, not in a notification. The session goes in the phone's secure store.

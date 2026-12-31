@@ -33,9 +33,9 @@ test("a new project has every file, its packages with exact versions, and passes
   assert.ok(pkg.dependencies["@ui-sdk/react"] && pkg.dependencies["@fontsource/caveat"]); const s = tool(app, "status", "--strict"); assert.ok(s.ok, s.text); assert.match(s.text, /Made from full-ehr/)
   const base = JSON.parse(read(make(undefined, "--target", "web-base"), "package.json")).dependencies; assert.ok(base["@base-ui/react"] && !base["@ui-sdk/react"])
 })
-test("the staff app is made for phones, keeps its own fonts, and has no key, no secret and nothing that is kept on the device", () => {
-  const r = tool(box, "create", "Our Staff", "--template", resolve("dist/templates/staff-app"), "--no-install"); assert.ok(r.ok, r.text); const app = join(box, "Our Staff"), pkg = JSON.parse(read(app, "package.json")), made = JSON.parse(readFileSync("dist/templates/staff-app/template.json", "utf8"))
-  assert.equal(pkg.name, "our-staff"); assert.ok(pkg.dependencies["expo-router"] && !pkg.dependencies["@ui-sdk/react"] && !pkg.dependencies.next); const s = tool(app, "status", "--strict"); assert.ok(s.ok, s.text); assert.match(s.text, /Made from staff-app/); assert.doesNotMatch(r.text, /expo-font/)
+test("the provider app is made for phones, keeps its own fonts, and has no key, no secret and nothing that is kept on the device", () => {
+  const r = tool(box, "create", "Our Providers", "--template", resolve("dist/templates/provider-app"), "--no-install"); assert.ok(r.ok, r.text); const app = join(box, "Our Providers"), pkg = JSON.parse(read(app, "package.json")), made = JSON.parse(readFileSync("dist/templates/provider-app/template.json", "utf8"))
+  assert.equal(pkg.name, "our-providers"); assert.ok(pkg.dependencies["expo-router"] && !pkg.dependencies["@ui-sdk/react"] && !pkg.dependencies.next); const s = tool(app, "status", "--strict"); assert.ok(s.ok, s.text); assert.match(s.text, /Made from provider-app/); assert.doesNotMatch(r.text, /expo-font/)
   for (const [path, id] of Object.entries(made.files)) if (/\.tsx?$/.test(path)) { const text = made.sources[id]; assert.doesNotMatch(text, /AsyncStorage|localStorage|sessionStorage|expo-file-system|expo-sqlite|console\.|\bfetch\(/, path); assert.doesNotMatch(text, /#[0-9a-f]{6}\b/i, path) }
   assert.ok(!Object.keys(made.sources).some((id) => /EXPO_PUBLIC_\w*(KEY|SECRET|TOKEN)/.test(made.sources[id])))
 })

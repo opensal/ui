@@ -11,7 +11,8 @@ import { Note, Say, Words } from "../ui"
 const phones = (names: string[]) => <div className="flex h-75 items-start justify-center gap-9 overflow-hidden rounded-[26px] bg-amber-surface pt-9 md:h-95">{names.map((n, i) => <DeviceFrame key={n} className={`w-55 ${i ? "max-md:hidden" : ""}`}><Both src={(t) => `phones/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
 /** A name for each version, in the words of somebody who uses it. The rest comes from CHANGELOG.md. */
 const ABOUT: Record<string, { title: string; picture?: React.ReactNode }> = {
-  "0.9.0": { title: "A staff app for phones and tablets", picture: <div className="flex h-75 items-start justify-center gap-9 overflow-hidden rounded-[26px] bg-blue-surface pt-9 md:h-95">{["today", "chart", "visit"].map((n, i) => <DeviceFrame key={n} className={`w-55 ${i ? "max-md:hidden" : ""}`}><Both src={(t) => `staff/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div> },
+  "0.9.1": { title: "The Provider app gets its name" },
+  "0.9.0": { title: "A whole app for phones and tablets", picture: <div className="flex h-75 items-start justify-center gap-9 overflow-hidden rounded-[26px] bg-blue-surface pt-9 md:h-95">{["today", "chart", "visit"].map((n, i) => <DeviceFrame key={n} className={`w-55 ${i ? "max-md:hidden" : ""}`}><Both src={(t) => `provider-app/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div> },
   "0.8.0": { title: "A real sign-in for clinic staff, an inbox, dictation and a calendar, and charts that answer", picture: phones(["inbox", "dictation", "schedule"]) },
   "0.7.0": { title: "Screens for signing in through a hospital", picture: phones(["connecthospital", "appaccess", "sessionended"]) },
   "0.6.0": { title: "Connect a FHIR server, with SMART sign-in" },
