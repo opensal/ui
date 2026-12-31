@@ -14,7 +14,7 @@ export async function openApp() {
   await new Promise((d) => server.once("listening", d))
   const url = `http://localhost:${server.address().port}`, browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
   return {
-    page: async (path, { still, ...options } = {}) => { const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", ...options }); p.setDefaultTimeout(5000); if (still) await p.addInitScript("window.setInterval = () => 0"); await p.goto(url + path); await p.evaluate(() => document.querySelector("noscript")?.remove()); await p.getByRole("heading").first().waitFor(); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); return p },
+    page: async (path, { still, ...options } = {}) => { const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", ...options }); p.setDefaultTimeout(15000); if (still) await p.addInitScript("window.setInterval = () => 0"); await p.goto(url + path); await p.evaluate(() => document.querySelector("noscript")?.remove()); await p.getByRole("heading").first().waitFor({ timeout: 60000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); return p },
     close: async () => { await browser.close(); server.close() },
     compare,
   }

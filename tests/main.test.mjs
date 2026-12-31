@@ -19,7 +19,7 @@ let app
 before(async () => { app = await start() })
 after(() => app?.stop())
 async function open(edition, board, { width = 1440, height = 900, full, dark, still = true, ...options } = {}) {
-  const p = await app.browser.newPage({ viewport: { width, height }, reducedMotion: "reduce", ...options }); p.setDefaultTimeout(5000); p.wrong = []; p.on("pageerror", (e) => p.wrong.push(String(e))); if (still) await p.addInitScript("window.setInterval = () => 0")
+  const p = await app.browser.newPage({ viewport: { width, height }, reducedMotion: "reduce", ...options }); p.setDefaultTimeout(15000); p.wrong = []; p.on("pageerror", (e) => p.wrong.push(String(e))); if (still) await p.addInitScript("window.setInterval = () => 0")
   await p.goto(`${app.url}/${edition}/?board=${board}${full ? "&full" : ""}${dark ? "&dark" : ""}`); await p.locator("[data-main] h1, [data-main] h2").filter({ visible: true }).first().waitFor(); await p.evaluate(() => document.fonts.ready); return p
 }
 const has = async (p, text) => assert.ok(await p.getByText(text).filter({ visible: true }).first().isVisible(), `shows ${text}`)

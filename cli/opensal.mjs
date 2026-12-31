@@ -17,7 +17,7 @@ const HELP = `OpenSal UI: adds components to your project. The files are yours t
 
 npx @opensal/ui <command>
 
-  create <folder>           Start a whole app from a template: --template full-ehr or staff-app
+  create <folder>           Start a whole app from a template: --template full-ehr or provider-app
   init                      Set this project up: colors, type and a place for the files
   add <item...>             Add items, and everything they need
   connect <backend>         Add the server route for records: ${Object.keys(BACKENDS).join(", ")}
@@ -179,6 +179,7 @@ async function main(argv) {
   if (command === "create") {
     if (rest.length !== 1) throw new Problem("Say which folder to make, like `npx @opensal/ui create my-clinic --template full-ehr`.")
     if (options["dry-run"]) throw new Problem("create only ever writes in a new folder, so it has no dry run.")
+    if (options.template === "staff-app") { options.template = "provider-app"; say("staff-app is now called provider-app.\n") }
     const template = openTemplate(options.template ?? "full-ehr"), files = openFiles(); checkTool(template, files.version)
     const target = template.target ?? options.target ?? "web"
     if (options.target && (template.target ? options.target !== template.target : !["web", "web-base"].includes(options.target))) throw new Problem(template.target ? `${template.title} is for phones and tablets, so its target is ${template.target}.` : `${template.title} is for the web: --target web or web-base.`)

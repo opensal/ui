@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "Staff app",
-    "slug": "staff-app",
-    "scheme": "staffapp",
+    "name": "Provider app",
+    "slug": "provider-app",
+    "scheme": "providerapp",
     "version": "0.1.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.example.staff",
+      "bundleIdentifier": "com.example.provider",
       "infoPlist": {
         "NSFaceIDUsageDescription": "To open the app again, and before you sign."
       }
     },
     "android": {
-      "package": "com.example.staff",
+      "package": "com.example.provider",
       "allowBackup": false,
       "permissions": [
         "android.permission.USE_BIOMETRIC"

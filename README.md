@@ -69,7 +69,7 @@ Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https
 | **Billing or insurance software** | [The CMS-1500 claim form](https://opensal.dev/docs/build/cms-1500-claims), [coverage](https://opensal.dev/components/patient-insurance) and [enrollment](https://opensal.dev/components/provider-enrollment) |
 | **A dashboard or remote monitoring** | [Eleven charts](https://opensal.dev/components#charts) you can read by keyboard or as a table |
 | **An EHR or clinic software** | [A patient chart](https://opensal.dev/docs/build/patient-chart), screens for eight specialties, or [the whole app](https://opensal.dev/templates/full-ehr) from one command |
-| **A phone app for clinic staff** | [The staff app](https://opensal.dev/docs/build/staff-app), for phones and tablets, from one command |
+| **A phone app for providers** | [The provider app](https://opensal.dev/docs/build/provider-app), for phones and tablets, from one command |
 | **An AI agent for health** | [An agent bridge](https://opensal.dev/docs/build/ai-agents) that asks a person before it saves |
 
 A whole app to start from, in Next.js, with sample data:
@@ -81,7 +81,7 @@ npx @opensal/ui@latest create my-app --template full-ehr
 Or one for phones and tablets, in Expo:
 
 ```bash
-npx @opensal/ui@latest create my-staff-app --template staff-app
+npx @opensal/ui@latest create my-provider-app --template provider-app
 ```
 
 ## Why builders use it

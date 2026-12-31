@@ -38,7 +38,7 @@ export const SECTIONS: Section[] = [
   ] },
   { title: "Build", file: "build", pages: [
     { path: "/docs/build/full-ehr-app", title: "Full EHR app", icon: HomeIcon, detail: "A whole clinic, from one command." },
-    { path: "/docs/build/staff-app", title: "Staff app for phones", icon: SmartphoneIcon, detail: "Phones and tablets, in Expo." },
+    { path: "/docs/build/provider-app", title: "Provider app for phones", icon: SmartphoneIcon, detail: "Phones and tablets, in Expo." },
     { path: "/docs/build/staff-sign-in", title: "Staff sign-in", icon: LockIcon, detail: "Two steps, rights and a log." },
     { path: "/docs/build/patient-chart", title: "Patient chart", icon: UserIcon, detail: "The record on one page." },
     { path: "/docs/build/intake-forms", title: "Intake forms", icon: EditIcon, detail: "Ask before the visit." },
@@ -66,7 +66,7 @@ export const PATHS: string[] = ["/", "/templates/full-ehr", "/components", "/rea
 /** The order for "next" and "before". */
 export const READING = [...PLACES.map((p) => p.path), "/components", ...WEB.map((d) => d.path)]
 /** Pages that moved. The host sends the old address on to the new one. */
-export const MOVED: Record<string, string> = { "/docs/full-ehr-app": "/docs/build/full-ehr-app", "/docs/coding-agents": "/docs/mcp", "/docs/agents-in-your-app": "/docs/build/ai-agents", "/docs/your-data": "/docs/data", "/docs/react-native": "/docs/installation/expo", "/components/data-clinikehr": "/components/data-clinikapi" }
+export const MOVED: Record<string, string> = { "/docs/full-ehr-app": "/docs/build/full-ehr-app", "/docs/coding-agents": "/docs/mcp", "/docs/agents-in-your-app": "/docs/build/ai-agents", "/docs/your-data": "/docs/data", "/docs/react-native": "/docs/installation/expo", "/components/data-clinikehr": "/components/data-clinikapi", "/docs/build/staff-app": "/docs/build/provider-app" }
 
 const OLD: Record<string, string> = { start: "/docs", "whole-app": "/docs/build/full-ehr-app", "coding-agents": "/docs/mcp", safety: "/docs/safety-rules", agents: "/docs/build/ai-agents", "your-data": "/docs/data", phones: "/docs/installation/expo", theming: "/docs/theming", accessibility: "/docs/accessibility" }
 /** Where a link from before the pages had addresses goes now, like `#lab-results`. */

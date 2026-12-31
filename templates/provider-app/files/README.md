@@ -1,6 +1,6 @@
-# Your staff app
+# Your provider app
 
-This app was made with the Staff app template of [OpenSal UI](https://opensal.dev). It is for the people who work in a clinic, on their phone or a tablet. Every file here is yours to change.
+This app was made with the Provider app template of [OpenSal UI](https://opensal.dev). It is for doctors, nurse practitioners and other providers, on their phone or a tablet. Every file here is yours to change.
 
 ```
 npm run dev

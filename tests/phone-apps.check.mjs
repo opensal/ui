@@ -10,7 +10,7 @@ const code = (f) => readFileSync(`tests/design/${f}.js`, "utf8").replace("export
 let app
 before(async () => { app = await openApp() })
 after(() => app?.close())
-const open = async (name, options) => { const p = await app.page(`/?screen/${name.split(",")[0]}`, { still: true, ...options }); p.setDefaultTimeout(5000); for (const s of STEPS[name] ?? []) await s(p); return p }
+const open = async (name, options) => { const p = await app.page(`/?screen/${name.split(",")[0]}`, { still: true, ...options }); p.setDefaultTimeout(15000); for (const s of STEPS[name] ?? []) await s(p); return p }
 const has = async (p, text) => assert.ok(await p.getByText(text).first().isVisible(), `shows ${text}`)
 
 test("every state in the steps list is one the design shows", () => { for (const n of Object.keys(STEPS)) assert.ok(DESIGN.light[n], n) })

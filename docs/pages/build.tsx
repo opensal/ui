@@ -18,7 +18,7 @@ function WholeApp() {
     <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need the real sign-in, your own server for records, and a clinical and a security review.</P>
     <H2>What is in it</H2>
     <List items={["Sign-in with a second step, inviting staff, and what each role may see.", "The day, the calendar, patients, the chart, orders, results and a shared inbox.", "Video visits, intake forms and signing.", "Invoices, card payments, claims, patient and provider insurance, and enrollments.", "Reports, and settings for the clinic, services, hours, devices and appearance."]} />
-    <P>For phones and tablets there is a template of its own: see Staff app for phones.</P>
+    <P>For phones and tablets there is a template of its own: see Provider app for phones.</P>
     <H2>Make it yours</H2>
     <List items={["Every file is yours to change. `data/source.ts` lists what the screens ask for: write the same functions for your own records.", "The sample sign-in refuses to run in production. The real one waits for your database: see Staff sign-in.", "Delete a section you don't need: its folder in `app` and in `features`, and its line in `features/frame/places.ts`."]} />
     <H2>Real services</H2>
@@ -32,18 +32,18 @@ function WholeApp() {
     <P>Your changes and ours are combined. Where both changed the same lines, the file shows both and you choose. A file you deleted stays away.</P>
   </>
 }
-const PHONE = ["today", "chart", "visit", "inbox"], SAYS: Record<string, string> = { today: "The day, with who comes next and what waits", chart: "A chart with a critical result on top", visit: "A visit while the app listens", inbox: "The inbox" }
-function StaffApp() {
+const PHONE = ["today", "chart", "visit"], SAYS: Record<string, string> = { today: "The day, with who comes next and what waits", chart: "A chart with a critical result on top", visit: "A visit while the app listens" }
+function ProviderApp() {
   return <>
-    <div className="flex h-95 items-start justify-center gap-6 overflow-hidden rounded-[26px] bg-violet-surface px-6 pt-9 md:h-120">{PHONE.map((n, i) => <DeviceFrame key={n} className={`w-55 shrink-0 ${["", "max-sm:hidden", "max-lg:hidden", "hidden"][i]}`}><Both src={(t) => `staff/${n}-${t}.webp`} alt={`${SAYS[n]}, with made-up people`} width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
+    <div className="flex h-95 items-start justify-center gap-6 overflow-hidden rounded-[26px] bg-violet-surface px-6 pt-9 md:h-120">{PHONE.map((n, i) => <DeviceFrame key={n} className={`w-55 shrink-0 ${["", "max-sm:hidden", "max-[1439px]:hidden"][i]}`}><Both src={(t) => `provider-app/${n}-${t}.webp`} alt={`${SAYS[n]}, with made-up people`} width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
     <H2>Create it</H2>
-    <Run label="An app for phones">{`npx @opensal/ui@latest create my-staff-app --template staff-app\ncd my-staff-app\nnpm run dev`}</Run>
+    <Run label="An app for phones">{`npx @opensal/ui@latest create my-provider-app --template provider-app\ncd my-provider-app\nnpm run dev`}</Run>
     <P>Scan the code with a phone, or open it in a simulator or a browser. Any email, any password and any six numbers let you in.</P>
     <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need your own server, a real sign-in, and a clinical, a security and a legal review.</P>
     <H2>What is in it</H2>
     <List items={["Sign-in with a passkey or a sign-in app, setting up the second step, and backup codes.", "Today: who comes next, what waits for you, and the rest of the day.", "Finding a patient, and the chart, with a critical result on top until somebody has acknowledged it.", "A visit that listens after the patient said yes, writes a draft, and waits for a person to read it and sign.", "An inbox for patients, results, refills and the team, and the calendar.", "Seven color themes, light and dark."]} />
     <H2>On a tablet</H2>
-    <Both src={(t) => `staff/tablet-${t}.webp`} alt="A chart beside the list of patients on a tablet, with made-up people" width={1180} height={820} className="h-auto w-full rounded-[22px] border border-border" />
+    <Both src={(t) => `provider-app/tablet-${t}.webp`} alt="A chart beside the list of patients on a tablet, with made-up people" width={1180} height={820} className="h-auto w-full rounded-[22px] border border-border" />
     <P>The five places move from the bottom to the left edge. The list of patients stays beside the chart, and the inbox beside the message.</P>
     <H2>Connect your server</H2>
     <P>The screens ask only two files, and your own server answers. `data/source.ts` is for records, and `data/door.ts` is for signing in. Write the same functions, and return them from `data/index.ts`.</P>
@@ -178,4 +178,4 @@ function AgentsInApp() {
     <P>A tick box, switch or select that saves as soon as it changes needs an `agentConfirm` too, because an agent may fill in fields freely. Write `agentConfirm` so a person knows exactly what will happen, with the names and numbers in it. React Native has no agent support yet, so there only a person can press anything.</P>
   </>
 }
-export default { "/docs/build/full-ehr-app": WholeApp, "/docs/build/staff-app": StaffApp, "/docs/build/staff-sign-in": StaffSignIn, "/docs/build/patient-chart": PatientChart, "/docs/build/intake-forms": Intake, "/docs/build/video-visits": Video, "/docs/build/esignature": Signing, "/docs/build/cms-1500-claims": Claims, "/docs/build/ai-agents": AgentsInApp } as Record<string, () => React.ReactNode>
+export default { "/docs/build/full-ehr-app": WholeApp, "/docs/build/provider-app": ProviderApp, "/docs/build/staff-sign-in": StaffSignIn, "/docs/build/patient-chart": PatientChart, "/docs/build/intake-forms": Intake, "/docs/build/video-visits": Video, "/docs/build/esignature": Signing, "/docs/build/cms-1500-claims": Claims, "/docs/build/ai-agents": AgentsInApp } as Record<string, () => React.ReactNode>

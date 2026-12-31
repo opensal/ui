@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.9.0 (2026-12-30)
+## 0.9.1 (2026-12-31)
+
+The staff app has a better name: the Provider app.
+
+- `npx @opensal/ui@latest create my-provider-app --template provider-app` makes it. It is for doctors, nurse practitioners and other providers. The screens are the same as in 0.9.0.
+- Its package is `@opensal/template-provider-app`. The old name, `staff-app`, still works in `create` and gives you the new one.
+- If you made an app from `staff-app` 0.1.0, it goes on working. To follow new versions, make a new one from `provider-app` and move your changes over.
+- The guide has the new name too. Its old address sends you there.
+- The Full EHR template is 0.5.2, made with this version.
+
+## 0.9.0 (2026-12-31)
 
 A second whole app to start from: a staff app for phones and tablets.
 
