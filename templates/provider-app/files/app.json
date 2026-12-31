@@ -3,7 +3,7 @@
     "name": "Provider app",
     "slug": "provider-app",
     "scheme": "providerapp",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -78,6 +78,13 @@
       [
         "expo-local-authentication",
         {
+          "faceIDPermission": "To open the app again, and before you sign."
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
           "faceIDPermission": "To open the app again, and before you sign."
         }
       ]

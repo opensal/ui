@@ -9,6 +9,7 @@ These are the parts our own site is made of. They are for the web only.
 
 - **Top and bottom:** `site-bar` has the menus and becomes one button on a phone. `site-footer` has the links, the small print, a button that holds everything still, and your name as wide as the page.
 - **The first thing people see:** `opening-cards`, `timed-tabs`, `flow-lines` and `device-frame`.
+- **Asking first:** `cookie-choice` asks before analytics start. Load nothing and store nothing until `onChoose(true)`, keep the answer yourself, treat Global Privacy Control as a no, and let people change their mind on the privacy page.
 - **Docs:** `code-block`, `example-frame`, `on-this-page`, `page-links`, `library-tile`, `split-button` and `look-bar`.
 
 ```tsx

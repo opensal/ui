@@ -1,7 +1,7 @@
 // Whether this visit may be counted. Nothing is loaded, sent or stored before somebody says yes, and a no is kept as a no.
 import * as React from "react"
+import { CookieChoice } from "@/components/opensal/site/cookie-choice"
 import { Button } from "@/components/opensal/ui/button"
-import { CookieChoice } from "./cookie-choice"
 import { ONE_PAGE } from "./routes"
 
 const KEY = "cookies"

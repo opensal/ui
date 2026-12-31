@@ -1,7 +1,6 @@
 import "server-only"
 
 import { createHash, randomBytes, randomUUID } from "node:crypto"
-import { headers } from "next/headers"
 
 import { auth, goodPassword, secondSteps } from "@/lib/auth"
 import { rows, together } from "@/lib/db"
@@ -9,6 +8,7 @@ import { sendMail } from "@/lib/mail"
 import { endAll, tryPassword } from "@/lib/real-session"
 import type { StaffMember } from "@/lib/session"
 import { LOGGED, note, type Logged } from "@/lib/staff-log"
+import { theirHeaders } from "@/lib/their-headers"
 import type { Settings } from "./settings"
 import type { Source } from "./source"
 import { JOBS, RIGHT_IDS, rightsOf, RULES, type Colleague, type DayHours, type ExtraJob, type Invite, type Job, type License, type Moment, type Reach, type Right, type Rule } from "./team"
@@ -28,7 +28,7 @@ const step = (title: string, detail: string, state: Moment["state"]): Moment => 
 const LINES = `select s.*, i.ends, i.sent, exists(select 1 from "twoFactor" t where t."userId" = s.user_id and t.verified) app, exists(select 1 from passkey p where p."userId" = s.user_id) passkey from staff s left join staff_invite i on i.staff_id = s.id`
 /** One colleague of the same clinic. Somebody of another clinic is as unknown as somebody who doesn't exist. */
 const one = async (who: StaffMember, id: string) => (await rows<Line>(`${LINES} where s.id = $1 and s.clinic_id = $2`, [id, who.clinic.id]))[0] ?? refuse("No such colleague")
-const log = async (what: Logged, who: StaffMember, to?: string, detail?: string) => note(what, { staff: who.id, clinic: who.clinic.id, to, detail, headers: await headers() })
+const log = async (what: Logged, who: StaffMember, to?: string, detail?: string) => note(what, { staff: who.id, clinic: who.clinic.id, to, detail, headers: await theirHeaders() })
 
 function colleague(l: Line): Colleague {
   const left = l.license?.ends ? Math.floor((Date.parse(l.license.ends) - Date.now()) / 864e5) : NaN, ended = !!l.ends && l.ends < new Date(), waits = l.state === "invited" || l.state === "joining", check = l.job === "clinician" && !l.license_checked && l.state === "working"
@@ -94,7 +94,7 @@ export function staff(from: Source): Source {
         await rows(`insert into staff (id, clinic_id, user_id, email, name, initials, job, owner, about, places, rights, reach, state, npi, license, license_checked) values ($1, $2, $3, $4, $5, $6, $7, true, $8, $9, $10, 'all', 'working', $11, $12, $13)`, [randomUUID(), id, person.user, person.email, c.person, initials(c.person), c.npi ? "clinician" : "desk", c.kind, places, RIGHT_IDS, c.npi || null, c.license?.number ? JSON.stringify(c.license) : null, !!(c.npi && c.license?.number)], on)
         const all = []; for (const i of c.invites) all.push(await add(on, id, c.person, { ...i, places, rights: rightsOf(i.job), reach: i.job === "desk" || i.job === "billing" ? "names" : "all" })); return all
       })
-      await note("clinic-made", { user: person.user, clinic: id, headers: await headers() }); for (const l of sent) await sendLink(l, c.clinic, c.person)
+      await note("clinic-made", { user: person.user, clinic: id, headers: await theirHeaders() }); for (const l of sent) await sendLink(l, c.clinic, c.person)
     },
     async invitation(token) {
       const l = await live(token); if (!l || !l.ends) return null
@@ -105,7 +105,7 @@ export function staff(from: Source): Source {
       const l = await live(token); if (!l || !l.ends || l.ends < new Date() || !person || l.user_id !== person.user) return refuse("This link has ended")
       const has = await secondSteps(person.user); if (!has.app && !has.passkey) refuse("Set up the second step first")
       await together(async (on) => { await rows(`update staff set state = 'working', name = $2, initials = $3, phone = $4, npi = $5, license = $6, details = details || $7 where id = $1`, [l.id, x.name, initials(x.name), x.phone, l.job === "clinician" ? x.npi : null, l.job === "clinician" ? JSON.stringify(x.license) : null, JSON.stringify({ credentials: x.credentials, languages: x.languages, about: x.about, trained: x.trained })], on); await rows(`delete from staff_invite where staff_id = $1`, [l.id], on) })
-      await note("joined", { user: person.user, headers: await headers() })
+      await note("joined", { user: person.user, headers: await theirHeaders() })
     },
     async askForNewInvite(token) {
       const l = await live(token); if (!l) return
@@ -144,7 +144,7 @@ export function staff(from: Source): Source {
     async noteTo(who, id, words) { const l = await one(who, id); await from.writeToStaff(who, { to: l.name, about: "A note", words, high: false }); await sendMail(l.email, `${who.name} left you a note`, ["Read it in the app. Notes never go in an email, because they may be about a patient.", `${app()}/inbox`]) },
 
     async settings(who) {
-      const s = await from.settings(who), [me, mine, keys, all, [pass]] = await Promise.all([one(who, who.id), auth().api.getSession({ headers: await headers() }), rows<{ id: string; name: string | null; createdAt: Date | null }>(`select p.id, p.name, p."createdAt" from passkey p join staff s on s.user_id = p."userId" where s.id = $1`, [who.id]), rows<{ id: string; userAgent: string | null; seenAt: Date }>(`select x.id, x."userAgent", x."seenAt" from session x join staff s on s.user_id = x."userId" where s.id = $1 and x.strong and x."expiresAt" > now() order by x."seenAt" desc`, [who.id]), rows<{ at: Date }>(`select "updatedAt" at from account a join staff s on s.user_id = a."userId" where s.id = $1`, [who.id])])
+      const s = await from.settings(who), [me, mine, keys, all, [pass]] = await Promise.all([one(who, who.id), auth().api.getSession({ headers: await theirHeaders() }), rows<{ id: string; name: string | null; createdAt: Date | null }>(`select p.id, p.name, p."createdAt" from passkey p join staff s on s.user_id = p."userId" where s.id = $1`, [who.id]), rows<{ id: string; userAgent: string | null; seenAt: Date }>(`select x.id, x."userAgent", x."seenAt" from session x join staff s on s.user_id = x."userId" where s.id = $1 and x.strong and x."expiresAt" > now() order by x."seenAt" desc`, [who.id]), rows<{ at: Date }>(`select "updatedAt" at from account a join staff s on s.user_id = a."userId" where s.id = $1`, [who.id])])
       const lines = who.rights.includes("settings") ? await rows<{ id: string; at: Date; what: Logged; by: string | null; to: string | null; detail: string | null }>(`select l.id, l.at, l.what, b.name "by", t.name "to", l.detail from staff_log l left join staff b on b.id = l.staff_id left join staff t on t.id = l.to_staff where l.clinic_id = $1 order by l.id desc limit 100`, [who.clinic.id]) : []
       return { ...s, owner: who.rights.includes("settings"), profile: { ...s.profile, name: me.name, email: me.email, phone: me.phone, npi: me.npi ?? "", license: me.license ? `${me.license.state} ${me.license.number}, until ${me.license.ends}` : "Not needed", about: me.about }, signInApp: me.app, passkeys: keys.map((k) => ({ id: k.id, name: k.name || "Passkey", added: k.createdAt ? `Added ${day(k.createdAt)}` : "" })), passwordChanged: pass ? `Changed ${day(pass.at)}` : "",
         devices: all.map((d) => ({ id: d.id, ...device(d.userAgent), detail: d.id === mine?.session.id ? "Now" : moment(d.seenAt), here: d.id === mine?.session.id })), opened: [...lines.map((l) => ({ id: `s${l.id}`, initials: initials(l.by ?? "?"), what: `${l.by ?? "Somebody"} ${LOGGED[l.what] ?? l.what}`, detail: [l.to, l.detail].filter(Boolean).join(", ") || "Sign-in", at: moment(l.at), kind: "Settings" as const })), ...s.opened] } satisfies Settings
@@ -155,14 +155,14 @@ export function staff(from: Source): Source {
       if (x.do === "sign-out") { await rows(`delete from session where id = $1 and "userId" = $2`, [x.device, user]); return }
       if (x.do === "no-passkey") {
         const has = await secondSteps(user), left = (await rows(`select 1 from passkey where "userId" = $1 and id <> $2`, [user, x.id])).length; if (!has.app && !left) refuse("Keep at least one second step")
-        await rows(`delete from passkey where id = $1 and "userId" = $2`, [x.id, user]); await note("passkey-removed", { user, headers: await headers() }); return
+        await rows(`delete from passkey where id = $1 and "userId" = $2`, [x.id, user]); await note("passkey-removed", { user, headers: await theirHeaders() }); return
       }
       return from.changeSettings(who, x)
     },
     async changePassword(_who, now, next) {
       if (!goodPassword(next) || !(await tryPassword(now))) return false
-      try { await auth().api.changePassword({ body: { currentPassword: now, newPassword: next, revokeOtherSessions: false }, headers: await headers() }) } catch { return false }
-      const s = await auth().api.getSession({ headers: await headers() }); if (s) { await rows(`delete from session where "userId" = $1 and token <> $2`, [s.user.id, s.session.token]); await note("password-changed", { user: s.user.id, headers: await headers() }); await sendMail(s.user.email, "Your password was changed", ["Your password was changed just now, and your other devices were signed out.", "If it wasn't you, tell the owner of your clinic at once."]) }
+      try { await auth().api.changePassword({ body: { currentPassword: now, newPassword: next, revokeOtherSessions: false }, headers: await theirHeaders() }) } catch { return false }
+      const s = await auth().api.getSession({ headers: await theirHeaders() }); if (s) { await rows(`delete from session where "userId" = $1 and token <> $2`, [s.user.id, s.session.token]); await note("password-changed", { user: s.user.id, headers: await theirHeaders() }); await sendMail(s.user.email, "Your password was changed", ["Your password was changed just now, and your other devices were signed out.", "If it wasn't you, tell the owner of your clinic at once."]) }
       return true
     },
   }

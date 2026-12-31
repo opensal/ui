@@ -4,6 +4,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { cache } from "react"
 
+import { fromPhone } from "@/lib/their-headers"
 import { RIGHT_IDS, type Reach, type Right } from "@/data/team"
 
 export type StaffMember = {
@@ -32,7 +33,7 @@ const real = () => import("./real-session")
 /** Who is signed in, or null. Null as well when the app is locked, or their access was turned off. */
 export const getSession = cache(async (): Promise<StaffMember | null> => {
   if (realSignIn()) { const s = await (await real()).look(); return s.at === "in" ? s.who : null }
-  const id = (await cookies()).get(COOKIE)?.value
+  const phone = fromPhone.getStore(), id = phone ? phone.get("cookie")?.match(/(?:^|; )sample-clinic=(\w+)/)?.[1] : (await cookies()).get(COOKIE)?.value
   return sampleAllowed() && isClinic(id) ? { id: "dr-test", name: "Dr. Test", initials: "DT", role: "clinician", npi: "1234567893", clinic: CLINICS[id], rights: [...RIGHT_IDS], reach: "all", owner: true, proved: true } : null
 })
 /** Who is signed in. Sends everybody else to the sign-in page. Call it in every page and every action. */

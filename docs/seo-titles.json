@@ -172,6 +172,7 @@
     "on-this-page": "React table of contents with scroll spy",
     "page-links": "React previous and next page links",
     "split-button": "React split button component",
+    "cookie-choice": "React cookie consent banner",
     "site-bar": "React navbar with a mega menu",
     "opening-cards": "React expanding feature cards",
     "timed-tabs": "React autoplay tabs with progress",

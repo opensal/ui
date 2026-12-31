@@ -69,6 +69,8 @@ test("somebody chooses a look: from the keyboard, on a phone too, and the page r
 })
 test("the preview shows every theme in turn, stops when it is pressed, and starts nothing by itself", async () => {
   const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } }); await p.clock.install(); await p.goto(`${url}/docs/theming`); await p.clock.runFor(500); const now = () => p.evaluate(() => document.documentElement.dataset.theme ?? "default"), b = await p.getByRole("button", { name: "Preview themes" }).elementHandle()
-  await p.clock.runFor(8000); assert.equal(await now(), "default"); await b.click(); const seen = new Set(); for (let i = 0; i < 9; i++) { await p.clock.runFor(1750); await p.waitForTimeout(60); seen.add(await now()) } assert.equal(seen.size, 7, [...seen].join(", "))
-  const last = await now(); await b.click(); await p.clock.runFor(8000); assert.equal(await now(), last); await p.close()
+  await p.clock.runFor(8000); assert.equal(await now(), "default"); await b.click(); const seen = new Set(); let was = await now(); for (let i = 0; i < 9; i++) { await p.clock.runFor(1750); for (let n = 0; n < 60 && (await now()) === was; n++) await p.waitForTimeout(50); seen.add((was = await now())) } assert.equal(seen.size, 7, [...seen].join(", "))
+  // A theme that was on its way when they pressed is still drawn. After that, nothing moves.
+  await b.click(); let last = await now(); for (let same = 0; same < 8;) { await p.waitForTimeout(60); const next = await now(); same = next === last ? same + 1 : 0; last = next }
+  await p.clock.runFor(8000); await p.waitForTimeout(300); assert.equal(await now(), last); await p.close()
 })

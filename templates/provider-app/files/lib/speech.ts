@@ -1,7 +1,10 @@
 import * as React from "react"
 
+import { connected } from "@/data"
 import { SPOKEN } from "@/data/sample"
 
+/** Made-up words never go into a real note. Set this to true once your own speech service is here. Until then a note is typed. */
+export const HEARS = !connected
 export type Heard = { heard: string; part: string; text: string }
 /**
  * WHERE SPEECH COMES FROM. This one plays made-up words, so you can try the screen: no microphone is on.

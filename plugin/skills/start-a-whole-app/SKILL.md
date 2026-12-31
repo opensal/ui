@@ -21,10 +21,11 @@ There are two. `full-ehr` is a Next.js app for a whole clinic. `provider-app` is
 
 `npx @opensal/ui@latest create my-provider-app --template provider-app` makes an Expo app for doctors, nurse practitioners and other providers: sign-in, today, patients, charts, results, a visit with dictation, an inbox, refills and the calendar. It is a preview with made-up people too, and needs the same reviews.
 
-1. **Records and sign-in.** Write a `Source` for `data/source.ts` and a `Door` for `data/door.ts`, and return them from `data/index.ts`. Both only ask the clinic's own server, which decides everything. Throw `Refused` with the word that fits: `NEEDS_PROOF` makes the app ask who it is again.
-2. **Keep nothing on the device.** Not in storage, not in an address, not in a notification. The session goes in the phone's secure store.
-3. **Leave the lock, the cover and `personOnly` alone.** Only a person signs, acknowledges a critical result, answers a refill, or says that the patient agreed to be heard.
-4. **Never set `EXPO_PUBLIC_SAMPLE` in a build for a real clinic.** Without it a real build has no made-up people in it. Anything named `EXPO_PUBLIC_` can be read by anybody who has the app, so never put a key there.
+1. **With the Full EHR.** Set `EXPO_PUBLIC_SERVER` to its address in `.env.local`. Sign-in and records then come from there, through `app/api/phone` in that app. Never widen `lib/phone.ts`, take a cookie there, or answer without `person()`.
+2. **With another server.** Write a `Source` for `data/source.ts` and a `Door` for `data/door.ts`, and return them from `data/index.ts`. Both only ask the clinic's own server, which decides everything. Throw `Refused` with the word that fits: `NEEDS_PROOF` makes the app ask who it is again.
+3. **Keep nothing on the device.** Not in storage, not in an address, not in a notification. The session goes in the phone's secure store.
+4. **Leave the lock, the cover and `personOnly` alone.** Only a person signs, acknowledges a critical result, answers a refill, or says that the patient agreed to be heard.
+5. **Never set `EXPO_PUBLIC_SAMPLE` in a build for a real clinic.** Without it a real build has no made-up people in it. Anything named `EXPO_PUBLIC_` can be read by anybody who has the app, so never put a key there.
 
 ## Update it
 

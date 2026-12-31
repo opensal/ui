@@ -1,6 +1,6 @@
 import type { AfterPassword, Passkey, Said, SignedInDevice } from "@/components/opensal/shared/staff-sign-in"
 
-export type Staff = { id: string; name: string; /** "Internal medicine" */ job: string; clinic: string; place: string; places: string[]; email: string; /** Minutes without a touch before the app locks. The clinic can make it shorter, never longer than 5. */ lockAfter: number }
+export type Staff = { id: string; name: string; /** "Internal medicine" */ job: string; clinic: string; place: string; places: string[]; email: string; /** Minutes without a touch before the app locks. The clinic can make it shorter, never longer than 5. */ lockAfter: number; /** True when the app has to open locked, such as after it was closed. */ locked?: boolean }
 export type Methods = { password: string; passkeys: Passkey[]; app: boolean; devices: SignedInDevice[] }
 /** Set when somebody signs in for the first time and has no second step yet. */
 export type After = AfterPassword | { next: "set-up" }
@@ -24,11 +24,14 @@ export interface Door {
   backupCodes(): Promise<string[]>
   /** Open the locked app again. */
   unlock(password: string): Promise<Said>
-  /** The phone checked the face, the finger or its code. Your server lets this same session go on, if it was not away for too long. */
+  /** False when this phone can't open the app with a face or a finger, whatever it has. */
+  quick?: () => Promise<boolean>
+  /** Has the phone check the face, the finger or its code, and then lets this same session go on, if it was not away for too long. */
   unlockHere(): Promise<Said>
   lock(): Promise<void>
   /** Show once more that it is them, before signing. */
   prove(code: string): Promise<Said>
+  /** The same check by the phone, before signing. */
   proveHere(): Promise<Said>
   choosePlace(place: string): Promise<void>
   methods(): Promise<Methods>

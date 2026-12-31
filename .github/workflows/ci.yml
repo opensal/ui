@@ -39,6 +39,8 @@ jobs:
         run: npm run check:provider-app
       - name: The real sign-in works, and nobody gets around it
         run: npm run check:sign-in
+      - name: The provider app, with the Full EHR as its server
+        run: npm run check:connected
       - name: Generated themes are up to date
         run: git diff --exit-code
 

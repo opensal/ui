@@ -1,5 +1,6 @@
 // Made-up people and a made-up sign-in, so the app runs before there is a server. Everything is in memory, and gone when the app closes.
 import type { DictatedPart, ThreadMessage } from "@/components/opensal/shared/staff"
+import { look } from "@/lib/face"
 import type { Door, Staff } from "./door"
 import { Refused, type Chart, type Found, type RefillAsk, type Result, type Source, type Thread, type VisitNote } from "./source"
 
@@ -23,7 +24,7 @@ export const sampleDoor: Door = {
   code: (code) => ask(() => numbers(code, enter)), passkey: () => ask(() => { enter(); return undefined }), backup: (code) => ask(() => { if (!/^[A-Z0-9]{4}-DEMO$/i.test(code)) return "That code isn’t right, or it was used before."; enter(); return undefined }), forgot: () => ask(() => undefined),
   startApp: () => ask(() => ({ link: "otpauth://totp/Example%20Clinic:dr.test@example.com?secret=DEMODEMODEMODEMO&issuer=Example%20Clinic", key: "DEMODEMODEMODEMO" })), finishApp: (code) => ask(() => numbers(code, () => undefined)), makePasskey: () => ask(() => undefined),
   backupCodes: () => ask(() => { enter(); return ["4K7P", "9QRT", "B2XW", "H8LM", "T5VC", "M3ZN", "W6GD", "R1JY"].map((c) => `${c}-DEMO`) }),
-  unlock: (password) => ask(() => (password === "wrong" ? "That password isn’t right." : undefined)), unlockHere: () => ask(() => undefined), lock: async () => { provedAt = 0 }, prove: (code) => ask(() => numbers(code, () => { provedAt = Date.now() })), proveHere: () => ask(() => { provedAt = Date.now(); return undefined }),
+  unlock: (password) => ask(() => (password === "wrong" ? "That password isn’t right." : undefined)), unlockHere: async () => (await look("Open the app again")) ?? ask(() => undefined), lock: async () => { provedAt = 0 }, prove: (code) => ask(() => numbers(code, () => { provedAt = Date.now() })), proveHere: async () => (await look("Show that it is you")) ?? ask(() => { provedAt = Date.now(); return undefined }),
   choosePlace: (place) => ask(() => { if (staff) staff = { ...staff, place } }), methods: () => ask(() => ({ password: "Changed 3 months ago", passkeys, app: true, devices })),
   removePasskey: (id) => ask(() => { passkeys = passkeys.filter((p) => p.id !== id); return undefined }), signOutDevice: (id) => ask(() => { devices = devices.filter((d) => d.id !== id); return undefined }),
   signOut: async () => { staff = null; provedAt = 0; half = "" },

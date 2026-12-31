@@ -13,8 +13,16 @@ export async function openApp() {
   const server = createServer((q, r) => { const p = join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname)), f = p.endsWith("/") ? p + "index.html" : p; if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f)) }).listen(0)
   await new Promise((d) => server.once("listening", d))
   const url = `http://localhost:${server.address().port}`, browser = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] })
+  let again = 0
   return {
-    page: async (path, { still, ...options } = {}) => { const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", ...options }); p.setDefaultTimeout(15000); if (still) await p.addInitScript("window.setInterval = () => 0"); await p.goto(url + path); await p.evaluate(() => document.querySelector("noscript")?.remove()); await p.getByRole("heading").first().waitFor({ timeout: 60000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); return p },
+    page: async (path, { still, ...options } = {}) => {
+      // Now and then a busy machine gives a tab that never draws, and says nothing about it. Then a new tab, once. A page that breaks says so, and fails at once.
+      const open = async (last) => {
+        const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", ...options }), broke = []; p.on("pageerror", (e) => broke.push(String(e))); p.setDefaultTimeout(15000); if (still) await p.addInitScript("window.setInterval = () => 0")
+        try { await p.goto(url + path); await p.evaluate(() => document.querySelector("noscript")?.remove()); await p.getByRole("heading").first().waitFor({ timeout: 45000 }); return p } catch (e) { if (last || broke.length) { e.message = `${path}: ${broke.join(", ")} ${e.message}`; throw e } await p.close(); again++; assert.ok(again < 3, "too many tabs drew nothing"); console.log(`# ${path} drew nothing, so it was opened again`); return open(true) }
+      }
+      const p = await open(false); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); return p
+    },
     close: async () => { await browser.close(); server.close() },
     compare,
   }

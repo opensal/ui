@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.10.0 (2026-12-31)
+
+The Provider app and the Full EHR work together: one sign-in, and the same patients, results, messages and notes.
+
+- Set `EXPO_PUBLIC_SERVER` in the Provider app to the address of your Full EHR. Staff sign in with the account they have, with the same second step, rights and log.
+- What a provider does on a phone, such as acknowledging a result, answering a message or signing a note, is there in the browser at once.
+- The session stays in the phone's secure store. A face or a finger opens a locked app, and the server checks it too.
+- Without a speech service of your own, a connected app lets you type the note. It never puts made-up words in one.
+- New website part: `cookie-choice`, a slim bar that asks before analytics start.
+- The Full EHR template is 0.6.0. Run `npm run db:setup` once after you update. The Provider app template is 0.2.0.
+- Passkeys can't be used in the phone app yet. The sign-in app and backup codes can.
+
 ## 0.9.1 (2026-12-31)
 
 The staff app has a better name: the Provider app.
