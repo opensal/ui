@@ -23,7 +23,7 @@ export function AgentDemo() {
     setLog((l) => [...l, { ask: t.ask, said: !no ? t.done : t.steps[0].ref === "Acknowledge result" ? "Refused. Only a person can do this, so it was never even asked." : "Stopped, because you said no.", no }].slice(-4)); setBusy(false)
   }
   return (
-    <Card className="grid gap-0 overflow-hidden p-0 lg:grid-cols-[1fr_340px]">
+    <Card data-private="" className="grid gap-0 overflow-hidden p-0 lg:grid-cols-[1fr_340px]">
       <div className="flex flex-col gap-6 p-6">
         <div className="flex flex-col gap-3 border-b border-border pb-6">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><b className="text-lg/6 font-semibold">Potassium</b><span className="text-2xl/7 font-semibold text-destructive tabular-nums">6.2</span><span className="text-muted-foreground">mmol/L</span><Status kind="critical" className="ml-auto" /></div>

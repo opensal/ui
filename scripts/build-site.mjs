@@ -53,8 +53,8 @@ write("_redirects", `${Object.entries(MOVED).flatMap(([from, to]) => [`${from} $
 /skills/connect-clinikehr.md /skills/connect-clinikapi.md 301
 ${DOCS.filter((d) => d.kind === "native" && !DOCS.some((w) => w.kind === "web" && w.name === d.name)).map((d) => `/items/${d.name}.md ${d.path}.md 301`).join("\n")}\n/items/:file /components/:file 301\n`)
 
-// Only our own scripts run. Styles written on an element are allowed, because charts and drawings place things that way.
-const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+// Only our own scripts run. The two outside addresses take a counted visit, after somebody allowed it (docs/visits.tsx), and give its settings. Styles written on an element are allowed, because charts and drawings place things that way.
+const POLICY = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 writeFileSync(`${OUT}/_headers`, `/*
   Content-Security-Policy: ${POLICY}
   Strict-Transport-Security: max-age=31536000

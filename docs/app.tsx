@@ -22,6 +22,7 @@ export const LEADS: Record<string, string> = {
   "/docs/composition": "How the parts, the clinical components and the screens fit together, and how to make your own from them.",
   "/docs/accessibility": "The components are built toward WCAG 2.2 AA. That is a target we test against, not a certificate, and your own pages decide the result.",
   "/releases": "What changed for you, newest first.",
+  "/privacy": "What opensal.dev collects, only if you allow it, and how to change your mind.",
   "/docs/installation": "From an empty project to your first clinical screen in a few minutes.",
   "/docs/installation/nextjs": "Add clinical components to a Next.js app with the App Router, and give them records from your server.",
   "/docs/installation/vite": "Add clinical components to a React app made with Vite.",
@@ -49,8 +50,9 @@ export const LEADS: Record<string, string> = {
 const FILES: Record<PageFile, () => Promise<{ default: Record<string, () => React.ReactNode> }>> = {
   overview: () => import("./pages/overview"), design: () => import("./pages/design"), install: () => import("./pages/install"), mcp: () => import("./pages/mcp"), build: () => import("./pages/build"), data: () => import("./pages/data"),
   releases: async () => { const { default: Releases } = await import("./pages/releases"); return { default: { "/releases": Releases } } },
+  privacy: async () => { const { default: Privacy } = await import("./pages/privacy"); return { default: { "/privacy": Privacy } } },
 }
-export const fileOf = (path: string): PageFile | undefined => (path === "/releases" ? "releases" : sectionOf(path)?.file)
+export const fileOf = (path: string): PageFile | undefined => (path === "/releases" ? "releases" : path === "/privacy" ? "privacy" : sectionOf(path)?.file)
 export async function view(address: string): Promise<View> {
   const asked = tidy(address), path = MOVED[asked] ?? asked, doc = docAt(path), place = placeAt(path), file = fileOf(path), lead = LEADS[path]
   if (path === "/") { const { default: Home } = await import("./home/home"); return { path, title: "OpenSal UI", body: <Home /> } }

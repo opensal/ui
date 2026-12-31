@@ -7,7 +7,7 @@ import { DOCS, WEB } from "./content"
 
 export interface Place { path: string; title: string; icon: IconShape; detail: string }
 /** Which file draws a page, so a page only brings its own. */
-export type PageFile = "overview" | "design" | "install" | "mcp" | "build" | "data" | "releases"
+export type PageFile = "overview" | "design" | "install" | "mcp" | "build" | "data" | "releases" | "privacy"
 export interface Section { title: string; file: PageFile; pages: Place[] }
 export const SECTIONS: Section[] = [
   { title: "Overview", file: "overview", pages: [
@@ -59,10 +59,11 @@ export const SECTIONS: Section[] = [
 /** Every page that isn't an item. */
 export const PLACES: Place[] = SECTIONS.flatMap((s) => s.pages)
 export const LIBRARY_PLACE: Place = { path: "/components", title: "Components", icon: ColumnsIcon, detail: "Everything in the library." }
-export const placeAt = (path: string) => (path === "/components" ? LIBRARY_PLACE : PLACES.find((p) => p.path === path))
+export const PRIVACY_PLACE: Place = { path: "/privacy", title: "Privacy", icon: LockIcon, detail: "What this site collects, and your choice." }
+export const placeAt = (path: string) => (path === "/components" ? LIBRARY_PLACE : path === "/privacy" ? PRIVACY_PLACE : PLACES.find((p) => p.path === path))
 export const sectionOf = (path: string) => SECTIONS.find((s) => s.pages.some((p) => p.path === path))
 /** Every page there is, for the build, the sitemap and the tests. */
-export const PATHS: string[] = ["/", "/templates/full-ehr", "/components", "/react-native", ...PLACES.map((p) => p.path), ...DOCS.map((d) => d.path)]
+export const PATHS: string[] = ["/", "/templates/full-ehr", "/components", "/react-native", ...PLACES.map((p) => p.path), "/privacy", ...DOCS.map((d) => d.path)]
 /** The order for "next" and "before". */
 export const READING = [...PLACES.map((p) => p.path), "/components", ...WEB.map((d) => d.path)]
 /** Pages that moved. The host sends the old address on to the new one. */

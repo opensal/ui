@@ -22,6 +22,7 @@ const PAGES: Record<string, [title: string, description: string]> = {
   "/docs/composition": ["Compose clinical React components", "Build your own healthcare components from small React parts: cards, statuses, dialogs, links that look like buttons, and rules an AI agent can’t skip."],
   "/docs/accessibility": ["Accessible React components for healthcare", "How OpenSal UI works toward WCAG 2.2 AA: keyboard use, screen readers, contrast, charts you can read as tables, reduced motion, and the known gaps."],
   "/releases": ["Changelog and release notes", "What changed in each version of OpenSal UI, in plain words: new clinical components, React Native screens, the Full EHR template and fixes."],
+  "/privacy": ["Privacy: what opensal.dev collects", "What the OpenSal UI website collects and why: visits are counted only if you allow it, typed words stay hidden, and you can change your mind at any time."],
   "/docs/installation": ["Install React components for healthcare", "Install OpenSal UI with one command, add your first clinical component and keep it up to date. It works in Next.js, Vite and Expo projects."],
   "/docs/installation/nextjs": ["Next.js healthcare components: set up", "Add clinical React components to a Next.js App Router project: setup, server and client components, dark mode, and a safe route for patient records."],
   "/docs/installation/vite": ["Vite and React healthcare components", "Set up OpenSal UI in a Vite and React app: Tailwind CSS 4, the import path, your first clinical component, and why records need a server."],
