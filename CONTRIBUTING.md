@@ -48,7 +48,7 @@ For maintainers. The main package, `@opensal/ui`, holds the install tool and the
 1. Set the version in `cli/package.json`, and in `plugin/.claude-plugin/plugin.json`. Give the changelog a heading for it, like `## 0.1.0 (2026-12-27)`.
 2. Merge that to `main` with a pull request. CI has to pass first.
 3. Tag the commit `v0.1.0` and push the tag, or make a release with that tag on GitHub. For a trial, use `v0.1.0-rc.1`. It goes to npm as `next`.
-4. The Release workflow runs every check again and builds the package. Then it waits for a maintainer to approve the `npm` environment. It asks twice: once for the tool, then for the whole-app template, `@opensal/template-full-ehr`, which has its own version in `templates/full-ehr/template.json`.
+4. The Release workflow runs every check again and builds the package. Then it waits for a maintainer to approve the `npm` environment. It asks twice: once for the tool, then for the whole-app templates, `@opensal/template-full-ehr` and `@opensal/template-staff-app`. Each has its own version in its `template.json`, and one without a new version is left as it is.
 
 npm trusts that workflow, so there is no npm token to keep. A version on npm can't be replaced. If one is wrong, deprecate it and release the next.
 

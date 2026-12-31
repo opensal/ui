@@ -1,11 +1,13 @@
 ---
 name: start-a-whole-app
-description: Use when somebody wants a complete EHR app to begin from, or wants to update an app made with the Full EHR template.
+description: Use when somebody wants a complete EHR app or a phone app for clinic staff to begin from, or wants to update an app made from a template.
 ---
 
 # Start a whole app
 
-Ask `get_template` for what it has, its version and its commands.
+There are two. `full-ehr` is a Next.js app for a whole clinic. `staff-app` is an Expo app for phones and tablets. Ask `get_template` for what one has, its version and its commands.
+
+## The Full EHR
 
 `npx @opensal/ui@latest create my-clinic --template full-ehr` makes a Next.js app with sign-in, a dashboard, patients and charts, visits, calendar, inbox, orders, referrals, forms, telehealth, billing, insurance, reports and settings. It runs on made-up people. It is not for real patients until its owner has added a real sign-in and real records, and had a clinical and a security review. Say so when you hand it over.
 
@@ -14,6 +16,15 @@ Ask `get_template` for what it has, its version and its commands.
 3. **Sign-in.** The sample one lets anybody in and refuses to run in production. Leave it that way. For the real one, set `DATABASE_URL`, `AUTH_SECRET` and `APP_URL`, run `npm run db:setup`, and follow the README. Its screens are the same parts as in `add-staff-sign-in`. Never weaken the second step, the lock or `data/rights.ts`, and never add an address to `app/api/auth` without asking a person. A new function in `Source` gets a line in `data/rights.ts`.
 4. **Services.** Video, cards and claims are tests until their keys are in `.env.local`. Never ask for a key in a chat, never print one, and never commit that file.
 5. **Take out what isn't needed.** Delete the folder in `app` and in `features`, and its line in `features/frame/places.ts`.
+
+## The staff app
+
+`npx @opensal/ui@latest create my-staff-app --template staff-app` makes an Expo app for the people who work in a clinic: sign-in, today, patients, charts, results, a visit with dictation, an inbox, refills and the calendar. It is a preview with made-up people too, and needs the same reviews.
+
+1. **Records and sign-in.** Write a `Source` for `data/source.ts` and a `Door` for `data/door.ts`, and return them from `data/index.ts`. Both only ask the clinic's own server, which decides everything. Throw `Refused` with the word that fits: `NEEDS_PROOF` makes the app ask who it is again.
+2. **Keep nothing on the device.** Not in storage, not in an address, not in a notification. The session goes in the phone's secure store.
+3. **Leave the lock, the cover and `personOnly` alone.** Only a person signs, acknowledges a critical result, answers a refill, or says that the patient agreed to be heard.
+4. **Never set `EXPO_PUBLIC_SAMPLE` in a build for a real clinic.** Without it a real build has no made-up people in it. Anything named `EXPO_PUBLIC_` can be read by anybody who has the app, so never put a key there.
 
 ## Update it
 

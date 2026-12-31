@@ -33,6 +33,12 @@ test("a new project has every file, its packages with exact versions, and passes
   assert.ok(pkg.dependencies["@ui-sdk/react"] && pkg.dependencies["@fontsource/caveat"]); const s = tool(app, "status", "--strict"); assert.ok(s.ok, s.text); assert.match(s.text, /Made from full-ehr/)
   const base = JSON.parse(read(make(undefined, "--target", "web-base"), "package.json")).dependencies; assert.ok(base["@base-ui/react"] && !base["@ui-sdk/react"])
 })
+test("the staff app is made for phones, keeps its own fonts, and has no key, no secret and nothing that is kept on the device", () => {
+  const r = tool(box, "create", "Our Staff", "--template", resolve("dist/templates/staff-app"), "--no-install"); assert.ok(r.ok, r.text); const app = join(box, "Our Staff"), pkg = JSON.parse(read(app, "package.json")), made = JSON.parse(readFileSync("dist/templates/staff-app/template.json", "utf8"))
+  assert.equal(pkg.name, "our-staff"); assert.ok(pkg.dependencies["expo-router"] && !pkg.dependencies["@ui-sdk/react"] && !pkg.dependencies.next); const s = tool(app, "status", "--strict"); assert.ok(s.ok, s.text); assert.match(s.text, /Made from staff-app/); assert.doesNotMatch(r.text, /expo-font/)
+  for (const [path, id] of Object.entries(made.files)) if (/\.tsx?$/.test(path)) { const text = made.sources[id]; assert.doesNotMatch(text, /AsyncStorage|localStorage|sessionStorage|expo-file-system|expo-sqlite|console\.|\bfetch\(/, path); assert.doesNotMatch(text, /#[0-9a-f]{6}\b/i, path) }
+  assert.ok(!Object.keys(made.sources).some((id) => /EXPO_PUBLIC_\w*(KEY|SECRET|TOKEN)/.test(made.sources[id])))
+})
 test("it never writes over a folder that has something in it", () => { const d = join(box, "full"); mkdirSync(d); save(d, "mine.txt", "x"); const r = tool(box, "create", "full", "--template", REAL, "--no-install"); assert.ok(!r.ok); assert.match(r.text, /already has files/); assert.equal(read(d, "mine.txt"), "x") })
 test("an update brings new files, keeps yours, combines both, and marks what only you can decide", () => {
   const app = make(), next = release(NEXT, {
@@ -66,7 +72,7 @@ test("templates that are wrong, changed on the way, or for another version of th
   const app = make(), before = read(app, "opensal.json"), refused = (folder, why) => { const r = tool(app, "update", "--template", folder, "--no-install"); assert.ok(!r.ok); assert.match(r.text, why); assert.equal(read(app, "opensal.json"), before) }
   const bent = release(NEXT), t = JSON.parse(readFileSync(join(bent, "template.json"), "utf8")); t.sources[t.files[README]] = "something else"; writeFileSync(join(bent, "template.json"), JSON.stringify(t)); refused(bent, /isn't what it should be/)
   for (const path of ["../out.txt", "/etc/out", "a/../../out", ".git/hooks/pre-commit", "node_modules/x.js", ".opensal/originals/x.txt", "C:\\out.txt"]) refused(release(NEXT, { [path]: () => "x" }), /not a safe file name/)
-  refused(release("0.0.9"), /older one/); refused(release(NEXT, {}, { ui: "0.9.0" }), /was made with @opensal\/ui 0\.9\.0/); refused(release(NEXT, {}, { name: "other" }), /made from full-ehr/); refused(release(NEXT, {}, { format: 2 }), /newer version of the tool/)
+  refused(release("0.0.9"), /older one/); refused(release(NEXT, {}, { ui: "0.99.0" }), /was made with @opensal\/ui 0\.99\.0/); refused(release(NEXT, {}, { name: "other" }), /made from full-ehr/); refused(release(NEXT, {}, { format: 2 }), /newer version of the tool/)
   for (const name of ["x; rm -rf y", "../../x y", "Full", "full-ehr@1", "full-ehr@$(id)"]) { const r = tool(box, "create", "bad", "--template", name, "--no-install"); assert.ok(!r.ok, name); assert.ok(!existsSync(join(box, "bad"))) }
 })
 test("combining texts never loses a line that only one side changed", () => {

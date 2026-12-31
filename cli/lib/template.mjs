@@ -11,7 +11,7 @@ import { inside, Problem } from "./project.mjs"
 /** The text every file started from. An update needs it to tell your changes from ours. */
 export const ORIGINALS = ".opensal/originals"
 const NAME = /^[a-z][a-z0-9-]{0,40}$/, VERSION = /^\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?$/, ASKED = /^([a-z][a-z0-9-]{0,40})(?:@(\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?|latest|next))?$/
-const PATH = /^(?!.*(?:^|\/)\.{1,2}(?:\/|$))(?:[\w.@()[\]-]+\/)*[\w.@()[\]-]+$/, MANAGERS = /(?:^|\/)(?:node_modules|\.git|\.opensal)(?:\/|$)/i
+const PATH = /^(?!.*(?:^|\/)\.{1,2}(?:\/|$))(?:[\w.@+()[\]-]+\/)*[\w.@+()[\]-]+$/, MANAGERS = /(?:^|\/)(?:node_modules|\.git|\.opensal)(?:\/|$)/i
 export const packageOf = (name) => `@opensal/template-${name}`
 const lf = (t) => t.replaceAll("\r\n", "\n"), read = (at) => lf(readFileSync(at, "utf8"))
 
@@ -25,7 +25,7 @@ function check(text, name) {
   let t
   try { t = JSON.parse(text) } catch { throw new Problem("The template can't be read. Try again, or report this.") }
   if (t?.format !== 1) throw new Problem("This template needs a newer version of the tool. Use `npx @opensal/ui@latest`.")
-  const fine = NAME.test(t.name) && VERSION.test(t.version) && VERSION.test(t.ui) && Array.isArray(t.items) && t.files && t.sources && (!name || t.name === name)
+  const fine = NAME.test(t.name) && VERSION.test(t.version) && VERSION.test(t.ui) && (t.target === undefined || t.target === "native") && Array.isArray(t.items) && t.files && t.sources && (!name || t.name === name)
   if (!fine) throw new Problem("The template isn't what it should be. Nothing was written.")
   // Every text has to be exactly what the template was built with, and every path has to stay in the project.
   const files = new Map(Object.entries(t.files).map(([path, id]) => { if (!PATH.test(path) || MANAGERS.test(path)) throw new Problem(`"${path}" is not a safe file name.`); if (!Object.hasOwn(t.sources, id) || sha(t.sources[id]) !== id) throw new Problem("A file in this template isn't what it should be. Nothing was written."); return [path, id] }))

@@ -2,6 +2,7 @@ import * as React from "react"
 import { AdjustIcon, RefreshIcon, SmartphoneIcon } from "@/components/opensal/shared/app-icons"
 import { ArrowRightIcon } from "@/components/opensal/shared/icons"
 import { CheckCircleIcon, PadlockIcon } from "@/components/opensal/shared/main-icons"
+import { DeviceFrame } from "@/components/opensal/site/device-frame"
 import { Icon } from "@/components/opensal/ui/icon"
 import { cn } from "../../registry/web/lib/utils"
 import { Both } from "../both"
@@ -34,6 +35,9 @@ export default function Template() {
       <Rise className={cn("h-62 w-full overflow-hidden rounded-[28px] md:h-[clamp(320px,36vw,440px)] md:w-[60%] md:shrink-0", s.tone)}><Both src={(t) => `home/${s.picture}-${t}.webp`} alt={`${s.name} in the Full EHR template, with made-up people`} width={1440} height={900} className="mt-5.5 ml-5.5 h-auto w-140 max-w-none rounded-[14px] md:mt-9 md:ml-9 md:w-[clamp(720px,68vw,980px)]" /></Rise>
       <Rise n={1}><p className="font-semibold text-accent-foreground">{s.name}</p><h2 className="mt-2.5 text-[clamp(30px,3.2vw,38px)]/[1.1] font-semibold tracking-[-1px] text-balance">{s.title}</h2><p className="mt-3 text-[17px]/6.5 text-pretty text-muted-foreground md:text-lg/7">{s.detail}</p></Rise>
     </section>)}
+    <section className={cn(WRAP, GAP)}>
+      <Rise className="flex flex-col items-center gap-8 overflow-hidden rounded-[32px] bg-violet-surface px-6 pt-9 md:flex-row md:justify-between md:gap-14 md:px-14 md:pt-14"><div className="max-w-110 md:pb-14"><p className="font-semibold text-violet-foreground">Staff app</p><h2 className="mt-2.5 text-[clamp(30px,3.2vw,38px)]/[1.1] font-semibold tracking-[-1px] text-balance">And one for their phones</h2><p className="mt-3 text-[17px]/6.5 text-pretty text-muted-foreground md:text-lg/7">An Expo app for the people in your clinic, on phones and tablets: charts, results, visits, messages and refills. It has a template of its own.</p><a href="/docs/build/staff-app" className={cn(pill("card"), "mt-5")}>See the staff app</a></div><div className="flex h-75 items-start gap-6 md:h-105">{["today", "chart"].map((n, i) => <DeviceFrame key={n} className={`w-55 shrink-0 ${i ? "max-lg:hidden" : ""}`}><Both src={(t) => `staff/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div></Rise>
+    </section>
     <section className={cn(WRAP, GAP)}>
       <Head eyebrow="Before you go live" first="What’s ready," second="and what’s yours to do.">It runs with made-up people from the first minute. It is a preview, not for real patients yet.</Head>
       <div className="mt-10 grid gap-4.5 md:grid-cols-2">{LISTS.map((l) => <Rise key={l.title} className="rounded-3xl border border-border bg-card px-7 py-6.5"><h3 className="text-[19px]/6.5 font-semibold">{l.title}</h3><ul className="mt-4 flex flex-col gap-3">{l.items.map((t) => <li key={t} className="flex gap-3"><Icon icon={l.icon} size={20} className={cn("mt-0.5", l.tone)} /><span>{t}</span></li>)}</ul></Rise>)}</div>

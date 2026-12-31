@@ -149,7 +149,7 @@ function homePage() {
   return [
     `Build your own health app. Free components, whole screens and a full EHR to start from, for the web and for phones. AI agents can help. A person decides.`, `> ${STANDS}`,
     "## Start", fence("npx @opensal/ui@latest init\nnpx @opensal/ui@latest add allergies lab-results", "bash"), "Or start a whole clinic app:", fence(CREATE, "bash"), "Or paste this into a coding agent:", fence(SETUP_PROMPT, "text"),
-    "## What is in it", bullets([`${link("Components for the web", "/components")}: ${WEB.length}, in React with Tailwind CSS.`, `${link("Components for phones", "/react-native")}: ${PHONES.length}, in React Native, thirteen whole health apps among them.`, `${link("The Full EHR template", "/templates/full-ehr")}: a Next.js app with sign-in, patients, visits, telehealth, billing and reports.`, `${link("An MCP server", "/docs/mcp")}: nine tools that only read, for coding agents.`, "Every record and person in the examples is made up. MIT license."]),
+    "## What is in it", bullets([`${link("Components for the web", "/components")}: ${WEB.length}, in React with Tailwind CSS.`, `${link("Components for phones", "/react-native")}: ${PHONES.length}, in React Native, thirteen whole health apps among them.`, `${link("The Full EHR template", "/templates/full-ehr")}: a Next.js app with sign-in, patients, visits, telehealth, billing and reports.`, `${link("The Staff app template", "/docs/build/staff-app")}: an Expo app for clinic staff, on phones and tablets.`, `${link("An MCP server", "/docs/mcp")}: nine tools that only read, for coding agents.`, "Every record and person in the examples is made up. MIT license."]),
     "## Promises, each with a test", bullets(PROMISES.map(([name, title]) => `${link(title, `/components/${name}`)}: ${SHORT[name]}`)),
     "## Where to go next", ...SECTIONS.flatMap((x) => [`### ${x.title}`, bullets(x.pages.map((p) => `${link(p.title, p.path)}: ${p.detail}`))]),
   ]
@@ -157,7 +157,7 @@ function homePage() {
 function templatePage() {
   return [
     "An open source EHR template for Next.js, with sign-in, a patient chart, visits, telehealth, billing and reports. The code is yours, and so are the updates.", "> It is a preview that runs on made-up people. It is not for real patients yet.",
-    "## Create it", fence(CREATE, "bash"), `Then read ${link("the guide", "/docs/build/full-ehr-app")} to connect your own records and services.`,
+    "## Create it", fence(CREATE, "bash"), `Then read ${link("the guide", "/docs/build/full-ehr-app")} to connect your own records and services. For phones and tablets there is ${link("the staff app", "/docs/build/staff-app")}.`,
     "## Its sections", bullets(TEMPLATE.map((s) => `**${s.name}**: ${s.detail}`)), "## Why it holds up", bullets(TEMPLATE_REASONS.map((r) => `**${r.title}**: ${r.detail}`)), ...LISTS.flatMap((l) => [`## ${l.title}`, bullets(l.items)]),
   ]
 }

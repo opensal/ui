@@ -17,6 +17,8 @@ type LockScreenProps = Insets & UnlockOptions & {
   name: string
   /** What is still on the screen and not saved: "Your note". Only say so when it is. */
   unsaved?: string
+  /** True when they locked it themselves, so it doesn’t say that nobody was there. */
+  chosen?: boolean
   /** What the phone asks for: "Face ID", "Fingerprint". Say "my passkey" when you don't know. */
   quick?: string
   /** For a tablet more people use. */
@@ -24,14 +26,14 @@ type LockScreenProps = Insets & UnlockOptions & {
 }
 
 /** Covers the whole app until they show it is them. What was being written stays. Your server has to lock too. */
-function LockScreen({ open, name, unsaved, quick = "my passkey", onSwitch, onPassword, onPasskey, onOpen, top = 0, bottom = 0 }: LockScreenProps) {
+function LockScreen({ open, name, unsaved, chosen, quick = "my passkey", onSwitch, onPassword, onPasskey, onOpen, top = 0, bottom = 0 }: LockScreenProps) {
   const u = useUnlock({ onPassword, onPasskey, onOpen })
   return (
     <Modal visible={open} animationType="none" statusBarTranslucent onRequestClose={() => { /* Only being them opens it. */ }}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-background"><ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="grow items-center justify-center px-5" contentContainerStyle={{ paddingTop: top + 24, paddingBottom: bottom + 24 }}>
         <View role="dialog" aria-modal aria-label="Locked" accessibilityViewIsModal className="w-full max-w-90 gap-5">
           <View aria-hidden className="self-center"><Tile tone="blue" size={76} round letters={initialsOf(name)} /><View className="absolute -right-1.5 -bottom-1.5 size-8 items-center justify-center rounded-full border-3 border-background bg-primary"><Icon icon={PadlockIcon} size={16} color="primaryForeground" /></View></View>
-          <View className="gap-1.5"><Text role="heading" className="text-center text-[26px]/8 font-semibold tracking-[-0.6px]">Locked</Text><Text className="text-center text-muted-foreground">{`${name}, nobody touched this for a while.${unsaved ? ` ${unsaved} is still here.` : ""}`}</Text></View>
+          <View className="gap-1.5"><Text role="heading" className="text-center text-[26px]/8 font-semibold tracking-[-0.6px]">Locked</Text><Text className="text-center text-muted-foreground">{`${name}, ${chosen ? "you locked this" : "nobody touched this for a while"}.${unsaved ? ` ${unsaved} is still here.` : ""}`}</Text></View>
           {u.wrong && <Alert variant="destructive">{u.wrong}</Alert>}
           {u.withPasskey && <Button size="lg" personOnly disabled={u.busy} onPress={u.withPasskey}>{`Use ${quick}`}</Button>}
           {onPassword && <View className="gap-3"><Field agentSecret><FieldLabel>Password</FieldLabel><Input secureTextEntry textContentType="password" autoComplete="current-password" autoCapitalize="none" editable={!u.busy} value={u.password} onChangeText={u.setPassword} onSubmitEditing={u.withPassword} /></Field><Button size="lg" personOnly variant={u.withPasskey ? "secondary" : "default"} disabled={u.busy} onPress={u.withPassword}>Unlock</Button></View>}

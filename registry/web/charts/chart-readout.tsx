@@ -29,7 +29,8 @@ function spotFor(anchor: DOMRect, tip: { width: number; height: number }, beside
 function useReadout(count: number, { keys = true }: { /** False for a small drawing beside its number, so it adds no stop for the Tab key. */ keys?: boolean } = {}) {
   const [active, setActive] = React.useState<number | null>(null), [touch, setTouch] = React.useState(false), box = React.useRef<HTMLDivElement>(null)
   const open = active !== null
-  React.useEffect(() => {
+  // Before the paint, so an Escape pressed the moment it opens is never missed.
+  React.useLayoutEffect(() => {
     if (!open) return
     const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setActive(null) }, escape = (e: KeyboardEvent) => { if (e.key === "Escape") setActive(null) }
     document.addEventListener("pointerdown", away); document.addEventListener("keydown", escape)
