@@ -21,6 +21,8 @@ import { STATUS, type StatusKind } from "@/components/opensal/shared/status"
 import design, { ModeDemo, MotionDemo, type One, ownCard, OwnCardDemo, Palette, paletteRows, PickTheme } from "./pages/design"
 import { Grids, ICON_SIZES, IconSizes, LAYOUT, Leading, PAIR_ROWS, Pairs, SHAPES, Shapes, SPACE, Spacing, TYPE, TypeScale, WAYS, YesNo } from "./pages/system"
 import overview, { COLORS, SiteLookButtons, Swatches, ThemeCards } from "./pages/overview"
+import { VisitsSwitch } from "./visits"
+import Privacy from "./pages/privacy"
 import { RELEASES } from "./pages/releases"
 import { LISTS, SECTIONS as TEMPLATE } from "./pages/template"
 import { SETUP_PROMPT } from "./prompts"
@@ -42,7 +44,7 @@ const table = (head: string[], rows: string[][]) => [head, head.map(() => "---")
 
 // ---- A page's own elements, as Markdown ----
 type Props = Record<string, unknown> & { children?: React.ReactNode }
-const GUIDES: Record<string, () => React.ReactNode> = { ...overview, ...design, ...install, ...mcp, ...build, ...data }, HIDDEN = new Set<unknown>([Icon, AgentLogo, LogoTile, CopyButton, AllergiesExample])
+const GUIDES: Record<string, () => React.ReactNode> = { ...overview, ...design, ...install, ...mcp, ...build, ...data, "/privacy": Privacy }, HIDDEN = new Set<unknown>([Icon, AgentLogo, LogoTile, CopyButton, AllergiesExample])
 /** What needs a browser, and what to read instead. */
 const INSTEAD = new Map<unknown, string>([
   [AgentFlow, "The MCP server reads the library and answers Claude Code, Grok Build, VS Code and Codex. It only reads, and changes nothing."],
@@ -62,6 +64,7 @@ const INSTEAD = new Map<unknown, string>([
   [OwnCardDemo, fence(ownCard)],
   [SiteLookButtons, "(The page has a Customize panel for this.)"],
   [ThemeCards, "Each one has a light and a dark side."],
+  [VisitsSwitch, "(The page has a switch for this, and shows your answer.)"],
   [TypefaceSwitch, "(The page has a switch for this.)"],
   [TypefaceSamples, table(["Id", "Typeface", "What it is like"], Object.entries(FACES.all).map(([id, f]) => [`\`${id}\`${id === FACES.default ? " (default)" : ""}`, f.name, `${f.about}.`]))],
   [Swatches, table(["Token", "Light", "Dark"], COLORS.map((c) => { const [light, dark] = (tokens.color as Record<string, string[]>)[c]; return [`\`${c}\``, light, dark] }))],
@@ -188,7 +191,7 @@ export function llms() {
   const kind = (title: string, docs: Doc[]) => [`## ${title}`, bullets(docs.map(line))]
   return [
     ...HEAD, bullets(["Every page has a Markdown version: put `.md` after its address.", "Add an item with `npx @opensal/ui@latest add <item>`. Its name is the end of its address.", "Only a person signs, consents, acknowledges a critical result, sends a claim or takes a payment. Keep it that way.", "Use made-up patients. Never put a patient's details in a question to a server.", "With MCP, connect https://mcp.opensal.dev, or run `npx -y @opensal/ui@latest mcp`."]),
-    "## Start", bullets([["Home", "/", "What it is, and how to start."], ["Components", "/components", "Every item for the web, by group."], ["React Native components", "/react-native", "Every item for phones, by group."], ["Full EHR template", "/templates/full-ehr", "A whole clinic app from one command."]].map(([t, p, d]) => `${link(t, p)}: ${d}`)),
+    "## Start", bullets([["Home", "/", "What it is, and how to start."], ["Components", "/components", "Every item for the web, by group."], ["React Native components", "/react-native", "Every item for phones, by group."], ["Full EHR template", "/templates/full-ehr", "A whole clinic app from one command."], ["Privacy", "/privacy", "What this site collects, and your choice."]].map(([t, p, d]) => `${link(t, p)}: ${d}`)),
     ...SECTIONS.flatMap((x) => [`## ${x.title}`, bullets(x.pages.map((p) => `${link(p.title, p.path)}: ${p.detail}`))]),
     "## Skills", bullets(SKILLS.map((k) => `${link(k.name, `/skills/${k.name}.md`)}: ${k.when}`)),
     ...GROUPS.filter((g) => WEB.some((d) => d.group === g)).flatMap((g) => kind(g, WEB.filter((d) => d.group === g))), ...kind("React Native", PHONES),

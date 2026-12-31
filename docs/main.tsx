@@ -2,6 +2,7 @@ import * as React from "react"
 import { createRoot, hydrateRoot } from "react-dom/client"
 import { App, view, type View } from "./app"
 import { fromHash, ONE_PAGE, tidy } from "./routes"
+import { Visits } from "./visits"
 import "./style.css"
 
 const root = document.getElementById("root")!, hash = () => location.hash.slice(1)
@@ -35,7 +36,7 @@ function Site({ first }: { first: View }) {
     void import("./seo").then(({ seo }) => { const s = seo(now.path); document.title = s?.title ?? "Page not found | OpenSal UI"; document.querySelector('meta[name="description"]')?.setAttribute("content", s?.description ?? ""); document.querySelector('link[rel="canonical"]')?.setAttribute("href", `https://opensal.dev${now.path}`) })
     if (!toHeading(place.current)) { scrollTo(0, 0); document.querySelector("h1")?.focus({ preventScroll: true }) }
   }, [now])
-  return <App now={now} go={(p) => go(p)} />
+  return <><Visits /><App now={now} go={(p) => go(p)} /></>
 }
 
 async function begin() {

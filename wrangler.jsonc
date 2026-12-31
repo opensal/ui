@@ -1,5 +1,5 @@
 {
-  // The docs site and the registry at opensal.dev. Files only: no code runs, and nothing about a visitor is stored.
+  // The docs site and the registry at opensal.dev. Files only: no code runs here. Visits are counted in the browser, and only after somebody allowed it.
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "opensal-dev",
   "compatibility_date": "2026-12-01",

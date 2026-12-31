@@ -32,11 +32,11 @@ function Live({ doc, data }: { doc: Doc; data: ItemData }) {
     <ExampleFrame titleId="live-example" fixed={!doc.wide} page={alone} stageClassName={doc.wide ? "[&>*]:w-full" : undefined}
       tools={<>{doc.pill && <Segmented size="sm" className="max-sm:hidden" aria-label="Shape" options={SHAPES} value={shape} onValueChange={setShape} />}<Button size="icon" variant="ghost" aria-label={dark ? "Use light colors" : "Use dark colors"} onClick={(e) => { void setDark(!dark, e.currentTarget) }}><Icon icon={dark ? SunIcon : MoonIcon} /></Button><Button size="icon" variant="ghost" aria-label="Start the example again" onClick={() => setRun(run + 1)}><Icon icon={RefreshIcon} /></Button></>}
       footer={data.source && <CodeBlock code={data.source} label="Example code" numbers fold={4} className="rounded-none border-0" />}>
-      <div data-testid="example" className="contents text-sm"><Catch key={`${doc.name}${run}`}><ShapeProvider shape={shape}><Now /></ShapeProvider></Catch></div>
+      <div data-testid="example" data-private="" className="contents text-sm"><Catch key={`${doc.name}${run}`}><ShapeProvider shape={shape}><Now /></ShapeProvider></Catch></div>
     </ExampleFrame>
   )
 }
-const Other = ({ title, detail, source, Live: Now }: ItemData["others"][number]) => <section className="flex flex-col gap-3"><div><H3>{title}</H3><p className="text-base/6.5 text-muted-foreground">{detail}</p></div><ExampleFrame title={title} bare fixed stageClassName="min-h-0" footer={<CodeBlock code={source} label={`${title} code`} numbers fold={0} className="rounded-none border-0" />}><div className="contents text-sm"><Catch><Now /></Catch></div></ExampleFrame></section>
+const Other = ({ title, detail, source, Live: Now }: ItemData["others"][number]) => <section className="flex flex-col gap-3"><div><H3>{title}</H3><p className="text-base/6.5 text-muted-foreground">{detail}</p></div><ExampleFrame title={title} bare fixed stageClassName="min-h-0" footer={<CodeBlock code={source} label={`${title} code`} numbers fold={0} className="rounded-none border-0" />}><div data-private="" className="contents text-sm"><Catch><Now /></Catch></div></ExampleFrame></section>
 function OnPhone({ doc, data }: { doc: Doc; data: ItemData }) {
   const pictures = doc.screens ?? (doc.phone ? [{ picture: doc.phone, name: "" }] : [])
   if (!pictures.length) return data.source ? <CodeBlock code={data.source} label="Example code" numbers fold={12} /> : null

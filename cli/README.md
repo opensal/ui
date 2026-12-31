@@ -72,7 +72,7 @@ Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https
 
 ## Why builders use it
 
-- **You own it.** The source is in your project. Rename it, restyle it, sell what you make with it.
+- **You own it.** The source is in your project. Restyle it and build your product on it. Keep the MIT notice with the code, and share back what you improve.
 - **Your backend.** Components take data and callbacks. They never fetch, store or log anyone's data.
 - **Your brand.** [Eight color themes](https://opensal.dev/docs/theming) or your own, light and dark, four typefaces, pill or rounded controls.
 - **Web and phone.** The same names, statuses and rules in React and React Native, tested from a small phone to a wide monitor.
