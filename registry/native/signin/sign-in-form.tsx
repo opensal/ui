@@ -49,8 +49,8 @@ function SignInFrame({ app, line, detail, top = 0, bottom = 0, children }: SignI
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className={cn("flex-1 bg-background", wide && "flex-row")}>
       <View className={cn("rounded-b-[32px] bg-primary px-6 pb-6", wide && "w-[44%] rounded-none px-8 pb-10")} style={{ paddingTop: top + (wide ? 32 : 14) }}>
-        <View className="flex-row items-center gap-3"><View aria-hidden className="size-10 items-center justify-center rounded-[14px] bg-on-solid/15">{app.mark?.(24) ?? <Text className="text-sm font-semibold text-on-solid">{initialsOf(app.name)}</Text>}</View><Text className="shrink text-lg/6 font-semibold text-on-solid">{app.name}</Text></View>
-        {wide && <View className="mt-auto gap-3">{line && <Text className="text-4xl/10.5 font-semibold tracking-[-1.4px] text-on-solid">{line}</Text>}{detail && <Text className="text-lg/6.5 text-on-solid">{detail}</Text>}</View>}
+        <View className="flex-row items-center gap-3"><View aria-hidden className="size-10 items-center justify-center rounded-[14px] bg-primary-foreground/15">{app.mark?.(24) ?? <Text className="text-sm font-semibold text-primary-foreground">{initialsOf(app.name)}</Text>}</View><Text className="shrink text-lg/6 font-semibold text-primary-foreground">{app.name}</Text></View>
+        {wide && <View className="mt-auto gap-3">{line && <Text className="text-4xl/10.5 font-semibold tracking-[-1.4px] text-primary-foreground">{line}</Text>}{detail && <Text className="text-lg/6.5 text-primary-foreground">{detail}</Text>}</View>}
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" className="flex-1" contentContainerClassName={cn("grow px-5 pt-7.5", wide && "justify-center px-10")} contentContainerStyle={{ paddingBottom: Math.max(24, bottom) }}>{children}</ScrollView>
     </KeyboardAvoidingView>

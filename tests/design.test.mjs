@@ -115,7 +115,10 @@ for (const edition of ["sdk", "base"]) for (const [board, modes] of Object.entri
   test(`${edition}, ${mode}: ${board} matches the design`, async (t) => {
     const p = await open()
     for (const name of Object.keys(want).filter((n) => n === base(n))) await t.test(name, async () => assert.deepEqual(compare(want[name], await measure(spec(p, name))), []))
-    for (const name of Object.keys(want).filter((n) => STATES[n])) await t.test(name, async () => { const q = await open(); const at = (await STATES[name](q)) ?? spec(q, base(name)); await q.waitForTimeout(150); assert.deepEqual(compare(want[name], await measure(at)), []); await q.close() })
+    for (const name of Object.keys(want).filter((n) => STATES[n])) await t.test(name, async () => { const q = await open(); const at = (await STATES[name](q)) ?? spec(q, base(name)); await q.waitForTimeout(150)
+      // The owner asked for a better readout than the one on the design boards. It still says every word and number they have. How it looks and behaves is in chart-readout.test.mjs.
+      if (name.endsWith(", readout")) { const texts = (all) => all.filter((o) => o.kind === "text").map((o) => o.text), has = texts(await measure(at)); assert.deepEqual(texts(want[name]).filter((x) => !has.includes(x)), []); return q.close() }
+      assert.deepEqual(compare(want[name], await measure(at)), []); await q.close() })
     if (board === "wave1") await t.test("pointer over and focus", async () => {
       const wrong = []
       for (const b of ["Save note", "Cancel", "Skip", "Withdraw"]) { const l = spec(p, "Button").getByRole("button", { name: b, exact: true }); await l.hover(); wrong.push(...compare(want[`Button ${b}, pointer over`], await measure(l)).map((w) => `${b}: ${w}`)) }
