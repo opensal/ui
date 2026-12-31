@@ -32,10 +32,10 @@ function WholeApp() {
     <P>Your changes and ours are combined. Where both changed the same lines, the file shows both and you choose. A file you deleted stays away.</P>
   </>
 }
-const PHONE = ["today", "chart", "visit", "inbox"], SAYS: Record<string, string> = { today: "The day, with who comes next and what waits", chart: "A chart with a critical result on top", visit: "A visit while the app listens", inbox: "The inbox" }
+const PHONE = ["today", "chart", "visit"], SAYS: Record<string, string> = { today: "The day, with who comes next and what waits", chart: "A chart with a critical result on top", visit: "A visit while the app listens" }
 function StaffApp() {
   return <>
-    <div className="flex h-95 items-start justify-center gap-6 overflow-hidden rounded-[26px] bg-violet-surface px-6 pt-9 md:h-120">{PHONE.map((n, i) => <DeviceFrame key={n} className={`w-55 shrink-0 ${["", "max-sm:hidden", "max-lg:hidden", "hidden"][i]}`}><Both src={(t) => `staff/${n}-${t}.webp`} alt={`${SAYS[n]}, with made-up people`} width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
+    <div className="flex h-95 items-start justify-center gap-6 overflow-hidden rounded-[26px] bg-violet-surface px-6 pt-9 md:h-120">{PHONE.map((n, i) => <DeviceFrame key={n} className={`w-55 shrink-0 ${["", "max-sm:hidden", "max-[1439px]:hidden"][i]}`}><Both src={(t) => `staff/${n}-${t}.webp`} alt={`${SAYS[n]}, with made-up people`} width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
     <H2>Create it</H2>
     <Run label="An app for phones">{`npx @opensal/ui@latest create my-staff-app --template staff-app\ncd my-staff-app\nnpm run dev`}</Run>
     <P>Scan the code with a phone, or open it in a simulator or a browser. Any email, any password and any six numbers let you in.</P>
