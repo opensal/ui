@@ -10,4 +10,6 @@ export const SESSION_FIELDS = {
   tries: { type: "number", required: true, defaultValue: 0, input: false },
   /** The location they work at today. */
   place: { type: "string", required: false, input: false },
+  /** The hash of a word that only the person's phone has. See db/002-phone.sql. */
+  deviceKey: { type: "string", required: false, input: false },
 } as const

@@ -35,7 +35,7 @@ export function SessionProvider({ children, cover }: { children: React.ReactNode
   const [me, setMe] = React.useState<Staff | null | undefined>(undefined), [locked, setLocked] = React.useState(false), [chosen, setChosen] = React.useState(false), [unsaved, setUnsaved] = React.useState<string | null>(null), [busy, setBusy] = React.useState(false), [away, setAway] = React.useState(false)
   const lock = React.useCallback((byHand = true) => { setChosen(byHand); setLocked(true); void door.lock().catch(() => undefined) }, [])
   const idle = useIdleLock({ minutes: Math.min(5, me?.lockAfter ?? 5), paused: busy, onLock: () => { if (me) lock(false) } }), { opened: start } = idle
-  const refresh = React.useCallback(async () => { try { setMe(await door.who()) } catch { setMe((was) => was ?? null) } }, [])
+  const refresh = React.useCallback(async () => { try { const who = await door.who(); setMe(who); if (who?.locked) { setChosen(false); setLocked(true) } } catch { setMe((was) => was ?? null) } }, [])
   React.useEffect(() => { void refresh() }, [refresh])
   React.useEffect(() => { const s = AppState.addEventListener("change", (to) => setAway(to !== "active")); return () => s.remove() }, [])
   // Nobody can photograph a chart from inside the phone, and Android shows nothing of it in the list of open apps.

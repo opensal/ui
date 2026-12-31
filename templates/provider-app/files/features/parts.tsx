@@ -12,6 +12,7 @@ import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import { Skeleton } from "@/components/opensal/ui/skeleton"
 import { Text } from "@/components/opensal/ui/text"
+import { connected } from "@/data"
 import type { FaceName } from "@/data/source"
 import { useOnline } from "@/lib/online"
 import { useSession } from "@/lib/session"
@@ -29,8 +30,8 @@ export function Logo({ size = 28, white }: { size?: number; white?: boolean }) {
 export const Cover = () => <View className="flex-1 items-center justify-center bg-background"><Logo size={64} /></View>
 
 const FACES = { rowan: PERSON, ada: PEOPLE.maya, ben: PEOPLE.finn, cleo: PEOPLE.noor, test: PEOPLE.iris }
-/** A made-up face. Put an Image with a photo from your own server here. */
-export const face = (name: FaceName | undefined, size = 44) => (name ? <Picture picture={FACES[name]} width={Math.round(size * 0.88)} /> : undefined)
+/** A made-up face, only for the made-up people. Everybody else shows their initials until you put an Image with a photo from your own server here. */
+export const face = (name: FaceName | undefined, size = 44) => (name && !connected ? <Picture picture={FACES[name]} width={Math.round(size * 0.88)} /> : undefined)
 
 /** The people on the sign-in panel of a tablet. */
 export function Everybody() {

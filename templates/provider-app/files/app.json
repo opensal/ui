@@ -80,6 +80,13 @@
         {
           "faceIDPermission": "To open the app again, and before you sign."
         }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": "To open the app again, and before you sign."
+        }
       ]
     ]
   }

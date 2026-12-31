@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ConfirmIdentity } from "@/components/opensal/signin/confirm-identity"
 import { door } from "@/data"
 import { Refused } from "@/data/source"
-import { look, useQuick } from "./face"
+import { useQuick } from "./quick"
 
 /** Does something only this person may do. When your server asks for a fresh proof, it asks them, and then does it. Put `sheet` on the screen. */
 export function useProof() {
@@ -15,6 +15,6 @@ export function useProof() {
     return work()
   }
   const close = (ok: boolean) => { asking?.done(ok); setAsking(null) }
-  const sheet = <ConfirmIdentity open={!!asking} bottom={bottom} onClose={() => close(false)} what={asking?.what ?? ""} note="You won’t be asked again for 10 minutes." quick={quick ?? undefined} onPasskey={quick ? async () => (await look("Show that it is you")) ?? door.proveHere() : undefined} onCode={door.prove} onConfirmed={() => close(true)} />
+  const sheet = <ConfirmIdentity open={!!asking} bottom={bottom} onClose={() => close(false)} what={asking?.what ?? ""} note="You won’t be asked again for 10 minutes." quick={quick ?? undefined} onPasskey={quick ? door.proveHere : undefined} onCode={door.prove} onConfirmed={() => close(true)} />
   return { withProof, sheet }
 }

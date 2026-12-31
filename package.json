@@ -39,6 +39,7 @@
     "check:tool": "node scripts/check-tool.mjs",
     "check:template": "node scripts/check-template.mjs",
     "check:provider-app": "node scripts/check-provider-app.mjs",
+    "check:connected": "node scripts/check-connected.mjs",
     "check:sign-in": "node scripts/check-sign-in.mjs",
     "check:phone": "cd apps/expo-example && npm run typecheck && npx expo export --platform web --output-dir dist-web && cd ../.. && node --test tests/phone-*.check.mjs"
   },

@@ -12,7 +12,7 @@ export type Place = { to: "patient" | "result" | "refill" | "visit"; id: string;
 export type Today = { hello: string; date: string; next: ({ when: string; patient: string; name: string; reason: string } & With) | null; visits: (Omit<DayVisitItem, "picture"> & With & { patient: string })[]; needs: { id: string; kind: "result" | "refill" | "note"; title: string; detail: string; critical?: boolean; place: Place }[] }
 export type Thread = Omit<InboxThread, "picture"> & With & { detail?: string; patient?: string; messages: ThreadMessage[]; suggestions?: string[]; /** A result or a refill opens here instead. */ place?: Place }
 export type RefillAsk = { id: string; patient: string; name: string; from: string; refill: Refill; checks: RefillCheck[]; answered?: string }
-export type CalendarDay = { columns: (Omit<ScheduleColumn, "picture"> & With)[]; visits: (ScheduleVisit & { patient?: string })[]; start: string; end: string; now?: string }
+export type CalendarDay = { /** Today, as your clinic counts it. */ today?: string; columns: (Omit<ScheduleColumn, "picture"> & With)[]; visits: (ScheduleVisit & { patient?: string })[]; start: string; end: string; now?: string }
 export type Found = Omit<FoundPatient, "picture"> & With
 export type Fact = { id: string; title: string; detail?: string; value?: string; status?: { kind: StatusKind; label?: string } }
 export const PARTS = { problems: "Problems", medicines: "Medicines", results: "Results", visits: "Visits and notes", documents: "Documents" } as const
@@ -26,7 +26,7 @@ export type Chart = With & {
   vitals: VitalTile[]; parts: Record<PartName, { line: string; facts: Fact[] }>
 }
 export type Result = { id: string; patient: string; name: string; recordNumber: string; panel: LabPanel; earlier: { date: string; value: string }[]; summary?: string }
-export type VisitNote = { patient: string; name: string; parts: DictatedPart[]; signed?: string }
+export type VisitNote = { patient: string; name: string; parts: DictatedPart[]; /** What was added on a computer and is signed with it, such as the exam and the diagnoses. The screen shows it, and can't change it. */ beside?: { title: string; text: string }[]; signed?: string }
 
 /** What went wrong, in a word your server and the screens agree on. */
 export class Refused extends Error { constructor(readonly why: "NEEDS_PROOF" | "NOT_ALLOWED" | "SIGNED_OUT" | "LOCKED" | "NOT_FOUND" | "OFFLINE" | "FAILED", words?: string) { super(words ?? why) } }
