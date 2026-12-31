@@ -22,7 +22,7 @@ export const LEADS: Record<string, string> = {
   "/docs/composition": "How the parts, the clinical components and the screens fit together, and how to make your own from them.",
   "/docs/accessibility": "The components are built toward WCAG 2.2 AA. That is a target we test against, not a certificate, and your own pages decide the result.",
   "/releases": "What changed for you, newest first.",
-  "/privacy": "What opensal.dev collects, only if you allow it, and how to change your mind.",
+  "/privacy": "What opensal.dev collects, why, and the choices you have.",
   "/docs/installation": "From an empty project to your first clinical screen in a few minutes.",
   "/docs/installation/nextjs": "Add clinical components to a Next.js app with the App Router, and give them records from your server.",
   "/docs/installation/vite": "Add clinical components to a React app made with Vite.",

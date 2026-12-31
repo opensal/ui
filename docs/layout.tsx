@@ -80,7 +80,7 @@ function Foot({ className }: { className?: string }) {
     { title: "Docs", links: links("/docs", "/docs/installation", "/docs/build/full-ehr-app", "/docs/data/clinikapi", "/docs/theming", "/docs/safety-rules").map((p) => ({ label: p.title, href: p.path })) },
     { title: "For phones", links: [{ label: "React Native", href: "/react-native" }, { label: "Set up Expo", href: "/docs/installation/expo" }, { label: "Health app", href: "/react-native/health-app" }, { label: "Steps app", href: "/react-native/steps-app" }] },
     { title: "For agents", links: [{ label: "MCP server", href: "/docs/mcp" }, { label: "Claude Code", href: "/docs/mcp/claude-code" }, { label: "Cursor", href: "/docs/mcp/cursor" }, { label: "Agent skills", href: "/docs/mcp/skills" }, { label: "Every page as Markdown", href: asset("llms.txt") }] },
-    { title: "Project", links: [{ label: "GitHub", href: GitHubMark }, { label: "Changelog", href: "/releases" }, { label: "License", href: `${GitHubMark}/blob/main/LICENSE` }, { label: "Report a problem", href: `${GitHubMark}/issues` }, { label: "Privacy and cookies", href: "/privacy" }] },
+    { title: "Project", links: [{ label: "GitHub", href: GitHubMark }, { label: "Changelog", href: "/releases" }, { label: "License", href: `${GitHubMark}/blob/main/LICENSE` }, { label: "Report a problem", href: `${GitHubMark}/issues` }, { label: "Privacy policy", href: "/privacy" }] },
   ]}><div className="flex items-center gap-3.5"><OpenSourceMark size={34} /><p>© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up. {OSI_WORDS}</p></div></SiteFooter>
 }
 
@@ -160,7 +160,7 @@ export function DocsLayout({ path, title, lead, go, children }: { path: string; 
               {heads.length > 2 && <OnThisPage compact headings={heads} className="mt-5.5 xl:hidden" />}
               <div ref={text} data-page-text="" className="mt-7 flex flex-col gap-5">{children}</div>
               <PageLinks before={before} after={after} className="mt-16" />
-              <div className="mt-14 flex items-center gap-3.5 border-t border-border pt-5 text-[15px]/6 text-muted-foreground"><OpenSourceMark size={34} /><p>© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up. {OSI_WORDS} <a href="/privacy" className="font-semibold text-foreground underline-offset-3 hover:underline">Privacy and cookies</a></p></div>
+              <div className="mt-14 flex items-center gap-3.5 border-t border-border pt-5 text-[15px]/6 text-muted-foreground"><OpenSourceMark size={34} /><p>© Bettar Platforms, Inc. MIT license. Every person and record on this site is made up. {OSI_WORDS} <a href="/privacy" className="font-semibold text-foreground underline-offset-3 hover:underline">Privacy policy</a></p></div>
             </main>
             <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto pt-5 pb-8 [scrollbar-width:none] xl:block">
               <div className="-ml-4 flex justify-end gap-2">{tools}</div>

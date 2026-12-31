@@ -30,17 +30,17 @@ export function Visits() {
   const said = useAnswer(), [ready, setReady] = React.useState(false)
   React.useEffect(() => { if (!counts() || refuses()) return; setReady(true); if (answer() === "yes" && !counting) { counting = true; void count(true).catch(() => { counting = false }) } }, [])
   if (!ready || said) return null
-  return <CookieChoice title="May we count this visit?" onChoose={choose}>We’d like to see which pages help, and replay how they are used with everything typed hidden. It needs a cookie. <a href="/privacy" className="font-semibold text-accent-foreground underline-offset-3 hover:underline">Read what we collect</a></CookieChoice>
+  return <CookieChoice onChoose={choose}>We use analytics to make this site better. Nothing is collected unless you accept. <a href="/privacy" className="font-semibold underline underline-offset-3 hover:text-accent-foreground">Privacy policy</a></CookieChoice>
 }
 /** The same choice on the privacy page, to change at any time. */
 export function VisitsSwitch() {
   const said = useAnswer(), [here, setHere] = React.useState<"asks" | "refused" | "never">("asks")
   React.useEffect(() => setHere(!counts() ? "never" : refuses() ? "refused" : "asks"), [])
-  const words = here === "never" ? "This copy of the site counts nobody." : here === "refused" ? "Your browser asks sites not to track you, so we count nothing here." : said === "yes" ? "Your visits are counted on this device." : said === "no" ? "Your visits are not counted on this device." : "You haven’t answered yet, so nothing is counted."
+  const words = here === "never" ? "This copy of the site has no analytics." : here === "refused" ? "Off. Your browser sends a privacy signal, and we follow it." : said === "yes" ? "Analytics are on for this device." : said === "no" ? "Analytics are off for this device." : "Off until you accept."
   return (
     <div className="flex flex-col items-start justify-between gap-4 rounded-card border border-border bg-card px-5.5 py-5 sm:flex-row sm:items-center">
       <p role="status" className="font-semibold">{words}</p>
-      {here === "asks" && <div className="flex gap-2.5"><Button variant="secondary" className="h-11" aria-pressed={said === "no"} onClick={() => choose(false)}>Don’t count</Button><Button variant="secondary" className="h-11" aria-pressed={said === "yes"} onClick={() => choose(true)}>Count my visits</Button></div>}
+      {here === "asks" && <div className="flex gap-2.5"><Button variant="secondary" className="h-11" aria-pressed={said === "no"} onClick={() => choose(false)}>Decline</Button><Button variant="secondary" className="h-11" aria-pressed={said === "yes"} onClick={() => choose(true)}>Accept</Button></div>}
     </div>
   )
 }
