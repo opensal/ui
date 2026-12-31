@@ -10,7 +10,7 @@
   "vitals-entry": "blood pressure bp pulse temperature weight oxygen spo2 measure",
   "vitals-history": "blood pressure trend observations",
   "lab-results": "blood test laboratory report results potassium observation acknowledge",
-  "immunizations": "vaccine vaccination shot jab",
+  "immunizations": "vaccine vaccination shot jab record history",
   "goals": "target care goal patient",
   "care-plan": "tasks to do owner plan",
   "consent": "agree permission privacy signature",
