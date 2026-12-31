@@ -2,7 +2,7 @@
 
 ## 0.8.0 (2026-12-30)
 
-A real staff sign-in, its eight screens as components, and a readout on every chart.
+A real staff sign-in, its eight screens as components, twelve components for the daily work of a clinic, and a readout on every chart.
 
 - The Full EHR template is 0.5.0. Set `DATABASE_URL`, and staff sign in for real, with Better Auth inside your app and on your own Postgres. Without it the sample sign-in stays, so you can still try everything in a minute.
 - Everybody needs a second step: a passkey or a sign-in app, with backup codes. There are no text messages and no codes by email.
@@ -12,6 +12,10 @@ A real staff sign-in, its eight screens as components, and a readout on every ch
 - Owners can turn off access at once, help with a lost phone, and hand the clinic over. The log of all this can't be changed.
 - New guide: Staff sign-in, with how to use Clerk or another service instead.
 - Eight sign-in components, on the web and in React Native: `sign-in-form`, `second-step`, `backup-codes`, `new-password`, `code-input`, `lock-screen`, `confirm-identity` and `sign-in-methods`. They check nothing themselves: your server does. The template uses them too.
+- Twelve components for the daily work of a clinic, on the web and in React Native: `inbox`, `message-thread`, `dictation`, `schedule`, `day-list`, `next-visit`, `menu-list`, `patient-finder`, `patient-bar`, `vital-tiles`, `refill-request` and `no-connection`. Each one fits a phone, a tablet and a computer by the room it has.
+- The inbox stands beside the open message when there is room, and takes turns with it on a phone. A message that didn’t go keeps its words, and can’t arrive twice.
+- Dictation starts only after the patient said yes, says in words whether it is listening, and marks what software wrote until a person has read it.
+- In React Native, `tab-bar` takes `side`, to stand at the left edge of a tablet.
 - Every chart and graph now says its values when somebody points at it, touches it or uses the arrow keys: the date, the numbers, what changed, and high, low or critical by shape and word. It never leaves the window, and no card can cut it off.
 - New `chart-readout`: the same readout for your own bars and shapes.
 - Small lines take `labels`, so each value can say when it was taken. `Sparkline`, `MetricList`, `ProblemTable` and three screens have them.
@@ -19,7 +23,7 @@ A real staff sign-in, its eight screens as components, and a readout on every ch
 - Treatment plan, day plan and the other specialty blocks and charts fill the room they have. In a page that centers them they used to shrink to a strip. Day plan is one line from a tablet up.
 - The donut chart puts its names under the ring on a very small phone, so they never meet their numbers.
 - The MCP server has three more tools: `get_template`, `find_guide` and `whats_new`. `get_add_command` takes your package manager.
-- Four more skills for coding agents: staff sign-in, charts, phones, and websites. The others know the whole screens, updates and every screen size.
+- Five more skills for coding agents: staff sign-in, the daily work of a clinic, charts, phones, and websites. The others know the whole screens, updates and every screen size.
 
 ## 0.7.0 (2026-12-30)
 

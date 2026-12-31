@@ -19,10 +19,10 @@ function build(name) {
 }
 const main = (it, entry) => `components/${CONFIG.name}/${[entry].flat()[0]}`
 /** The example app's files, cut where a comment names an item. */
-const DEMO = ["Apps", "Main", "Billing", "SignIn", "Staff"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z0-9]+)+\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
+const DEMO = ["Apps", "Main", "Billing", "SignIn", "Staff", "Daily"].map((f) => { const parts = readFileSync(`apps/expo-example/${f}.tsx`, "utf8").split(/^(?=\/\/ [a-z]+(?:-[a-z0-9]+)*\n)/m); return { parts, imports: parts[0].split("\n").filter((l) => l.startsWith("import ")) } })
 /** An item's own part of the example app, with only the imports it uses. */
 function appExample(name) {
-  const file = DEMO.find((d) => d.parts.some((x) => x.startsWith(`// ${name}\n`))), part = file?.parts.find((d) => d.startsWith(`// ${name}\n`)).split(/\nexport const (?:APPS|MAIN|BILLING|SIGN_IN|STAFF)/)[0].replace(/^.*\n/, "").trim()
+  const file = DEMO.find((d) => d.parts.some((x) => x.startsWith(`// ${name}\n`))), part = file?.parts.find((d) => d.startsWith(`// ${name}\n`)).split(/\nexport const (?:APPS|MAIN|BILLING|SIGN_IN|STAFF|DAILY)/)[0].replace(/^.*\n/, "").trim()
   if (!part) return null
   const used = (w) => new RegExp(`\\b${w}\\b`).test(`${above.join("\n")}\n${part}`), at = (l) => l.replace("./src/native/", `@/components/${CONFIG.name}/`).replace("./src/shared/", `@/components/${CONFIG.name}/shared/`)
   // The made-up people and small helpers it uses from the top of the file, one line each.

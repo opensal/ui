@@ -1,11 +1,11 @@
 // What each tool answers, from the catalog alone. No network, no files and no packages, so the docs site can run it too.
 /** @typedef {{ text: string, data: Record<string, unknown> } | { error: string }} Answer */
-export const GROUPS = ["Components", "Charts", "Clinical components", "Billing and insurance", "Sign-in and access", "Screens", "Specialties", "Health apps", "Data and agents", "Website parts"]
+export const GROUPS = ["Components", "Charts", "Clinical components", "Billing and insurance", "Sign-in and access", "Daily work", "Screens", "Specialties", "Health apps", "Data and agents", "Website parts"]
 /** The group of an item, from where its file is. */
-export const groupOf = (entry) => (/^clinical\/(cms-1500|patient-insurance|provider-)|^shared\/(claims|insurance)\//.test(entry) ? "Billing and insurance" : /^signin\//.test(entry) ? "Sign-in and access" : /^(blocks|clinical)\//.test(entry) ? "Clinical components" : /^main\//.test(entry) ? "Screens" : /^(screens|specialty)\//.test(entry) ? "Specialties" : /^apps\//.test(entry) ? "Health apps" : /^charts\//.test(entry) ? "Charts" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : /^site\//.test(entry) ? "Website parts" : "Components")
+export const groupOf = (entry) => (/^clinical\/(cms-1500|patient-insurance|provider-)|^shared\/(claims|insurance)\//.test(entry) ? "Billing and insurance" : /^signin\//.test(entry) ? "Sign-in and access" : /^staff\//.test(entry) ? "Daily work" : /^(blocks|clinical)\//.test(entry) ? "Clinical components" : /^main\//.test(entry) ? "Screens" : /^(screens|specialty)\//.test(entry) ? "Specialties" : /^apps\//.test(entry) ? "Health apps" : /^charts\//.test(entry) ? "Charts" : /^(shared\/data|lib)\//.test(entry) ? "Data and agents" : /^site\//.test(entry) ? "Website parts" : "Components")
 export const TARGETS = { web: "React, where AI agents can read and operate the screen (UI SDK)", "web-base": "React on Base UI, with no agent support", native: "React Native, in Expo with Uniwind" }
 export const TOOLS = {
-  list_items: { title: "List items", description: "Everything in the library, by group: components, charts, clinical blocks, billing, sign-in, whole screens, specialties, health apps, data and website parts." },
+  list_items: { title: "List items", description: "Everything in the library, by group: components, charts, clinical blocks, billing, sign-in, daily work such as the inbox and the calendar, whole screens, specialties, health apps, data and website parts." },
   search_items: { title: "Search items", description: "Find items by what they are for, in everyday or clinical words, like \"blood test\" or \"dropdown\"." },
   view_item: { title: "View an item", description: "What an item does, a working example, every prop, and the safety rules it keeps. Read this before using an item." },
   view_source: { title: "View source", description: "The source of an item's main file, or of one file it brings." },

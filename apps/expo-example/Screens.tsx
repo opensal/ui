@@ -3,6 +3,7 @@ import * as React from "react"
 import { Platform } from "react-native"
 import { APPS, type Edges } from "./Apps"
 import { BILLING } from "./Billing"
+import { DAILY } from "./Daily"
 import { MAIN } from "./Main"
 import { SIGN_IN } from "./SignIn"
 import { STAFF } from "./Staff"
@@ -120,7 +121,7 @@ const PregnancyScreen = (e: Edges) => <PregnancyHomeScreen {...e} title="Hello, 
   bar={<TabBar value="home" onValueChange={() => {}} bottomInset={e.bottom} items={[{ value: "home", label: "Home", icon: HomeIcon }, { value: "visits", label: "Visits", icon: CalendarIcon }, { value: "messages", label: "Messages", icon: MessageIcon }, { value: "me", label: "Me", icon: UserIcon }]} />} />
 const GynecologyScreen = (e: Edges) => <CycleEntryScreen {...e} today="2026-12-10" cycle={{ start: "2026-12-09", days: [{ day: 1, flow: "medium" }] }} symptoms={[{ id: "cramps", label: "Cramps" }, { id: "clots", label: "Clots" }, { id: "tired", label: "Very tired" }, { id: "dizzy", label: "Dizzy" }]} defaultFlow="heavy" defaultSymptoms={["cramps"]} warning="you fill a pad every hour for two hours, or you feel faint." onBack={() => e.go("summary")} onCall={() => {}} onSave={() => ({ outcome: "applied" })} />
 
-const SCREENS: Record<string, (e: Edges) => React.ReactNode> = { ...APPS, ...MAIN, ...BILLING, ...SIGN_IN, ...STAFF, summary: Summary, list: List, allergy: AllergyScreen, problems: ProblemScreen, meds: MedicineScreen, book: BookScreen, intake: IntakeScreen, note: NoteScreen, vitals: VitalsScreen, goals: GoalScreen, consent: ConsentScreen, result: ResultScreen, vaccines: VaccineScreen, care: CareScreen, dental: DentalScreen, mental: MentalScreen, urology: UrologyScreen, pediatrics: PediatricsScreen, surgery: SurgeryScreen, internal: InternalScreen, pregnancy: PregnancyScreen, gynecology: GynecologyScreen }
+const SCREENS: Record<string, (e: Edges) => React.ReactNode> = { ...APPS, ...MAIN, ...BILLING, ...SIGN_IN, ...STAFF, ...DAILY, summary: Summary, list: List, allergy: AllergyScreen, problems: ProblemScreen, meds: MedicineScreen, book: BookScreen, intake: IntakeScreen, note: NoteScreen, vitals: VitalsScreen, goals: GoalScreen, consent: ConsentScreen, result: ResultScreen, vaccines: VaccineScreen, care: CareScreen, dental: DentalScreen, mental: MentalScreen, urology: UrologyScreen, pediatrics: PediatricsScreen, surgery: SurgeryScreen, internal: InternalScreen, pregnancy: PregnancyScreen, gynecology: GynecologyScreen }
 
 export function Screens({ screen, top, bottom }: { screen: string; top: number; bottom: number }) {
   const [at, setAt] = React.useState(screen), Now = SCREENS[at] ?? Summary
