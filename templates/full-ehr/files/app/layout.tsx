@@ -5,7 +5,8 @@ import { Toaster } from "@/components/opensal/ui/toast"
 import { LOOK_SCRIPT } from "@/lib/look"
 import "./globals.css"
 
-export const metadata: Metadata = { title: { default: "Example Clinic", template: "%s, Example Clinic" }, robots: { index: false, follow: false } }
+const NAME = process.env.APP_NAME || "Example Clinic"
+export const metadata: Metadata = { title: { default: NAME, template: `%s, ${NAME}` }, robots: { index: false, follow: false } }
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F5F6F8" }, { media: "(prefers-color-scheme: dark)", color: "#151515" }] }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

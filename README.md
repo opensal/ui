@@ -84,6 +84,8 @@ Or one for phones and tablets, in Expo:
 npx @opensal/ui@latest create my-provider-app --template provider-app
 ```
 
+It asks for a name, colors, a font and extra services. Add `-y` and it asks nothing.
+
 ## Why builders use it
 
 - **You own it.** The source is in your project. Restyle it and build your product on it. Keep the MIT notice with the code, and share back what you improve.

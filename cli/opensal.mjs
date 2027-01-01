@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Adds OpenSal UI to a project. It carries its files with it: it sends nothing, and only your package manager uses the network.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, join, relative } from "node:path"
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { basename, dirname, join, relative, resolve } from "node:path"
 import { parseArgs } from "node:util"
+import { ask, canAsk } from "./lib/ask.mjs"
 import { BACKENDS, backendOf, route } from "./lib/connect.mjs"
 import { compare, LOCK, openFiles, plan, readLock, sha, shaOfFile, TARGETS, write, writeLock } from "./lib/files.mjs"
+import { finishPhone, finishWeb } from "./lib/finish.mjs"
 import { MANAGERS, managerOf, runner } from "./lib/manager.mjs"
 import { commands, missingPackages, run } from "./lib/packages.mjs"
 import { hasClash } from "./lib/merge.mjs"
@@ -12,12 +14,13 @@ import { applyUpdate, checkTool, combine, keepOriginal, older, openTemplate, ori
 import { chooseTheme, COLOR_FILE, themeFile } from "./lib/colors.mjs"
 import { chooseTypeface, expoFonts, FONT_FILE, hasFont, typefaceFiles } from "./lib/typeface.mjs"
 import { inside, Problem, readProject, slash } from "./lib/project.mjs"
+import { complete, inWords, questions, readFlags } from "./lib/questions.mjs"
 
 const HELP = `OpenSal UI: adds components to your project. The files are yours to change.
 
 npx @opensal/ui <command>
 
-  create <folder>           Start a whole app from a template: --template full-ehr or provider-app
+  create <folder>           Start a whole app. It asks a few questions. With --yes it asks nothing
   init                      Set this project up: colors, type and a place for the files
   add <item...>             Add items, and everything they need
   connect <backend>         Add the server route for records: ${Object.keys(BACKENDS).join(", ")}
@@ -27,7 +30,13 @@ npx @opensal/ui <command>
   mcp                       The MCP server. Your coding agent runs this, not you
 
 Options
-  --template <name>         With create: full-ehr, or full-ehr@0.1.0 for one version. With update: the version to move to
+  --yes, -y                 With create: ask nothing, and take the usual answers for what the flags don't say
+  --template <name>         With create: full-ehr, provider-app, or both as full-ehr,provider-app. full-ehr@0.1.0 is
+                            one version. With update: the version to move to
+  --name <"My Clinic">      With create: the name people see
+  --app-id <com.you.app>    With create: the id of a phone app in the stores. It can't change after the first release
+  --server <https address>  With create: the server a phone app uses
+  --extras <a,b>            With create: video, cards, claims, dictation. Writes down the settings they need
   --target <${TARGETS.join("|")}>  web: AI agents can read and operate it. web-base: no agent support.
                                     native: Expo. Chosen once, by init.
   --dir <folder>                    Where the files go. Chosen once, by init.
@@ -118,11 +127,11 @@ async function install(root, names, options, { needsTheme = true } = {}) {
     if (setFont) record[FONT_FILE] = sha(fontText); else if (Object.hasOwn(lock.files, FONT_FILE)) record[FONT_FILE] = lock.files[FONT_FILE]
     if (setColors) record[COLOR_FILE] = sha(colors.text); else if (Object.hasOwn(lock.files, COLOR_FILE)) record[COLOR_FILE] = lock.files[COLOR_FILE]
     writeLock(root, { ...lock, ...(options.css && { css }), ...(typeface && { typeface: fontIsYours ? lock.typeface ?? typeface : typeface }), ...(theme && (theme !== "default" || lock.theme) && !colorsAreYours && { theme }), version: files.version, items, files: record })
-    say(`${names.length ? `Added ${names.map((n) => files.find(n).name).join(", ")}: ` : ""}${count(paths.length, "file")} written in ${lock.dir}${todo.same.length ? `, ${todo.same.length} already there` : ""}.`)
-    if (style) say(`Added the colors and type to ${css}.`)
-    if (setFont && newFace && typeface !== "none") say(`The typeface is ${files.typefaces.all[typeface].name}.${lock.version && lock.typeface === undefined && options.typeface === undefined ? ` It is the one this project started with. New projects get ${files.typefaces.all[files.typefaces.default].name}: \`npx @opensal/ui init --typeface ${files.typefaces.default}\` moves this one too.` : ""}`)
-    if (newTheme && !colorsAreYours) say(lock.target === "native" ? `The color theme is ${files.themes[theme].name}. Phones set it in code. Put this where your app starts:\nimport { setColorTheme } from "@/components/opensal/lib/use-theme"\n\nsetColorTheme("${theme}")` : `The color theme is ${files.themes[theme].name}, light and dark.${files.themes[theme].opens === "dark" ? ' It is at its best in the dark: put the class "dark" on the html element.' : ""}`)
-    if (setFont && newFace && typeface !== "none" && lock.target === "native" && !hasFont(root, files.typefaces.all[typeface].name)) say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
+    if (!options.finished) say(`${names.length ? `Added ${names.map((n) => files.find(n).name).join(", ")}: ` : ""}${count(paths.length, "file")} written in ${lock.dir}${todo.same.length ? `, ${todo.same.length} already there` : ""}.`)
+    if (style && !options.finished) say(`Added the colors and type to ${css}.`)
+    if (setFont && newFace && !options.finished && typeface !== "none") say(`The typeface is ${files.typefaces.all[typeface].name}.${lock.version && lock.typeface === undefined && options.typeface === undefined ? ` It is the one this project started with. New projects get ${files.typefaces.all[files.typefaces.default].name}: \`npx @opensal/ui init --typeface ${files.typefaces.default}\` moves this one too.` : ""}`)
+    if (newTheme && !colorsAreYours && !options.finished) say(lock.target === "native" ? `The color theme is ${files.themes[theme].name}. Phones set it in code. Put this where your app starts:\nimport { setColorTheme } from "@/components/opensal/lib/use-theme"\n\nsetColorTheme("${theme}")` : `The color theme is ${files.themes[theme].name}, light and dark.${files.themes[theme].opens === "dark" ? ' It is at its best in the dark: put the class "dark" on the html element.' : ""}`)
+    if (setFont && newFace && !options.finished && typeface !== "none" && lock.target === "native" && !hasFont(root, files.typefaces.all[typeface].name)) say(`\nTo build it into the app, put this in "plugins" in app.json in place of any other "expo-font", then make a new build:\n${JSON.stringify(expoFonts(files.typefaces, typeface), null, 2)}`)
   }
   if (combined.length && !dry) say(`\nYour changes and ours are combined in:\n${listed([...done], lock.dir)}`)
   if (clashes.length) say(`\n${dry ? "In" : "You have to choose in"} ${clashes.length === 1 ? "this file" : "these files"}${dry ? " you would have to choose" : ""}, because both changed the same lines. Look for <<<<<<<:\n${listed(clashes, lock.dir)}`)
@@ -164,9 +173,68 @@ async function updateTemplate(root, options) {
   if (!dry && had.version !== template.version) say(`\nCheck it with your own tests, then commit it.`)
 }
 
+function checkTemplate(asked, files, options) {
+  const template = openTemplate(asked); checkTool(template, files.version)
+  const target = template.target ?? options.target ?? "web"
+  if (options.target && !options.both && (template.target ? options.target !== template.target : !["web", "web-base"].includes(options.target))) throw new Problem(template.target ? `${template.title} is for phones and tablets, so its target is ${template.target}.` : `${template.title} is for the web: --target web or web-base.`)
+  for (const n of template.items) files.build(n, target)
+  return { template, target }
+}
+/** Makes one app in a new folder. Nothing is installed yet. */
+async function makeApp(folder, { template, target }, files, answers) {
+  const to = start(folder, template); writeLock(to, { version: "", target, dir: "components/opensal", items: [], files: {}, template: recordOf(template) })
+  await install(to, template.items, { typeface: answers.typeface, theme: answers.theme, "no-install": true, quiet: true, finished: true })
+  if (target === "native") finishPhone(to, answers, files.typefaces); else finishWeb(to, answers)
+  const project = readProject(to), need = missingPackages(project, packagesOf(files, readLock(to)))
+  // The packages go in package.json first, so one install brings everything.
+  const pkg = JSON.parse(readFileSync(join(to, "package.json"), "utf8")), add = (key, list) => { for (const p of list) { const at = p.lastIndexOf("@"); (pkg[key] ??= {})[p.slice(0, at)] = p.slice(at + 1) } pkg[key] = Object.fromEntries(Object.entries(pkg[key] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) }
+  add("dependencies", need.add); add("devDependencies", need.dev); writeFileSync(join(to, "package.json"), JSON.stringify(pkg, null, 2) + "\n")
+  say(`✓ ${template.title} ${template.version} written in ${slash(folder)}`)
+  return to
+}
+/** Asks what to make, or takes the flags and the usual answers, and makes it. */
+async function create(folder, options) {
+  const files = openFiles(), known = readFlags(options), about = { folder: basename(resolve(folder)), typefaces: files.typefaces, themes: files.themes }, asked = options.template?.split(",").map((t) => t.trim()).filter(Boolean) ?? []
+  chooseTheme(files.themes, {}, known.theme); chooseTypeface(files.typefaces, { version: "", files: {} }, known.typeface)
+  for (const [i, t] of asked.entries()) if (/^staff-app(@|$)/.test(t)) { asked[i] = t.replace("staff-app", "provider-app"); say("staff-app is now called provider-app.\n") }
+  if (asked.length > 2) throw new Problem("Choose one template, or full-ehr,provider-app for both.")
+  const isPhone = (t) => /(?:^|[\\/])provider-app(?:@|[\\/]?$)/.test(t)
+  if (asked.length === 2 && isPhone(asked[0]) === isPhone(asked[1])) throw new Problem("Two templates are one for the web and one for phones: full-ehr,provider-app.")
+  if (asked.length) known.kind = asked.length === 2 ? "both" : isPhone(asked[0]) ? "provider-app" : "full-ehr"
+  if (known.kind === "full-ehr") for (const [flag, key] of [["app-id", "id"], ["server", "server"]]) if (known[key]) throw new Problem(`--${flag} is for a phone app. Use it with --template provider-app.`)
+  if (known.kind === "provider-app" && known.extras?.length) throw new Problem("--extras is for the Full EHR. A phone app uses the services of its server.")
+  if (existsSync(resolve(folder)) && readdirSync(resolve(folder)).some((f) => f !== ".git")) throw new Problem(`${folder} already has files in it. Choose a new folder.`)
+  // `known` is asked about nowhere, so the steps are the questions that are left.
+  const steps = (a) => questions({ ...known, ...a }, known, about); let answers = known
+  if (!options.yes && canAsk()) {
+    say("A new health app, with made-up patients to start with.\n")
+    const said = await ask({ next: steps, words: inWords, last: `Create ${about.folder}` })
+    if (!said) { say("Nothing was made."); process.exitCode = 130; return }
+    answers = { ...known, ...said }; say("")
+  }
+  const wasAsked = answers !== known
+  if (answers.server === "ehr") answers = { ...answers, kind: "both", server: "later" }
+  answers = complete(answers, about)
+  const both = answers.kind === "both", web = asked.find((t) => !isPhone(t)) ?? "full-ehr", phone = asked.find(isPhone) ?? "provider-app"
+  // Nobody saw a question, so this says what was taken.
+  if (!wasAsked) { const all = inWords(answers, questions(answers, {}, about)), wide = Math.max(...all.map(([l]) => l.length)); say(`${all.map(([l, v]) => `✓ ${l.padEnd(wide)}  ${v}`).join("\n")}\n`) }
+  // Both are read and checked before anything is written.
+  const wanted = [answers.kind !== "provider-app" && [both ? join(folder, "web") : folder, checkTemplate(web, files, { ...options, both })], answers.kind !== "full-ehr" && [both ? join(folder, "phone") : folder, checkTemplate(phone, files, { ...options, both })]].filter(Boolean)
+  const manager = using.name, made = []
+  for (const [at, t] of wanted) made.push([at, await makeApp(at, t, files, answers)])
+  if (!options["no-install"]) for (const [at, to] of made) { say(`\n> ${manager} install${both ? `   (${slash(at)})` : ""}`); if (!(await run([manager, "install"], to))) throw new Problem(`That didn't work. The files are in ${slash(at)}. Fix the problem above, then run \`${manager} install\` there.`) }
+  const wide = Math.max(...wanted.map(([at]) => `cd ${slash(at)}`.length), `${manager} run dev`.length) + 3, step = (what, why = "") => `  ${why ? what.padEnd(wide) + why : what}`
+  say(`\nDone. ${answers.name} is ready.`)
+  for (const [at, { target }] of wanted) say(`\n${[step(`cd ${slash(at)}`), ...(options["no-install"] ? [step(`${manager} install`)] : []), step(`${manager} run dev`, target === "native" ? "Scan the code with your phone" : "Open it on this computer")].join("\n")}`)
+  if (both && answers.server === "later") say(`\nThe phone app opens with made-up patients of its own. To use the web app as its server, put that address in ${slash(join(folder, "phone/.env.local"))}.`)
+  if (answers.extras.length && answers.kind !== "provider-app") say(`\nThe settings for your extras are in ${slash(join(both ? join(folder, "web") : folder, ".env.local"))}, still empty. Until then each one runs as a test, or stays off.`)
+  say(`\nCommit ${both ? "each one" : "it"} to Git now, with the .opensal folder. \`npx @opensal/ui@latest update\` needs both to bring you new versions.`)
+  if (wanted[0][1].template.after) say(wanted[0][1].template.after)
+}
+
 async function main(argv) {
   let parsed
-  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, pm: { type: "string" }, typeface: { type: "string" }, theme: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
+  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { yes: { type: "boolean", short: "y" }, name: { type: "string" }, "app-id": { type: "string" }, server: { type: "string" }, extras: { type: "string" }, target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, pm: { type: "string" }, typeface: { type: "string" }, theme: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
   const { values: options, positionals: [command, ...rest] } = parsed, root = process.cwd()
   if (options.pm && !MANAGERS.includes(options.pm)) throw new Problem(`"${options.pm.slice(0, 40)}" is not one of ${MANAGERS.join(", ")}.`)
   using = managerOf(root); if (options.pm && options.pm !== using.name) using = { name: options.pm }
@@ -177,23 +245,11 @@ async function main(argv) {
     return void (await import(server.href))
   }
   if (command === "create") {
-    if (rest.length !== 1) throw new Problem("Say which folder to make, like `npx @opensal/ui create my-clinic --template full-ehr`.")
+    if (rest.length !== 1) throw new Problem("Say which folder to make, like `npx @opensal/ui create my-clinic`.")
     if (options["dry-run"]) throw new Problem("create only ever writes in a new folder, so it has no dry run.")
-    if (options.template === "staff-app") { options.template = "provider-app"; say("staff-app is now called provider-app.\n") }
-    const template = openTemplate(options.template ?? "full-ehr"), files = openFiles(); checkTool(template, files.version)
-    const target = template.target ?? options.target ?? "web"
-    if (options.target && (template.target ? options.target !== template.target : !["web", "web-base"].includes(options.target))) throw new Problem(template.target ? `${template.title} is for phones and tablets, so its target is ${template.target}.` : `${template.title} is for the web: --target web or web-base.`)
-    for (const n of template.items) files.build(n, target)
-    const to = start(rest[0], template); writeLock(to, { version: "", target, dir: "components/opensal", items: [], files: {}, template: recordOf(template) })
-    say(`${template.title} ${template.version} in ${rest[0]}: ${count(template.files.size, "file")}.`)
-    await install(to, template.items, { typeface: options.typeface, theme: options.theme, "no-install": true, quiet: true })
-    const manager = using.name, project = readProject(to), need = missingPackages(project, packagesOf(files, readLock(to)))
-    // The packages go in package.json first, so one install brings everything.
-    const pkg = JSON.parse(readFileSync(join(to, "package.json"), "utf8")), add = (key, list) => { for (const p of list) { const at = p.lastIndexOf("@"); (pkg[key] ??= {})[p.slice(0, at)] = p.slice(at + 1) } pkg[key] = Object.fromEntries(Object.entries(pkg[key] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) }
-    add("dependencies", need.add); add("devDependencies", need.dev); writeFileSync(join(to, "package.json"), JSON.stringify(pkg, null, 2) + "\n")
-    if (!options["no-install"]) { say(`\n> ${manager} install`); if (!(await run([manager, "install"], to))) throw new Problem(`That didn't work. The files are in ${rest[0]}. Fix the problem above, then run \`${manager} install\` there.`) }
-    return say(`\nNext:\n  cd ${rest[0]}\n${options["no-install"] ? `  ${manager} install\n` : ""}  ${manager} run dev\n\nCommit it to Git now, with the .opensal folder. \`npx @opensal/ui@latest update\` needs both to bring you new versions.${template.after ? `\n${template.after}` : ""}`)
+    return void (await create(rest[0], options))
   }
+  for (const flag of ["yes", "name", "app-id", "server", "extras"]) if (options[flag] !== undefined) throw new Problem(`--${flag} goes with create.`)
   if (options.template && command !== "update") throw new Problem("--template goes with create or update.")
   if (command === "init") { if (rest.length) throw new Problem("init takes no names. To add items, use `npx @opensal/ui add`."); await install(root, [], options); if (!options["dry-run"]) say("\nNext, `npx @opensal/ui add button`, or `npx @opensal/ui list` to see everything."); return }
   if (command === "add") { if (!rest.length) throw new Problem("Say what to add, like `npx @opensal/ui add button`. `npx @opensal/ui list` shows everything."); return void (await install(root, rest, options)) }
