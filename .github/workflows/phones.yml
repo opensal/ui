@@ -87,12 +87,12 @@ jobs:
         if: matrix.on == 'Android'
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci && npm run mcp:build && npm run templates
-      - run: node cli/opensal.mjs create my-provider-app --template dist/templates/provider-app
+      - run: mkdir ../made && cd ../made && node "$GITHUB_WORKSPACE/cli/opensal.mjs" create my-provider-app --template "$GITHUB_WORKSPACE/dist/templates/provider-app"
       - if: matrix.on == 'Android'
-        working-directory: my-provider-app
+        working-directory: ../made/my-provider-app
         run: npx expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
       - if: matrix.on == 'iPhone'
-        working-directory: my-provider-app
+        working-directory: ../made/my-provider-app
         run: |
           npx expo prebuild -p ios --no-install && grep -A3 associated-domains ios/*/*.entitlements && cd ios && pod install --silent
           xcodebuild -workspace *.xcworkspace -scheme "$(basename *.xcworkspace .xcworkspace)" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build
