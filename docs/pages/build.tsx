@@ -54,7 +54,7 @@ function ProviderApp() {
     <P>In the Provider app, then make a new build:</P>
     <Code label=".env.local" plain>{`EXPO_PUBLIC_SERVER=https://ehr.example.com\nEXPO_PUBLIC_PASSKEYS=yes`}</Code>
     <P>In the Full EHR, with the ids of your app:</P>
-    <Code label=".env.local" plain>{`PHONE_APP_IOS=ABCDE12345.com.example.provider   # Apple team id, a dot, the bundle id\nPHONE_APP_ANDROID=com.example.provider\nPHONE_APP_ANDROID_KEYS=1A:2B:3C:...              # SHA-256 of the signing certificate`}</Code>
+    <Code label=".env.local" plain>{`# Apple team id, a dot, the bundle id\nPHONE_APP_IOS=ABCDE12345.com.example.provider\n# Package name, and the SHA-256 it is signed with\nPHONE_APP_ANDROID=com.example.provider\nPHONE_APP_ANDROID_KEYS=1A:2B:3C:...`}</Code>
     <List items={["The Full EHR then answers the two small files Apple and Google read, under `/.well-known`. Both have to be open to the internet.", "An app from the Play Store is signed by Google. Use the certificate under App signing in the Play Console, and your own one beside it for test builds, with a comma between them.", "The server takes an answer only from your app, only after the phone checked the person, and only once.", "A locked app never adds a passkey. Adding and removing one asks who it is first."]} />
     <H2>Connect another server</H2>
     <P>The screens ask only two files, and your own server answers. `data/source.ts` is for records, and `data/door.ts` is for signing in. Write the same functions, and return them from `data/index.ts`.</P>
