@@ -54,6 +54,17 @@ test("what is clinical looks the same in every theme, and only the listed colors
   for (const dark of [false, true]) { const { primary, ...usual } = await read(null, dark), mains = new Set([primary]); for (const id of Object.keys(themes)) { const { primary: main, ...own } = await read(id, dark); assert.deepEqual(own, usual, id); assert.equal(main.toUpperCase(), themes[id].color.primary[dark ? 1 : 0]); mains.add(main) } assert.equal(mains.size, 7) }
   await p.close()
 })
+test("a second press while the colors are still changing works, and the panel stays open", async () => {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } }); await p.goto(`${url}/docs/theming`); await p.waitForTimeout(400)
+  const panel = p.getByRole("dialog"), theme = () => p.evaluate(() => document.documentElement.dataset.theme ?? null), middle = async (it) => { const b = await it.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2] }
+  await p.getByRole("button", { name: "Customize", exact: true }).locator("visible=true").first().click(); await panel.waitFor(); await p.waitForTimeout(400)
+  const one = await middle(panel.getByRole("button", { name: "Forest" })), two = await middle(panel.getByRole("button", { name: "Grape" }))
+  await p.mouse.click(...one); await p.waitForFunction(() => document.documentElement.classList.contains("circle")); await p.waitForTimeout(150)
+  assert.ok(await p.evaluate(() => document.getAnimations().some((a) => a.effect?.pseudoElement?.startsWith("::view-transition"))), "the colors are still changing"); await p.mouse.click(...two)
+  await p.waitForFunction(() => document.documentElement.dataset.theme === "grape", null, { timeout: 3000 }); await p.waitForTimeout(900); assert.equal(await theme(), "grape"); assert.ok(await panel.isVisible(), "the panel is still open")
+  // A press outside still closes it, also in the middle of a change.
+  await p.mouse.click(...one); await p.waitForTimeout(200); await p.mouse.click(300, 980); await p.waitForTimeout(900); await p.mouse.click(300, 980); await panel.waitFor({ state: "hidden" }); await p.close()
+})
 test("somebody chooses a look: from the keyboard, on a phone too, and the page remembers it", async () => {
   const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } }), errors = []; p.on("pageerror", (e) => errors.push(String(e))); await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: url })
   const html = () => p.evaluate(() => { const r = document.documentElement; return [r.dataset.theme, r.classList.contains("dark"), r.dataset.typeface, r.dataset.shape].map((x) => x ?? null) }), bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor)

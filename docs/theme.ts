@@ -17,11 +17,26 @@ const RUN: Record<Pm, string> = { npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx"
 /** A command written for npm, the way another one says it. */
 export const forPm = (text: string, pm: Pm) => (pm === "npm" ? text : text.replace(/^npx (?:-y )?/gm, `${RUN[pm]} `).replace(/^npm install (?=\S)/gm, `${pm} add `).replace(/^npm run /gm, pm === "bun" ? "bun run " : `${pm} `))
 
+/** While the page is changing, the browser shows a picture of it, and a press lands on that instead of on a button. An open panel would take it for a press outside and close. So the press ends the change, and then goes to what is under it. */
+let changing: ViewTransition | undefined, held = false
+if (typeof window !== "undefined") {
+  // These are here from the start, so they hear a press before any panel does.
+  addEventListener("pointerdown", (e) => { held = !!changing && e.target === root() && e.button === 0; if (held) { e.stopImmediatePropagation(); changing?.skipTransition() } }, true)
+  for (const type of ["mousedown", "mouseup"] as const) addEventListener(type, (e) => { if (held) { e.stopImmediatePropagation(); e.preventDefault() } }, true)
+  addEventListener("click", (e) => {
+    if (!held) return
+    held = false; e.stopImmediatePropagation(); e.preventDefault()
+    const { clientX: x, clientY: y } = e
+    requestAnimationFrame(() => document.elementFromPoint(x, y)?.closest<HTMLElement>("button, a[href], label")?.click())
+  }, true)
+}
+
 /** Makes a change that opens as a circle from the button that was pressed. */
 export async function reveal(change: () => void, from?: HTMLElement) {
   if (calm() || !document.startViewTransition) return change()
   if (from) root().classList.add("circle")
   const t = document.startViewTransition(change)
+  changing = t; void t.finished.catch(() => undefined).then(() => { if (changing === t) changing = undefined })
   try {
     await t.ready
     if (from) { const b = from.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)); root().animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 700, easing: "cubic-bezier(.65,0,.35,1)", pseudoElement: "::view-transition-new(root)" }) }
