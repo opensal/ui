@@ -15,7 +15,9 @@ import { PatientFinder } from "./src/native/staff/patient-finder"
 import { RefillRequest } from "./src/native/staff/refill-request"
 import { Schedule } from "./src/native/staff/schedule"
 import { VitalTiles } from "./src/native/staff/vital-tiles"
+import { SampleCard, SampleNote } from "./src/native/ui/sample-data"
 import { TabBar } from "./src/native/ui/tab-bar"
+import { Text } from "./src/native/ui/text"
 import { PEOPLE } from "./src/shared/art/people"
 import { CalendarIcon, CapsuleIcon, EditIcon, HomeIcon, InboxIcon, LabResultIcon, UsersIcon } from "./src/shared/icons"
 import type { DictatedPart, DictationState, FoundPatient, InboxThread, ThreadMessage } from "./src/shared/staff"
@@ -116,4 +118,10 @@ function Offline(e: Edges) {
   return <View className="flex-1 bg-background"><ConnectionBar online={false} top={e.top} /><Page {...e} top={0}><NoConnection unsaved="Your note for Rowan" onRetry={() => server("retry")} phone="555 010 0100" /></Page></View>
 }
 
-export const DAILY: Record<string, (e: Edges) => React.ReactNode> = { dailytabs: Tabs, menulist: Needs, daylist: Day, nextvisit: Next, inbox: Box, messagethread: Talk, dictation: Dictate, schedule: Calendar, patientfinder: Find, patientbar: Bar, vitaltiles: Vitals, refillrequest: RefillScreen, noconnection: Offline }
+// sample-data
+function Samples(e: Edges) {
+  const reason = "It isn’t connected yet. With real patients, this part is hidden.", row = (a: string, b: string) => <View className="flex-row justify-between gap-3"><Text className="shrink">{a}</Text><Text className="text-muted-foreground">{b}</Text></View>
+  return <Page {...e}><View className="gap-4"><SampleNote>This page isn’t connected yet. With real patients it is hidden.</SampleNote><SampleCard title="Messages" reason={reason} bottomInset={e.bottom}>{row("“Is the new dose right?”", "Yesterday")}</SampleCard><SampleCard title="Money" reason={reason} bottomInset={e.bottom}>{row("Left to pay", "$40.00")}</SampleCard></View></Page>
+}
+
+export const DAILY: Record<string, (e: Edges) => React.ReactNode> = { dailytabs: Tabs, menulist: Needs, daylist: Day, nextvisit: Next, inbox: Box, messagethread: Talk, dictation: Dictate, schedule: Calendar, patientfinder: Find, patientbar: Bar, vitaltiles: Vitals, refillrequest: RefillScreen, noconnection: Offline, sampledata: Samples }

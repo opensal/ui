@@ -15,6 +15,7 @@
   {"name": "separator", "title": "Separator", "description": "A line between two things.", "entry": "ui/separator.tsx"},
   {"name": "skeleton", "title": "Skeleton", "description": "The shape of something still loading.", "entry": "ui/skeleton.tsx"},
   {"name": "alert", "title": "Alert", "description": "Information or a problem, with an icon and words.", "entry": "ui/alert.tsx"},
+  {"name": "sample-data", "title": "Sample data", "description": "A mark, a card and a line that say a part of the screen is only an example, and why.", "entry": "ui/sample-data.tsx"},
   {"name": "progress", "title": "Progress", "description": "How far something has got, in words and as a bar.", "entry": "ui/progress.tsx"},
   {"name": "spinner", "title": "Spinner", "description": "Something is loading.", "entry": "ui/spinner.tsx"},
   {"name": "empty-state", "title": "Empty state", "description": "What to say when there is nothing, and what that does not mean.", "entry": "ui/empty-state.tsx"},

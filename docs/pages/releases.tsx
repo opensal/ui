@@ -31,7 +31,7 @@ export interface Release { version: string; date: string; title: string; intro: 
 const day = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${d}, ${y}` }
 /** Links in the changelog are written for GitHub. Here only their words show. */
 const plain = (t: string) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-export const RELEASES: Release[] = changes.split(/^## /m).slice(1).map((part) => { const [first, ...lines] = part.trim().split("\n"), [, version, date] = /^(\S+) \(([\d-]+)\)/.exec(first)!; return { version, date, title: ABOUT[version]?.title ?? `Version ${version}`, intro: lines.filter((l) => l && !l.startsWith("- ")).map(plain), points: lines.filter((l) => l.startsWith("- ")).map((l) => plain(l.slice(2))) } })
+export const RELEASES: Release[] = changes.split(/^## /m).slice(1).filter((part) => !part.startsWith("Unreleased")).map((part) => { const [first, ...lines] = part.trim().split("\n"), [, version, date] = /^(\S+) \(([\d-]+)\)/.exec(first)!; return { version, date, title: ABOUT[version]?.title ?? `Version ${version}`, intro: lines.filter((l) => l && !l.startsWith("- ")).map(plain), points: lines.filter((l) => l.startsWith("- ")).map((l) => plain(l.slice(2))) } })
 
 export default function Releases() {
   return <>
