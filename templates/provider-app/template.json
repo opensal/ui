@@ -1,10 +1,10 @@
 {
   "name": "provider-app",
   "title": "Provider app",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "target": "native",
   "description": "A phone and tablet app for the doctors, nurse practitioners and other providers of a clinic, on OpenSal UI and Expo, with sample data.",
-  "ui": "0.12.0",
+  "ui": "0.13.0",
   "items": [
     "alert",
     "backup-codes",
@@ -47,7 +47,8 @@
     "0.2.0": "It connects to the Full EHR template: set EXPO_PUBLIC_SERVER to its address. The session is kept in the phone's secure store, and a face or a finger opens it. If you wrote your own Door, unlockHere and proveHere now ask for the face or the finger themselves: call look() from lib/face.ts in them. useQuick moved to lib/quick.ts.",
     "0.3.0": "Passkeys on the phone, when the app is connected to the Full EHR 0.7.0. Set EXPO_PUBLIC_PASSKEYS=yes, make a new build, and follow Passkeys in the README. If you wrote your own Door, quick() may now also give \"passkey\", and addPasskey is new. Both can stay away.",
     "0.4.0": "Dictation, when the app is connected to the Full EHR 0.8.0 with a speech service. It adds expo-audio, so make a new build. If you wrote your own lib/speech.ts, answer listens with the note and write heard in your Source instead.",
-    "0.5.0": "The name people see at sign-in is the one in app.json. New projects get their own name, id, colors and typeface from create. If you changed CLINIC.app in features/parts.tsx, yours stays."
+    "0.5.0": "The name people see at sign-in is the one in app.json. New projects get their own name, id, colors and typeface from create. If you changed CLINIC.app in features/parts.tsx, yours stays.",
+    "0.5.1": "The components are the ones of 0.13.0. Nothing looks or works differently."
   },
   "keywords": [
     "ehr",

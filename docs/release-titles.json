@@ -1,4 +1,5 @@
 {
+  "0.13.0": "Put your clinic app in Docker with one command",
   "0.12.0": "Start an app by answering a few questions",
   "0.11.0": "Dictation in the Provider app",
   "0.10.1": "Passkeys in the Provider app",

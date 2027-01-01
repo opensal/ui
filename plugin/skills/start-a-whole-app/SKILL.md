@@ -7,7 +7,7 @@ description: Use when somebody wants a complete EHR app or a phone app for provi
 
 There are two. `full-ehr` is a Next.js app for a whole clinic. `provider-app` is an Expo app for phones and tablets. Ask `get_template` for what one has, its version and its commands.
 
-In a terminal `create` asks a person for the name, the look and extra services. `--yes` skips that. First ask the person what they want, and pass it on: `--name "My Clinic"`, `--theme sand`, `--typeface geist`, `--extras video,cards,claims,dictation`, and for a phone app `--app-id com.myclinic.app`. That id can't change after the first release, so never choose it for them. `--template full-ehr,provider-app` makes both.
+In a terminal `create` asks a person for the name, the look and extra services. `--yes` skips that. First ask the person what they want, and pass it on: `--name "My Clinic"`, `--theme sand`, `--typeface geist`, `--extras video,cards,claims,dictation`, and for a phone app `--app-id com.myclinic.app`. That id can't change after the first release, so never choose it for them. `--template full-ehr,provider-app` makes both. `--host docker` gets it ready for `npm run deploy`, which needs Docker. That starts a test app. Never put it on the open internet, and never take `OPENSAL_SAMPLE` away, without asking the person.
 
 ## The Full EHR
 

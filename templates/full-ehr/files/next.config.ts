@@ -2,6 +2,8 @@ import type { NextConfig } from "next"
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // The Dockerfile asks for a folder that runs without the rest of the packages.
+  output: process.env.BUILD_FOR === "docker" ? "standalone" : undefined,
   // A signed form for an insurer can have 20 MB.
   experimental: { serverActions: { bodySizeLimit: "21mb" } },
   // The rule about scripts is in proxy.ts, because it changes with every page.
