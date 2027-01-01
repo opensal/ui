@@ -39,7 +39,10 @@ test("the provider app is made for phones, keeps its own fonts, and has no key, 
   for (const [path, id] of Object.entries(made.files)) if (/\.tsx?$/.test(path)) { const text = made.sources[id]; assert.doesNotMatch(text, /AsyncStorage|localStorage|sessionStorage|expo-file-system|expo-sqlite|console\./, path); if (path !== "data/server.ts") assert.doesNotMatch(text, /\bfetch\(|expo-secure-store/, path); assert.doesNotMatch(text, /#[0-9a-f]{6}\b/i, path) }
   // One file asks the clinic's server, in one place, and keeps the session behind the phone's own lock. Nothing about a patient is ever kept.
   const server = made.sources[made.files["data/server.ts"]]; assert.equal(server.match(/\bfetch\(/g).length, 1); assert.match(server, /credentials: "omit"/); assert.deepEqual([...server.matchAll(/setItemAsync\((\w+), (\w+|"yes"), (\w+)/g)].map((m) => m.slice(1)), [["SESSION", "next", "HERE"], ["WORD", "word", "FACE"], ["HAS", "\"yes\"", "HERE"]]); assert.equal(server.match(/setItemAsync/g).length, 3)
-  assert.ok(!Object.keys(made.sources).some((id) => /EXPO_PUBLIC_\w*(KEY|SECRET|TOKEN)/.test(made.sources[id])))
+  // Anybody can read these three in a built app, so each is an address or a yes.
+  assert.deepEqual([...new Set(Object.values(made.sources).flatMap((t) => t.match(/EXPO_PUBLIC_[A-Z]\w*/g) ?? []))].sort(), ["EXPO_PUBLIC_PASSKEYS", "EXPO_PUBLIC_SAMPLE", "EXPO_PUBLIC_SERVER"])
+  // Passkeys wait for somebody to turn them on, in the app and on the iPhone's own list.
+  assert.match(server, /const PASSKEYS = process\.env\.EXPO_PUBLIC_PASSKEYS === "yes"/); assert.match(made.sources[made.files["app.config.ts"]], /if \(!on \|\| !server\?\.startsWith\("https:\/\/"\)\) return app/)
 })
 test("it never writes over a folder that has something in it", () => { const d = join(box, "full"); mkdirSync(d); save(d, "mine.txt", "x"); const r = tool(box, "create", "full", "--template", REAL, "--no-install"); assert.ok(!r.ok); assert.match(r.text, /already has files/); assert.equal(read(d, "mine.txt"), "x") })
 test("an update brings new files, keeps yours, combines both, and marks what only you can decide", () => {
