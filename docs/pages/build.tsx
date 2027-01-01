@@ -15,6 +15,7 @@ function WholeApp() {
   return <>
     <H2>Create it</H2>
     <Run label="A whole clinic">{`npx @opensal/ui@latest create my-clinic --template full-ehr\ncd my-clinic\nnpm run dev`}</Run>
+    <P>It asks for a name, colors, a font and extra services. Enter takes the usual answer, and Esc goes back. With `-y` it asks nothing. For a phone app too, with the same name and look, use `--template full-ehr,provider-app`.</P>
     <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need the real sign-in, your own server for records, and a clinical and a security review.</P>
     <H2>What is in it</H2>
     <List items={["Sign-in with a second step, inviting staff, and what each role may see.", "The day, the calendar, patients, the chart, orders, results and a shared inbox.", "Video visits, intake forms and signing.", "Invoices, card payments, claims, patient and provider insurance, and enrollments.", "Reports, and settings for the clinic, services, hours, devices and appearance."]} />
@@ -38,6 +39,7 @@ function ProviderApp() {
     <div className="flex h-95 items-start justify-center gap-6 overflow-hidden rounded-[26px] bg-violet-surface px-6 pt-9 md:h-120">{PHONE.map((n, i) => <DeviceFrame key={n} className={`w-55 shrink-0 ${["", "max-sm:hidden", "max-[1439px]:hidden"][i]}`}><Both src={(t) => `provider-app/${n}-${t}.webp`} alt={`${SAYS[n]}, with made-up people`} width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
     <H2>Create it</H2>
     <Run label="An app for phones">{`npx @opensal/ui@latest create my-provider-app --template provider-app\ncd my-provider-app\nnpm run dev`}</Run>
+    <P>It asks for the name, and for the id your app will have in the app stores, such as `com.myclinic.app`. That id can’t change after the first release. With `-y` it asks nothing.</P>
     <P>Scan the code with a phone, or open it in a simulator or a browser. Any email, any password and any six numbers let you in.</P>
     <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need your own server with real records, and a clinical, a security and a legal review.</P>
     <H2>What is in it</H2>

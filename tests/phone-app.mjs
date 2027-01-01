@@ -19,7 +19,8 @@ export async function openApp() {
       // Now and then a busy machine gives a tab that never draws, and says nothing about it. Then a new tab, once. A page that breaks says so, and fails at once.
       const open = async (last) => {
         const p = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", ...options }), broke = []; p.on("pageerror", (e) => broke.push(String(e))); p.setDefaultTimeout(15000); if (still) await p.addInitScript("window.setInterval = () => 0")
-        try { await p.goto(url + path); await p.evaluate(() => document.querySelector("noscript")?.remove()); await p.getByRole("heading").first().waitFor({ timeout: 45000 }); return p } catch (e) { if (last || broke.length) { e.message = `${path}: ${broke.join(", ")} ${e.message}`; throw e } await p.close(); again++; assert.ok(again < 3, "too many tabs drew nothing"); console.log(`# ${path} drew nothing, so it was opened again`); return open(true) }
+        // The front page shows for a moment before the screen that was asked for, and not every screen has a heading. So this waits for anything a person could read or press.
+        try { await p.goto(url + path); await p.evaluate(() => document.querySelector("noscript")?.remove()); await p.locator("[role=heading], [role=list], [role=button]").first().waitFor({ timeout: 45000 }); return p } catch (e) { if (last || broke.length) { e.message = `${path}: ${broke.join(", ")} ${e.message}`; throw e } await p.close(); again++; assert.ok(again < 3, "too many tabs drew nothing"); console.log(`# ${path} drew nothing, so it was opened again`); return open(true) }
       }
       const p = await open(false); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); return p
     },

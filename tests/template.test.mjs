@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { after, test } from "node:test"
@@ -43,6 +43,14 @@ test("the provider app is made for phones, keeps its own fonts, and has no key, 
   assert.deepEqual([...new Set(Object.values(made.sources).flatMap((t) => t.match(/EXPO_PUBLIC_[A-Z]\w*/g) ?? []))].sort(), ["EXPO_PUBLIC_PASSKEYS", "EXPO_PUBLIC_SAMPLE", "EXPO_PUBLIC_SERVER"])
   // Passkeys wait for somebody to turn them on, in the app and on the iPhone's own list.
   assert.match(server, /const PASSKEYS = process\.env\.EXPO_PUBLIC_PASSKEYS === "yes"/); assert.match(made.sources[made.files["app.config.ts"]], /if \(!on \|\| !server\?\.startsWith\("https:\/\/"\)\) return app/)
+})
+test("the answers end up in the app: its name, its id, its look and the settings it needs, and no key", () => {
+  const PHONE = resolve("dist/templates/provider-app"), r = tool(box, "create", "both-apps", "--template", `${REAL},${PHONE}`, "--name", "A & B’s Clinic", "--theme", "sand", "--typeface", "hanken-grotesk", "--extras", "video,claims", "--server", "https://ehr.example.com/", "--no-install"); assert.ok(r.ok, r.text); assert.match(r.text, /✓ Building +Both/)
+  const web = join(box, "both-apps/web"), phone = join(box, "both-apps/phone"), env = read(web, ".env.local"), app = JSON.parse(read(phone, "app.json")).expo, layout = read(phone, "app/_layout.tsx")
+  assert.match(env, /^APP_NAME="A & B’s Clinic"$/m); for (const k of ["LIVEKIT_URL", "STEDI_API_KEY"]) assert.match(env, new RegExp(`^${k}=$`, "m")); assert.doesNotMatch(env, /STRIPE|ASSEMBLY/); for (const a of [web, phone]) { if (process.platform !== "win32") assert.equal(statSync(at(a, ".env.local")).mode & 0o777, 0o600); git(a, "init", "-q"); assert.equal(spawnSync("git", ["check-ignore", ".env.local"], { cwd: a }).status, 0, "Git leaves the settings out") }
+  assert.equal(app.name, "A & B’s Clinic"); assert.equal(app.ios.bundleIdentifier, "com.absclinic.app"); assert.equal(app.android.package, "com.absclinic.app"); assert.match(JSON.stringify(app.plugins), /HankenGrotesk_400Regular/); assert.doesNotMatch(JSON.stringify(app.plugins), /Figtree/); assert.match(read(phone, ".env.local"), /^EXPO_PUBLIC_SERVER=https:\/\/ehr\.example\.com$/m)
+  assert.match(layout, /"Hanken Grotesk": require\("@expo-google-fonts\/hanken-grotesk\/400Regular/); assert.match(layout, /^setColorTheme\("sand"\)$/m); assert.match(read(web, "components/opensal/colors.css"), /--primary/)
+  const plain = make("plain-one"); assert.match(read(plain, ".env.local"), /^APP_NAME="Plain One"$/m); assert.match(tool(box, "create", "both-apps", "--template", REAL).text, /already has files/)
 })
 test("it never writes over a folder that has something in it", () => { const d = join(box, "full"); mkdirSync(d); save(d, "mine.txt", "x"); const r = tool(box, "create", "full", "--template", REAL, "--no-install"); assert.ok(!r.ok); assert.match(r.text, /already has files/); assert.equal(read(d, "mine.txt"), "x") })
 test("an update brings new files, keeps yours, combines both, and marks what only you can decide", () => {

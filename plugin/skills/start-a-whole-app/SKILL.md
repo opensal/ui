@@ -7,9 +7,11 @@ description: Use when somebody wants a complete EHR app or a phone app for provi
 
 There are two. `full-ehr` is a Next.js app for a whole clinic. `provider-app` is an Expo app for phones and tablets. Ask `get_template` for what one has, its version and its commands.
 
+In a terminal `create` asks a person for the name, the look and extra services. `--yes` skips that. First ask the person what they want, and pass it on: `--name "My Clinic"`, `--theme sand`, `--typeface geist`, `--extras video,cards,claims,dictation`, and for a phone app `--app-id com.myclinic.app`. That id can't change after the first release, so never choose it for them. `--template full-ehr,provider-app` makes both.
+
 ## The Full EHR
 
-`npx @opensal/ui@latest create my-clinic --template full-ehr` makes a Next.js app with sign-in, a dashboard, patients and charts, visits, calendar, inbox, orders, referrals, forms, telehealth, billing, insurance, reports and settings. It runs on made-up people. It is not for real patients until its owner has added a real sign-in and real records, and had a clinical and a security review. Say so when you hand it over.
+`npx @opensal/ui@latest create my-clinic --template full-ehr --yes` makes a Next.js app with sign-in, a dashboard, patients and charts, visits, calendar, inbox, orders, referrals, forms, telehealth, billing, insurance, reports and settings. It runs on made-up people. It is not for real patients until its owner has added a real sign-in and real records, and had a clinical and a security review. Say so when you hand it over.
 
 1. **Read its README first.** It says what each folder is for.
 2. **Records.** Write a `Source` with the functions in `data/source.ts` and return it from `data/index.ts`. The first argument is always who is asking. Check there what they may see.
@@ -19,7 +21,7 @@ There are two. `full-ehr` is a Next.js app for a whole clinic. `provider-app` is
 
 ## The provider app
 
-`npx @opensal/ui@latest create my-provider-app --template provider-app` makes an Expo app for doctors, nurse practitioners and other providers: sign-in, today, patients, charts, results, a visit with dictation, an inbox, refills and the calendar. It is a preview with made-up people too, and needs the same reviews.
+`npx @opensal/ui@latest create my-provider-app --template provider-app --yes` makes an Expo app for doctors, nurse practitioners and other providers: sign-in, today, patients, charts, results, a visit with dictation, an inbox, refills and the calendar. It is a preview with made-up people too, and needs the same reviews.
 
 1. **With the Full EHR.** Set `EXPO_PUBLIC_SERVER` to its address in `.env.local`. Sign-in and records then come from there, through `app/api/phone` in that app. Never widen `lib/phone.ts`, take a cookie there, or answer without `person()`.
 2. **With another server.** Write a `Source` for `data/source.ts` and a `Door` for `data/door.ts`, and return them from `data/index.ts`. Both only ask the clinic's own server, which decides everything. Throw `Refused` with the word that fits: `NEEDS_PROOF` makes the app ask who it is again.

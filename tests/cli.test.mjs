@@ -152,3 +152,38 @@ test("a color theme is a word away, light and dark, and later commands keep it",
   good(p.run("add", "button", "--no-install")); assert.equal(p.text("src/components/opensal/colors.css"), css, "adding an item leaves it alone"); assert.match(good(p.run("init", "--theme", "forest", "--no-install")), /best in the dark/)
   good(p.run("init", "--theme", "default", "--no-install")); assert.doesNotMatch(p.text("src/components/opensal/colors.css"), /--background/); bad(p.run("init", "--theme", "neon"), /not one of the color themes/)
 })
+
+// ---- The questions of `create` ----
+const { ask, canAsk } = await import("../cli/lib/ask.mjs"), Q = await import("../cli/lib/questions.mjs"), { PassThrough } = await import("node:stream")
+const ABOUT = { folder: "my-clinic", typefaces: ALL.typefaces, themes: ALL.themes }, KEY = { enter: "\r", down: "\u001b[B", up: "\u001b[A", left: "\u001b[D", space: " ", stop: "\u0003", clear: "\u0015" }
+/** Presses keys the way a person does, and gives the answers and everything that was drawn. */
+async function press(keys, { known = {}, columns = 90, rows = 40 } = {}) {
+  const input = Object.assign(new PassThrough(), { isTTY: true, raw: false, setRawMode(on) { this.raw = on } }), output = Object.assign(new PassThrough(), { isTTY: true, columns, rows }); let drawn = ""; output.on("data", (d) => (drawn += d))
+  const done = ask({ next: (a) => Q.questions({ ...known, ...a }, known, ABOUT), words: Q.inWords, last: "Create my-clinic", input, output, env: {} })
+  for (const k of keys) { input.write(KEY[k] ?? k); await new Promise((r) => setTimeout(r, 8)) }
+  const answers = await done; await new Promise((r) => setImmediate(r)); assert.equal(input.raw, false, "the terminal is given back"); assert.ok(drawn.endsWith("\u001b[?25h"), "and its cursor"); return { answers, drawn }
+}
+test("Enter all the way makes the usual app, and every question fits the kind of app", async () => {
+  const web = await press(Array(6).fill("enter")); assert.deepEqual(Q.complete(web.answers, ABOUT), { kind: "full-ehr", server: "later", theme: "default", typeface: "figtree", extras: [], id: "com.myclinic.app", name: "My Clinic" }); assert.match(web.drawn, /1 of 6/); assert.doesNotMatch(web.drawn, /app stores/)
+  const phone = await press(["down", "enter", "down", "enter", ...Array(5).fill("enter")]); assert.equal(phone.answers.kind, "provider-app"); assert.equal(phone.answers.server, "later"); assert.match(phone.drawn, /This can’t change after the first release/); assert.doesNotMatch(phone.drawn, /Add anything else/)
+  const both = await press(["up", ...Array(7).fill("enter")]); assert.equal(both.answers.kind, "both"); assert.match(both.drawn, /app stores/); assert.match(both.drawn, /Add anything else/)
+})
+test("an answer can be typed, ticked, changed and gone back to, and a flag is never asked about", async () => {
+  const known = { kind: "provider-app", theme: "sand" }, r = await press(["up", "enter", "http://x.example", "enter", "clear", "https://ehr.example.com", "enter", "down", "enter", "Harbor", "enter", "left", "enter", "enter", "enter", "enter"], { known }); assert.doesNotMatch(r.drawn, /Which colors/); assert.match(r.drawn, /Write the whole address/)
+  assert.deepEqual(r.answers, { server: "https://ehr.example.com", name: "Harbor", id: "com.harbor.app", typeface: "figtree" }, "going back keeps what was typed")
+  const t = await press(["space", "down", "down", "space", "up", "space", "space", "enter", "down", "enter", "enter", "enter"], { known: { kind: "full-ehr", name: "A", theme: "default", typeface: "geist" } }); assert.deepEqual(t.answers.extras, ["video", "claims"]); assert.match(t.drawn, /\[x\] Video visits/)
+})
+test("stopping makes nothing, and no line is ever wider than the window", async () => {
+  assert.equal((await press(["enter", "stop"])).answers, null)
+  for (const columns of [28, 44, 80]) { const { drawn } = await press(["enter", "enter", "enter", "enter", "enter", "enter"], { columns, rows: 12 }); for (const line of drawn.replace(/\u001b\[[\d;?]*[A-Za-z]/g, "").split(/[\r\n]/)) assert.ok(line.length < columns, `${columns}: ${line}`) }
+})
+test("nothing is asked in a script, in CI or where the cursor can't move", () => {
+  const on = { isTTY: true, setRawMode() {} }, out = { isTTY: true }; assert.ok(canAsk(on, out, { TERM: "xterm" })); for (const [i, o, e] of [[{}, out, {}], [on, {}, {}], [on, out, { CI: "1" }], [on, out, { TERM: "dumb" }]]) assert.ok(!canAsk(i, o, e))
+})
+test("names and ids are safe to write down, and a wrong one says what to do", () => {
+  assert.equal(Q.nameFrom("my-clinic_2"), "My Clinic 2"); assert.equal(Q.nameFrom("..."), "My Clinic"); assert.equal(Q.idFrom("Élan Santé"), "com.elansante.app"); assert.equal(Q.idFrom("24 Care"), "com.app24care.app"); assert.equal(Q.idFrom("診療所"), "com.app.app")
+  for (const t of ["A & B’s Clinic (North)", "Élan Santé", "診療所"]) assert.equal(Q.wrongName(t), "", t); for (const t of ['x"y', "$(id)", "`id`", "a\nB=1", "a\\", "<b>", "#", "", "x".repeat(41)]) assert.ok(Q.wrongName(t), t)
+  for (const t of ["com.myclinic.app", "org.Example.a2"]) assert.equal(Q.wrongId(t), "", t); for (const t of ["myclinic", "com.my-clinic.app", "com..app", "com.1a.app", "com.a.app;x"]) assert.ok(Q.wrongId(t), t)
+  for (const t of ["http://a.example", "https://u:p@a.example", "https://a.example/?key=1", "javascript:alert(1)", "ehr.example.com"]) assert.ok(Q.wrongServer(t), t)
+  const p = project(VITE); bad(p.run("create", "x", "--name", "$(id)"), /--name: Use letters/); bad(p.run("create", "x", "--extras", "video,fax"), /"fax" is not one of the extras/); bad(p.run("create", "x", "--template", "full-ehr", "--app-id", "com.a.b"), /is for a phone app/); bad(p.run("create", "x", "--template", "provider-app", "--extras", "video"), /is for the Full EHR/); bad(p.run("create", "x", "--theme", "pink"), /is not one of the color themes/); bad(p.run("add", "button", "--yes"), /--yes goes with create/); assert.ok(!existsSync(p.at("x")))
+})

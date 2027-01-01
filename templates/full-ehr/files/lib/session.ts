@@ -23,7 +23,7 @@ export type StaffMember = {
  */
 export const realSignIn = () => !!process.env.DATABASE_URL
 const COOKIE = "sample-clinic"
-const CLINICS = { main: { id: "main", name: "Example Clinic", place: "Main Street" }, riverside: { id: "riverside", name: "Example Clinic", place: "Riverside" } }
+const NAME = process.env.APP_NAME || "Example Clinic", CLINICS = { main: { id: "main", name: NAME, place: "Main Street" }, riverside: { id: "riverside", name: NAME, place: "Riverside" } }
 export type ClinicId = keyof typeof CLINICS
 export const isClinic = (id: unknown): id is ClinicId => typeof id === "string" && Object.hasOwn(CLINICS, id)
 /** True while you develop, or on a test site where you said so. It lets the made-up people and the test services run. */

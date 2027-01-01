@@ -3,7 +3,7 @@
     "name": "Provider app",
     "slug": "provider-app",
     "scheme": "providerapp",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
