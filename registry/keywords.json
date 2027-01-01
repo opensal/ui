@@ -60,6 +60,7 @@
   "data-table": "grid sort filter worklist list inbox",
   "toast": "notification snackbar",
   "alert": "banner message callout",
+  "sample-data": "demo data example mock fake made-up placeholder test sandbox badge not real",
   "segmented": "toggle group switcher",
   "choice": "radio card",
   "option": "checkbox row label",

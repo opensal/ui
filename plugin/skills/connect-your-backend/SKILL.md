@@ -50,6 +50,8 @@ export const POST = createClinicalHandler({
 
 Start from the mock to build, and replace all of it before real patients: whatever is left over answers with made-up data.
 
+While only some parts are connected, mark the rest with `sample-data`: `SampleCard` around one part, or `SampleNote` on top of a page where nothing is connected. Say why in `reason`. The mark hides nothing by itself. Decide on your server that an app with real patients never gets sample data: leave the part out of the page and the menu, and answer "not available" at its address.
+
 `authorize` needs to know who is asking. For signing staff in, read `add-staff-sign-in`.
 
 Put a rate limit in front of the handler. It has none of its own.

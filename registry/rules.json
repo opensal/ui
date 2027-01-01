@@ -212,5 +212,6 @@
   "sign-paper-screen": ["The signature starts empty, and only a person can sign.", "A typed name has to be the name on the paper."],
   "sign-words-screen": ["The signature starts empty, and only a person can sign.", "Nothing moves by itself when the device asks for less motion."],
   "cookie-choice": ["Both answers look the same, and nothing is chosen for anybody.", "Only a person can answer, never an AI agent.", "It doesn't take the focus, and the page works while it waits."],
-  "sign-together-screen": ["A handed over screen covers the whole app, and shows only what that person signs.", "Only a person can sign, and nobody can sign before their turn."]
+  "sign-together-screen": ["A handed over screen covers the whole app, and shows only what that person signs.", "Only a person can sign, and nobody can sign before their turn."],
+  "sample-data": ["The dashed edge never stands alone: the words “Sample data” are always there too.", "It hides nothing by itself. Your server has to leave sample data out when the patients are real."]
 }

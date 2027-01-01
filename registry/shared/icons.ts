@@ -71,3 +71,5 @@ export const ReferralIcon: IconShape = ["M4.5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z", 
 export const TelehealthIcon: IconShape = ["M6 3.5H18a3.5 3.5 0 0 1 3.5 3.5V13.5a3.5 3.5 0 0 1 -3.5 3.5H6a3.5 3.5 0 0 1 -3.5 -3.5V7a3.5 3.5 0 0 1 3.5 -3.5z", "M8.5 20.5h7M12 7.2v6M9 10.2h6"]
 export const GrowthChartIcon: IconShape = ["M3 21h18M4 18c6-1 10-3 16.5-4M4 14.5c6-1.5 10-5 16.5-6.5M4 11c6-2.5 10-6 16.5-8"]
 export const VisitIcon: IconShape = ["M6.5 3H5a1.5 1.5 0 0 0-1.5 1.5V8a5 5 0 0 0 10 0V4.5A1.5 1.5 0 0 0 12 3h-1.5M8.5 13v3a5.25 5.25 0 0 0 10.5 0v-2.5", "M17 11.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"]
+/** A circle of dashes: something that is only an example. */
+export const SampleIcon: IconShape = ["M10.186 2.879A9.3 9.3 0 0 1 13.814 2.879", "M17.167 4.267A9.3 9.3 0 0 1 19.733 6.833", "M21.121 10.186A9.3 9.3 0 0 1 21.121 13.814", "M19.733 17.167A9.3 9.3 0 0 1 17.167 19.733", "M13.814 21.121A9.3 9.3 0 0 1 10.186 21.121", "M6.833 19.733A9.3 9.3 0 0 1 4.267 17.167", "M2.879 13.814A9.3 9.3 0 0 1 2.879 10.186", "M4.267 6.833A9.3 9.3 0 0 1 6.833 4.267"]

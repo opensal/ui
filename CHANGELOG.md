@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New `sample-data`, on the web and in React Native, for an app that is only partly connected. `SampleCard` gives a part a dashed edge and a mark, `SampleNote` is one line on top of a whole page, and `SampleData` is the mark on its own. Pressing the mark says why the part is an example, in your words.
+
 ## 0.11.0 (2027-01-01)
 
 Dictation in the Provider app. The provider talks, and the words are in the note a few seconds later.
