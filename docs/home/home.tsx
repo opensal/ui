@@ -13,8 +13,9 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/compone
 import { cn } from "../../registry/web/lib/utils"
 import { AgentLogo, OpenSourceMark, ToolLogos } from "../agents"
 import { Both } from "../both"
+import news from "../generated/news.json"
 import { FACES, PHONES, RULES, TOTAL, WEB } from "../content"
-import { AgentFlow } from "../pages/mcp"
+import { AgentFlow, SKILLS } from "../pages/mcp"
 import { SETUP_PROMPT } from "../prompts"
 import { reveal, useSiteLook } from "../theme"
 import { CustomizeButton, type Look as TheLook, ThemePreview } from "@/components/opensal/ui/customize"
@@ -124,7 +125,8 @@ function Apps() {
 }
 export const PROMISES: [string, string][] = [["lab-results", "Lab results"], ["consent", "Consent"], ["vitals-entry", "Vitals"], ["allergies", "Allergies"], ["note-editor", "Visit note"], ["immunizations", "Immunizations"], ["reported-medicines", "Medicines"], ["cms-1500", "CMS-1500 claim form"], ["patient-insurance", "Patient insurance"]]
 export const SHORT: Record<string, string> = { "lab-results": "Only a person can acknowledge a result, and a critical one needs a note first.", consent: "No answer is possible until the wording has been read to the end, and none is chosen in advance.", "vitals-entry": "Empty means not measured, never zero.", allergies: "An empty list says to ask. It never says there are none.", "note-editor": "AI text has to be read and marked by a person before the note can be sent.", immunizations: "An expired vial can’t be recorded as given.", "reported-medicines": "A dose like .5 or 5.0 is refused, with the safe way to write it.", "cms-1500": "Only a person can send a claim, and only when every check passes.", "patient-insurance": "No answer from an insurer is shown as no answer, never as active." }
-const NEWS = [["0.5.1", "Dec 30, 2026", "Smaller statuses on phones and tablets", "bg-teal-surface"], ["0.5.0", "Dec 29, 2026", "Thirteen parts for your own website", "bg-violet-surface"], ["0.4.0", "Dec 29, 2026", "Claims and insurance on phones and tablets", "bg-amber-surface"]]
+/** The newest three, written by the build. Each place keeps its picture. */
+const PLACES = ["bg-teal-surface", "bg-violet-surface", "bg-amber-surface"]
 export default function Home() {
   const [paused, setPaused] = React.useState(false)
   return <>
@@ -138,7 +140,7 @@ export default function Home() {
       <Head middle eyebrow="For coding agents" first="Your coding agent" second="already knows it.">It can find the right component, read its props and check its own work against the safety rules.</Head>
       <AgentFlow paused={paused} className="mx-auto mt-11 max-w-250" />
       <ToolLogos className="mx-auto mt-9 max-w-250" />
-      <div className="mt-11 flex flex-wrap justify-center gap-3"><a href="/docs/mcp" className={pill("main", "lg")}>Connect your agent</a><a href="/docs/mcp/skills" className={pill("grey", "lg")}>See the ten skills</a><PauseButton paused={paused} onChange={setPaused} what="the lines" className="h-13" /></div>
+      <div className="mt-11 flex flex-wrap justify-center gap-3"><a href="/docs/mcp" className={pill("main", "lg")}>Connect your agent</a><a href="/docs/mcp/skills" className={pill("grey", "lg")}>See the {SKILLS.length} skills</a><PauseButton paused={paused} onChange={setPaused} what="the lines" className="h-13" /></div>
     </section>
     <section className={cn(WRAP, GAP)}>
       <Head eyebrow="Open source" first="Built in the open." second="Free, all of it.">No paid tier and no account. Read every line, open an issue, or send a fix.</Head>
@@ -151,7 +153,7 @@ export default function Home() {
     </section>
     <section className={cn(WRAP, GAP)}>
       <Head eyebrow="Releases" first="What’s new." second="Small steps, often.">Every release says what changed for you, in plain words.</Head>
-      <div className="mt-11 grid gap-4.5 min-[761px]:grid-cols-3">{NEWS.map(([version, date, title, tone], i) => <Rise key={version} n={i} className="group/news relative overflow-hidden rounded-3xl border border-border bg-card"><div aria-hidden="true" className={cn("relative flex h-60 items-center justify-center overflow-hidden [&_img]:transition-transform [&_img]:duration-900 [&_img]:ease-out-soft motion-safe:group-hover/news:[&_img]:-translate-y-3.5", tone)}>{i === 1 ? <DeviceFrame className="absolute top-9 w-47.5 rounded-[32px] border-6"><Both src={(t) => `phones/cmsform-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame> : <Both src={(t) => `home/${i ? "calendar" : "site"}-${t}.webp`} alt="" width={1440} height={900} className="absolute top-9 left-8 h-auto w-140 max-w-none rounded-xl" />}</div><div className="px-5.5 pt-5 pb-5.5"><h3 className="text-[17px]/6 font-semibold"><a href={`/releases#v${version}`} className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">{title}</a></h3><p className="mt-2.5 flex items-center gap-2 text-muted-foreground"><span className="rounded-full bg-muted px-2.75 text-sm/6.5 font-semibold text-foreground">{version}</span>{date}</p></div></Rise>)}</div>
+      <div className="mt-11 grid gap-4.5 min-[761px]:grid-cols-3">{news.map(({ version, date, title }, i) => <Rise key={version} n={i} className="group/news relative overflow-hidden rounded-3xl border border-border bg-card"><div aria-hidden="true" className={cn("relative flex h-60 items-center justify-center overflow-hidden [&_img]:transition-transform [&_img]:duration-900 [&_img]:ease-out-soft motion-safe:group-hover/news:[&_img]:-translate-y-3.5", PLACES[i])}>{i === 1 ? <DeviceFrame className="absolute top-9 w-47.5 rounded-[32px] border-6"><Both src={(t) => `provider-app/visit-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame> : <Both src={(t) => `home/${i ? "calendar" : "dash"}-${t}.webp`} alt="" width={1440} height={900} className="absolute top-9 left-8 h-auto w-140 max-w-none rounded-xl" />}</div><div className="px-5.5 pt-5 pb-5.5"><h3 className="text-[17px]/6 font-semibold"><a href={`/releases#v${version}`} className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">{title}</a></h3><p className="mt-2.5 flex items-center gap-2 text-muted-foreground"><span className="rounded-full bg-muted px-2.75 text-sm/6.5 font-semibold text-foreground">{version}</span>{date}</p></div></Rise>)}</div>
       <div className="mt-11 flex justify-center"><a href="/releases" className={pill()}>All releases</a></div>
     </section>
     <section className={cn(WRAP, GAP, "text-center")}>
