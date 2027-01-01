@@ -1,0 +1,18 @@
+{
+  "0.12.0": "Start an app by answering a few questions",
+  "0.11.0": "Dictation in the Provider app",
+  "0.10.1": "Passkeys in the Provider app",
+  "0.10.0": "The Provider app and the Full EHR work together",
+  "0.9.1": "The Provider app gets its name",
+  "0.9.0": "A whole app for phones and tablets",
+  "0.8.0": "A real sign-in for clinic staff, an inbox, dictation and a calendar, and charts that answer",
+  "0.7.0": "Screens for signing in through a hospital",
+  "0.6.0": "Connect a FHIR server, with SMART sign-in",
+  "0.5.1": "Smaller statuses on phones and tablets",
+  "0.5.0": "Thirteen parts for your own website",
+  "0.4.0": "Claims and insurance on phones and tablets",
+  "0.3.1": "Clean builds in a new Vite app",
+  "0.3.0": "A whole clinic app from one command",
+  "0.2.0": "A typeface you can choose, on the web and phones",
+  "0.1.0": "The first release"
+}
