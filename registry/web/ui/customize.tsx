@@ -64,7 +64,7 @@ function CustomizeButton({ children = "Customize", variant = "secondary", button
   const phone = React.useSyncExternalStore(watch, () => matchMedia(small).matches, () => false), look = <><Icon icon={AdjustIcon} />{children}</>
   const reset = <Button variant="ghost" size="sm" onClick={() => panel.onLookChange(FIRST_LOOK)} className="text-accent-foreground">Reset</Button>
   if (phone) return <Sheet><SheetTrigger render={<Button variant={variant} className={buttonClassName} />} aria-label={name}>{look}</SheetTrigger><SheetContent title="Customize"><div className="-mb-3 flex justify-end">{reset}</div><Customize {...panel} /></SheetContent></Sheet>
-  return <Popover><PopoverTrigger render={<Button variant={variant} className={buttonClassName} />} aria-label={name}>{look}</PopoverTrigger><PopoverContent align="end" className="max-h-[calc(100dvh-90px)] w-87 gap-3.5 overflow-y-auto rounded-[28px] p-5"><div className="flex items-center justify-between"><PopoverTitle className="text-lg/6">Customize</PopoverTitle>{reset}</div><Customize {...panel} /></PopoverContent></Popover>
+  return <Popover><PopoverTrigger render={<Button variant={variant} className={buttonClassName} />} aria-label={name}>{look}</PopoverTrigger><PopoverContent align="end" className="max-h-(--available-height) w-87 gap-3.5 overflow-y-auto rounded-[28px] p-5"><div className="flex items-center justify-between"><PopoverTitle className="text-lg/6">Customize</PopoverTitle>{reset}</div><Customize {...panel} /></PopoverContent></Popover>
 }
 
 /** Shows every theme, one after the other, until it is pressed again. */

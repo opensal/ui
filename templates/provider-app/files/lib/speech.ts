@@ -19,12 +19,12 @@ type Options = {
   patient: string; /** What the words are added to. */ parts: DictatedPart[]
   onParts: (next: (all: DictatedPart[]) => DictatedPart[]) => void
 }
-const OFF = "The microphone is off for this app. Turn it on in the settings of this phone, or type the note.", AWAY = "Listening stopped when you left the app. Press Go on.", FULL = "There was no connection for 10 minutes, so listening stopped. What you said is still here, and is written when the connection is back.", KEPT = "No connection. What is said stays on this phone, and is written when the connection is back.", BROKE = "The microphone didn’t start. Try again, or type the note."
+const OFF = "The microphone is off for this app. Turn it on in the settings of this phone, or type the note.", AWAY = "Listening stopped when you left the app. Press Go on.", FULL = "There was no connection for 10 minutes, so listening stopped. What you said is still here, and is written when the connection is back.", KEPT = "No connection. What is said stays on this phone, and is written when the connection is back.", STOPPED = "The microphone stopped, maybe for a call. Press Go on.", BROKE = "The microphone didn’t start. Try again, or type the note."
 const add = (part: string, words: string) => (all: DictatedPart[]) => all.map((p) => (p.id === part ? { ...p, text: p.text.trim() ? `${p.text.trimEnd()} ${words}` : words, written: true } : p))
 
 export function useListening({ patient, parts, onParts }: Options) {
   const [state, setState] = React.useState<DictationState>(() => (talkOf(patient).busy ? "writing" : "ready")), [levels, setLevels] = React.useState<number[]>([]), [time, setTime] = React.useState(0), [heard, setHeard] = React.useState<string>(), [error, setError] = React.useState<string>(), [into, setInto] = React.useState(parts[0]?.id ?? ""), [, look] = React.useReducer((n: number) => n + 1, 0), { left } = useSession()
-  const now = React.useRef({ into, parts, onParts, left, on: false }); React.useEffect(() => { Object.assign(now.current, { into, parts, onParts, left }) })
+  const now = React.useRef({ into, parts, onParts, left, on: false, last: 0 }); React.useEffect(() => { Object.assign(now.current, { into, parts, onParts, left }) })
   const close = React.useRef<(() => void) | null>(null), talk = talkOf(patient), on = state === "listening"
   const [cutter] = React.useState(() => makeCutter((s) => sendStretch(patient, { ...s, part: now.current.into }), (loud) => setLevels((all) => [...all, loud].slice(-40))))
   const quiet = React.useCallback(() => { now.current.on = false; close.current?.(); close.current = null; cutter.cut() }, [cutter])
@@ -41,7 +41,7 @@ export function useListening({ patient, parts, onParts }: Options) {
       talk.onChange = () => undefined
     }
   }, [talk, patient, quiet])
-  React.useEffect(() => { if (!on) return; const clock = setInterval(() => { setTime((t) => t + 1); if (behind(talk) > 600) { quiet(); setState("paused"); setError(FULL) } }, 1000); return () => clearInterval(clock) }, [on, talk, quiet])
+  React.useEffect(() => { if (!on) return; const clock = setInterval(() => { setTime((t) => t + 1); const why = behind(talk) > 600 ? FULL : connected && Date.now() - now.current.last > 4000 ? STOPPED : null; if (why) { quiet(); setState("paused"); setError(why) } }, 1000); return () => clearInterval(clock) }, [on, talk, quiet])
   React.useEffect(() => { const s = AppState.addEventListener("change", (to) => { if (to === "background" && now.current.on) { quiet(); setState("paused"); setError(AWAY) } }); return () => s.remove() }, [quiet])
   // The made-up visit sorts its own words into the parts.
   React.useEffect(() => {
@@ -54,7 +54,7 @@ export function useListening({ patient, parts, onParts }: Options) {
   const start = async () => {
     setError(undefined); if (!connected) return setState("listening")
     if (now.current.on) return; now.current.on = true
-    try { const stop = await openMicrophone((part, rate) => { if (now.current.on) cutter.hear(part, rate) }); if (!stop) { now.current.on = false; return setError(OFF) } if (!now.current.on) return stop(); close.current = stop; setState("listening") } catch { now.current.on = false; setError(BROKE) }
+    try { const stop = await openMicrophone((part, rate) => { now.current.last = Date.now(); if (now.current.on) cutter.hear(part, rate) }); if (!stop) { now.current.on = false; return setError(OFF) } if (!now.current.on) return stop(); close.current = stop; now.current.last = Date.now(); setState("listening") } catch { now.current.on = false; setError(BROKE) }
   }
   const lost = talk.lost.length ? `Not written: ${talk.lost.map((l) => `${seconds(l.from)} to ${seconds(l.to)}`).join(", ")}. Type what was said there.` : undefined
   return {

@@ -9,6 +9,7 @@ Dictation in the Provider app. The provider talks, and the words are in the note
 - Nothing is heard before the patient's yes is in the record. With the real sign-in, nothing is sent before you say that AssemblyAI's agreement about patient data is signed.
 - `dictation` has `into` and `onInto`, on the web and on phones: the provider chooses which part of the note the words go into.
 - Words nobody has read stay marked after the app was closed, and in the browser too. The note can't be signed with them.
+- `customize`, the panel for colors and type, stays inside the window and scrolls when there is little room.
 - `vital-tiles` on phones no longer leaves half of a narrow column empty.
 - We tested it with made-up visits and a pretend speech service, not with real patients.
 - The Full EHR template is 0.8.0, and the Provider app template is 0.4.0. The Provider app needs a new build.
