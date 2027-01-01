@@ -1,12 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 (2027-01-01)
+
+Start a whole app by answering a few questions, and a mark for the parts that only show an example.
 
 - `npx @opensal/ui create my-clinic` asks what you want now: a Full EHR, a Provider app or both, then the name, the colors, the font and extra services. Enter takes the usual answer, and you can go back. With `-y` it asks nothing. In a script, in CI and for a coding agent nothing is asked either.
 - Each answer also has a flag: `--template full-ehr,provider-app`, `--name`, `--app-id`, `--server`, `--theme`, `--typeface` and `--extras`. The settings a service needs are written in `.env.local`, empty, and Git ignores that file.
 - In a new Provider app the typeface and the colors are set up for you, and its name and its id for the app stores are your own.
 - The name of your clinic shows in both templates.
 - New `sample-data`, on the web and in React Native, for an app that is only partly connected. `SampleCard` gives a part a dashed edge and a mark, `SampleNote` is one line on top of a whole page, and `SampleData` is the mark on its own. Pressing the mark says why the part is an example, in your words.
+- In the docs, a quick second press keeps the Customize panel open.
+- The Full EHR template is 0.9.0, and the Provider app template is 0.5.0.
 
 ## 0.11.0 (2027-01-01)
 
