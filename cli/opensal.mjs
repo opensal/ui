@@ -7,6 +7,7 @@ import { ask, canAsk } from "./lib/ask.mjs"
 import { BACKENDS, backendOf, route } from "./lib/connect.mjs"
 import { compare, LOCK, openFiles, plan, readLock, sha, shaOfFile, TARGETS, write, writeLock } from "./lib/files.mjs"
 import { finishPhone, finishWeb } from "./lib/finish.mjs"
+import { HOSTS, setHost } from "./lib/hosts.mjs"
 import { MANAGERS, managerOf, runner } from "./lib/manager.mjs"
 import { commands, missingPackages, run } from "./lib/packages.mjs"
 import { hasClash } from "./lib/merge.mjs"
@@ -24,6 +25,7 @@ npx @opensal/ui <command>
   init                      Set this project up: colors, type and a place for the files
   add <item...>             Add items, and everything they need
   connect <backend>         Add the server route for records: ${Object.keys(BACKENDS).join(", ")}
+  host <docker>             Get an app from create ready to run there. Then \`npm run deploy\`
   update                    Bring every item to this version of the tool, and a template to its newest one
   status                    What is installed, and which files you changed
   list [words]              Find items, like \`npx @opensal/ui list blood pressure\`
@@ -36,6 +38,7 @@ Options
   --name <"My Clinic">      With create: the name people see
   --app-id <com.you.app>    With create: the id of a phone app in the stores. It can't change after the first release
   --server <https address>  With create: the server a phone app uses
+  --host <docker>           With create: where the web app will run
   --extras <a,b>            With create: video, cards, claims, dictation. Writes down the settings they need
   --target <${TARGETS.join("|")}>  web: AI agents can read and operate it. web-base: no agent support.
                                     native: Expo. Chosen once, by init.
@@ -202,7 +205,7 @@ async function create(folder, options) {
   if (asked.length === 2 && isPhone(asked[0]) === isPhone(asked[1])) throw new Problem("Two templates are one for the web and one for phones: full-ehr,provider-app.")
   if (asked.length) known.kind = asked.length === 2 ? "both" : isPhone(asked[0]) ? "provider-app" : "full-ehr"
   if (known.kind === "full-ehr") for (const [flag, key] of [["app-id", "id"], ["server", "server"]]) if (known[key]) throw new Problem(`--${flag} is for a phone app. Use it with --template provider-app.`)
-  if (known.kind === "provider-app" && known.extras?.length) throw new Problem("--extras is for the Full EHR. A phone app uses the services of its server.")
+  if (known.kind === "provider-app" && (known.extras?.length || (known.host && known.host !== "later"))) throw new Problem("--extras and --host are for the Full EHR. A phone app uses the services of its server.")
   if (existsSync(resolve(folder)) && readdirSync(resolve(folder)).some((f) => f !== ".git")) throw new Problem(`${folder} already has files in it. Choose a new folder.`)
   // `known` is asked about nowhere, so the steps are the questions that are left.
   const steps = (a) => questions({ ...known, ...a }, known, about); let answers = known
@@ -223,9 +226,9 @@ async function create(folder, options) {
   const manager = using.name, made = []
   for (const [at, t] of wanted) made.push([at, await makeApp(at, t, files, answers)])
   if (!options["no-install"]) for (const [at, to] of made) { say(`\n> ${manager} install${both ? `   (${slash(at)})` : ""}`); if (!(await run([manager, "install"], to))) throw new Problem(`That didn't work. The files are in ${slash(at)}. Fix the problem above, then run \`${manager} install\` there.`) }
-  const wide = Math.max(...wanted.map(([at]) => `cd ${slash(at)}`.length), `${manager} run dev`.length) + 3, step = (what, why = "") => `  ${why ? what.padEnd(wide) + why : what}`
+  const wide = Math.max(...wanted.map(([at]) => `cd ${slash(at)}`.length), `${manager} run deploy`.length) + 3, step = (what, why = "") => `  ${why ? what.padEnd(wide) + why : what}`
   say(`\nDone. ${answers.name} is ready.`)
-  for (const [at, { target }] of wanted) say(`\n${[step(`cd ${slash(at)}`), ...(options["no-install"] ? [step(`${manager} install`)] : []), step(`${manager} run dev`, target === "native" ? "Scan the code with your phone" : "Open it on this computer")].join("\n")}`)
+  for (const [at, { target }] of wanted) say(`\n${[step(`cd ${slash(at)}`), ...(options["no-install"] ? [step(`${manager} install`)] : []), step(`${manager} run dev`, target === "native" ? "Scan the code with your phone" : "Open it on this computer"), ...(target !== "native" && answers.host !== "later" ? [step(`${manager} run deploy`, `Run it in ${HOSTS[answers.host].name}, with staff sign-in`)] : [])].join("\n")}`)
   if (both && answers.server === "later") say(`\nThe phone app opens with made-up patients of its own. To use the web app as its server, put that address in ${slash(join(folder, "phone/.env.local"))}.`)
   if (answers.extras.length && answers.kind !== "provider-app") say(`\nThe settings for your extras are in ${slash(join(both ? join(folder, "web") : folder, ".env.local"))}, still empty. Until then each one runs as a test, or stays off.`)
   say(`\nCommit ${both ? "each one" : "it"} to Git now, with the .opensal folder. \`npx @opensal/ui@latest update\` needs both to bring you new versions.`)
@@ -234,7 +237,7 @@ async function create(folder, options) {
 
 async function main(argv) {
   let parsed
-  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { yes: { type: "boolean", short: "y" }, name: { type: "string" }, "app-id": { type: "string" }, server: { type: "string" }, extras: { type: "string" }, target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, pm: { type: "string" }, typeface: { type: "string" }, theme: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
+  try { parsed = parseArgs({ args: argv, allowPositionals: true, options: { yes: { type: "boolean", short: "y" }, name: { type: "string" }, "app-id": { type: "string" }, server: { type: "string" }, extras: { type: "string" }, host: { type: "string" }, target: { type: "string" }, dir: { type: "string" }, css: { type: "string" }, pm: { type: "string" }, typeface: { type: "string" }, theme: { type: "string" }, "dry-run": { type: "boolean" }, overwrite: { type: "boolean" }, "no-install": { type: "boolean" }, strict: { type: "boolean" }, template: { type: "string" }, "allow-dirty": { type: "boolean" }, version: { type: "boolean", short: "v" }, help: { type: "boolean", short: "h" } } }) } catch (e) { throw new Problem(`${e.message.split("\n")[0].split(". To specify")[0]}. Run \`npx @opensal/ui --help\` to see what there is.`) }
   const { values: options, positionals: [command, ...rest] } = parsed, root = process.cwd()
   if (options.pm && !MANAGERS.includes(options.pm)) throw new Problem(`"${options.pm.slice(0, 40)}" is not one of ${MANAGERS.join(", ")}.`)
   using = managerOf(root); if (options.pm && options.pm !== using.name) using = { name: options.pm }
@@ -249,7 +252,7 @@ async function main(argv) {
     if (options["dry-run"]) throw new Problem("create only ever writes in a new folder, so it has no dry run.")
     return void (await create(rest[0], options))
   }
-  for (const flag of ["yes", "name", "app-id", "server", "extras"]) if (options[flag] !== undefined) throw new Problem(`--${flag} goes with create.`)
+  for (const flag of ["yes", "name", "app-id", "server", "extras", "host"]) if (options[flag] !== undefined) throw new Problem(`--${flag} goes with create.`)
   if (options.template && command !== "update") throw new Problem("--template goes with create or update.")
   if (command === "init") { if (rest.length) throw new Problem("init takes no names. To add items, use `npx @opensal/ui add`."); await install(root, [], options); if (!options["dry-run"]) say("\nNext, `npx @opensal/ui add button`, or `npx @opensal/ui list` to see everything."); return }
   if (command === "add") { if (!rest.length) throw new Problem("Say what to add, like `npx @opensal/ui add button`. `npx @opensal/ui list` shows everything."); return void (await install(root, rest, options)) }
@@ -266,6 +269,11 @@ async function main(argv) {
     if (backend === "fhir") { say("Put these in your server's secrets, and never commit them: FHIR_URL, SMART_CLIENT_ID, APP_URL, and SMART_SECRET with 32 random characters or more. SMART_CLIENT_SECRET too, if you were given one."); say("Register your app with the record system: the launch address is /smart/launch, the redirect address is /smart/callback. In production, write `store` in " + file.also[0].path + " first."); if (!project.appFolder) say("Serve `smartHandler` from there on /smart/launch, /smart/start, /smart/callback and /smart/sign-out.") }
     if (!project.appFolder) say(`It exports \`${file.name}\`, which takes a Request and gives a Response. Serve it on POST /api/clinical.`)
     return say("It has no rate limit of its own, so put yours in front.")
+  }
+  if (command === "host") {
+    if (rest.length !== 1 || !Object.hasOwn(HOSTS, rest[0])) throw new Problem(`Say where it will run: ${Object.keys(HOSTS).map((h) => `\`npx @opensal/ui host ${h}\``).join(" or ")}.`)
+    if (readLock(root)?.template?.name !== "full-ehr") throw new Problem("This is for an app made from the Full EHR template. Run it in the folder of that app.")
+    const made = setHost(root, rest[0]); return say(`${HOSTS[rest[0]].name} is set up.${made.length ? ` New in .env.local: ${made.join(", ")}.` : " Your settings were left as they are."}\n\n  ${using.name} run deploy`)
   }
   if (command === "status") {
     const lock = readLock(root); if (!lock) throw new Problem(`OpenSal UI isn't set up here. Run \`npx @opensal/ui init\`.`)

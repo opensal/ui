@@ -43,7 +43,7 @@ Or one for phones and tablets, in Expo:
 npx @opensal/ui@latest create my-provider-app --template provider-app
 ```
 
-It asks for a name, colors, a font and extra services. Leave `--template` out and it asks what to make too. With `-y` it asks nothing, and `--name`, `--theme`, `--typeface`, `--extras`, `--app-id` and `--server` give the answers.
+It asks for a name, colors, a font and extra services. Leave `--template` out and it asks what to make too. With `-y` it asks nothing, and `--name`, `--theme`, `--typeface`, `--extras`, `--app-id`, `--server` and `--host` give the answers.
 
 With pnpm it is `pnpm dlx @opensal/ui@latest`, with Bun `bunx @opensal/ui@latest`, and with Yarn 2 or later `yarn dlx @opensal/ui@latest`. The tool adds packages with the one your project uses.
 

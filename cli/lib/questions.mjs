@@ -1,4 +1,5 @@
 // What `create` asks, in order, and what it takes when nobody is asked. Nothing is shown or written here.
+import { HOSTS } from "./hosts.mjs"
 import { Problem } from "./project.mjs"
 
 /** Extra services. The names are the settings each one needs, and where the README of the app explains them. */
@@ -28,6 +29,7 @@ export function questions(answers, known, { folder, typefaces, themes }) {
     app && { key: "server", label: "Server", ask: "Which server will the app use?", note: "A phone app needs one for real records. A secret key can’t be kept inside an app.", choices: [["ehr", "Make a Full EHR too", "The app can use it as its server"], ["later", "Decide later", "It opens with made-up patients"]], other: { name: "One I already have", help: "You type its address", ask: "Its address", wrong: wrongServer } },
     { key: "name", label: "Name", ask: "What is it called?", choices: [[name, name, answers.name === undefined ? "From the folder’s name" : ""]], other: { name: "Type another name", help: "", ask: "The name", wrong: wrongName } },
     phone && { key: "id", label: "App id", ask: "What is its id in the app stores?", note: "This can’t change after the first release.", choices: [[answers.id ?? idFrom(name), answers.id ?? idFrom(name), answers.id === undefined ? "From the name" : ""]], other: { name: "Type another id", help: "", ask: "The id", wrong: wrongId } },
+    web && { key: "host", label: "Hosting", ask: "Where will it run?", note: "On your own server or in your own account. We never see your password.", choices: [["later", "Decide later", "Run it on this computer for now"], ...Object.entries(HOSTS).map(([id, h]) => [id, h.name, h.about])] },
     { key: "theme", label: "Colors", ask: "Which colors?", note: "Each one has a light and a dark side. You can change it later.", choices: Object.entries(themes).map(([id, t]) => [id, t.name, t.about ?? "Clear blue", t.color.primary?.[0] ?? "#2E6AFF"]) },
     { key: "typeface", label: "Font", ask: "Which font?", choices: Object.entries(typefaces.all).map(([id, f]) => [id, f.name, f.about.split(". ")[0]]) },
     web && { key: "extras", label: "Extras", ask: "Add anything else?", many: true, note: "We write down which settings you need. No keys are asked for here.", choices: Object.entries(EXTRAS).map(([id, x]) => [id, x.name, x.by]) },
@@ -39,6 +41,7 @@ export function questions(answers, known, { folder, typefaces, themes }) {
 export function readFlags(options) {
   const known = {}, take = (flag, key, wrong) => { if (options[flag] === undefined) return; const text = String(options[flag]).trim(), no = wrong(text); if (no) throw new Problem(`--${flag}: ${no}`); known[key] = text }
   take("name", "name", wrongName); take("app-id", "id", wrongId); take("server", "server", wrongServer)
+  if (options.host !== undefined) { if (options.host !== "later" && !Object.hasOwn(HOSTS, options.host)) throw new Problem(`"${String(options.host).slice(0, 40)}" is not one of the hosts: ${Object.keys(HOSTS).join(", ")}, or later.`); known.host = options.host }
   if (options.theme !== undefined) known.theme = options.theme
   if (options.typeface !== undefined) known.typeface = options.typeface
   if (options.extras !== undefined) {
@@ -50,7 +53,7 @@ export function readFlags(options) {
 /** Everything that was not answered. */
 export function complete(answers, { folder, typefaces }) {
   const name = answers.name ?? nameFrom(folder)
-  return { kind: "full-ehr", server: "later", theme: "default", typeface: typefaces.default, extras: [], id: idFrom(name), ...answers, name }
+  return { kind: "full-ehr", server: "later", host: "later", theme: "default", typeface: typefaces.default, extras: [], id: idFrom(name), ...answers, name }
 }
 /** The answers in words, for the list above the next question and for the end. */
 export function inWords(answers, asked) {

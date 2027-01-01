@@ -1,0 +1,37 @@
+# The app and its Postgres, on your own computer or server: npm run deploy
+# The settings are in .env.local. `npx @opensal/ui host docker` writes the ones it needs.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    # Only this computer can reach it. On a server, put your own https proxy in front, and leave this as it is.
+    ports: ["127.0.0.1:${PORT:-3000}:3000"]
+    env_file: .env.local
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgres://clinic:${DB_PASSWORD:?is missing. Run npx @opensal/ui host docker}@db:5432/clinic
+      APP_URL: ${APP_URL:-http://localhost:3000}
+    depends_on:
+      db: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp, "/app/.next/cache:mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Staff accounts and the sign-in log. Nothing outside can reach it. Back up its volume.
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: clinic
+      POSTGRES_DB: clinic
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?is missing. Run npx @opensal/ui host docker}
+    volumes: ["staff:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinic -d clinic"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  staff:

@@ -1,5 +1,6 @@
 // Puts the answers into a new app: its name, its id for the stores, its look on a phone, and the settings it needs. Only in a folder that `create` just made.
 import { chmodSync, readFileSync, writeFileSync } from "node:fs"
+import { setHost, TOP } from "./hosts.mjs"
 import { EXTRAS } from "./questions.mjs"
 import { expoFonts, hasFont } from "./typeface.mjs"
 import { inside } from "./project.mjs"
@@ -7,12 +8,12 @@ import { inside } from "./project.mjs"
 const read = (root, path) => readFileSync(inside(root, path), "utf8")
 /** For nobody but the person who made it. Git ignores it. */
 function settings(root, lines) { const at = inside(root, ".env.local"); writeFileSync(at, lines.join("\n") + "\n", { mode: 0o600, flag: "wx" }); chmodSync(at, 0o600) }
-const TOP = "# Your settings. Git ignores this file: never commit it, and never paste it anywhere."
 
-export function finishWeb(root, { name, extras }) {
+export function finishWeb(root, { name, extras, host }) {
   const lines = [TOP, "# The name people see.", `APP_NAME="${name}"`]
   for (const id of extras) { const x = EXTRAS[id]; lines.push("", `# ${x.name}, with ${x.by.split(",")[0]}. Start with its test keys. README.md says where they come from.`, ...x.keys.map((k) => `${k}=`)) }
   settings(root, lines)
+  if (host !== "later") setHost(root, host)
 }
 export function finishPhone(root, { name, id, server, theme, typeface }, typefaces) {
   const app = JSON.parse(read(root, "app.json")), face = typefaces.all[typeface]

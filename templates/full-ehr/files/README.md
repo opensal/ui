@@ -49,6 +49,25 @@ Lost phone: a backup code, or a colleague with the settings right presses Lost p
 
 Before you go live: serve it over https, keep `AUTH_SECRET` and the database out of the code, and set `IP_HEADER` to the one your host writes itself. Your host, your database and your email company may each need an agreement about patient data. When Better Auth has a security update, take it the same day: `npm install better-auth@latest @better-auth/passkey@latest`. An account belongs to one clinic. Patients don't sign in here.
 
+## Put it in Docker
+
+You need [Docker](https://docs.docker.com/get-started/get-docker/). If you didn't choose it when you made the app, run `npx @opensal/ui host docker` first. Then:
+
+```
+npm run deploy
+```
+
+It builds the app, starts it with a Postgres of its own, makes the tables and waits until it is well. Open http://localhost:3000. It is a test app: the patients are made up, and emails are not sent. Read them with `docker compose --env-file .env.local logs app`, then open the link in the one for your account.
+
+- **The settings** are in `.env.local`. After a change, run `npm run deploy` again. Keep `DB_PASSWORD` and `AUTH_SECRET`, with a copy in your password manager.
+- **After your clinic is made**, take `ALLOW_SIGN_UP` away, so nobody else can make one.
+- **On a server**, only that server can reach the app until you put an https proxy in front of it, such as Caddy or nginx. Set `APP_URL` to the address people open, and `IP_HEADER` to the header your proxy writes the visitor's address in.
+- **Back up the database.** `docker compose --env-file .env.local exec db pg_dump -U clinic clinic > staff.sql` makes a copy. It holds your staff's accounts, so keep it somewhere safe and out of Git.
+- **To stop it**: `docker compose --env-file .env.local down`. The accounts stay. With `--volumes` they are deleted for good.
+- **Before real patients**, take `OPENSAL_SAMPLE` away, set `SMTP_URL`, and connect your own records. See the rest of this page.
+
+Another host can use the same `Dockerfile`. It needs the settings above, and `DATABASE_URL`. `/api/health` tells it whether the app is well.
+
 ## Connect the Provider app
 
 The [Provider app](https://opensal.dev/docs/build/provider-app) is for phones and tablets. Set `EXPO_PUBLIC_SERVER` in that app to the address of this one, such as `https://ehr.example.com`. Nothing else is needed here: staff sign in with the same account and both steps, and see what their rights allow.

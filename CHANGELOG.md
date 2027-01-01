@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `create` asks where your web app will run. Docker is the first choice, and `--host docker` is the flag. Then `npm run deploy` puts the app and its own Postgres on your computer or your server, with the real staff sign-in.
+- New `npx @opensal/ui host docker` does the same for an app you already have from the Full EHR template. It makes the two secrets it needs on your own computer, shows them nowhere, and never changes a setting that is there.
+- The Full EHR template has a `Dockerfile`, a `compose.yaml` and a health page at `/api/health`, which says only whether the app and its database answer.
+
 ## 0.12.0 (2027-01-01)
 
 Start a whole app by answering a few questions, and a mark for the parts that only show an example.

@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.opensal
+.env*
+Dockerfile
+compose.yaml
+*.md
+*.tsbuildinfo
