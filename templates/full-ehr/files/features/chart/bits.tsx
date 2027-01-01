@@ -9,7 +9,9 @@ import type { StatusKind } from "@/components/opensal/shared/status"
 import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import type { Chart, ChartChange, LabTest, Level, Mark as MarkOf, Order } from "@/data/chart"
-import { ChevronRightIcon, TrashIcon } from "../parts/icons"
+import { isUnread, readAll } from "@/lib/unread"
+import { Note } from "../parts/form"
+import { ChevronRightIcon, InfoIcon, TrashIcon } from "../parts/icons"
 import { Section } from "../parts/page"
 import { useTask } from "../parts/use-task"
 import { change } from "./actions"
@@ -22,6 +24,12 @@ export const Mark = ({ mark }: { mark: MarkOf }) => { const kind = KIND[mark.lev
 export function useChange() {
   const { chart, reload } = useChart(), task = useTask()
   return { busy: task.busy, change: (what: ChartChange, said?: string) => task.run(async () => { await change(chart.id, what); await reload?.() }, said), run: task.run }
+}
+
+/** Words from speech that nobody has read yet. Only a clinician can say that they read them, and nothing is signed before that. */
+export function Unread() {
+  const { me, note, setNote } = useChart(); if (!isUnread(note.history)) return null
+  return <Note hue="amber" icon={InfoIcon} action={<Button variant="secondary" personOnly disabled={!me.clinician} onClick={() => setNote({ ...note, history: readAll(note.history) })}>I read it</Button>}><b className="font-semibold">Some of this was written from speech.</b> Read it and correct it. The note can’t be signed before that.</Note>
 }
 
 /** A card whose lines need no box of their own. */

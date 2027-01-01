@@ -18,7 +18,7 @@ import { THEMES, type ThemeId } from "@/components/opensal/shared/themes"
 import { LOOKS, readLook, writeLook, type Look } from "@/lib/look"
 import { isNpi } from "@/lib/npi"
 import { DayBox, TextBox, Toggle, Two, useAnswers } from "../parts/form"
-import { AlertCircleIcon, BellIcon, CalendarIcon, CapsuleIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CreditCardIcon, DownloadIcon, EditIcon, EyeIcon, FileIcon, HomeIcon, ImmunizationIcon, InjectionIcon, LinkIcon, LocationIcon, LockIcon, NoteIcon, PadlockIcon, PlusIcon, SignatureIcon, SmartphoneIcon, TestTubeIcon, UserAddIcon, UserIcon, UsersIcon, VideoIcon } from "../parts/icons"
+import { AlertCircleIcon, BellIcon, CalendarIcon, CapsuleIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CreditCardIcon, DownloadIcon, EditIcon, EyeIcon, FileIcon, HomeIcon, ImmunizationIcon, InjectionIcon, LinkIcon, LocationIcon, LockIcon, MicrophoneIcon, NoteIcon, PadlockIcon, PlusIcon, SignatureIcon, SmartphoneIcon, TestTubeIcon, UserAddIcon, UserIcon, UsersIcon, VideoIcon } from "../parts/icons"
 import { Line, Page, PageHead, Section } from "../parts/page"
 import { useTask } from "../parts/use-task"
 import { authClient } from "@/lib/auth-client"
@@ -34,7 +34,7 @@ export type Part = (typeof PARTS)[number]["id"]
 export const PART_IDS = PARTS.map((p) => p.id)
 type Open = { what: "password" } | { what: "place"; place: Place | null; kind: Place["kind"] } | { what: "service"; service: Priced | null } | { what: "hours" } | { what: "snippet"; list: "templates" | "phrases" | "sets"; item: Snippet | null } | { what: "connection"; connection: Connection }
 type Props = { s: Settings; open: (o: Open) => void; real?: boolean }
-const link = buttonVariants({ variant: "secondary", className: "rounded-full px-4.5 no-underline" }), LINKED: Record<Connection["id"], [IconShape, Hue]> = { lab: [TestTubeIcon, "rose"], pharmacy: [CapsuleIcon, "teal"], claims: [ImmunizationIcon, "blue"], cards: [CreditCardIcon, "amber"], video: [VideoIcon, "violet"], vaccines: [InjectionIcon, "green"], records: [DownloadIcon, "violet"] }
+const link = buttonVariants({ variant: "secondary", className: "rounded-full px-4.5 no-underline" }), LINKED: Record<Connection["id"], [IconShape, Hue]> = { lab: [TestTubeIcon, "rose"], pharmacy: [CapsuleIcon, "teal"], claims: [ImmunizationIcon, "blue"], cards: [CreditCardIcon, "amber"], video: [VideoIcon, "violet"], speech: [MicrophoneIcon, "teal"], vaccines: [InjectionIcon, "green"], records: [DownloadIcon, "violet"] }
 
 /** Yours, and the clinic's: ten short pages with a menu beside them. On a phone the menu comes first. */
 export function Account({ settings: s, team, part, real }: { settings: Settings; /** With the real sign-in. */ real?: boolean; team: Colleague[]; part: Part | null }) {

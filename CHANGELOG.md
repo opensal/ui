@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11.0 (2027-01-01)
+
+Dictation in the Provider app. The provider talks, and the words are in the note a few seconds later.
+
+- It works when the app is connected to your Full EHR and that has a key for AssemblyAI, with its model for medical words. Without one, notes are typed as before.
+- The sound goes from the phone to your own server only. The server keeps none of it, and has each recording deleted at the speech service as soon as its words are back.
+- Nothing is heard before the patient's yes is in the record. With the real sign-in, nothing is sent before you say that AssemblyAI's agreement about patient data is signed.
+- `dictation` has `into` and `onInto`, on the web and on phones: the provider chooses which part of the note the words go into.
+- Words nobody has read stay marked after the app was closed, and in the browser too. The note can't be signed with them.
+- `vital-tiles` on phones no longer leaves half of a narrow column empty.
+- We tested it with made-up visits and a pretend speech service, not with real patients.
+- The Full EHR template is 0.8.0, and the Provider app template is 0.4.0. The Provider app needs a new build.
+
 ## 0.10.1 (2027-01-01)
 
 Passkeys in the Provider app. Staff sign in on a phone with the same passkey they use in the browser.

@@ -35,6 +35,10 @@ type DictationProps = {
   onChange?: (id: string, text: string) => void
   /** They read a part the software wrote. Take its `written` away. */
   onRead?: (id: string) => unknown
+  /** The part the next words go into, when your speech service gives words and doesn't sort them. */
+  into?: string
+  /** They chose another part for the next words. */
+  onInto?: (id: string) => unknown
   /** They would rather type. */
   onType?: () => unknown
   /** "The microphone is off for this app." */
@@ -43,7 +47,7 @@ type DictationProps = {
 }
 
 /** Listening to a visit and writing the note from it. It always says whether it hears anything, starts only after a yes, and marks what software wrote until a person has read it. */
-function Dictation({ name, state, agreed, onAgree, time = 0, levels = [], heard, parts = [], onStart, onPause, onStop, onChange, onRead, onType, error, className }: DictationProps) {
+function Dictation({ name, state, agreed, onAgree, time = 0, levels = [], heard, parts = [], onStart, onPause, onStop, onChange, onRead, into, onInto, onType, error, className }: DictationProps) {
   const [room, measure] = useRoom(), wide = room >= 744, on = state === "listening", busy = state === "writing", unread = parts.filter((p) => p.written && p.text.trim()).length, soft = !on && "bg-card"
   return (
     <View onLayout={measure} className={cn("gap-4", wide && "flex-row items-start", className)}>
@@ -66,6 +70,7 @@ function Dictation({ name, state, agreed, onAgree, time = 0, levels = [], heard,
         {parts.map((p) => { const marked = p.written && !!p.text.trim(); return (
           <View key={p.id} className="gap-1 rounded-card border border-border bg-card p-1.5">
             <View className="min-h-9 flex-row flex-wrap items-center justify-between gap-x-2 px-2.5 pt-1"><Text className="text-sm/5 font-semibold text-muted-foreground">{p.title}</Text>{marked && <View className="min-h-6 flex-row items-center gap-1 rounded-full bg-violet-surface px-2.5"><Icon icon={SparklesIcon} size={14} color="violetForeground" /><Text className="text-[13px]/4.5 font-semibold text-violet-foreground">Written by AI, read it</Text></View>}</View>
+            {onInto && !busy && state !== "done" && <Button variant="ghost" personOnly aria-selected={p.id === into} aria-label={`${p.id === into ? "Your words go here" : "Put my words here"}: ${p.title}`} className="h-11 self-start px-2.5" onPress={() => onInto(p.id)}>{p.id === into ? <><Icon icon={MicrophoneIcon} color="accentForeground" /><Text className="text-accent-foreground">Your words go here</Text></> : "Put my words here"}</Button>}
             {onChange ? <Textarea aria-label={p.title} value={p.text} placeholder="Nothing yet" scrollEnabled={false} onChangeText={(t) => onChange(p.id, t)} className="min-h-11 rounded-[18px] border-transparent px-2.5 py-1.5 web:field-sizing-content web:resize-none" /> : <Text className={cn("px-2.5 pb-2", !p.text && "text-muted-foreground")}>{p.text || "Nothing yet"}</Text>}
             {marked && onRead && !on && !busy && <Button variant="ghost" personOnly className="h-11 self-start" aria-label={`I read it: ${p.title}`} onPress={() => onRead(p.id)}><Icon icon={CheckIcon} color="accentForeground" /><Text className="text-accent-foreground">I read it</Text></Button>}
           </View>

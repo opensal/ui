@@ -5,7 +5,9 @@ import { source } from "@/data"
 import { prescribing } from "@/data/connections"
 import { LIST_PROBLEMS, LIST_RULES, REVIEWS, SCREENING, type SavedList, type ChartChange, type Exam, type NoteDraft, type OrderKind, type Screening } from "@/data/chart"
 import { date, fields, minutes, one, some, text, yes } from "@/lib/check"
+import { Refused } from "@/lib/refused"
 import { requireSession } from "@/lib/session"
+import { isUnread } from "@/lib/unread"
 
 const KINDS: OrderKind[] = ["Lab", "Imaging", "Medication", "Procedure", "Vaccine", "Referral"], EXAMS: Exam[] = ["general", "heart", "lungs", "joints"], LEVELS = ["99212", "99213", "99214", "99215"]
 /** 1990-01-31 as Jan 31, 1990. Null for a day that isn't one, or hasn't come yet. */
@@ -55,7 +57,12 @@ function clean(c: ChartChange): ChartChange {
 }
 export async function change(patient: string, what: ChartChange) { const me = await requireSession(); if (typeof what !== "object" || !what) throw new Error("Bad request"); await source().changeChart(me, some(patient), clean(what)); done() }
 export async function acknowledge(patient: string, did: string) { await source().acknowledge(await requireSession(), some(patient), some(did, 5000)); done() }
-export async function signNote(patient: string) { await source().signNote(await requireSession(), some(patient)); done() }
+export async function signNote(patient: string) {
+  const who = await requireSession(), id = some(patient), c = await source().chart(who, id)
+  // Words from speech that nobody has read are never signed.
+  if (!c || isUnread(c.visit.note.history)) throw new Refused("NOT_ALLOWED", "nobody has read it")
+  await source().signNote(who, id); done()
+}
 export async function signOrders(patient: string, orders: string[]) { await source().signOrders(await requireSession(), some(patient), list(orders, 50, (o) => some(o))); done() }
 export async function addToRecord(patient: string, record: string, words: string) { await source().addToRecord(await requireSession(), some(patient), some(record), some(words, 10000)); done() }
 export async function findOrders(patient: string, words: string, kind: OrderKind | null) { return source().orderables(await requireSession(), some(patient), text(words, 100), kind === null ? null : one(kind, KINDS)) }

@@ -2,7 +2,7 @@ import "server-only"
 
 import { randomBytes } from "node:crypto"
 import { clinicClock } from "@/lib/day"
-import { claims, payments, prescribing, video } from "../connections"
+import { claims, payments, prescribing, speech, video } from "../connections"
 import type { Connection, Place, Priced, Settings, SettingsSource, Snippet } from "../settings"
 import { checkPassword, type StaffMember } from "@/lib/session"
 
@@ -21,10 +21,11 @@ const place = globalThis as typeof globalThis & { sampleSettings?: Stored }, sta
 const owns = (who: StaffMember) => who.owner, owner = (who: StaffMember) => { if (!owns(who)) throw new Error("Only an owner can change the clinic") }
 /** What is really behind each connection now, so nobody takes a test for the real thing. */
 function connected(): Connection[] {
-  const c = claims(), p = payments(), v = video(), rx = prescribing(), how = (test: boolean): Connection["state"] => (test ? "test" : "on")
+  const c = claims(), p = payments(), v = video(), rx = prescribing(), ears = speech(), how = (test: boolean): Connection["state"] => (test ? "test" : "on")
   return [
     { id: "lab", name: "Example Lab", detail: "Orders out, results in", state: "test", sends: "Orders and patient details", receives: "Results", used: "Today, 9:05" }, { id: "pharmacy", name: "E-prescribing", detail: rx.name, state: how(rx.test), sends: "Prescriptions", receives: "Refill requests", used: "Today, 8:58" },
     { id: "claims", name: "Claims clearinghouse", detail: c.name, state: how(c.test), sends: "Claims and coverage questions", receives: "Answers and payments", used: "Today, 8:52", setup: "STEDI_API_KEY" }, { id: "cards", name: "Card payments", detail: p.name, state: how(p.test), sends: "The invoice number and amount", receives: "Whether it was paid", used: "Today, 9:28", setup: "STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY" }, { id: "video", name: "Video visits", detail: v.name, state: how(v.test), sends: "Picture and sound, during a call", receives: "Picture and sound", used: "Today, 9:10", setup: "LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET" },
+    { id: "speech", name: "Dictation on phones", detail: ears?.name ?? "Notes are typed", state: ears ? "on" : "off", sends: "The sound of a visit, after the patient said yes", receives: "The words", used: ears ? "Today, 9:20" : "Never", setup: "ASSEMBLYAI_API_KEY and ASSEMBLYAI_BAA_SIGNED" },
     { id: "vaccines", name: "State vaccine registry", detail: "Checked every night", state: "test", sends: "Vaccines given", receives: "Vaccines from other clinics", used: "Today, 2:00" }, { id: "records", name: "Records from other clinics", detail: "National record exchange", state: "off", sends: "Nothing", receives: "Nothing", used: "Never" },
   ]
 }

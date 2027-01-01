@@ -84,9 +84,26 @@ Copy `.env.example` to `.env.local` and fill in what you have. Each service is a
 | Video visits | LiveKit | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` |
 | Card payments | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` for a webhook to `/api/payments/webhook` |
 | Claims and coverage | Stedi | `STEDI_API_KEY`, and `STEDI_TEST_PAYER=yes` to reach only Stedi's test insurer |
+| Dictation on phones | AssemblyAI | `ASSEMBLYAI_API_KEY`, and `ASSEMBLYAI_BAA_SIGNED=yes` after your company signed their agreement about patient data |
 | Prescriptions | Yours | Write the functions in `data/prescribing.ts` |
 
 To use another company, write the same few functions in `data/connections.ts`. Three things are kept as records only, and reach nobody yet: approvals, enrollments with a real clearinghouse, and joining an insurer's network.
+
+### Dictation
+
+Providers dictate in the [Provider app](https://opensal.dev/docs/build/provider-app). The phone sends each stretch of speech here, and this app asks the speech service, so the key never leaves your server. Without a key, notes are typed.
+
+1. Make an account at [AssemblyAI](https://www.assemblyai.com) and sign their agreement about patient data (a BAA). Do this before any patient is heard.
+2. Ask them to keep files for one hour at most. Each recording is deleted there as soon as its words are back, and this is the net under it.
+3. Put the key in `ASSEMBLYAI_API_KEY`, and write `yes` in `ASSEMBLYAI_BAA_SIGNED`. With the real sign-in, nothing is sent before both are there.
+
+What to know:
+
+- This app keeps no sound. It takes sound only for an open visit, after the patient's yes is in the record, and from somebody who may write in the chart.
+- Words come a few seconds after a pause. They are for medical language in English, Spanish, German and French. `ASSEMBLYAI_LANGUAGE` chooses one, such as `es`.
+- Words nobody has read carry a line that says so, here and on the phone, and the note can't be signed with it.
+- We tested this with made-up visits and a pretend service. Try it with your own account and made-up words first, and have a clinician judge the result.
+- For another company, write the one function in `data/speech.ts`.
 
 ## New versions
 

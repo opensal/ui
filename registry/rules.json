@@ -92,7 +92,7 @@
   "next-visit": ["Starting a visit asks first when an agent does it."],
   "inbox": ["What is urgent stays on top, with a shape and a word."],
   "message-thread": ["Nothing is sent until somebody presses Send, and an agent has to ask first.", "Words that didn’t go stay in the box, and trying again can’t send them twice."],
-  "dictation": ["Nothing is heard before the patient said yes, and only a person can say they did.", "What software wrote is marked until a person says they read it.", "It always says in words whether it is listening."],
+  "dictation": ["Nothing is heard before the patient said yes, and only a person can say they did.", "What software wrote is marked until a person says they read it.", "It always says in words whether it is listening.", "When words don't sort themselves, the provider chooses the part they go into."],
   "schedule": ["Visits at the same time stand side by side, so none hides another."],
   "patient-finder": ["An answer that comes back late never replaces a newer one.", "It shows a birth date and a record number beside each name."],
   "patient-bar": ["It only says there are no known allergies when somebody asked."],

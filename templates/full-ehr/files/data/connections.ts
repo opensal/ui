@@ -1,10 +1,11 @@
 import "server-only"
 
-import { sampleAllowed } from "@/lib/session"
+import { realSignIn, sampleAllowed } from "@/lib/session"
 import { stediClaims } from "./stedi"
 import { testClaims, type Claims } from "./claims"
 import { stripePayments, testPayments, type Payments } from "./payments"
 import { testPrescribing, type Prescribing } from "./prescribing"
+import { assemblyAI, type Speech } from "./speech"
 import { liveKit, testVideo, type Video } from "./video"
 
 /*
@@ -28,6 +29,15 @@ export function payments(): Payments {
   if (secret && key) return stripePayments({ secret, key, reader: reader || undefined })
   if (!sampleAllowed()) throw new Error("Test payments are off in production. Set STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY, or return your own service in data/connections.ts.")
   return testPayments
+}
+/**
+ * AssemblyAI when its key is there, or nothing: then notes are typed. There is no test service on purpose, because made-up words don't belong in a note.
+ * With the real sign-in it also waits until you say that the agreement about patient data (a BAA) is signed.
+ */
+export function speech(): Speech | null {
+  const { ASSEMBLYAI_API_KEY: key, ASSEMBLYAI_URL: url, ASSEMBLYAI_LANGUAGE: language } = process.env
+  if (!key || (realSignIn() && process.env.ASSEMBLYAI_BAA_SIGNED !== "yes")) return null
+  return assemblyAI({ key, url: url || undefined, language: language || undefined })
 }
 /** Stedi when its key is there, or a test service that sends nothing. */
 export function claims(): Claims {

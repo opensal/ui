@@ -5,13 +5,14 @@ import * as React from "react"
 import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import { isoToday, longDay } from "@/lib/day"
+import { isUnread } from "@/lib/unread"
 import type { Allergy, Chart, ChartRecord, Problem } from "@/data/chart"
 import { useClinic } from "../parts/clinic"
 import { CheckIcon, IdeaIcon, InfoIcon, PhoneIcon, PlusIcon, ReferralIcon, UploadIcon, UserIcon, UsersIcon } from "../parts/icons"
 import { DayBox, Note, Picker, Pills, SearchBox, TextArea, TextBox, Toggle, Two, useAnswers } from "../parts/form"
 import { Facts, Line } from "../parts/page"
 import { acknowledge, addToRecord, draftOf, signNote, whoOpened } from "./actions"
-import { newest, useChange } from "./bits"
+import { newest, Unread, useChange } from "./bits"
 import { useChart } from "./context"
 import { NoteWords } from "./pages-care"
 import { ReadPanel, TaskPanel } from "./task-panel"
@@ -88,7 +89,7 @@ export function Coverage() {
 // ------------------------------------------------------------ the note
 export function SignNote() {
   const { chart: c, me, note, saveNote } = useChart()
-  return <TaskPanel wide title="Sign this note" label="Sign the note" agent="" person no="Keep editing" said="Note signed" off={!me.clinician || !note.history.trim() || !note.plan.length} run={async () => { await saveNote(); await signNote(c.id) }}><NoteWords chart={c} note={note} />{(!note.history.trim() || !note.plan.length) && <Note hue="amber" icon={InfoIcon}>The note needs a history and at least one problem.</Note>}<Note hue="amber" icon={InfoIcon}>Once signed, the note cannot be edited. You can add to it later.</Note></TaskPanel>
+  return <TaskPanel wide title="Sign this note" label="Sign the note" agent="" person no="Keep editing" said="Note signed" off={!me.clinician || !note.history.trim() || !note.plan.length || isUnread(note.history)} run={async () => { await saveNote(); await signNote(c.id) }}><NoteWords chart={c} note={note} /><Unread />{(!note.history.trim() || !note.plan.length) && <Note hue="amber" icon={InfoIcon}>The note needs a history and at least one problem.</Note>}<Note hue="amber" icon={InfoIcon}>Once signed, the note cannot be edited. You can add to it later.</Note></TaskPanel>
 }
 export function Addendum({ record }: { record: ChartRecord }) {
   const { chart: c, me } = useChart(), [words, setWords] = React.useState("")

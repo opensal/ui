@@ -15,7 +15,7 @@ import { CalendarIcon, CheckIcon, ChevronRightIcon, EyeIcon, InfoIcon, NoteIcon,
 import { Note, Pills, SearchBox, TextArea, TextBox, Two, useAnswers } from "../parts/form"
 import { Line, Section } from "../parts/page"
 import { findOrders } from "./actions"
-import { LabRows, Mark, Row, Rows, signLabel, useChange, useLeft, Waiting } from "./bits"
+import { LabRows, Mark, Row, Rows, signLabel, Unread, useChange, useLeft, Waiting } from "./bits"
 import { STEPS, useChart } from "./context"
 import { NotYet, Slide } from "./pages"
 import { examOf } from "./pages-care"
@@ -89,6 +89,7 @@ function WriteNote() {
       {v.signed && <Note hue="green" icon={CheckIcon} action={record && <Button variant="secondary" onClick={() => open({ name: "addendum", record })}>Addendum</Button>}><b className="font-semibold">Note signed</b> at {v.signed.when} by {v.signed.by}. To change it, add an addendum.</Note>}
       <Section title="Visit note" action={!off && <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => open({ name: "template" })}><Icon icon={NoteIcon} size={18} />Template</Button><Button variant="secondary" onClick={() => open({ name: "phrase" })}>Insert a phrase</Button><Button variant="secondary" onClick={() => open({ name: "draft" })}><Icon icon={IdeaIcon} size={18} />Draft from the visit</Button></div>}>
         <div className="flex flex-col gap-4 pb-2">
+          {!off && <Unread />}
           <TextArea label="History" value={note.history} onChange={(history) => set({ history })} readOnly={off} maxLength={20000} tall="min-h-28 field-sizing-content" />
           <div><b className="font-semibold">Results pulled into this note</b><LabRows count={6} tight /></div>
           <div><b className="font-semibold">Exam</b>{(Object.keys(EXAM) as Exam[]).map((k) => { const e = note.exam[k], put = (x: Partial<typeof e>) => set({ exam: { ...note.exam, [k]: { ...e, ...x } } }); return <div key={k} className="grid grid-cols-1 items-start gap-x-3.5 gap-y-2 border-t border-border py-2.5 sm:grid-cols-[110px_minmax(0,1fr)]"><b className="pt-2 font-semibold">{EXAM[k].name}</b><div className="flex flex-col items-start gap-2"><Segmented aria-label={EXAM[k].name} value={e.state} onValueChange={(state) => { if (!off) put({ state }) }} options={[{ value: "normal", label: "Normal" }, { value: "not-normal", label: "Not normal" }, { value: "not-examined", label: "Not examined" }]} />{e.state === "normal" ? <p className="text-muted-foreground">{EXAM[k].normal}</p> : e.state === "not-normal" && <TextBox label={`${EXAM[k].name}, what you found`} value={e.found} onChange={(found) => put({ found })} disabled={off} className="w-full" />}</div></div> })}</div>
