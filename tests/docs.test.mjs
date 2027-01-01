@@ -277,3 +277,8 @@ test("the MCP server has the MCP logo and the license has the open source mark, 
   }
   assert.deepEqual(errors, []); await p.close()
 })
+
+test("the front page names the newest three releases, and the changelog has each one", async () => {
+  const newest = [...readFileSync("CHANGELOG.md", "utf8").matchAll(/^## (\d+\.\d+\.\d+) \(/gm)].slice(0, 3).map((m) => m[1]), titles = JSON.parse(readFileSync("docs/release-titles.json", "utf8")), news = JSON.parse(readFileSync("docs/generated/news.json", "utf8"))
+  assert.deepEqual(news.map((n) => n.version), newest); for (const n of news) assert.equal(n.title, titles[n.version]); assert.match(readFileSync("docs/home/home.tsx", "utf8"), /generated\/news\.json/)
+})

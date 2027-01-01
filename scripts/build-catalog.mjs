@@ -51,6 +51,10 @@ const catalog = { name: "OpenSal UI", registry: { namespace: CONFIG.name, homepa
 const full = { version: sha(JSON.stringify(catalog)).slice(0, 12), ...catalog }, write = (file, text) => { mkdirSync(join(file, ".."), { recursive: true }); writeFileSync(file, text) }
 write("dist/mcp/catalog.json", JSON.stringify(full))
 write("docs/generated/catalog.json", JSON.stringify(full))
+// The newest three, for the front page. A release without a name stops the build.
+const NAMES = json("docs/release-titles.json"), month = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[m - 1]} ${d}, ${y}` }
+for (const r of releases) if (!NAMES[r.version]) throw new Error(`Give ${r.version} a name in docs/release-titles.json`)
+write("docs/generated/news.json", JSON.stringify(releases.slice(0, 3).map(({ version, date }) => ({ version, date: month(date), title: NAMES[version] }))))
 
 // The skills as plain files. The site build writes the rest: every page as Markdown, and llms.txt.
 const PUBLIC = "docs/public"
