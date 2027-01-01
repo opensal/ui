@@ -9,6 +9,7 @@ import { twoFactor } from "better-auth/plugins/two-factor"
 import { SESSION_FIELDS } from "./auth-fields"
 import { db, rows } from "./db"
 import { sendMail } from "./mail"
+import { androidOrigins } from "./phone-apps"
 import { note } from "./staff-log"
 
 /*
@@ -29,7 +30,7 @@ export const mark = (email: string) => createHmac("sha256", need("AUTH_SECRET", 
 export const goodPassword = (p: unknown): p is string => typeof p === "string" && p.length >= 12 && p.length <= 128 && !/password|123456|qwerty|letmein|welcome/i.test(p)
 
 const STRONG = ["/two-factor/verify-totp", "/two-factor/verify-backup-code", "/passkey/verify-authentication"], ENROLL = ["/two-factor/enable", "/passkey/generate-register-options", "/passkey/verify-registration", "/two-factor/generate-backup-codes"]
-type Extra = { strong?: boolean; provedAt?: Date | null; place?: string | null }
+type Extra = { strong?: boolean; provedAt?: Date | null; place?: string | null; deviceKey?: string | null }
 const has = async (user: string) => (await rows<{ app: boolean; passkey: boolean }>(`select exists(select 1 from "twoFactor" where "userId" = $1 and verified) app, exists(select 1 from passkey where "userId" = $1) passkey`, [user]))[0]
 
 function make() {
@@ -50,15 +51,15 @@ function make() {
     plugins: [
       twoFactor({ issuer: NAME, backupCodeOptions: { storeBackupCodes: "encrypted", amount: 8 }, accountLockout: { enabled: true, maxFailedAttempts: 10, durationSeconds: WAIT * 60 } }),
       // A passkey counts as two steps only when the device checked the face, the finger or the PIN. So we insist on it.
-      passkey({ rpID: passkeyHost.hostname, rpName: NAME, origin: passkeyHost.origin, authenticatorSelection: { userVerification: "required", residentKey: "required" } }),
+      passkey({ rpID: passkeyHost.hostname, rpName: NAME, origin: [passkeyHost.origin, ...androidOrigins()], authenticatorSelection: { userVerification: "required", residentKey: "required" } }),
       nextCookies(),
     ],
     databaseHooks: { session: { create: { before: async (session, ctx) => {
       const now = new Date(), strong = STRONG.includes(ctx?.path ?? "")
-      let place: string | null = null
-      // Confirming with a passkey makes a new session. It takes the place of the one before, at the same location.
-      if (ctx && strong) { const old = await ctx.getSignedCookie(ctx.context.authCookies.sessionToken.name, ctx.context.secret).catch(() => null), was = old ? (await rows<Extra & { userId: string }>(`select "userId", place from session where token = $1`, [old]))[0] : undefined; if (was?.userId === session.userId) { place = was.place ?? null; if (ctx.path === "/passkey/verify-authentication") await rows(`delete from session where token = $1`, [old]) } }
-      return { data: { ...session, strong, provedAt: strong ? now : null, seenAt: now, tries: 0, place } }
+      let place: string | null = null, deviceKey: string | null = null
+      // Confirming with a passkey makes a new session. It takes the place of the one before, at the same location and with the same word of the phone.
+      if (ctx && strong) { const old = await ctx.getSignedCookie(ctx.context.authCookies.sessionToken.name, ctx.context.secret).catch(() => null), was = old ? (await rows<Extra & { userId: string }>(`select "userId", place, "deviceKey" from session where token = $1`, [old]))[0] : undefined; if (was?.userId === session.userId) { place = was.place ?? null; if (ctx.path === "/passkey/verify-authentication") { deviceKey = was.deviceKey ?? null; await rows(`delete from session where token = $1`, [old]) } } }
+      return { data: { ...session, strong, provedAt: strong ? now : null, seenAt: now, tries: 0, place, deviceKey } }
     } } } },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
@@ -68,10 +69,11 @@ function make() {
         }
         if (ctx.path === "/reset-password" && !goodPassword(ctx.body?.newPassword)) throw new APIError("BAD_REQUEST", { code: "WEAK_PASSWORD", message: "Choose a longer password." })
         if (ENROLL.includes(ctx.path)) {
-          const token = await ctx.getSignedCookie(ctx.context.authCookies.sessionToken.name, ctx.context.secret), s = token ? (await rows<Extra & { userId: string }>(`select "userId", strong, "provedAt" from session where token = $1 and "expiresAt" > now()`, [token]))[0] : undefined
+          const token = await ctx.getSignedCookie(ctx.context.authCookies.sessionToken.name, ctx.context.secret), s = token ? (await rows<Extra & { userId: string; locked: boolean }>(`select s."userId", s.strong, s."provedAt", coalesce(s."seenAt", 'epoch') < now() - make_interval(mins => case when (c.rules->>'lock')::boolean then 5 else 15 end) locked from session s left join staff t on t.user_id = s."userId" left join clinic c on c.id = t.clinic_id where s.token = $1 and s."expiresAt" > now()`, [token]))[0] : undefined
           if (!s) throw new APIError("UNAUTHORIZED")
           // With only a password, somebody may set up their first second step. They may never add one beside the one that is there.
-          if (!s.strong) { const h = await has(s.userId); if (h.app || h.passkey) throw new APIError("FORBIDDEN", { code: "SECOND_STEP", message: "Finish signing in first." }) } else if (!s.provedAt || Date.now() - new Date(s.provedAt).getTime() > PROOF) throw new APIError("FORBIDDEN", { code: "NEEDS_PROOF", message: "Show that it is you first." })
+          if (!s.strong) { const h = await has(s.userId); if (h.app || h.passkey) throw new APIError("FORBIDDEN", { code: "SECOND_STEP", message: "Finish signing in first." }) } // A locked app is locked for this too, however short ago they showed that it is them.
+          else if (s.locked || !s.provedAt || Date.now() - new Date(s.provedAt).getTime() > PROOF) throw new APIError("FORBIDDEN", { code: "NEEDS_PROOF", message: "Show that it is you first." })
         }
       }),
       after: createAuthMiddleware(async (ctx) => {

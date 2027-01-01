@@ -4,12 +4,15 @@ import * as Store from "expo-secure-store"
 import { Platform } from "react-native"
 
 import type { AfterPassword, Said } from "@/components/opensal/shared/staff-sign-in"
+import { makePasskey, openPasskey, passkeyName } from "@/lib/passkey"
 import type { After, Door, Methods, Staff } from "./door"
 import { Refused, type Source, type VisitNote } from "./source"
 
 /** The address in EXPO_PUBLIC_SERVER, such as https://ehr.example.com. Empty means the made-up records. */
 export const SERVER = (process.env.EXPO_PUBLIC_SERVER ?? "").trim().replace(/\/+$/, "")
 if (SERVER && !/^https:\/\//.test(SERVER) && !(__DEV__ && /^http:\/\//.test(SERVER))) throw new Error("EXPO_PUBLIC_SERVER has to start with https://")
+/** Passkeys need an app of your own that your server names. See Passkeys in the README. Until then the app uses six numbers. */
+const PASSKEYS = process.env.EXPO_PUBLIC_PASSKEYS === "yes"
 
 // ------------------------------------------------------------ what stays on the phone
 const SESSION = "staff-session", WORD = "staff-phone-word", HAS = "staff-phone-has-word", phone = Platform.OS !== "web"
@@ -39,19 +42,32 @@ type Answer = { said?: string; session?: string }
 /** Keeps the new session, and gives back the words when something was wrong. */
 const taken = async (r: Answer): Promise<Said> => { if (r.session !== undefined) await keep(r.session); return r.said }
 /** Between the password and the second step, while somebody sets it up. In memory, and gone after that. */
-let typed = "", codes: string[] = [], fresh = true
+let typed = "", codes: string[] = [], made = false, fresh = true
 const TAKEN = "That didn’t work. Use your password."
 /** A long random word behind the face or the finger. The server keeps only its hash, so a phone that opens proves itself to the server too. */
 async function makeWord() {
   if (!phone || !Store.canUseBiometricAuthentication()) return
   try { const word = Array.from(Crypto.getRandomBytes(32), (b) => b.toString(16).padStart(2, "0")).join(""); await Store.setItemAsync(WORD, word, FACE("Open the app with this next time")); await ask("door/keep-phone", { key: word }); await Store.setItemAsync(HAS, "yes", HERE) } catch { /* Then they use the password and the six numbers. */ }
 }
-const enter = async (r: Answer) => { const said = await taken(r); if (!said) { fresh = false; await makeWord() } return said }
+const inside = async (said: Said) => { if (!said) { fresh = false; await makeWord() } return said }, enter = async (r: Answer) => inside(await taken(r))
+/** A question for a passkey, and the ticket that has to go back with the answer. Or what to tell the person. */
+type Question = { question: object; ticket: string } | { said: string }
+/** Opens the phone's passkey window, and lets the server check what came back. The same passkey works in the browser. */
+async function withPasskey(): Promise<Said> {
+  const q = await ask<Question>("door/passkey-ask"); if ("said" in q) return q.said
+  const key = await openPasskey(q.question); return "said" in key ? key.said : taken(await ask<Answer>("door/passkey-in", { reply: key.reply, ticket: q.ticket }))
+}
+async function newPasskey(): Promise<Said> {
+  const q = await ask<Question>("door/passkey-make"); if ("said" in q) return q.said
+  const key = await makePasskey(q.question); return "said" in key ? key.said : (await ask<Answer>("door/passkey-keep", { reply: key.reply, ticket: q.ticket, name: passkeyName() })).said
+}
 /** Asks the phone for the word, which makes it look at the face or the finger, and shows it to the server. */
 async function withWord(where: string, why: string): Promise<Said> {
   let key: string | null; try { key = await Store.getItemAsync(WORD, FACE(why)) } catch { return "The phone couldn’t tell it was you. Try again, or use your password." }
-  if (!key) return TAKEN; return (await ask<Answer>(where, { key })).said
+  if (!key) return PASSKEYS ? withPasskey() : TAKEN; return (await ask<Answer>(where, { key })).said
 }
+/** The phone's word when it has one, and a passkey when it has none. */
+const quickly = async (where: string, why: string) => ((await serverDoor.quick!()) === "passkey" ? withPasskey() : withWord(where, why))
 export const serverDoor: Door = {
   async who() {
     if (!(await load())) return null
@@ -59,16 +75,21 @@ export const serverDoor: Door = {
     // An app that was closed opens locked, whatever the server thinks.
     if (!me) await forget(); else if (fresh) { fresh = false; return { ...me, locked: true } }; return me
   },
-  quick: async () => phone && (await Store.getItemAsync(HAS, HERE).catch(() => null)) === "yes",
-  async password(email, password): Promise<After> { const r = await ask<AfterPassword & Answer | { next: "set-up" } & Answer>("door/password", { email, password }); if ("wrong" in r) return { wrong: r.wrong }; await taken(r); typed = r.next === "set-up" ? password : ""; return { next: r.next } as After },
+  quick: async () => (phone && (await Store.getItemAsync(HAS, HERE).catch(() => null)) === "yes") || (PASSKEYS && "passkey"),
+  async password(email, password): Promise<After> { const r = await ask<AfterPassword & Answer | { next: "set-up" } & Answer>("door/password", { email, password, passkeys: PASSKEYS }); if ("wrong" in r) return { wrong: r.wrong }; await taken(r); made = false; typed = r.next === "set-up" ? password : ""; return { next: r.next } as After },
   code: async (code) => enter(await ask("door/code", { code })), backup: async (code) => enter(await ask("door/backup", { code: code.trim() })), forgot: (email) => ask("door/forgot", { email }),
   async startApp() { const r = await ask<{ link: string; key: string; codes: string[]; session: string }>("door/start-app", { password: typed }); await keep(r.session); codes = r.codes; return { link: r.link, key: r.key } },
   async finishApp(code) { const said = await enter(await ask("door/code", { code })); if (!said) typed = ""; return said },
+  ...(PASSKEYS && {
+    passkey: async () => inside(await withPasskey()), addPasskey: newPasskey,
+    // The backup codes come with it. When they stop after the passkey was made, the next try only uses it.
+    async makePasskey() { if (!codes.length) await serverDoor.startApp(); if (!made) { const said = await newPasskey(); if (said) return said; made = true } const said = await serverDoor.passkey!(); if (!said) typed = ""; return said },
+  }),
   async backupCodes() { const all = codes; codes = []; return all },
-  unlock: async (password) => (await ask<Answer>("door/unlock", { password })).said, unlockHere: () => withWord("door/unlock-here", "Open the app again"), lock: () => ask("door/lock"),
-  prove: async (code) => (await ask<Answer>("door/prove", { code })).said, proveHere: () => withWord("door/prove-here", "Show that it is you"),
+  unlock: async (password) => (await ask<Answer>("door/unlock", { password })).said, unlockHere: () => quickly("door/unlock-here", "Open the app again"), lock: () => ask("door/lock"),
+  prove: async (code) => (await ask<Answer>("door/prove", { code })).said, proveHere: () => quickly("door/prove-here", "Show that it is you"),
   async choosePlace(place) { await taken(await ask("door/choose-place", { place })) }, methods: () => ask<Methods>("door/methods"),
-  removePasskey: (id) => ask<Answer>("door/remove-passkey", { id }).then(() => undefined, (e: unknown) => { if (e instanceof Refused && e.why === "NEEDS_PROOF") return "For this, use the website of your clinic."; throw e }), signOutDevice: async (id) => { await ask("door/sign-out-device", { id }) },
+  removePasskey: async (id) => { await ask("door/remove-passkey", { id }) }, signOutDevice: async (id) => { await ask("door/sign-out-device", { id }) },
   async signOut() { typed = ""; codes = []; try { await ask("door/sign-out") } finally { await forget() } },
 }
 

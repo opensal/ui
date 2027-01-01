@@ -67,6 +67,8 @@ const tryCode = (code: string) => counted(async () => { const s = await session(
 export async function prove(code: string) { const s = await session(), ok = await tryCode(code); if (ok && s) await rows(`update session set "provedAt" = now(), "seenAt" = now() where token = $1`, [s.session.token]); return ok }
 /** Opens a locked app again. The password is enough here, because the second step was made in this same session. */
 export async function unlock(password: string) { const s = await session(), ok = await tryPassword(password); if (ok && s) { await rows(`update session set "seenAt" = now() where token = $1`, [s.session.token]); await note("unlocked", { user: s.user.id, headers: await theirHeaders() }) } return ok }
+/** Looked at before a passkey is checked, so a colleague's passkey never turns one person's session into another's. */
+export const isPasskeyOf = async (id: string, user: string) => (await rows(`select 1 from passkey where "credentialID" = $1 and "userId" = $2`, [id, user])).length > 0
 /** Just enough to say whose locked app this is. */
 export async function cardOf(user: string) { const r = await staffOf(user), s = await session(); return r ? { id: r.id, name: r.name, job: JOBS[r.job].name, clinic: r.clinic, place: s?.session.place ?? r.places[0], places: r.places, lockAfter: LOCK_SOON } : null }
 /** The phone looked at the face or the finger, and only then gave the word it keeps behind it. That opens a locked app, or shows once more that it is them. */

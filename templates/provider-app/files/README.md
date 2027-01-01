@@ -36,7 +36,7 @@ Staff sign in with the account they have there, and see the same patients, resul
 
 `data/server.ts` asks the questions, and the Full EHR answers them in `app/api/phone`. The session is in the phone's secure store, and only there. After signing in, the phone also keeps a long random word behind the face or the finger. To open a locked app or to sign, the phone gives it up only after it saw the face, and the server checks it.
 
-Three things are still only in the browser: passkeys, prescribing something new, and marking a message as read without answering it.
+Two things are still only in the browser: prescribing something new, and marking a message as read without answering it. Passkeys need a few steps first: see [Passkeys](#passkeys).
 
 ## Make it yours
 
@@ -57,11 +57,21 @@ Three things are still only in the browser: passkeys, prescribing something new,
 | Hides | The app covers itself in the list of open apps, and asks the phone to refuse screenshots |
 | Needs a person | To sign, to acknowledge a critical result, to answer a refill, and to say that the patient agreed to be heard |
 
-A phone without a face or a finger set up asks for the password, and for the six numbers before signing. However it was opened, a session ends after the hours your server allows.
+A phone without a face or a finger set up asks for a passkey or the password, and for a passkey or the six numbers before signing. However it was opened, a session ends after the hours your server allows.
 
 ## Passkeys
 
-They need a development build and your own domain: Apple's associated domains and Android's asset links. Until then leave `passkey` and `makePasskey` out of your `Door`, and the buttons go away.
+Staff can sign in with the passkey they use in the browser, or make one here. A phone hands out a passkey only to the app its website names. So you need the Full EHR on your own domain with https, open to the internet, and your own build. Expo Go can't do it.
+
+1. Put your own `bundleIdentifier` and `package` in `app.json`.
+2. In `.env.local` here, set `EXPO_PUBLIC_SERVER` to that domain and `EXPO_PUBLIC_PASSKEYS=yes`. `app.config.ts` adds the domain to the iPhone app.
+3. In the `.env.local` of the Full EHR, set `PHONE_APP_IOS` to your Apple team id, a dot and the bundle id. Set `PHONE_APP_ANDROID` to the package name, and `PHONE_APP_ANDROID_KEYS` to the SHA-256 of its signing certificate.
+4. Start the Full EHR again, open `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` there, and check that your ids are in them.
+5. Make a new build, and install it again.
+
+The SHA-256 is in the Play Console under App signing, or ask for it with `keytool -list -v -keystore your.keystore`. Test builds have another certificate: put both in, with a comma between them. An iPhone needs a paid Apple developer account. Apple and Android both keep an old answer for a while, so a change can take a day.
+
+Without `EXPO_PUBLIC_PASSKEYS` the buttons go away, and the app uses six numbers and backup codes. `lib/passkey.ts` opens the phone's window, and the server checks what comes back.
 
 ## Build it
 

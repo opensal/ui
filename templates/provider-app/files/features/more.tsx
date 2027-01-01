@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native"
 import { DayIcon, SmartphoneIcon } from "@/components/opensal/shared/app-icons"
 import { CheckIcon, ClockIcon, HomeIcon, LockIcon } from "@/components/opensal/shared/icons"
 import { PadlockIcon } from "@/components/opensal/shared/main-icons"
+import type { Said } from "@/components/opensal/shared/staff-sign-in"
 import { THEMES, type ThemeId } from "@/components/opensal/shared/themes"
 import { SignInMethods } from "@/components/opensal/signin/sign-in-methods"
 import { MenuList } from "@/components/opensal/staff/menu-list"
@@ -17,6 +18,7 @@ import { Text } from "@/components/opensal/ui/text"
 import { door } from "@/data"
 import { back } from "@/lib/go"
 import { useLook, type Mode } from "@/lib/look"
+import { useProof } from "@/lib/prove"
 import { useMe, useSession } from "@/lib/session"
 import { useAsk } from "@/lib/use-ask"
 import { Answer, face, Head, LOST, Page } from "./parts"
@@ -54,7 +56,9 @@ function Look() {
   return <Panel title="Colors"><SegmentedField label="Light or dark" value={look.mode} onValueChange={(m) => look.setMode(m as Mode)} options={[{ value: "system", label: "This device" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} /><View role="radiogroup" aria-label="Theme" className="gap-2.5">{(Object.keys(THEMES) as ThemeId[]).map((id) => <Choice key={id} name={THEMES[id].name} detail={THEMES[id].about} on={look.colors === id} onPress={() => look.setColors(id)}><View aria-hidden className="size-9 rounded-full" style={{ backgroundColor: THEMES[id].main[0], borderWidth: 6, borderColor: THEMES[id].ground[0] }} /></Choice>)}</View><Text className="text-sm/5 text-muted-foreground">Warnings and results keep their own colors in every theme.</Text></Panel>
 }
 function HowYouSignIn() {
-  const ask = useAsk(door.methods, "methods"), then = (work: (id: string) => Promise<string | null | undefined | void>) => async (id: string) => { const said = await work(id); if (!said) ask.again(); return said }
-  return <Answer ask={ask}>{(m) => <Panel title="How you sign in"><SignInMethods password={m.password} passkeys={m.passkeys} app={m.app} devices={m.devices} onRemovePasskey={then(door.removePasskey)} onSignOut={then(door.signOutDevice)} /></Panel>}</Answer>
+  const ask = useAsk(door.methods, "methods"), { withProof, sheet } = useProof()
+  /** A passkey is a way in, so the server asks who they are before it adds or removes one. Closing that question changes nothing. */
+  const change = (what: string, work: () => Promise<Said>) => async () => { const said = await withProof(what, async () => (await work()) || "done"); if (said === "done") { ask.again(); return undefined } return said }
+  return <><Answer ask={ask}>{(m) => <Panel title="How you sign in"><SignInMethods password={m.password} passkeys={m.passkeys} app={m.app} devices={m.devices} onAddPasskey={door.addPasskey && change("Add a passkey", door.addPasskey)} onRemovePasskey={(id) => change("Remove a passkey", () => door.removePasskey(id))()} onSignOut={async (id) => { const said = await door.signOutDevice(id); if (!said) ask.again(); return said }} /></Panel>}</Answer>{sheet}</>
 }
 export const SETTINGS: Record<string, () => React.ReactNode> = { place: ChoosePlace, look: Look, "sign-in": HowYouSignIn }

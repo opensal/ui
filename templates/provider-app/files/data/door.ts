@@ -20,12 +20,15 @@ export interface Door {
   forgot(email: string): Promise<void>
   startApp(): Promise<{ link: string; key: string }>
   finishApp(code: string): Promise<Said>
+  /** Makes the first passkey, as the second step, and uses it once to sign in. */
   makePasskey?: () => Promise<Said>
+  /** Makes one more for this phone, for somebody who is signed in. */
+  addPasskey?: () => Promise<Said>
   backupCodes(): Promise<string[]>
   /** Open the locked app again. */
   unlock(password: string): Promise<Said>
-  /** False when this phone can't open the app with a face or a finger, whatever it has. */
-  quick?: () => Promise<boolean>
+  /** What opens this app besides the password: true for the phone's own face or finger check, "passkey" for a passkey, and false for nothing. */
+  quick?: () => Promise<boolean | "passkey">
   /** Has the phone check the face, the finger or its code, and then lets this same session go on, if it was not away for too long. */
   unlockHere(): Promise<Said>
   lock(): Promise<void>
