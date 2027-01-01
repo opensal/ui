@@ -24,10 +24,11 @@ async function keep(next: string) { session = next || null; if (!phone) return; 
 async function forget() { session = null; if (phone) await Promise.all([SESSION, WORD, HAS].map((k) => Store.deleteItemAsync(k).catch(() => undefined))) }
 
 // ------------------------------------------------------------ asking
-const WHY = ["NEEDS_PROOF", "NOT_ALLOWED", "SIGNED_OUT", "LOCKED", "NOT_FOUND"] as const, WAIT = 20_000
+/** Words take longer than records: the speech service listens first. */
+const HEARS = 75_000, WHY = ["NEEDS_PROOF", "NOT_ALLOWED", "SIGNED_OUT", "LOCKED", "NOT_FOUND"] as const, WAIT = 20_000
 /** One question. Everything goes in the body: an address can end up in a log, and must never say who it is about. */
-async function ask<T>(where: string, what: object = {}): Promise<T> {
-  const mine = await load(), stop = new AbortController(), timer = setTimeout(() => stop.abort(), WAIT)
+async function ask<T>(where: string, what: object = {}, most = WAIT): Promise<T> {
+  const mine = await load(), stop = new AbortController(), timer = setTimeout(() => stop.abort(), most)
   let r: Response
   try { r = await fetch(`${SERVER}/api/phone/${where}`, { method: "POST", credentials: "omit", cache: "no-store", signal: stop.signal, headers: { "content-type": "application/json", accept: "application/json", ...(mine && { authorization: `Bearer ${mine}` }) }, body: JSON.stringify(what) }) } catch { throw new Refused("OFFLINE") } finally { clearTimeout(timer) }
   const said = (await r.json().catch(() => null)) as { it?: T; error?: string } | null
@@ -104,5 +105,6 @@ export const server: Source = {
   findPatients: (words) => ask("records/find-patients", { words }), knownPatients: () => ask("records/known-patients"), chart: (patient) => ask("records/chart", { patient }), result: (patient, id) => ask("records/result", { patient, id }),
   acknowledge: (patient, id, did, o) => ask("records/acknowledge", { patient, id, did: did ?? "", key: o.idempotencyKey }),
   async note(patient) { const n = await ask<VisitNote>("records/note", { patient }); beside.set(patient, n.beside); return n }, saveNote: async (patient, parts) => { await ask("records/save-note", { patient, parts }) }, agreed: async (patient) => { await ask("records/agreed", { patient }) },
+  heard: async (patient, sound) => (await ask<{ words: string }>("records/heard", { patient, sound }, HEARS)).words,
   signNote: (patient, parts, o) => ask("records/sign-note", { patient, parts, beside: beside.get(patient) ?? [], key: o.idempotencyKey }),
 }

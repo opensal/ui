@@ -43,7 +43,7 @@ export function InboxPage({ threads, messages }: { threads: InboxThread[]; messa
 
 1. **Messages.** Return `{ error }` when a message didn't go. The words stay in the box, and the same key comes again. Give each thread its own `key`, so a half-written answer never lands with somebody else.
 2. **Urgent.** Set `urgent` only from your own rules, such as a critical flag from the lab. It is not for "important".
-3. **Dictation.** `agreed` starts as false, and only a person can turn it on. Save who asked and when. Show `written` on every part your software wrote, and take it away only in `onRead`. A signature needs all of them read.
+3. **Dictation.** `agreed` starts as false, and only a person can turn it on. Save who asked and when. Show `written` on every part your software wrote, and take it away only in `onRead`. A signature needs all of them read, also after the app was closed, so save the mark with the words. If your speech service gives only words, pass `into` and `onInto`, and the provider chooses the part. Never send sound from a phone to a speech company: send it to your own server, which holds the key.
 4. **Search.** Search on the server. Never load all patients into the page, and never put what was typed in an address or a log.
 5. **Allergies.** Leave `allergies` out when nobody asked. `"none"` means somebody did.
 6. **Refills.** Put your own checks in `checks`. The buttons are for a person only, so ask who it is again with `confirm-identity`, and check the right on your server.

@@ -4,8 +4,11 @@ import { some, text } from "@/lib/check"
 import { isoOf, isoToday } from "@/lib/day"
 import { once } from "@/lib/once"
 import { No, person } from "@/lib/phone"
+import { isUnread, readAll, UNREAD } from "@/lib/unread"
 import type { Chart, LabTest, Level } from "./chart"
+import { speech } from "./connections"
 import { source } from "./index"
+import { LONGEST, RATE, wavOf } from "./speech"
 import type { Letter } from "./work"
 
 /*
@@ -32,17 +35,24 @@ const need = async (me: Awaited<ReturnType<typeof person>>, id: string) => (awai
 const chartOf = async (me: Awaited<ReturnType<typeof person>>, id: string) => (await source().chart(me, id)) ?? lost()
 
 // ---- The note. A phone writes three parts. They are kept in the words of the note, each under its own title, so the browser shows them too.
+// Words from speech that nobody has read keep a line above them that says so, in the browser and after the phone was closed.
 const PARTS = [["says", "What they say"], ["found", "What you found"], ["plan", "Assessment and plan"]] as const
-const parts = (history: string): Part[] => {
+const marked = (p: Part): Part => (isUnread(p.text) ? { ...p, text: readAll(p.text).trim(), written: true } : p)
+const parts = (history: string): Part[] => split(history).map(marked)
+const split = (history: string): Part[] => {
   const at = PARTS.map(([, title]) => history.search(new RegExp(`^${title}$`, "m")))
   if (at.every((x) => x < 0)) return PARTS.map(([id, title], i) => ({ id, title, text: i ? "" : history }))
   const first = Math.min(...at.filter((x) => x >= 0)), before = history.slice(0, first).trim()
   return PARTS.map(([id, title], i) => { if (at[i] < 0) return { id, title, text: id === "says" ? before : "" }; const end = Math.min(...at.filter((x) => x > at[i]), history.length), own = history.slice(at[i] + title.length, end).trim(); return { id, title, text: id === "says" && before ? `${before}\n${own}` : own } })
 }
-const whole = (p: Part[]) => (p.slice(1).every((x) => !x.text.trim()) ? p[0].text.trim() : p.filter((x) => x.text.trim()).map((x) => `${x.title}\n${x.text.trim()}`).join("\n\n"))
+const whole = (p: Part[]) => (p.slice(1).every((x) => !x.text.trim()) && !p[0].written ? p[0].text.trim() : p.filter((x) => x.text.trim()).map((x) => `${x.title}\n${x.written ? `${UNREAD}\n` : ""}${x.text.trim()}`).join("\n\n"))
 const checked = (v: unknown): Part[] => { if (!Array.isArray(v) || v.length !== 3) throw new Error("Bad request"); return PARTS.map(([id, title], i) => { if (v[i]?.id !== id) throw new Error("Bad request"); return { id, title, text: text(v[i].text, 20000), ...(v[i].written === true && { written: true }) } }) }
 /** What was written on a computer and stands beside the words: the exam and the diagnoses. Whoever signs on a phone has to see it. */
 const beside = (c: Chart) => { const { exam, plan } = c.visit.note; return [...(Object.entries(exam) as [string, { state: string; found: string }][]).filter(([, e]) => e.found.trim() && e.state !== "not-examined").map(([k, e]) => ({ title: `Exam: ${k}, ${e.state === "normal" ? "normal" : "not normal"}`, text: e.found })), ...plan.map((p) => ({ title: `${p.name}, ${p.code}`, text: p.text }))] }
+
+const AGREED = "The patient agreed that the visit is listened to, to write the note."
+/** Words come only from a visit that is open, after the patient said yes, and for somebody who may write in the chart. */
+const mayListen = (me: { rights: string[] }) => !!speech() && me.rights.includes("write")
 
 export const RECORDS: Record<string, (x: Record<string, unknown>) => Promise<unknown>> = {
   async today() {
@@ -118,14 +128,22 @@ export const RECORDS: Record<string, (x: Record<string, unknown>) => Promise<unk
     const critical = hit.test.flags[last(hit.test)] === "critical"; if (critical && !did) throw new Error("Bad request")
     return once(me.id, some(x.key), async () => { if (critical) await source().acknowledge(me, patient, did); else if (l && !l.done) await source().finish(me, l.id); else throw new Error("Nothing to acknowledge"); return { by: me.name, when: "just now", ...(did && { note: did }) } })
   },
-  async note(x) { const me = await person(), c = await chartOf(me, some(x.patient, 100)), s = c.visit.signed; return { patient: c.id, name: c.name, parts: parts(c.visit.note.history), beside: beside(c), ...(s && { signed: `Signed by ${s.by}, ${s.when}.` }) } },
+  async note(x) { const me = await person(), c = await chartOf(me, some(x.patient, 100)), s = c.visit.signed; return { patient: c.id, name: c.name, parts: parts(c.visit.note.history), beside: beside(c), listens: mayListen(me) && c.records.some((r) => r.open), ...(s && { signed: `Signed by ${s.by}, ${s.when}.` }) } },
   async "save-note"(x) { const me = await person(), id = some(x.patient, 100), p = checked(x.parts), c = await chartOf(me, id); if (c.visit.signed) throw new No("NOT_ALLOWED"); await source().changeChart(me, id, { do: "note", ...c.visit.note, history: whole(p) }); return {} },
   /** Their yes to being heard goes into the record of this visit, with who asked and when. */
-  async agreed(x) { const me = await person(), id = some(x.patient, 100), c = await chartOf(me, id), open = c.records.find((r) => r.open); if (!open) throw new No("NOT_ALLOWED"); await source().addToRecord(me, id, open.id, "The patient agreed that the visit is listened to, to write the note."); return {} },
+  async agreed(x) { const me = await person(), id = some(x.patient, 100), c = await chartOf(me, id), open = c.records.find((r) => r.open); if (!open) throw new No("NOT_ALLOWED"); await source().addToRecord(me, id, open.id, AGREED); return {} },
+  /** One stretch of speech, sent as soon as somebody pauses. The words go back to the phone. Nothing is kept here: not the sound, and not the words until the note is saved. */
+  async heard(x) {
+    const me = await person(), c = await chartOf(me, some(x.patient, 100)), open = c.records.find((r) => r.open), ears = speech()
+    if (!ears || !mayListen(me) || c.visit.signed || !open?.added?.some((a) => a.text === AGREED)) throw new No("NOT_ALLOWED")
+    if (typeof x.sound !== "string") throw new Error("Bad request")
+    const sound = Buffer.from(x.sound, "base64"); if (sound.length % 2 || sound.length < RATE * 0.4 || sound.length > RATE * 2 * LONGEST) throw new Error("Bad request")
+    return { words: await ears.hear(wavOf(sound)) }
+  },
   async "sign-note"(x) {
     const me = await person(), id = some(x.patient, 100), p = checked(x.parts); if (!me.proved) throw new No("NEEDS_PROOF")
     // Words that software wrote and nobody read are never signed.
-    if (p.some((q) => q.written && q.text) || !p.some((q) => q.text)) throw new No("NOT_ALLOWED")
+    if (p.some((q) => (q.written && q.text) || isUnread(q.text)) || !p.some((q) => q.text)) throw new No("NOT_ALLOWED")
     return once(me.id, some(x.key), async () => { const c = await chartOf(me, id); if (JSON.stringify(beside(c)) !== JSON.stringify(x.beside ?? [])) throw new No("FAILED"); await source().changeChart(me, id, { do: "note", ...c.visit.note, history: whole(p) }); await source().signNote(me, id); return `Signed by ${me.name}, just now.` })
   },
 }

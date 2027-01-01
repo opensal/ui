@@ -38,12 +38,25 @@ Staff sign in with the account they have there, and see the same patients, resul
 
 Two things are still only in the browser: prescribing something new, and marking a message as read without answering it. Passkeys need a few steps first: see [Passkeys](#passkeys).
 
+## Dictation
+
+Without a server the app plays a made-up visit, and the microphone stays off. Connected to the Full EHR, it listens once that server has a speech service: see Dictation in its README. Until then notes are typed.
+
+- It starts only after the patient said yes, and the yes goes into the record first.
+- The phone cuts the sound at pauses and sends each stretch to your server. It keeps sound only in memory, until the words are back.
+- The provider chooses which part of the note the words go into, and can change that while they talk.
+- Without a connection it goes on for up to ten minutes and writes the words later. It says what could not be written.
+- Leaving the app pauses it. It never listens in the background.
+- Every part that came from speech has to be read by a person before the note can be signed.
+
+The question for the microphone is in `app.json`, under `expo-audio`. In Expo Go the phone asks with other words, so look at it in a build of your own.
+
 ## Make it yours
 
 1. **Another server.** Write your own `Source` with the functions in `data/source.ts`, and return it from `data/index.ts`. Each one is one question to your own server. The server decides who may see what, keeps the access log, and saves a thing once for each `idempotencyKey`.
 2. **Sign-in.** Write your own `Door` the same way. Every check happens on your server. `data/server.ts` shows how, with the session in the secure store. A real build has no sample people and no sample sign-in, so it stops until it has a server.
 3. **Your clinic.** The name, the phone number and the line on the sign-in screen are in `features/parts.tsx`, and so are the logo and the made-up faces.
-4. **Listening.** `lib/speech.ts` pretends to hear, so a connected app lets you type instead. Put a speech service in its place, and set `HEARS` there to true. Ask first whether it signs an agreement about patient data.
+4. **Dictation.** See [Dictation](#dictation). With a server of your own, answer `listens` with the note, and write `heard` in your `Source`.
 5. **Your app's name.** Change `name`, `slug` and `scheme` in `app.json`, and add your bundle ids and icons.
 
 ## What it does for safety

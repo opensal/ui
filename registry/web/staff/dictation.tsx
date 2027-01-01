@@ -36,6 +36,10 @@ type DictationProps = Omit<React.ComponentProps<"section">, "children" | "onChan
   onChange?: (id: string, text: string) => void
   /** They read a part the software wrote. Take its `written` away. */
   onRead?: (id: string) => unknown
+  /** The part the next words go into, when your speech service gives words and doesn't sort them. */
+  into?: string
+  /** They chose another part for the next words. */
+  onInto?: (id: string) => unknown
   /** They would rather type. */
   onType?: () => unknown
   /** "The microphone is off for this site." */
@@ -43,7 +47,7 @@ type DictationProps = Omit<React.ComponentProps<"section">, "children" | "onChan
 }
 
 /** Listening to a visit and writing the note from it. It always says whether it hears anything, starts only after a yes, and marks what software wrote until a person has read it. */
-function Dictation({ name, state, agreed, onAgree, time = 0, levels = [], heard, parts = [], onStart, onPause, onStop, onChange, onRead, onType, error, className, ...props }: DictationProps) {
+function Dictation({ name, state, agreed, onAgree, time = 0, levels = [], heard, parts = [], onStart, onPause, onStop, onChange, onRead, into, onInto, onType, error, className, ...props }: DictationProps) {
   const id = React.useId(), on = state === "listening", busy = state === "writing", unread = parts.filter((p) => p.written && p.text.trim()).length
   return (
     <section aria-labelledby={id} {...props} className={cn("@container/dictation w-full min-w-0 text-base/5.5 text-foreground", className)}>
@@ -67,6 +71,7 @@ function Dictation({ name, state, agreed, onAgree, time = 0, levels = [], heard,
           {parts.map((p) => (
             <div key={p.id} className="flex min-w-0 flex-col gap-1 rounded-card border border-border bg-card p-1.5">
               <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-2 px-2.5 pt-1"><label htmlFor={`${id}-${p.id}`} className="text-sm font-semibold text-muted-foreground">{p.title}</label>{p.written && p.text.trim() && <span className="inline-flex min-h-6 items-center gap-1 rounded-full bg-violet-surface px-2.5 text-[13px]/4.5 font-semibold text-violet-foreground"><Icon icon={SparklesIcon} size={14} />Written by AI, read it</span>}</div>
+              {onInto && !busy && state !== "done" && <Button variant="ghost" size="sm" personOnly aria-pressed={p.id === into} aria-label={`${p.id === into ? "Your words go here" : "Put my words here"}: ${p.title}`} className={cn("self-start px-2.5 pointer-coarse:h-11", p.id === into && "text-accent-foreground", FOCUS)} onClick={() => onInto(p.id)}>{p.id === into ? <><Icon icon={MicrophoneIcon} />Your words go here</> : "Put my words here"}</Button>}
               {onChange ? <textarea id={`${id}-${p.id}`} value={p.text} placeholder="Nothing yet" onChange={(e) => onChange(p.id, e.target.value)} className={cn(inputStyle, "field-sizing-content min-h-11 resize-none rounded-[18px] border-transparent px-2.5 py-1.5 text-base/6 dark:bg-transparent")} /> : <p id={`${id}-${p.id}`} className={cn("px-2.5 pb-2 text-pretty wrap-anywhere", !p.text && "text-muted-foreground")}>{p.text || "Nothing yet"}</p>}
               {p.written && p.text.trim() && onRead && !on && !busy && <Button variant="ghost" size="sm" personOnly className={cn("self-start text-accent-foreground pointer-coarse:h-11", FOCUS)} aria-label={`I read it: ${p.title}`} onClick={() => onRead(p.id)}><Icon icon={CheckIcon} />I read it</Button>}
             </div>

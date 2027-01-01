@@ -69,9 +69,9 @@ function Talk(e: Edges) {
 // dictation
 function Dictate(e: Edges) {
   // In your app the state, the levels, the words and the parts come from your recorder and your own speech service.
-  const [state, setState] = React.useState<DictationState>("listening"), [parts, setParts] = React.useState<DictatedPart[]>([{ id: "says", title: "What they say", text: "Headaches since October, worse after long days. Takes lisinopril every morning.", written: true }, { id: "found", title: "What you found", text: "Pressure 136/82, pulse 78. No swelling." }, { id: "plan", title: "Assessment and plan", text: "", written: true }])
+  const [state, setState] = React.useState<DictationState>("listening"), [into, setInto] = React.useState("found"), [parts, setParts] = React.useState<DictatedPart[]>([{ id: "says", title: "What they say", text: "Headaches since October, worse after long days. Takes lisinopril every morning.", written: true }, { id: "found", title: "What you found", text: "Pressure 136/82, pulse 78. No swelling." }, { id: "plan", title: "Assessment and plan", text: "", written: true }])
   const change = (id: string, next: Partial<DictatedPart>) => setParts((all) => all.map((p) => (p.id === id ? { ...p, ...next } : p))), levels = Array.from({ length: 40 }, (_, i) => 0.25 + 0.6 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)))
-  return <Page {...e}><Dictation name="Rowan" state={state} agreed time={252} levels={levels} parts={parts} heard="and the headaches are worse after a long day. I take the lisinopril every morning." onStart={() => setState("listening")} onPause={() => setState("paused")} onStop={() => setState("done")} onChange={(id, text) => change(id, { text })} onRead={(id) => { server(`read ${id}`); change(id, { written: false }) }} /></Page>
+  return <Page {...e}><Dictation name="Rowan" state={state} agreed time={252} levels={levels} parts={parts} heard="and the headaches are worse after a long day. I take the lisinopril every morning." onStart={() => setState("listening")} onPause={() => setState("paused")} onStop={() => setState("done")} into={into} onInto={(id) => { server(`into ${id}`); setInto(id) }} onChange={(id, text) => change(id, { text })} onRead={(id) => { server(`read ${id}`); change(id, { written: false }) }} /></Page>
 }
 
 // schedule

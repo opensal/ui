@@ -54,6 +54,12 @@ for (const edition of EDITIONS) test(`${edition}: nothing is heard before a yes,
   for (const name of ["Rowan said yes"]) { const q = await board(edition, "dictation"); assert.equal(await button(q, name).getAttribute("data-person-only"), ""); await done(q) }
   await done(p)
 })
+for (const edition of EDITIONS) test(`${edition}: the provider says which part the words go into, and the keyboard stays where it was`, async () => {
+  const plain = await board(edition, "dictation"); await button(plain, "Rowan said yes").click(); await button(plain, "Start listening").click(); await plain.getByRole("status").getByText("Listening").waitFor(); assert.equal(await button(plain, /words (go )?here/).count(), 0, "not when the words sort themselves"); await done(plain)
+  const p = await board(edition, "dictation", "&into"); await button(p, "Rowan said yes").click(); await button(p, "Start listening").click(); assert.equal(await button(p, "Your words go here: What they say").getAttribute("aria-pressed"), "true")
+  const plan = button(p, "Put my words here: Assessment and plan"); assert.equal(await plan.getAttribute("data-person-only"), ""); await plan.press("Enter"); const now = button(p, "Your words go here: Assessment and plan"); await now.waitFor(); assert.ok(await now.evaluate((e) => e === document.activeElement)); assert.deepEqual(await said(p), [{ into: "plan" }]); assert.equal(await button(p, /^Your words go here/).count(), 1)
+  await button(p, "Stop and read it").click(); assert.equal(await button(p, /words (go )?here/).count(), 0, "not after listening"); await done(p)
+})
 for (const edition of EDITIONS) test(`${edition}: a refill is answered by a person, a no needs a reason, and so does a yes to something critical`, async () => {
   const p = await board(edition, "refill"); for (const name of ["Approve", "Say no"]) assert.equal(await button(p, name).getAttribute("data-person-only"), "")
   await button(p, "Say no").click(); await button(p, "Send the no").click(); await p.getByText("Write a reason first").waitFor(); assert.deepEqual(await said(p), []); await p.getByRole("textbox").fill("Needs a visit first"); await button(p, "Send the no").click(); await p.waitForFunction(() => globalThis.said?.length); assert.deepEqual((await said(p))[0], { answer: "declined", reason: "Needs a visit first" }); await done(p)

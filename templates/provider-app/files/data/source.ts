@@ -26,7 +26,7 @@ export type Chart = With & {
   vitals: VitalTile[]; parts: Record<PartName, { line: string; facts: Fact[] }>
 }
 export type Result = { id: string; patient: string; name: string; recordNumber: string; panel: LabPanel; earlier: { date: string; value: string }[]; summary?: string }
-export type VisitNote = { patient: string; name: string; parts: DictatedPart[]; /** What was added on a computer and is signed with it, such as the exam and the diagnoses. The screen shows it, and can't change it. */ beside?: { title: string; text: string }[]; signed?: string }
+export type VisitNote = { patient: string; name: string; parts: DictatedPart[]; /** What was added on a computer and is signed with it, such as the exam and the diagnoses. The screen shows it, and can't change it. */ beside?: { title: string; text: string }[]; signed?: string; /** True when your server can turn speech into words for this visit. Without it the note is typed. */ listens?: boolean }
 
 /** What went wrong, in a word your server and the screens agree on. */
 export class Refused extends Error { constructor(readonly why: "NEEDS_PROOF" | "NOT_ALLOWED" | "SIGNED_OUT" | "LOCKED" | "NOT_FOUND" | "OFFLINE" | "FAILED", words?: string) { super(words ?? why) } }
@@ -58,6 +58,8 @@ export interface Source {
   saveNote(patient: string, parts: DictatedPart[]): Promise<void>
   /** Keep who asked for the yes to listen, and when. */
   agreed(patient: string): Promise<void>
+  /** One stretch of speech, and the words in it. Sound in base64: one channel, 16,000 samples a second, two bytes each. Refuse it before the patient said yes, and keep neither. */
+  heard?(patient: string, sound: string): Promise<string>
   /** Needs a fresh proof. Refuse while a part the software wrote has not been read. */
   signNote(patient: string, parts: DictatedPart[], options: SaveOptions): Promise<string>
 }

@@ -3,7 +3,7 @@
     "name": "Provider app",
     "slug": "provider-app",
     "scheme": "providerapp",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -75,6 +75,13 @@
         }
       ],
       "expo-system-ui",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "To write the note of a visit, after the patient said yes.",
+          "enableBackgroundPlayback": false
+        }
+      ],
       [
         "expo-local-authentication",
         {
