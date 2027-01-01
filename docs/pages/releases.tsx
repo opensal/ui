@@ -11,6 +11,7 @@ import { Note, Say, Words } from "../ui"
 const phones = (names: string[]) => <div className="flex h-75 items-start justify-center gap-9 overflow-hidden rounded-[26px] bg-amber-surface pt-9 md:h-95">{names.map((n, i) => <DeviceFrame key={n} className={`w-55 ${i ? "max-md:hidden" : ""}`}><Both src={(t) => `phones/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
 /** A name for each version, in the words of somebody who uses it. The rest comes from CHANGELOG.md. */
 const ABOUT: Record<string, { title: string; picture?: React.ReactNode }> = {
+  "0.10.1": { title: "Passkeys in the Provider app" },
   "0.10.0": { title: "The Provider app and the Full EHR work together" },
   "0.9.1": { title: "The Provider app gets its name" },
   "0.9.0": { title: "A whole app for phones and tablets", picture: <div className="flex h-75 items-start justify-center gap-9 overflow-hidden rounded-[26px] bg-blue-surface pt-9 md:h-95">{["today", "chart", "visit"].map((n, i) => <DeviceFrame key={n} className={`w-55 ${i ? "max-md:hidden" : ""}`}><Both src={(t) => `provider-app/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div> },

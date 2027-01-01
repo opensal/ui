@@ -1,9 +1,9 @@
 {
   "name": "full-ehr",
   "title": "Full EHR",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A whole electronic health record app on OpenSal UI and Next.js, with sample data.",
-  "ui": "0.10.0",
+  "ui": "0.10.1",
   "items": [
     "alert",
     "avatar",
@@ -47,6 +47,7 @@
     "0.4.1": "Clinical statuses are smaller on phones and tablets, and a word in one is never cut in two.",
     "0.5.0": "A real staff sign-in, with Better Auth on your own Postgres. It is off until you set DATABASE_URL: see the README. Every read and save now needs a right, listed in data/rights.ts. If you wrote your own Source, add ownerAsked, becomeOwner and resetSignIn to it, and return it through guarded() in data/index.ts. If you replaced lib/session.ts, give each person rights, reach, owner and proved.",
     "0.5.1": "The components are the ones of 0.9.0. Nothing looks or works differently.",
-    "0.6.0": "The server for the Provider app, in app/api/phone. Staff use the same account, and see the same patients. Run npm run db:setup once: it adds what is in db/002-phone.sql. If you replaced lib/session.ts, use theirHeaders() from lib/their-headers.ts wherever it read the headers."
+    "0.6.0": "The server for the Provider app, in app/api/phone. Staff use the same account, and see the same patients. Run npm run db:setup once: it adds what is in db/002-phone.sql. If you replaced lib/session.ts, use theirHeaders() from lib/their-headers.ts wherever it read the headers.",
+    "0.7.0": "Passkeys in the Provider app. Set PHONE_APP_IOS, PHONE_APP_ANDROID and PHONE_APP_ANDROID_KEYS to your own app's ids, and the app may use the passkeys your staff already have. A locked session can no longer add a passkey or a sign-in app, however short ago somebody showed that it is them."
   }
 }

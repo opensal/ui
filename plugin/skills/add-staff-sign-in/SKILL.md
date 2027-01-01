@@ -51,6 +51,7 @@ export function NoteScreen({ children }: { children: React.ReactNode }) {
 - **Codes are shown once.** Keep only their hashes. A lost phone is helped by a colleague with the right to do it, and that is written in the log.
 - **15 minutes on the web, 5 on a phone**, or less. What was being written stays.
 - Never put a password, a code, a setup key or a session in a URL, a log or the browser's storage, and never ask for one in a chat.
+- **Passkeys in a phone app** work only when the website names the app: `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`. On the server, accept the app's own origin (`android:apk-key-hash:...`) and no other, insist that the phone checked the person, and use each challenge once. The Full EHR and the Provider app templates do all of this.
 - Signing in through a hospital is another job: see `connect-fhir`.
 
 Don't say that a sign-in makes an app compliant with a law.

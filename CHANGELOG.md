@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.1 (2027-01-01)
+
+Passkeys in the Provider app. Staff sign in on a phone with the same passkey they use in the browser.
+
+- A passkey signs in, opens the locked app, shows that it is them before signing, and can be made, added and removed on the phone.
+- Your server lets only your own app ask for one. It checks the app, the person, and that an answer is used once.
+- You turn it on: set `EXPO_PUBLIC_PASSKEYS=yes` in the app and the ids of your app on the server, then make a new build. Until then the app uses six numbers.
+- A locked session can't add a passkey or a sign-in app any more, in the browser too. Take this update for that alone.
+- The Full EHR template is 0.7.0, and the Provider app template is 0.3.0. There is nothing to run on the database.
+
 ## 0.10.0 (2026-12-31)
 
 The Provider app and the Full EHR work together: one sign-in, and the same patients, results, messages and notes.

@@ -1,10 +1,10 @@
 {
   "name": "provider-app",
   "title": "Provider app",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "target": "native",
   "description": "A phone and tablet app for the doctors, nurse practitioners and other providers of a clinic, on OpenSal UI and Expo, with sample data.",
-  "ui": "0.10.0",
+  "ui": "0.10.1",
   "items": [
     "alert",
     "backup-codes",
@@ -44,7 +44,8 @@
   "after": "This is a preview with made-up people. It is not for real patients yet.",
   "notes": {
     "0.1.0": "The first version: sign-in with a second step, today, patients, charts, results, visits with dictation, an inbox, refills and the calendar, on phones and tablets.",
-    "0.2.0": "It connects to the Full EHR template: set EXPO_PUBLIC_SERVER to its address. The session is kept in the phone's secure store, and a face or a finger opens it. If you wrote your own Door, unlockHere and proveHere now ask for the face or the finger themselves: call look() from lib/face.ts in them. useQuick moved to lib/quick.ts."
+    "0.2.0": "It connects to the Full EHR template: set EXPO_PUBLIC_SERVER to its address. The session is kept in the phone's secure store, and a face or a finger opens it. If you wrote your own Door, unlockHere and proveHere now ask for the face or the finger themselves: call look() from lib/face.ts in them. useQuick moved to lib/quick.ts.",
+    "0.3.0": "Passkeys on the phone, when the app is connected to the Full EHR 0.7.0. Set EXPO_PUBLIC_PASSKEYS=yes, make a new build, and follow Passkeys in the README. If you wrote your own Door, quick() may now also give \"passkey\", and addPasskey is new. Both can stay away."
   },
   "keywords": [
     "ehr",

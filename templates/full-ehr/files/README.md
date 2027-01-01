@@ -56,6 +56,7 @@ The [Provider app](https://opensal.dev/docs/build/provider-app) is for phones an
 - `app/api/phone` answers it, `lib/phone.ts` is the sign-in, and `data/phone.ts` makes its answers from your `Source`.
 - The app sends its session in a header. Cookies count for nothing there, so no website can ask in somebody's name.
 - A lost phone: turn that session off in Account and settings, under the devices, or press Lost phone on the team page.
+- Passkeys: set `PHONE_APP_IOS`, `PHONE_APP_ANDROID` and `PHONE_APP_ANDROID_KEYS` to the ids of your app. This app then answers `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`, which Apple and Google read, and takes passkeys from that app only. The README of the Provider app has the steps.
 - No use for it? Delete `app/api/phone`, and nothing can ask there.
 
 To use Clerk or another service instead, see [Staff sign-in](https://opensal.dev/docs/build/staff-sign-in).

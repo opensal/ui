@@ -86,7 +86,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         if: matrix.on == 'Android'
         with: { distribution: temurin, java-version: 17 }
-      - run: npm ci && npm run registry && npm run templates
+      - run: npm ci && npm run mcp:build && npm run templates
       - run: node cli/opensal.mjs create my-provider-app --template dist/templates/provider-app
       - if: matrix.on == 'Android'
         working-directory: my-provider-app
