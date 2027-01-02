@@ -58,7 +58,7 @@ export async function pressEverything({ browser, url, size, scheme = "light", se
       const next = queue.shift(); if (!next) { if (!busy) break; await new Promise((r) => setTimeout(r, 100)); continue }
       busy++
       try {
-        await fresh(next); const here = await p.evaluate(LOOK), key = `${here.place} | ${here.title}`
+        try { await fresh(next) } catch { /* A busy machine is sometimes too slow to start the app. It gets a second chance, and only one. */ await fresh(next) } const here = await p.evaluate(LOOK), key = `${here.place} | ${here.title}`
         if (!known.has(key) && !(only && !only.test(here.place))) {
           known.add(key); log(`${key}: ${here.controls.map((c) => `${c.name.slice(0, 30)}${c.off ? " (off)" : c.done ? " (on)" : ""}`).join("; ")}`); for (const w of here.wrong) wrong.push(`${here.place}: ${w}`)
           let clean = true

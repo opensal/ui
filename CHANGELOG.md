@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.1 (2027-01-02)
+
+A fix for the two patient apps in the browser.
+
+- In a slow browser, "Skip" in Book a doctor could show the first page again, instead of home. The same could happen in the Patient portal when a button goes back to one of the main places. Now they stay where they went. Phones and tablets with the app installed never had this.
+- If you made an app from one of the two, run `npx @opensal/ui@latest update` in it.
+- The Book a doctor and Patient portal templates are 0.1.1. The Full EHR template is 0.10.2 and the Provider app template is 0.5.3, with the same apps inside.
+
 ## 0.14.0 (2027-01-02)
 
 Two whole apps for the people you care for, and the pieces they are made of.

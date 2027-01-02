@@ -1,6 +1,6 @@
 {
   "name": "@opensal/ui",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "private": true,
   "description": "Open-source healthcare UI components for React and React Native. Adds them to your project, and runs its MCP server for coding agents.",
   "license": "MIT",

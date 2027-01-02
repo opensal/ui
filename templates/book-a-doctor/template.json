@@ -1,10 +1,10 @@
 {
   "name": "book-a-doctor",
   "title": "Book a doctor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "target": "native",
   "description": "A phone, tablet and web app where people find a doctor and book a visit, on OpenSal UI and Expo, with sample data.",
-  "ui": "0.14.0",
+  "ui": "0.14.1",
   "items": [
     "alert",
     "button",

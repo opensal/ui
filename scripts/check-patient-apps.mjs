@@ -42,6 +42,15 @@ const serve = async (root) => {
   const server = createServer((q, r) => { let f = join(root, decodeURIComponent(new URL(q.url, U).pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) f = join(root, "index.html"); r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f)) }).listen(PORT)
   await new Promise((done, fail) => server.once("listening", done).once("error", fail)); return () => new Promise((done) => { server.close(done); server.closeAllConnections() })
 }
+/** A busy browser goes back late, after the next page is already there. They still have to end up where they went, and so does what they pressed since. */
+async function slowly(name) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" }); await p.addInitScript(() => { const go = history.go.bind(history); history.go = (n) => { setTimeout(() => go(n), 600) } })
+  const stays = async (path) => { await p.waitForTimeout(2000); assert.equal(new URL(p.url()).pathname, path, `${name}: a slow browser leaves them where they went`) }
+  await p.goto(U); if (name === "book-a-doctor") { await press(p, "Get started"); await press(p, "Skip"); await sees(p, "When can you go?"); await stays("/"); await sees(p, "When can you go?"); await p.reload() }
+  await APPS[name].start(p, {}); await stays(name === "book-a-doctor" ? "/account" : "/")
+  if (name === "book-a-doctor") { await p.evaluate(() => { history.pushState({}, "", "/doctor/ada"); dispatchEvent(new PopStateEvent("popstate", { state: {} })) }); await book(p, 5); await p.waitForTimeout(2000); assert.match(new URL(p.url()).pathname, /^\/booked\//, "the booking they just made stays on the screen") }
+  await p.close()
+}
 /** The pictures of the guides: PICTURES=yes writes them to docs/public. On a phone there is room on top for its clock. */
 const SHOTS = { "patient-portal": { home: "/", health: "/health", result: "/result/chol", tablet: "/" }, "book-a-doctor": { home: "/", doctor: "/doctor/ada", booked: (p) => book(p, 5), tablet: "/find" } }
 async function pictures(name) {
@@ -66,6 +75,7 @@ try {
       await bundle("web", { EXPO_PUBLIC_SAMPLE: "yes", EXPO_PUBLIC_TODAY: TODAY })
     }
     const close = await serve(out); if (process.env.PICTURES) { await pictures(name); if (process.env.PICTURES === "only") { await close(); continue } }
+    await slowly(name)
     for (const size of process.env.SIZE ? process.env.SIZE.split(",") : process.env.CI ? ["phone", "wide"] : Object.keys(SIZES)) for (const scheme of process.env.SCHEME ? [process.env.SCHEME] : ["light"]) {
       const r = await pressEverything({ browser, url: U, size: SIZES[size], scheme, seeds, start, same: SAME, workers: Number(process.env.WORKERS ?? 6), only: process.env.ONLY && new RegExp(process.env.ONLY), log: process.env.SAY ? console.log : undefined })
       console.log(`${name}: ${r.presses} presses on ${r.screens.length} screens, ${SIZES[size].join(" by ")}`); if (process.env.REPORT) { for (const w of r.wrong) console.log(`  ${w}`) } else nothingWrong(r, `${name}, ${size}`)
