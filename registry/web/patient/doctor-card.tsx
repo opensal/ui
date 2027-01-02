@@ -23,7 +23,7 @@ function DoctorCard({ name, picture, hue = "blue", detail, when, times = [], onO
         <span aria-hidden="true" className={cn("flex h-18 w-16 shrink-0 justify-center overflow-hidden rounded-[18px] text-xl font-semibold [&>img]:size-full [&>img]:object-cover [&>svg]:h-auto [&>svg]:w-[90%]", TINT[hue].soft, TINT[hue].text, picture ? "items-end" : "items-center")}>{picture ?? initialsOf(name)}</span>
         <span className="min-w-0 flex-1"><span className="block text-[17px]/6 font-semibold wrap-anywhere">{name}</span><span className="block text-muted-foreground">{detail}</span>{when && <span className="block text-sm/5 font-medium">{when}</span>}</span><Icon icon={ChevronRightIcon} size={18} className="shrink-0 text-muted-foreground" />
       </ButtonPrimitive>
-      {times.length > 0 && onTime && <ul aria-label="Next free times" className="flex flex-wrap gap-2 px-3.5 pt-1 pb-3.5">{times.map((t) => <li key={t}><ButtonPrimitive type="button" aria-label={`${formatTime(t)} with ${name}`} onClick={() => void onTime(t)} className={cn("min-h-11 cursor-pointer rounded-full bg-accent px-3.75 font-semibold whitespace-nowrap text-accent-foreground hover:bg-muted", FOCUS)}>{formatTime(t)}</ButtonPrimitive></li>)}</ul>}
+      {times.length > 0 && onTime && <ul aria-label="Next free times" className="flex gap-2 overflow-x-auto px-3.5 pt-1 pb-3.5 [scrollbar-width:none]">{times.map((t) => <li key={t} className="shrink-0"><ButtonPrimitive type="button" aria-label={`${formatTime(t)} with ${name}`} onClick={() => void onTime(t)} className={cn("min-h-11 cursor-pointer rounded-full bg-accent px-3.75 font-semibold whitespace-nowrap text-accent-foreground hover:bg-muted", FOCUS)}>{formatTime(t)}</ButtonPrimitive></li>)}</ul>}
     </article>
   )
 }

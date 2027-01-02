@@ -35,10 +35,10 @@ export const WELCOME: Picture = { width: 390, height: 520, layers: [
   { shapes: [{ r: [0, 0, 390, 520, 0], fill: "sceneDawn" }] },
   ...still(HILLS).slice(1).map((l) => ({ shapes: l.shapes.map((s) => ({ ...s, t: "translate(-30 70) scale(1.2)" })) })),
   { shapes: [{ r: [0, 370, 390, 150, 0], fill: "sceneGrass" }, ...house(143, 317, 1.15)] },
-  { shapes: stand({ skin: "skin2", hair: "hair", clothes: "studio", shirt: "onSolid", bun: true }, -6, 318, 1.15) },
-  { shapes: stand({ skin: "skin1", hair: "hair", clothes: "onSolid", shirt: "primary", bun: true }, 238, 262, 1.35) },
+  { shapes: stand({ skin: "skin2", hair: "hairGrey", clothes: "violet", shirt: "onSolid", bun: true }, -6, 318, 1.15) },
+  { shapes: stand({ skin: "skin3", hair: "hair", clothes: "onSolid", shirt: "primary", bun: true }, 238, 262, 1.35) },
   { shapes: stand({ skin: "skin2", hair: "hairBrown", clothes: "chart3", shirt: "onSolid" }, 92, 284, 1.45) },
-  { shapes: stand({ skin: "skin2", hair: "hairBrown", clothes: "shirtGreen", shirt: "onSolid" }, 196, 372, 1.12) },
+  { shapes: stand({ skin: "skin2", hair: "hairBrown", clothes: "green", shirt: "onSolid" }, 196, 372, 1.12) },
 ] }
 
 /** A tablet and a capsule, as the medicines of a day. */

@@ -1,0 +1,50 @@
+{
+  "name": "book-a-doctor",
+  "title": "Book a doctor",
+  "version": "0.1.0",
+  "target": "native",
+  "description": "A phone, tablet and web app where people find a doctor and book a visit, on OpenSal UI and Expo, with sample data.",
+  "ui": "0.13.0",
+  "items": [
+    "alert",
+    "button",
+    "choice-cards",
+    "date-picker",
+    "dialog",
+    "doctor-card",
+    "done-banner",
+    "feeling-scale",
+    "field",
+    "free-times",
+    "icon",
+    "insurance-card",
+    "intro-page",
+    "no-connection",
+    "scene",
+    "segmented",
+    "skeleton",
+    "spinner",
+    "tab-bar",
+    "text",
+    "textarea",
+    "toast",
+    "video-visit",
+    "visit-list",
+    "visit-ticket",
+    "waiting-room",
+    "who-pays"
+  ],
+  "after": "This is a preview with made-up doctors and people. It is not for real patients yet.",
+  "notes": {
+    "0.1.0": "The first version: first pages, search with a map, booking in five steps, visits, video visits, messages and an account, on phones, tablets and computers."
+  },
+  "keywords": [
+    "appointments",
+    "booking",
+    "template",
+    "expo",
+    "react-native",
+    "opensal"
+  ],
+  "folder": "my-booking-app"
+}

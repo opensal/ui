@@ -1,6 +1,7 @@
 // What the pieces for patients share: times by the part of the day, places on a body, the arc of a result, and a path.
 import { CloudyIcon, HeartPulseIcon } from "./app-icons"
 import { CapsuleIcon, MoonIcon, SunIcon, type IconShape } from "./icons"
+import type * as React from "react"
 import type { Hue } from "./main/hue"
 
 /** "09:40", as your server says it, in the clinic's own time. */
@@ -38,3 +39,14 @@ export const FEELINGS: FeelingChoice[] = [{ value: "good", label: "Good" }, { va
 /** How far along the path of the hills somebody is, in percent of the picture, from the bottom to the flag. */
 const WALK = [[39, 99], [52, 86], [59.5, 75], [66, 62], [75, 59]] as const
 export function walkAt(part: number) { const n = Math.max(0, Math.min(1, part)) * (WALK.length - 1), i = Math.min(WALK.length - 2, Math.floor(n)), k = n - i; return { x: WALK[i][0] + (WALK[i + 1][0] - WALK[i][0]) * k, y: WALK[i][1] + (WALK[i + 1][1] - WALK[i][1]) * k } }
+
+export interface Choice { value: string; label: string; detail?: string; icon?: IconShape; /** Somebody's face. It stands in a round frame. */ picture?: React.ReactNode; hue?: Hue }
+
+export type VisitTone = "good" | "wait" | "bad" | "new" | "quiet"
+/** The box and the words of a small label. The words carry the meaning. */
+export const VISIT_TONES: Record<VisitTone, readonly [string, string]> = { good: ["bg-status-normal-surface", "text-status-normal"], wait: ["bg-status-pending-surface", "text-status-pending"], bad: ["bg-destructive-surface", "text-destructive"], new: ["bg-accent", "text-accent-foreground"], quiet: ["bg-muted", "text-foreground"] }
+export interface BookedVisit { id: string; /** "Jan" */ month: string; /** "20" */ day: string; /** "Follow-up" */ title: string; /** "Dr. Test, by video" */ detail?: string; /** "9:00 AM" */ time: string; hue?: Hue; /** "Booked", "Cancelled" */ status?: string; tone?: VisitTone }
+
+export interface PlainPoint { /** "2024", "Jan 5" */ label: string; value: number; /** The value as people say it: "129 over 82". */ words: string }
+/** Where each value sits: x in percent of the width, and y from 12 to 92. */
+export function plotLine(points: readonly PlainPoint[]) { const all = points.map((p) => p.value), low = Math.min(...all), high = Math.max(...all), n = points.length; return points.map((p, i) => ({ x: n < 2 ? 50 : 10 + (i * 80) / (n - 1), y: high === low ? 52 : 92 - ((p.value - low) / (high - low)) * 74 })) }

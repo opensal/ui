@@ -52,6 +52,6 @@ function SignWordsScreen({ top = 0, bottom = 0, parts, signer, doctor, onReadAlo
     </Frame>
   )
 }
-const INKED: Record<Hue, string> = { blue: "bg-blue-foreground", violet: "bg-violet-foreground", green: "bg-green-foreground", amber: "bg-amber-foreground", teal: "bg-teal-foreground", rose: "bg-rose-foreground" }
+const INKED: Record<Hue, string> = { blue: "bg-blue-foreground", violet: "bg-violet-foreground", green: "bg-green-foreground", amber: "bg-amber-foreground", teal: "bg-teal-foreground", rose: "bg-rose-foreground", coral: "bg-coral-foreground" }
 
 export { SignWordsScreen, type SignPart, type SignWordsScreenProps }

@@ -193,7 +193,14 @@
     "who-pays": "React cost split between insurance and patient",
     "feeling-scale": "React mood scale with faces and words",
     "goal-walk": "React goal progress as a walk up a hill",
-    "intro-page": "React onboarding page with a picture"
+    "intro-page": "React onboarding page with a picture",
+    "choice-cards": "React picture cards to pick one or more",
+    "visit-list": "React appointment list for patients",
+    "done-banner": "React success page with a picture",
+    "insurance-card": "React health insurance card to show",
+    "trend-line": "React line of readings in plain words",
+    "waiting-room": "React waiting room for a video visit",
+    "video-visit": "React video visit screen for patients"
   },
   "native": {
     "text": "React Native text component",
@@ -332,6 +339,13 @@
     "who-pays": "React Native bill split with insurance",
     "feeling-scale": "React Native mood scale with faces",
     "goal-walk": "React Native goal progress picture",
-    "intro-page": "React Native onboarding screen"
+    "intro-page": "React Native onboarding screen",
+    "choice-cards": "React Native cards to pick one or more",
+    "visit-list": "React Native appointment list",
+    "done-banner": "React Native success screen",
+    "insurance-card": "React Native health insurance card",
+    "trend-line": "React Native line of readings in words",
+    "waiting-room": "React Native video visit waiting room",
+    "video-visit": "React Native video visit for patients"
   }
 }

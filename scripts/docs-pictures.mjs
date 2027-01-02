@@ -15,7 +15,7 @@ for (const d of ["tiles", "og"]) mkdirSync(`docs/public/${d}`, { recursive: true
 
 // ---- The gallery ----
 const W = 640, H = 488, OPEN = { menu: "button", popover: "button", select: "[role=combobox]", combobox: "input", tooltip: "button", toast: "button", "lock-screen": "button", "confirm-identity": "button", inbox: "[data-thread=ada]" }, SMALL = new Set(["ui"]), WHOLE = new Set(["data-table", "opening-cards", "slider"])
-const widthOf = (entry) => (/^staff\/(inbox|dictation|schedule)|^patient\/intro/.test(entry) ? 920 : /^(main|screens|signin)\//.test(entry) ? 1200 : /^(blocks|specialty|site|staff)\//.test(entry) ? 680 : /cms-1500|insurance(?!-maps)|enrollment|data-table|navigation/.test(entry) ? 980 : 460)
+const widthOf = (entry) => (/^staff\/(inbox|dictation|schedule)|^patient\/(intro|waiting|video)/.test(entry) ? 920 : /^(main|screens|signin)\//.test(entry) ? 1200 : /^(blocks|specialty|site|staff)\//.test(entry) ? 680 : /cms-1500|insurance(?!-maps)|enrollment|data-table|navigation/.test(entry) ? 980 : 460)
 for (const { name, entry } of items.filter((i) => (!ONLY.length || ONLY.includes(i.name)) && existsSync(`docs/examples/${i.name}.tsx`))) for (const colorScheme of ["light", "dark"]) {
   const small = SMALL.has([entry].flat()[0].split("/")[0]) && !WHOLE.has(name), width = widthOf([entry].flat()[0]), page = await browser.newPage({ viewport: { width, height: Math.round(width * 1.1) }, deviceScaleFactor: 2, reducedMotion: "reduce" })
   await page.goto(`${url}/preview?${colorScheme}#${name}`); await page.locator("main > *").first().waitFor(); await page.evaluate(() => document.fonts.ready)

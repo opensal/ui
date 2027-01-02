@@ -10,16 +10,22 @@ Patients open an app rarely, often worried, and sometimes for somebody else. Sho
 | Item | When |
 |---|---|
 | `intro-page` | The first pages: a picture, a few words, one question, one thing to do |
+| `choice-cards` | A question with a face or an icon for each answer |
 | `scene` | A landscape behind the top of a home screen |
 | `doctor-card`, `free-times` | Finding a doctor, and choosing a time |
 | `who-pays` | What a visit costs, before they book and on a bill |
 | `visit-ticket` | A visit they booked, with the buttons for it |
+| `visit-list` | All their visits |
 | `care-path` | What to do before the visit: three to five steps |
+| `waiting-room`, `video-visit` | A visit by video, with a check of the camera before |
 | `body-places` | The way into their own record |
 | `plain-result` | One result, in words first |
+| `trend-line` | A few values over time, read in words |
 | `dose-list` | The medicines of this part of the day |
 | `feeling-scale` | How they feel, in a check-in |
 | `goal-walk` | How far they are with a goal |
+| `insurance-card` | To show at a desk |
+| `done-banner` | After something went well |
 
 ```tsx
 import * as React from "react"

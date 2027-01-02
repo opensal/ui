@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { after, before, test } from "node:test"
 import { openApp } from "./phone-app.mjs"
 
-const SCREENS = ["scene", "visitticket", "carepath", "bodyplaces", "freetimes", "doctorcard", "plainresult", "doselist", "whopays", "feelingscale", "goalwalk", "intropage"]
+const SCREENS = ["scene", "visitticket", "carepath", "bodyplaces", "freetimes", "doctorcard", "plainresult", "doselist", "whopays", "feelingscale", "goalwalk", "intropage", "choicecards", "visitlist", "donebanner", "insurancecard", "trendline", "waitingroom", "videovisit"]
 let app
 before(async () => { app = await openApp() })
 after(() => app?.close())

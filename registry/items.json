@@ -181,7 +181,7 @@
   {"name": "flow-lines", "title": "Flow lines", "description": "What connects to what, with a dot that travels along each line.", "entry": "site/flow-lines.tsx"},
   {"name": "site-footer", "title": "Site footer", "description": "Columns of links, the small print, a button that holds everything still, and your name as wide as the page, with a dot that hops along it.", "entry": "site/site-footer.tsx"},
   {"name": "cookie-choice", "title": "Cookie choice", "description": "A slim bar that asks before analytics start. Accept and Decline look the same, and the page stays usable.", "entry": "site/cookie-choice.tsx"},
-  {"name": "scene", "title": "Scene", "description": "A landscape behind the top of a page, such as a clinic on a hill. It follows light and dark, and has its own picture for a wide window.", "entry": "patient/scene.tsx"},
+  {"name": "scene", "title": "Scene", "description": "A landscape behind the top of a page, such as a clinic on a hill. It follows light and dark, and has its own picture for a wide window.", "entry": ["patient/scene.tsx", "shared/art/clinic.ts", "shared/art/scenery.ts", "shared/art/pebble.ts"]},
   {"name": "visit-ticket", "title": "Visit ticket", "description": "A visit as a ticket: who, when and where, with your buttons under it.", "entry": "patient/visit-ticket.tsx"},
   {"name": "care-path", "title": "Care path", "description": "The steps to a visit: what is done, what is next and what comes later.", "entry": "patient/care-path.tsx"},
   {"name": "body-places", "title": "Body places", "description": "The parts of a record on a drawing of a body. Each place is a button with words.", "entry": "patient/body-places.tsx"},
@@ -192,5 +192,12 @@
   {"name": "who-pays", "title": "Who pays", "description": "What a visit costs, and which part insurance pays and which part you pay.", "entry": "patient/who-pays.tsx"},
   {"name": "feeling-scale", "title": "Feeling scale", "description": "How somebody feels, with a face and a word for each answer. Nothing is chosen for them.", "entry": "patient/feeling-scale.tsx"},
   {"name": "goal-walk", "title": "Goal walk", "description": "A goal as a walk up a hill. The person goes further with each thing they do.", "entry": "patient/goal-walk.tsx"},
-  {"name": "intro-page", "title": "Intro page", "description": "One page of getting started: a picture, a few words, a question if you have one, and one thing to do.", "entry": "patient/intro-page.tsx"}
+  {"name": "intro-page", "title": "Intro page", "description": "One page of getting started: a picture, a few words, a question if you have one, and one thing to do.", "entry": "patient/intro-page.tsx"},
+  {"name": "choice-cards", "title": "Choice cards", "description": "A question with a face or an icon for each answer. One answer or more, and a last card that adds somebody.", "entry": "patient/choice-cards.tsx"},
+  {"name": "visit-list", "title": "Visit list", "description": "Booked and past visits, with the day in front.", "entry": "patient/visit-list.tsx"},
+  {"name": "done-banner", "title": "Done", "description": "Something went well: a picture, a tick, and what happens next.", "entry": "patient/done-banner.tsx"},
+  {"name": "insurance-card", "title": "Insurance card", "description": "The card somebody shows at a desk. Pressing it turns it over.", "entry": "patient/insurance-card.tsx"},
+  {"name": "trend-line", "title": "Trend in words", "description": "A few values over time. Press one to read it in words.", "entry": "patient/trend-line.tsx"},
+  {"name": "waiting-room", "title": "Waiting room", "description": "Before a video visit: who comes, what is next, and the way in when the clinician is ready.", "entry": "patient/waiting-room.tsx"},
+  {"name": "video-visit", "title": "Video visit for patients", "description": "The clinician large, yourself small, and five buttons that say what they are. With a check of the camera before.", "entry": "patient/video-visit.tsx"}
 ]

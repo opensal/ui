@@ -5,29 +5,39 @@ import type { Edges } from "./Apps"
 import { Picture } from "./src/native/motion/picture"
 import { BodyPlaces } from "./src/native/patient/body-places"
 import { CarePath } from "./src/native/patient/care-path"
+import { ChoiceCards } from "./src/native/patient/choice-cards"
 import { DoctorCard } from "./src/native/patient/doctor-card"
+import { DoneBanner } from "./src/native/patient/done-banner"
 import { DoseList } from "./src/native/patient/dose-list"
 import { FeelingScale } from "./src/native/patient/feeling-scale"
 import { FreeTimes } from "./src/native/patient/free-times"
 import { GoalWalk } from "./src/native/patient/goal-walk"
+import { InsuranceCard } from "./src/native/patient/insurance-card"
 import { IntroPage } from "./src/native/patient/intro-page"
 import { PlainResult } from "./src/native/patient/plain-result"
 import { Scene } from "./src/native/patient/scene"
+import { TrendLine } from "./src/native/patient/trend-line"
+import { VideoVisit } from "./src/native/patient/video-visit"
+import { VisitList } from "./src/native/patient/visit-list"
 import { VisitTicket } from "./src/native/patient/visit-ticket"
+import { WaitingRoom } from "./src/native/patient/waiting-room"
 import { WhoPays } from "./src/native/patient/who-pays"
 import { Button } from "./src/native/ui/button"
 import { Text } from "./src/native/ui/text"
 import { CLINIC, CLINIC_WIDE, WELCOME } from "./src/shared/art/clinic"
-import { CLINICIAN, PEOPLE } from "./src/shared/art/people"
+import { CLINICIAN, CLINICIANS, FAMILY, PEOPLE } from "./src/shared/art/people"
 import { CalendarIcon, EditIcon, ImmunizationIcon, UserIcon } from "./src/shared/icons"
 import { DropletIcon } from "./src/shared/app-icons"
-import type { BodyPlace, Dose, PathStep } from "./src/shared/patient"
+import type { BodyPlace, BookedVisit, Choice, Dose, PathStep, PlainPoint } from "./src/shared/patient"
 
 const open = (what: string) => { (globalThis as { lastSent?: string }).lastSent = what }
 const Page = ({ top = 0, bottom = 0, children }: Edges & { children: React.ReactNode }) => <ScrollView className="flex-1 bg-background" contentContainerClassName="px-4" contentContainerStyle={{ paddingTop: top + 16, paddingBottom: bottom + 24 }}><View className="w-full max-w-120 self-center">{children}</View></ScrollView>
 const STEPS: PathStep[] = [{ id: "booked", label: "Booked", detail: "Jan 11", icon: CalendarIcon, state: "done" }, { id: "questions", label: "Questions", detail: "5 minutes", icon: EditIcon, state: "now", onPress: () => open("questions") }, { id: "visit", label: "Visit", detail: "Wed, 9:00 AM", icon: UserIcon, state: "later" }]
 const PLACES: BodyPlace[] = [{ id: "heart", at: "heart", label: "Heart", detail: "129 over 82", hue: "rose", onPress: () => open("heart") }, { id: "blood", at: "blood", label: "Blood", detail: "1 new", icon: DropletIcon, hue: "amber", onPress: () => open("blood") }, { id: "vaccines", at: "arm", label: "Vaccines", detail: "1 due", icon: ImmunizationIcon, hue: "green", onPress: () => open("vaccines") }, { id: "medicines", at: "stomach", label: "Medicines", detail: "2 a day", hue: "blue", onPress: () => open("medicines") }]
 const MORNING: Dose[] = [{ id: "1", name: "Metformin 500 mg", detail: "1 tablet, with food", taken: true }, { id: "2", name: "Lisinopril 10 mg", detail: "1 capsule", form: "capsule", taken: false }]
+const WHO: Choice[] = [{ value: "me", label: "Me", hue: "amber", picture: <Picture picture={FAMILY.rowan} width={65} /> }, { value: "child", label: "A child", hue: "teal", picture: <Picture picture={FAMILY.milo} width={65} /> }, { value: "parent", label: "A parent", hue: "rose", picture: <Picture picture={FAMILY.june} width={65} /> }]
+const VISITS: BookedVisit[] = [{ id: "1", month: "Jan", day: "11", title: "Follow-up", detail: "Dr. Test, by video", time: "2:10 PM", hue: "teal", status: "Booked", tone: "good" }, { id: "2", month: "Jan", day: "20", title: "Check-up", detail: "Dr. Sample, Example Clinic", time: "9:00 AM", hue: "blue", status: "Cancelled", tone: "bad" }]
+const HOME_BP: PlainPoint[] = ([["Jan 2", 138, 88], ["Jan 5", 134, 86], ["Jan 8", 132, 84], ["Jan 10", 129, 82]] as const).map(([label, top, bottom]) => ({ label, value: top, words: `${top} over ${bottom}` }))
 
 // scene
 function Land(e: Edges) {
@@ -92,4 +102,41 @@ function Intro(e: Edges) {
   return <IntroPage top={e.top} bottom={e.bottom} picture={WELCOME} step={{ at: 1, of: 5 }} title="A doctor, without the wait" next="Get started" onNext={() => open("next")} onSkip={() => open("skip")}>Find somebody near you, and book in a minute.</IntroPage>
 }
 
-export const PATIENTS: Record<string, (e: Edges) => React.ReactNode> = { scene: Land, visitticket: Ticket, carepath: Path, bodyplaces: Body, freetimes: Times, doctorcard: Doctor, plainresult: Result, doselist: Doses, whopays: Cost, feelingscale: Feeling, goalwalk: Walk, intropage: Intro }
+// choice-cards
+function Choose(e: Edges) {
+  const [value, setValue] = React.useState<string[]>([])
+  return <Page {...e}><ChoiceCards label="Who do you look after?" choices={WHO} multiple value={value} onValueChange={setValue} /></Page>
+}
+
+// visit-list
+function Visits(e: Edges) {
+  return <Page {...e}><VisitList visits={VISITS} onOpen={(v) => open(v.id)} /></Page>
+}
+
+// done-banner
+function Done(e: Edges) {
+  return <Page {...e}><DoneBanner picture={CLINIC} wide={CLINIC_WIDE} sceneClassName="rounded-panel" title="You are booked">We emailed you the details. See you there, Rowan.</DoneBanner></Page>
+}
+
+// insurance-card
+function Insurance(e: Edges) {
+  return <Page {...e}><InsuranceCard company="Sample Health" name="Rowan Sample" member="DEMO-0042" group="0042" back={{ title: "For doctors and pharmacies", lines: ["Call (555) 010-0188", "Payer number DEMO1"] }} /></Page>
+}
+
+// trend-line
+function Trend(e: Edges) {
+  return <Page {...e}><View className="rounded-card border border-border bg-card p-4"><TrendLine label="Blood pressure at home" points={HOME_BP} /></View></Page>
+}
+
+// waiting-room
+function Waiting(e: Edges) {
+  return <WaitingRoom top={e.top} bottom={e.bottom} title="Dr. Ben is getting ready" detail="Your visit is at 2:10 PM. You are next. Keep this open." picture={(width) => <Picture picture={CLINICIANS.ben} width={width} />} ready onJoin={() => open("join")} onLeave={() => open("leave")} />
+}
+
+// video-visit
+function Video(e: Edges) {
+  const [media, setMedia] = React.useState({ microphone: true, camera: true, captions: true })
+  return <VideoVisit top={e.top} bottom={e.bottom} person={{ id: "ben", name: "Dr. Ben Sample", drawing: CLINICIANS.ben }} self={{ id: "me", name: "Rowan", drawing: FAMILY.rowan }} seconds={252} media={media} onMediaChange={setMedia} caption="Can you show me where it itches?" onNotes={() => open("notes")} onLeave={() => open("leave")} />
+}
+
+export const PATIENTS: Record<string, (e: Edges) => React.ReactNode> = { scene: Land, visitticket: Ticket, carepath: Path, bodyplaces: Body, freetimes: Times, doctorcard: Doctor, plainresult: Result, doselist: Doses, whopays: Cost, feelingscale: Feeling, goalwalk: Walk, intropage: Intro, choicecards: Choose, visitlist: Visits, donebanner: Done, insurancecard: Insurance, trendline: Trend, waitingroom: Waiting, videovisit: Video }

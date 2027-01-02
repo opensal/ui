@@ -9,7 +9,8 @@ export const EXTRAS = {
   claims: { name: "Insurance claims", by: "Stedi, US only", keys: ["STEDI_API_KEY"] },
   dictation: { name: "Dictation", by: "AssemblyAI", keys: ["ASSEMBLYAI_API_KEY", "ASSEMBLYAI_BAA_SIGNED"] },
 }
-export const KINDS = { "full-ehr": "Full EHR", "provider-app": "Provider app", both: "Both" }
+/** The templates for phones. Only the one that connects to the Full EHR asks for a server. */
+export const PHONES = { "provider-app": { name: "Provider app", about: "For doctors, on iPhone and Android", connects: true }, "book-a-doctor": { name: "Book a doctor", about: "People find a doctor and book, on phones and the web" }, "patient-portal": { name: "Patient portal", about: "Visits, results, messages and bills, for patients" } }
 
 /** "my-clinic" is My Clinic. */
 export const nameFrom = (folder) => folder.replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/(^| )(\p{Ll})/gu, (_, gap, letter) => gap + letter.toUpperCase()).slice(0, 40).trim() || "My Clinic"
@@ -23,10 +24,10 @@ export const wrongServer = (t) => { try { const u = new URL(t.trim()); return u.
 
 /** The questions that fit the answers so far. `known` came from flags, so those are not asked. The first choice is the one Enter takes. */
 export function questions(answers, known, { folder, typefaces, themes }) {
-  const kind = answers.kind ?? "full-ehr", app = kind === "provider-app", web = !app || answers.server === "ehr", phone = kind !== "full-ehr", name = answers.name ?? nameFrom(folder)
+  const kind = answers.kind ?? "full-ehr", app = Object.hasOwn(PHONES, kind), web = !app || answers.server === "ehr", phone = kind !== "full-ehr", name = answers.name ?? nameFrom(folder)
   const all = [
-    { key: "kind", label: "Building", ask: "What are you building?", choices: [["full-ehr", "Full EHR", "A web app for the whole clinic"], ["provider-app", "Provider app", "For doctors, on iPhone and Android"], ["both", "Both", "A web app and a phone app, with one name and one look"]] },
-    app && { key: "server", label: "Server", ask: "Which server will the app use?", note: "A phone app needs one for real records. A secret key can’t be kept inside an app.", choices: [["ehr", "Make a Full EHR too", "The app can use it as its server"], ["later", "Decide later", "It opens with made-up patients"]], other: { name: "One I already have", help: "You type its address", ask: "Its address", wrong: wrongServer } },
+    { key: "kind", label: "Building", ask: "What are you building?", choices: [["full-ehr", "Full EHR", "A web app for the whole clinic"], ...Object.entries(PHONES).map(([id, p]) => [id, p.name, p.about]), ["both", "Full EHR and Provider app", "A web app and a phone app, with one name and one look"]] },
+    PHONES[kind]?.connects && { key: "server", label: "Server", ask: "Which server will the app use?", note: "A phone app needs one for real records. A secret key can’t be kept inside an app.", choices: [["ehr", "Make a Full EHR too", "The app can use it as its server"], ["later", "Decide later", "It opens with made-up patients"]], other: { name: "One I already have", help: "You type its address", ask: "Its address", wrong: wrongServer } },
     { key: "name", label: "Name", ask: "What is it called?", choices: [[name, name, answers.name === undefined ? "From the folder’s name" : ""]], other: { name: "Type another name", help: "", ask: "The name", wrong: wrongName } },
     phone && { key: "id", label: "App id", ask: "What is its id in the app stores?", note: "This can’t change after the first release.", choices: [[answers.id ?? idFrom(name), answers.id ?? idFrom(name), answers.id === undefined ? "From the name" : ""]], other: { name: "Type another id", help: "", ask: "The id", wrong: wrongId } },
     web && { key: "host", label: "Hosting", ask: "Where will it run?", note: "On your own server or in your own account. We never see your password.", choices: [["later", "Decide later", "Run it on this computer for now"], ...Object.entries(HOSTS).map(([id, h]) => [id, h.name, h.about])] },

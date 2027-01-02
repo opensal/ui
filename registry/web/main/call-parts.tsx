@@ -42,8 +42,8 @@ function Feed({ person, width, lift = 0, office, still, className, children }: {
   )
 }
 /** Your own picture, small. It says so when the camera is off. */
-function SelfView({ self, on, width, height, ring = "outline-on-solid", className }: { self: Person; on: boolean; width: number | string; height: number; ring?: string; className?: string }) {
-  return <div className={cn("relative overflow-hidden rounded-[20px] bg-stage-back outline-3", ring, className)} style={{ width, height }}>{on ? <Feed person={{ ...self, name: "You" }} width={typeof width === "number" ? width * 0.62 : 143.84} office still className="relative size-full" /> : <span role="img" aria-label="Your camera is off" className="absolute inset-0 flex items-center justify-center text-on-solid"><Icon icon={VideoOffIcon} size={26} /></span>}</div>
+function SelfView({ self, on, width, height, home, ring = "outline-on-solid", className }: { self: Person; on: boolean; width: number | string; height: number; /** At home, and close to the camera. */ home?: boolean; ring?: string; className?: string }) {
+  return <div className={cn("relative overflow-hidden rounded-[20px] bg-stage-back outline-3", ring, className)} style={{ width, height }}>{on ? <Feed person={{ ...self, name: "You" }} width={typeof width === "number" ? width * (home ? 1 : 0.62) : 143.84} office={!home} still className="relative size-full" /> : <span role="img" aria-label="Your camera is off" className="absolute inset-0 flex items-center justify-center text-on-solid"><Icon icon={VideoOffIcon} size={26} /></span>}</div>
 }
 
 /** 56 pixels, or a little less on the narrowest phones so nothing touches. */

@@ -15,7 +15,7 @@ import { applyUpdate, checkTool, combine, keepOriginal, older, openTemplate, ori
 import { chooseTheme, COLOR_FILE, themeFile } from "./lib/colors.mjs"
 import { chooseTypeface, expoFonts, FONT_FILE, hasFont, typefaceFiles } from "./lib/typeface.mjs"
 import { inside, Problem, readProject, slash } from "./lib/project.mjs"
-import { complete, inWords, questions, readFlags } from "./lib/questions.mjs"
+import { complete, inWords, questions, readFlags, PHONES } from "./lib/questions.mjs"
 
 const HELP = `OpenSal UI: adds components to your project. The files are yours to change.
 
@@ -33,8 +33,9 @@ npx @opensal/ui <command>
 
 Options
   --yes, -y                 With create: ask nothing, and take the usual answers for what the flags don't say
-  --template <name>         With create: full-ehr, provider-app, or both as full-ehr,provider-app. full-ehr@0.1.0 is
-                            one version. With update: the version to move to
+  --template <name>         With create: full-ehr, provider-app, book-a-doctor, patient-portal, or
+                            full-ehr,provider-app for both. full-ehr@0.1.0 is one version. With update: the
+                            version to move to
   --name <"My Clinic">      With create: the name people see
   --app-id <com.you.app>    With create: the id of a phone app in the stores. It can't change after the first release
   --server <https address>  With create: the server a phone app uses
@@ -201,11 +202,13 @@ async function create(folder, options) {
   chooseTheme(files.themes, {}, known.theme); chooseTypeface(files.typefaces, { version: "", files: {} }, known.typeface)
   for (const [i, t] of asked.entries()) if (/^staff-app(@|$)/.test(t)) { asked[i] = t.replace("staff-app", "provider-app"); say("staff-app is now called provider-app.\n") }
   if (asked.length > 2) throw new Problem("Choose one template, or full-ehr,provider-app for both.")
-  const isPhone = (t) => /(?:^|[\\/])provider-app(?:@|[\\/]?$)/.test(t)
+  /** Which template for phones this is, from its name or its folder. */
+  const phoneOf = (t) => Object.keys(PHONES).find((p) => new RegExp(`(?:^|[\\\\/])${p}(?:@|[\\\\/]?$)`).test(t)), isPhone = (t) => !!phoneOf(t)
   if (asked.length === 2 && isPhone(asked[0]) === isPhone(asked[1])) throw new Problem("Two templates are one for the web and one for phones: full-ehr,provider-app.")
-  if (asked.length) known.kind = asked.length === 2 ? "both" : isPhone(asked[0]) ? "provider-app" : "full-ehr"
+  if (asked.length) known.kind = asked.length === 2 ? "both" : (phoneOf(asked[0]) ?? "full-ehr")
   if (known.kind === "full-ehr") for (const [flag, key] of [["app-id", "id"], ["server", "server"]]) if (known[key]) throw new Problem(`--${flag} is for a phone app. Use it with --template provider-app.`)
-  if (known.kind === "provider-app" && (known.extras?.length || (known.host && known.host !== "later"))) throw new Problem("--extras and --host are for the Full EHR. A phone app uses the services of its server.")
+  if (known.server && known.kind !== "both" && PHONES[known.kind] && !PHONES[known.kind].connects) throw new Problem(`--server is for the Provider app. ${PHONES[known.kind].name} asks your own server through data/source.ts.`)
+  if (PHONES[known.kind] && (known.extras?.length || (known.host && known.host !== "later"))) throw new Problem("--extras and --host are for the Full EHR. A phone app uses the services of its server.")
   if (existsSync(resolve(folder)) && readdirSync(resolve(folder)).some((f) => f !== ".git")) throw new Problem(`${folder} already has files in it. Choose a new folder.`)
   // `known` is asked about nowhere, so the steps are the questions that are left.
   const steps = (a) => questions({ ...known, ...a }, known, about); let answers = known
@@ -218,19 +221,19 @@ async function create(folder, options) {
   const wasAsked = answers !== known
   if (answers.server === "ehr") answers = { ...answers, kind: "both", server: "later" }
   answers = complete(answers, about)
-  const both = answers.kind === "both", web = asked.find((t) => !isPhone(t)) ?? "full-ehr", phone = asked.find(isPhone) ?? "provider-app"
+  const both = answers.kind === "both", web = asked.find((t) => !isPhone(t)) ?? "full-ehr", phone = asked.find(isPhone) ?? (PHONES[answers.kind] ? answers.kind : "provider-app")
   // Nobody saw a question, so this says what was taken.
   if (!wasAsked) { const all = inWords(answers, questions(answers, {}, about)), wide = Math.max(...all.map(([l]) => l.length)); say(`${all.map(([l, v]) => `✓ ${l.padEnd(wide)}  ${v}`).join("\n")}\n`) }
   // Both are read and checked before anything is written.
-  const wanted = [answers.kind !== "provider-app" && [both ? join(folder, "web") : folder, checkTemplate(web, files, { ...options, both })], answers.kind !== "full-ehr" && [both ? join(folder, "phone") : folder, checkTemplate(phone, files, { ...options, both })]].filter(Boolean)
+  const wanted = [!PHONES[answers.kind] && [both ? join(folder, "web") : folder, checkTemplate(web, files, { ...options, both })], answers.kind !== "full-ehr" && [both ? join(folder, "phone") : folder, checkTemplate(phone, files, { ...options, both })]].filter(Boolean)
   const manager = using.name, made = []
   for (const [at, t] of wanted) made.push([at, await makeApp(at, t, files, answers)])
   if (!options["no-install"]) for (const [at, to] of made) { say(`\n> ${manager} install${both ? `   (${slash(at)})` : ""}`); if (!(await run([manager, "install"], to))) throw new Problem(`That didn't work. The files are in ${slash(at)}. Fix the problem above, then run \`${manager} install\` there.`) }
   const wide = Math.max(...wanted.map(([at]) => `cd ${slash(at)}`.length), `${manager} run deploy`.length) + 3, step = (what, why = "") => `  ${why ? what.padEnd(wide) + why : what}`
   say(`\nDone. ${answers.name} is ready.`)
   for (const [at, { target }] of wanted) say(`\n${[step(`cd ${slash(at)}`), ...(options["no-install"] ? [step(`${manager} install`)] : []), step(`${manager} run dev`, target === "native" ? "Scan the code with your phone" : "Open it on this computer"), ...(target !== "native" && answers.host !== "later" ? [step(`${manager} run deploy`, `Run it in ${HOSTS[answers.host].name}, with staff sign-in`)] : [])].join("\n")}`)
-  if (both && answers.server === "later") say(`\nThe phone app opens with made-up patients of its own. To use the web app as its server, put that address in ${slash(join(folder, "phone/.env.local"))}.`)
-  if (answers.extras.length && answers.kind !== "provider-app") say(`\nThe settings for your extras are in ${slash(join(both ? join(folder, "web") : folder, ".env.local"))}, still empty. Until then each one runs as a test, or stays off.`)
+  if (both && answers.server === "later" && PHONES[phoneOf(phone)].connects) say(`\nThe phone app opens with made-up patients of its own. To use the web app as its server, put that address in ${slash(join(folder, "phone/.env.local"))}.`)
+  if (answers.extras.length && !PHONES[answers.kind]) say(`\nThe settings for your extras are in ${slash(join(both ? join(folder, "web") : folder, ".env.local"))}, still empty. Until then each one runs as a test, or stays off.`)
   say(`\nCommit ${both ? "each one" : "it"} to Git now, with the .opensal folder. \`npx @opensal/ui@latest update\` needs both to bring you new versions.`)
   if (wanted[0][1].template.after) say(wanted[0][1].template.after)
 }

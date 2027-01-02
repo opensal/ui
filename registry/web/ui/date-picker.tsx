@@ -39,6 +39,7 @@ function DatePicker({ label, description, value, onValueChange, placeholder = "C
 }
 
 type DateFieldProps = {
+  labelClassName?: string
   label: string
   value?: PlainDate | null
   /** Gets the date, or null while it is empty or not a date yet. A date outside `min` and `max` still comes, with the reason under the field. */
@@ -68,7 +69,7 @@ type DateFieldProps = {
 type EntryProps = DateFieldProps & { yearFirst?: boolean; /** What to say about a good date, beside it and under it. */ about?: (date: PlainDate) => { tag: string; words?: string } | null; problem?: (date: PlainDate) => string; hint?: string }
 
 /** The box both date fields share: type it, paste it, or open the calendar. */
-function DateEntry({ label, value, onValueChange, min, max, description, error, today = todayHere(), locale, order = dateOrder(locale), isDisabled, marks, firstDay, name, autoComplete = "off", disabled, agentSecret, shape, className, yearFirst, about, problem, hint }: EntryProps) {
+function DateEntry({ label, labelClassName, value, onValueChange, min, max, description, error, today = todayHere(), locale, order = dateOrder(locale), isDisabled, marks, firstDay, name, autoComplete = "off", disabled, agentSecret, shape, className, yearFirst, about, problem, hint }: EntryProps) {
   const limits = { order, today, min, max, locale }, [text, setText] = React.useState(typedDate(value, order)), [last, setLast] = React.useState(value || null), [done, setDone] = React.useState(true), [open, setOpen] = React.useState(false), pill = usePill(shape), box = React.useRef<HTMLInputElement>(null), caret = React.useRef<number | null>(null)
   // Somebody else changed it, such as another field of the same form.
   if ((value || null) !== last && value !== undefined) { setLast(value || null); setText(typedDate(value, order)) }
@@ -80,7 +81,7 @@ function DateEntry({ label, value, onValueChange, min, max, description, error, 
   return (
     <ShapeProvider shape={pill ? "pill" : "rounded"}>
       <Field invalid={!!(wrong || error)} agentSecret={agentSecret} className={cn("@container/date min-w-0 text-sm", className)}>
-        <FieldLabel>{label}</FieldLabel>
+        <FieldLabel className={labelClassName}>{label}</FieldLabel>
         <div className="relative">
           <Input ref={box} inputMode="numeric" autoComplete={autoComplete} spellCheck={false} maxLength={30} disabled={disabled} value={text} onChange={type} onBlur={leave} onKeyDown={(e: React.KeyboardEvent) => { if (e.key === "Enter") leave(); if (e.key === "ArrowDown" && e.altKey) { e.preventDefault(); setOpen(true) } }} className={cn("pr-12 tabular-nums", good && "@min-[14rem]/date:pr-32")} />
           {/* The rest of the pattern, so it is always clear what comes next. */}

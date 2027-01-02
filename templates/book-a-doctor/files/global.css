@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "uniwind";
+@import "./components/opensal/theme.css";
+
+@source not "./.opensal";

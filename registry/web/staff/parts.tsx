@@ -8,7 +8,7 @@ import { VISIT_STATE, type Someone, type VisitState } from "../../shared/staff"
 import { cn } from "../lib/utils"
 import { Icon } from "../ui/icon"
 
-export const TINT: Record<Hue, { surface: string; soft: string; text: string }> = { blue: { surface: "bg-blue-surface", soft: "bg-blue-soft", text: "text-blue-foreground" }, violet: { surface: "bg-violet-surface", soft: "bg-violet-soft", text: "text-violet-foreground" }, green: { surface: "bg-green-surface", soft: "bg-green-soft", text: "text-green-foreground" }, amber: { surface: "bg-amber-surface", soft: "bg-amber-soft", text: "text-amber-foreground" }, teal: { surface: "bg-teal-surface", soft: "bg-teal-soft", text: "text-teal-foreground" }, rose: { surface: "bg-rose-surface", soft: "bg-rose-soft", text: "text-rose-foreground" } }
+export const TINT: Record<Hue, { surface: string; soft: string; text: string }> = { blue: { surface: "bg-blue-surface", soft: "bg-blue-soft", text: "text-blue-foreground" }, violet: { surface: "bg-violet-surface", soft: "bg-violet-soft", text: "text-violet-foreground" }, green: { surface: "bg-green-surface", soft: "bg-green-soft", text: "text-green-foreground" }, amber: { surface: "bg-amber-surface", soft: "bg-amber-soft", text: "text-amber-foreground" }, teal: { surface: "bg-teal-surface", soft: "bg-teal-soft", text: "text-teal-foreground" }, rose: { surface: "bg-rose-surface", soft: "bg-rose-soft", text: "text-rose-foreground" }, coral: { surface: "bg-coral-surface", soft: "bg-coral-soft", text: "text-coral-foreground" } }
 export const FOCUS = "outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
 
 /** A round picture of somebody, or their initials. Their name is always beside it. */

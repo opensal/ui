@@ -21,6 +21,7 @@ const HUES: Record<Hue, { bg: string; surface: string; soft: string; solid: stri
   amber: { bg: "bg-amber", surface: "bg-amber-surface", soft: "bg-amber-soft", solid: "bg-amber-solid", text: "text-amber-foreground" },
   teal: { bg: "bg-teal", surface: "bg-teal-surface", soft: "bg-teal-soft", solid: "bg-teal-solid", text: "text-teal-foreground" },
   rose: { bg: "bg-rose", surface: "bg-rose-surface", soft: "bg-rose-soft", solid: "bg-rose-solid", text: "text-rose-foreground" },
+  coral: { bg: "bg-coral", surface: "bg-coral-surface", soft: "bg-coral-soft", solid: "bg-coral-solid", text: "text-coral-foreground" },
 }
 
 /** Something that comes in, once. It is simply there when less motion is asked for. */

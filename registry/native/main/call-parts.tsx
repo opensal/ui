@@ -41,10 +41,10 @@ function Feed({ person, width, lift = 0, office, still, className, children }: {
   )
 }
 /** Your own picture, small. It says so when the camera is off. */
-function SelfView({ self, on, width, height, radius, ring = "outline-on-solid" }: { self: Person; on: boolean; width: number; height: number; radius: number; ring?: string }) {
+function SelfView({ self, on, width, height, radius, home, ring = "outline-on-solid" }: { self: Person; on: boolean; width: number; height: number; radius: number; /** At home, and close to the camera. */ home?: boolean; ring?: string }) {
   return (
     <View className={cn("outline-3", ring)} style={{ width, height, borderRadius: radius }}>
-      <View className="flex-1 overflow-hidden bg-stage-back" style={{ borderRadius: radius }}>{on ? <Feed person={{ ...self, name: "You", drawing: self.drawing ?? DOCTOR }} width={width * 0.62} office still className="flex-1" /> : <View accessible role="img" aria-label="Your camera is off" className="flex-1 items-center justify-center"><Icon icon={VideoOffIcon} size={26} color="onSolid" /></View>}</View></View>
+      <View className="flex-1 overflow-hidden bg-stage-back" style={{ borderRadius: radius }}>{on ? <Feed person={{ ...self, name: "You", drawing: self.drawing ?? DOCTOR }} width={width * (home ? 1 : 0.62)} office={!home} still className="flex-1" /> : <View accessible role="img" aria-label="Your camera is off" className="flex-1 items-center justify-center"><Icon icon={VideoOffIcon} size={26} color="onSolid" /></View>}</View></View>
   )
 }
 

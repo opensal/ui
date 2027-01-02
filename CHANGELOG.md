@@ -4,7 +4,8 @@
 
 Pieces for the apps your patients open.
 
-- Twelve new items in a new group, Patient apps, on the web and in React Native: `intro-page`, `scene`, `doctor-card`, `free-times`, `who-pays`, `visit-ticket`, `care-path`, `body-places`, `plain-result`, `dose-list`, `feeling-scale` and `goal-walk`.
+- Nineteen new items in a new group, Patient apps, on the web and in React Native: `intro-page`, `scene`, `doctor-card`, `free-times`, `who-pays`, `visit-ticket`, `care-path`, `body-places`, `plain-result`, `dose-list`, `feeling-scale`, `goal-walk`, `choice-cards`, `visit-list`, `done-banner`, `insurance-card`, `trend-line`, `waiting-room` and `video-visit`.
+- On a wide window `tab-bar` can stand at the left edge with the words beside the icons: `side="wide"`.
 - New drawings that follow light and dark: a small clinic on a hill, a family with their doctor, and wide landscapes for a tablet or a computer.
 - A new agent skill, `build-an-app-for-patients`.
 

@@ -5,14 +5,14 @@ import { after, before, test } from "node:test"
 import { createServer } from "vite"
 import { start } from "./server.mjs"
 
-const NAMES = ["scene", "visit-ticket", "care-path", "body-places", "free-times", "doctor-card", "plain-result", "dose-list", "who-pays", "feeling-scale", "goal-walk", "intro-page"]
+const NAMES = ["scene", "visit-ticket", "care-path", "body-places", "free-times", "doctor-card", "plain-result", "dose-list", "who-pays", "feeling-scale", "goal-walk", "intro-page", "choice-cards", "visit-list", "done-banner", "insurance-card", "trend-line", "waiting-room", "video-visit"]
 let app, vite, P
 before(async () => { app = await start(); vite = await createServer({ configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } }); P = await vite.ssrLoadModule(resolve("registry/shared/patient.ts")) })
 after(async () => { await vite?.close(); await app?.stop() })
 const open = async (edition, name, { width = 390, dark = false } = {}) => { const p = await app.browser.newPage({ viewport: { width, height: 844 }, reducedMotion: "reduce", hasTouch: width < 1024 }); p.setDefaultTimeout(15000); p.wrong = []; p.on("pageerror", (e) => p.wrong.push(String(e))); p.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) p.wrong.push(m.text()) }); await p.goto(`${app.url}/${edition}/?board=one&name=${name}${dark ? "&dark" : ""}`); await p.locator("h1, h2, h3, p, button").first().waitFor(); return p }
 const done = async (p) => { assert.deepEqual(p.wrong, []); await p.close() }
 
-for (const edition of ["sdk", "base"]) for (const dark of [false, true]) test(`${edition}: all twelve fit and can be pressed in ${dark ? "dark" : "light"} mode, from a small phone to a computer`, async () => {
+for (const edition of ["sdk", "base"]) for (const dark of [false, true]) test(`${edition}: all of them fit and can be pressed in ${dark ? "dark" : "light"} mode, from a small phone to a computer`, async () => {
   const wrong = []
   for (const width of [320, 390, 820, 1440]) for (const name of NAMES) {
     const p = await open(edition, name, { width, dark })
