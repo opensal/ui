@@ -1,4 +1,5 @@
 {
+  "0.14.1": "Skip stays skipped in a slow browser",
   "0.14.0": "Two apps for patients: Book a doctor, and a Patient portal",
   "0.13.0": "Put your clinic app in Docker with one command",
   "0.12.0": "Start an app by answering a few questions",
