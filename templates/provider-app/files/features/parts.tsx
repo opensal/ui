@@ -1,4 +1,3 @@
-import Constants from "expo-constants"
 import * as React from "react"
 import { ScrollView, useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -13,6 +12,7 @@ import { Button } from "@/components/opensal/ui/button"
 import { Icon } from "@/components/opensal/ui/icon"
 import { Skeleton } from "@/components/opensal/ui/skeleton"
 import { Text } from "@/components/opensal/ui/text"
+import app from "@/app.json"
 import { connected } from "@/data"
 import type { FaceName } from "@/data/source"
 import { useOnline } from "@/lib/online"
@@ -20,7 +20,7 @@ import { useSession } from "@/lib/session"
 import type { Asked } from "@/lib/use-ask"
 
 /** Your clinic: what the app is called, from app.json, and the number for what can't wait. */
-export const CLINIC = { app: Constants.expoConfig?.name ?? "Provider app", phone: "555 010 0100", line: "Everyone you care for, in one place." }
+export const CLINIC = { app: app.expo.name, phone: "555 010 0100", line: "Everyone you care for, in one place." }
 
 /** Your logo. On a filled panel it is white. */
 export function Logo({ size = 28, white }: { size?: number; white?: boolean }) {

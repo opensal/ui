@@ -43,6 +43,8 @@ Or one for phones and tablets, in Expo:
 npx @opensal/ui@latest create my-provider-app --template provider-app
 ```
 
+`book-a-doctor` and `patient-portal` are two more, for the people you care for.
+
 It asks for a name, colors, a font and extra services. Leave `--template` out and it asks what to make too. With `-y` it asks nothing, and `--name`, `--theme`, `--typeface`, `--extras`, `--app-id`, `--server` and `--host` give the answers.
 
 With pnpm it is `pnpm dlx @opensal/ui@latest`, with Bun `bunx @opensal/ui@latest`, and with Yarn 2 or later `yarn dlx @opensal/ui@latest`. The tool adds packages with the one your project uses.
@@ -64,11 +66,12 @@ Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https
 | --- | --- |
 | **A fitness or wellness app** | [Steps](https://opensal.dev/react-native/steps-app), [gym](https://opensal.dev/react-native/gym-app), [food](https://opensal.dev/react-native/food-app), [meditation](https://opensal.dev/react-native/meditation-app), [yoga](https://opensal.dev/react-native/yoga-app): thirteen phone apps with motion |
 | **Telehealth** | [A video visit](https://opensal.dev/docs/build/video-visits) with notes and messages beside the call, and [booking](https://opensal.dev/components/booking) |
-| **A patient portal** | [Intake forms](https://opensal.dev/docs/build/intake-forms), [lab results](https://opensal.dev/components/lab-results), [consent](https://opensal.dev/components/consent) and [eSignature](https://opensal.dev/docs/build/esignature) |
+| **A patient portal** | [The Patient portal app](https://opensal.dev/docs/build/patient-portal), from one command. Or its parts: [intake forms](https://opensal.dev/docs/build/intake-forms), [lab results](https://opensal.dev/components/lab-results), [consent](https://opensal.dev/components/consent) and [eSignature](https://opensal.dev/docs/build/esignature) |
 | **A pharmacy app** | [Refills and pickup](https://opensal.dev/react-native/pharmacy-app), and [prescriptions](https://opensal.dev/components/prescriptions) |
 | **Billing or insurance software** | [The CMS-1500 claim form](https://opensal.dev/docs/build/cms-1500-claims), [coverage](https://opensal.dev/components/patient-insurance) and [enrollment](https://opensal.dev/components/provider-enrollment) |
 | **A dashboard or remote monitoring** | [Eleven charts](https://opensal.dev/components#charts) you can read by keyboard or as a table |
 | **An EHR or clinic software** | [A patient chart](https://opensal.dev/docs/build/patient-chart), screens for eight specialties, or [the whole app](https://opensal.dev/templates/full-ehr) from one command |
+| **An app to find and book a doctor** | [The Book a doctor app](https://opensal.dev/docs/build/book-a-doctor), for phones, tablets and the browser, from one command |
 | **A phone app for providers** | [The provider app](https://opensal.dev/docs/build/provider-app), for phones and tablets, from one command |
 | **An AI agent for health** | [An agent bridge](https://opensal.dev/docs/build/ai-agents) that asks a person before it saves |
 
@@ -84,7 +87,7 @@ Set-up for [Next.js](https://opensal.dev/docs/installation/nextjs), [Vite](https
 
 | Command | What it does |
 |---|---|
-| `npx @opensal/ui create <folder> --template full-ehr` | Starts a whole app from a template, in a new folder. `provider-app` is the one for phones and tablets. A preview, with made-up people |
+| `npx @opensal/ui create <folder> --template full-ehr` | Starts a whole app from a template, in a new folder. `provider-app`, `book-a-doctor` and `patient-portal` are for phones and tablets. A preview, with made-up people |
 | `npx @opensal/ui init` | Finds out what kind of project it is, writes the colors, loads the typeface and adds two lines to your CSS file |
 | `npx @opensal/ui init --typeface <name>` | Changes the typeface, at the start or later: `figtree` (what you get if you say nothing), `hanken-grotesk`, `sn-pro`, `geist`, or `none` to load your own |
 | `npx @opensal/ui init --theme <name>` | Changes the colors, light and dark, at the start or later: `sand`, `ocean`, `forest`, `grape`, `terminal`, `editorial`, or `default` |

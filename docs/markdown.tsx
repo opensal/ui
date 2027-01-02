@@ -160,7 +160,7 @@ function homePage() {
 function templatePage() {
   return [
     "An open source EHR template for Next.js, with sign-in, a patient chart, visits, telehealth, billing and reports. The code is yours, and so are the updates.", "> It is a preview that runs on made-up people. It is not for real patients yet.",
-    "## Create it", fence(CREATE, "bash"), `Then read ${link("the guide", "/docs/build/full-ehr-app")} to connect your own records and services. For phones and tablets there is ${link("the provider app", "/docs/build/provider-app")}.`,
+    "## Create it", fence(CREATE, "bash"), `Then read ${link("the guide", "/docs/build/full-ehr-app")} to connect your own records and services. For phones and tablets there are ${link("the provider app", "/docs/build/provider-app")}, ${link("Book a doctor", "/docs/build/book-a-doctor")} and ${link("the Patient portal", "/docs/build/patient-portal")}.`,
     "## Its sections", bullets(TEMPLATE.map((s) => `**${s.name}**: ${s.detail}`)), "## Why it holds up", bullets(TEMPLATE_REASONS.map((r) => `**${r.title}**: ${r.detail}`)), ...LISTS.flatMap((l) => [`## ${l.title}`, bullets(l.items)]),
   ]
 }

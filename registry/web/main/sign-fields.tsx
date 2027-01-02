@@ -32,7 +32,7 @@ type SignFieldsScreenProps = {
   onUndo?: () => void
   onBack: () => void
 }
-const EDGE: Record<Hue, string> = { blue: "border-primary", violet: "border-violet", green: "border-green", amber: "border-amber", teal: "border-teal", rose: "border-rose" }, FILL: Record<Hue, string> = { blue: "bg-primary", violet: "bg-violet", green: "bg-green", amber: "bg-amber-foreground", teal: "bg-teal-solid", rose: "bg-rose-solid" }
+const EDGE: Record<Hue, string> = { blue: "border-primary", violet: "border-violet", green: "border-green", amber: "border-amber", teal: "border-teal", rose: "border-rose", coral: "border-coral" }, FILL: Record<Hue, string> = { blue: "bg-primary", violet: "bg-violet", green: "bg-green", amber: "bg-amber-foreground", teal: "bg-teal-solid", rose: "bg-rose-solid", coral: "bg-coral-solid" }
 const ZOOMS = [0.75, 1, 1.25, 1.5]
 
 /** Prepare a document: pick a person, put their fields on the page, and see what is still missing. */

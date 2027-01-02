@@ -213,5 +213,18 @@
   "sign-words-screen": ["The signature starts empty, and only a person can sign.", "Nothing moves by itself when the device asks for less motion."],
   "cookie-choice": ["Both answers look the same, and nothing is chosen for anybody.", "Only a person can answer, never an AI agent.", "It doesn't take the focus, and the page works while it waits."],
   "sign-together-screen": ["A handed over screen covers the whole app, and shows only what that person signs.", "Only a person can sign, and nobody can sign before their turn."],
-  "sample-data": ["The dashed edge never stands alone: the words “Sample data” are always there too.", "It hides nothing by itself. Your server has to leave sample data out when the patients are real."]
+  "sample-data": ["The dashed edge never stands alone: the words “Sample data” are always there too.", "It hides nothing by itself. Your server has to leave sample data out when the patients are real."],
+  "free-times": ["It shows only the times your server gave. It never makes one up, and a part of the day with no time is left out.", "No time is chosen for the person."],
+  "plain-result": ["The words come from your clinic. It never decides by itself that a result is good or bad.", "The usual range is the lab’s own, and it is written out as well as drawn."],
+  "dose-list": ["Nothing is ticked ahead of time. Only a person can say what they took, and they can take it back.", "It records what somebody took. It can’t order or change a medicine."],
+  "who-pays": ["The amounts come from your server already written out. It adds nothing up."],
+  "feeling-scale": ["Nothing is chosen for the person, and only a person can answer.", "Every face has a word."],
+  "body-places": ["Every place on the drawing is also a button with words, so nobody has to find a dot."],
+  "care-path": ["What is done, next and later is said in words to a screen reader, not only shown in color."],
+  "choice-cards": ["Nothing is chosen for the person."],
+  "sign-box": ["It starts empty. Only a person can sign or tick."],
+  "waiting-room": ["Nobody can join until the clinician let them in."],
+  "video-visit": ["Every button says in words whether it is on, and the picture says so when the camera is off."],
+  "insurance-card": ["It shows what you pass and keeps nothing."],
+  "trend-line": ["It shows the values as they are, in your words. It says nothing about whether they are good."]
 }

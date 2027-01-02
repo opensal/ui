@@ -32,6 +32,8 @@ export const LEADS: Record<string, string> = {
   "/docs/mcp/skills": "Step by step playbooks for the jobs that go wrong most often, for your coding agent to follow.",
   "/docs/build/full-ehr-app": "The Full EHR template is a complete Next.js app made with these components, from sign-in to reports.",
   "/docs/build/provider-app": "The Provider app template is a complete Expo app for doctors, nurse practitioners and other providers. It fits a phone and a tablet, light and dark.",
+  "/docs/build/book-a-doctor": "The Book a doctor template is a complete Expo app where people find a doctor and book a visit. It fits a phone, a tablet and a computer, light and dark.",
+  "/docs/build/patient-portal": "The Patient portal template is a complete Expo app where patients see their own record and do what comes before a visit. It fits a phone, a tablet and a computer, light and dark.",
   "/docs/build/patient-chart": "Put a patient’s record on one page, with the parts that matter first and the rules already in them.",
   "/docs/build/intake-forms": "Ask a patient what you need to know before the visit, on their own phone, without choosing any answer for them.",
   "/docs/build/video-visits": "A telehealth visit with your notes beside it, on the video service you choose.",

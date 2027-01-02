@@ -31,6 +31,7 @@ function DatePicker({ label, description, value, onValueChange, placeholder = "C
 }
 
 type DateFieldProps = {
+  labelClassName?: string
   label: string
   value?: PlainDate | null
   /** Gets the date, or null while it is empty or not a date yet. A date outside `min` and `max` still comes, with the reason under the field. */
@@ -58,7 +59,7 @@ type DateFieldProps = {
 type EntryProps = DateFieldProps & { yearFirst?: boolean; about?: (date: PlainDate) => { tag: string; words?: string } | null; problem?: (date: PlainDate) => string; hint?: string }
 
 /** The box both date fields share: type it with the number keys, or open the calendar. */
-function DateEntry({ label, value, onValueChange, min, max, description, error, today = todayHere(), order = "mdy", isDisabled, marks, firstDay, autoComplete = "off", disabled, agentSecret, shape, className, bottomInset, yearFirst, about, problem, hint }: EntryProps) {
+function DateEntry({ label, labelClassName, value, onValueChange, min, max, description, error, today = todayHere(), order = "mdy", isDisabled, marks, firstDay, autoComplete = "off", disabled, agentSecret, shape, className, bottomInset, yearFirst, about, problem, hint }: EntryProps) {
   const limits = { order, today, min, max }, [text, setText] = React.useState(typedDate(value, order)), [last, setLast] = React.useState(value || null), [done, setDone] = React.useState(true), [open, setOpen] = React.useState(false), [wide, setWide] = React.useState(false), pill = usePill(shape)
   // Somebody else changed it, such as another field of the same form.
   if ((value || null) !== last && value !== undefined) { setLast(value || null); setText(typedDate(value, order)) }
@@ -69,7 +70,7 @@ function DateEntry({ label, value, onValueChange, min, max, description, error, 
   return (
     <ShapeProvider shape={pill ? "pill" : "rounded"}>
       <Field invalid={!!(wrong || error)} agentSecret={agentSecret} className={className}>
-        <FieldLabel>{label}</FieldLabel>
+        <FieldLabel className={labelClassName}>{label}</FieldLabel>
         <View className="justify-center" onLayout={(e) => setWide(e.nativeEvent.layout.width >= 224)}>
           <Input inputMode="numeric" autoComplete={autoComplete} autoCorrect={false} maxLength={10} placeholder={datePattern(order)} editable={!disabled} value={text} onChangeText={type} onBlur={leave} className="pr-13" />
           {good && wide && <View aria-hidden className={cn("pointer-events-none absolute right-13", good.words && "rounded-full bg-accent px-2.5 py-0.5")}><Text className={cn("text-[13px]/5", good.words ? "font-semibold text-accent-foreground" : "text-muted-foreground")}>{good.tag}</Text></View>}

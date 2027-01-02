@@ -1,6 +1,6 @@
 // Every page has an address of its own, and its own HTML. Nothing after a # decides what a page is.
 import { AdjustIcon, AgentIcon, CompassIcon, HeartPulseIcon, RefreshIcon, SmartphoneIcon, UserCircleIcon } from "@/components/opensal/shared/app-icons"
-import { DownloadIcon, EditIcon, FileIcon, HomeIcon, LinkIcon, LockIcon, MessageIcon, MoonIcon, SunIcon, UserIcon, type IconShape } from "@/components/opensal/shared/icons"
+import { CalendarIcon, DownloadIcon, EditIcon, FileIcon, HomeIcon, LinkIcon, LockIcon, MessageIcon, MoonIcon, SunIcon, UserIcon, type IconShape } from "@/components/opensal/shared/icons"
 import { BrowserIcon, CodeIcon, ColumnsIcon } from "@/components/opensal/shared/main-icons"
 import { toolPath, TOOLS_LIST } from "./coding-tools"
 import { DOCS, WEB } from "./content"
@@ -39,6 +39,8 @@ export const SECTIONS: Section[] = [
   { title: "Build", file: "build", pages: [
     { path: "/docs/build/full-ehr-app", title: "Full EHR app", icon: HomeIcon, detail: "A whole clinic, from one command." },
     { path: "/docs/build/provider-app", title: "Provider app for phones", icon: SmartphoneIcon, detail: "Phones and tablets, in Expo." },
+    { path: "/docs/build/book-a-doctor", title: "Book a doctor app", icon: CalendarIcon, detail: "Find a doctor and book a visit." },
+    { path: "/docs/build/patient-portal", title: "Patient portal app", icon: UserIcon, detail: "Patients see their own record." },
     { path: "/docs/build/staff-sign-in", title: "Staff sign-in", icon: LockIcon, detail: "Two steps, rights and a log." },
     { path: "/docs/build/patient-chart", title: "Patient chart", icon: UserIcon, detail: "The record on one page." },
     { path: "/docs/build/intake-forms", title: "Intake forms", icon: EditIcon, detail: "Ask before the visit." },
