@@ -200,4 +200,48 @@ function AgentsInApp() {
     <P>A tick box, switch or select that saves as soon as it changes needs an `agentConfirm` too, because an agent may fill in fields freely. Write `agentConfirm` so a person knows exactly what will happen, with the names and numbers in it. React Native has no agent support yet, so there only a person can press anything.</P>
   </>
 }
-export default { "/docs/build/full-ehr-app": WholeApp, "/docs/build/provider-app": ProviderApp, "/docs/build/staff-sign-in": StaffSignIn, "/docs/build/patient-chart": PatientChart, "/docs/build/intake-forms": Intake, "/docs/build/video-visits": Video, "/docs/build/esignature": Signing, "/docs/build/cms-1500-claims": Claims, "/docs/build/ai-agents": AgentsInApp } as Record<string, () => React.ReactNode>
+/** What the two apps for patients have in common: the same way to make, connect and update them. */
+type Guide = { name: string; folder: string; shots: [string, string][]; tone: string; first: string; has: string[]; wide: string; wideSays: string; server: string; yours: string[]; safety: string[]; parts: string[] }
+function AppGuide({ name, folder, shots, tone, first, has, wide, wideSays, server, yours, safety, parts }: Guide) {
+  return <>
+    <div className={`flex h-95 items-start justify-center gap-6 overflow-hidden rounded-[26px] px-6 pt-9 md:h-120 ${tone}`}>{shots.map(([n, says], i) => <DeviceFrame key={n} className={`w-55 shrink-0 ${["", "max-sm:hidden", "max-[1439px]:hidden"][i]}`}><Both src={(t) => `${name}/${n}-${t}.webp`} alt={`${says}, with made-up people`} width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div>
+    <H2>Create it</H2>
+    <Run label="A new app">{`npx @opensal/ui@latest create ${folder} --template ${name}\ncd ${folder}\nnpm run dev`}</Run>
+    <P>It asks for the name, and for the id your app will have in the app stores, such as `com.myclinic.app`. That id can’t change after the first release. With `-y` it asks nothing.</P>
+    <P>{first}</P>
+    <P>It is a preview with made-up people, and not for real patients. Before you use it for care you need your own server with real records, and a clinical, a security and a legal review.</P>
+    <H2>What is in it</H2>
+    <List items={has} />
+    <H2>On a tablet and a computer</H2>
+    <Both src={(t) => `${name}/tablet-${t}.webp`} alt={`${wideSays}, with made-up people`} width={1180} height={820} className="h-auto w-full rounded-[22px] border border-border" />
+    <P>{wide}</P>
+    <H2>Connect your server</H2>
+    <P>{server}</P>
+    <List items={yours} />
+    <H2>What it does for safety</H2>
+    <List items={safety} />
+    <H2>Its parts</H2>
+    <P>Every screen is made of components you can also add one by one.</P>
+    <Uses names={parts} />
+    <H2>New versions</H2>
+    <P>Commit your work, look first, then update. Your changes and ours are combined.</P>
+    <Run>{`npx @opensal/ui@latest update --dry-run\nnpx @opensal/ui@latest update`}</Run>
+  </>
+}
+const BookADoctor = () => <AppGuide name="book-a-doctor" folder="my-booking-app" tone="bg-blue-surface" shots={[["home", "The first screen, with what to look for"], ["doctor", "A doctor with their free times and prices"], ["booked", "A visit that is booked"]]}
+  first="Scan the code with a phone, or open it in a simulator or a browser. People can look around without signing in. To book, any email and any six numbers work."
+  has={["First pages that ask who they look after, where they are, who pays and when they can go. Each can be skipped.", "Finding a doctor by name, by what hurts or by kind, in a list or on a map, with filters.", "A doctor’s prices, free times, languages, and what it is like to go in.", "Booking in a few steps, for themselves or for somebody they look after. When somebody was faster, it offers the closest times.", "Changing or cancelling a visit, questions before it, a video visit, the summary and the receipt.", "Saved doctors, notifications, insurance, look, language, and deleting the account."]}
+  wide="The places move to the left edge, and doctors stand beside each other. On a computer the map stays beside the list." wideSays="Doctors with their free times on a tablet"
+  server="The screens ask only `data/source.ts`, and your own server answers. Write the same functions, and return them from `data/index.ts`."
+  yours={["Your server adds up every price. The app only shows it.", "A booking comes with a key, so the same one sent twice is booked once.", "Put your own map in `features/map.tsx`, and your video call in `features/video.tsx`.", "A real build has no made-up people in it. Until it has a server, it stops."]}
+  safety={["For chest pain, trouble breathing or heavy bleeding it says to call the emergency number, before somebody books.", "What they chose stays in the phone’s memory, and is gone when the app closes.", "A calendar entry says only “Appointment”."]}
+  parts={["intro-page", "doctor-card", "free-times", "who-pays", "visit-ticket", "choice-cards", "feeling-scale", "visit-list", "done-banner", "insurance-card", "waiting-room", "scene"]} />
+const PatientPortal = () => <AppGuide name="patient-portal" folder="my-patient-portal" tone="bg-teal-surface" shots={[["home", "The path to the next visit, and what to do now"], ["health", "A body with the parts of the record around it"], ["result", "A test result in plain words"]]}
+  first="Scan the code with a phone, or open it in a simulator or a browser. Any email and any six numbers let you in."
+  has={["First pages with the code from the clinic, a passkey, family and notifications.", "Home: the path to the next visit, one thing to do next, and today’s medicines.", "Booking, checking in before the visit, signing a form, a video visit, and the summary after it.", "Results in plain words, medicines and refills, allergies, vaccines, measurements, a care plan and documents.", "Messages with the care team, bills and receipts, the insurance card, and forms.", "Family, sharing, who opened the record, a copy of it, and asking for a correction."]}
+  wide="The places move to the left edge. On a computer they have their words, and a page with a lot on it has two columns." wideSays="The first screen of the portal on a tablet"
+  server="The screens ask only `data/source.ts`, and your own server answers. Write the same functions, and return them from `data/index.ts`."
+  yours={["Your server decides who may see what, and writes down who looked.", "The words about a result, such as “a little high”, come from your clinic. The app never decides what a number means.", "Your payment company takes the card. Card numbers never go through the app or your server.", "A real build has no made-up people in it. Until it has a server, it stops."]}
+  safety={["It locks after 5 minutes, and nobody can see or read what is behind the lock.", "It keeps no records on the device.", "Only a person signs a form or agrees to something.", "A notification never says anything about health.", "Somebody who looks after another person opens one record at a time, and the app always says whose it is."]}
+  parts={["care-path", "body-places", "plain-result", "trend-line", "dose-list", "goal-walk", "sign-box", "visit-ticket", "feeling-scale", "insurance-card", "waiting-room", "intro-page"]} />
+export default { "/docs/build/full-ehr-app": WholeApp, "/docs/build/provider-app": ProviderApp, "/docs/build/book-a-doctor": BookADoctor, "/docs/build/patient-portal": PatientPortal, "/docs/build/staff-sign-in": StaffSignIn, "/docs/build/patient-chart": PatientChart, "/docs/build/intake-forms": Intake, "/docs/build/video-visits": Video, "/docs/build/esignature": Signing, "/docs/build/cms-1500-claims": Claims, "/docs/build/ai-agents": AgentsInApp } as Record<string, () => React.ReactNode>

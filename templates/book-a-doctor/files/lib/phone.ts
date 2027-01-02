@@ -5,7 +5,8 @@ import { Platform, Share } from "react-native"
 import { toast } from "@/components/opensal/ui/toast"
 
 const digits = (phone: string) => phone.replace(/[^\d+]/g, "")
-const open = async (url: string, sorry: string) => { try { await Linking.openURL(url) } catch { toast.error(sorry) } }
+/** In a browser a website opens next to the app, so nobody loses their place. */
+const open = async (url: string, sorry: string) => { try { if (Platform.OS === "web" && url.startsWith("https:")) return void window.open(url, "_blank", "noopener"); await Linking.openURL(url) } catch { toast.error(sorry) } }
 
 export const copy = async (text: string, said: string) => { try { await Clipboard.setStringAsync(text); toast.success(said) } catch { toast.error("It was not copied. Press and hold the words instead.") } }
 export const call = (phone: string) => open(`tel:${digits(phone)}`, `This device can’t call. The number is ${phone}.`)

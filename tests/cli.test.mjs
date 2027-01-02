@@ -166,6 +166,7 @@ async function press(keys, { known = {}, columns = 90, rows = 40 } = {}) {
 test("Enter all the way makes the usual app, and every question fits the kind of app", async () => {
   const web = await press(Array(7).fill("enter")); assert.deepEqual(Q.complete(web.answers, ABOUT), { kind: "full-ehr", server: "later", host: "later", theme: "default", typeface: "figtree", extras: [], id: "com.myclinic.app", name: "My Clinic" }); assert.match(web.drawn, /1 of 7/); assert.doesNotMatch(web.drawn, /app stores/)
   const phone = await press(["down", "enter", "down", "enter", ...Array(5).fill("enter")]); assert.equal(phone.answers.kind, "provider-app"); assert.equal(phone.answers.server, "later"); assert.match(phone.drawn, /This can’t change after the first release/); assert.doesNotMatch(phone.drawn, /Add anything else/)
+  for (const [n, kind] of [[2, "book-a-doctor"], [3, "patient-portal"]]) { const r = await press([...Array(n).fill("down"), ...Array(7).fill("enter")]); assert.equal(r.answers.kind, kind); assert.match(r.drawn, /This can’t change after the first release/); assert.doesNotMatch(r.drawn, /Add anything else|address of your/) }
   const both = await press(["up", ...Array(8).fill("enter")]); assert.equal(both.answers.kind, "both"); assert.match(both.drawn, /app stores/); assert.match(both.drawn, /Add anything else/)
 })
 test("an answer can be typed, ticked, changed and gone back to, and a flag is never asked about", async () => {

@@ -39,6 +39,7 @@
     "check:tool": "node scripts/check-tool.mjs",
     "check:template": "node scripts/check-template.mjs",
     "check:provider-app": "node scripts/check-provider-app.mjs",
+    "check:patient-apps": "node scripts/check-patient-apps.mjs",
     "check:docker": "node scripts/check-docker.mjs",
     "check:connected": "node scripts/check-connected.mjs",
     "check:sign-in": "node scripts/check-sign-in.mjs",

@@ -20,6 +20,10 @@ export const LISTS = [
   { title: "Ready to run", icon: CheckCircleIcon, tone: "text-status-normal", items: ["Every page, on phones, tablets and wide screens, light and dark.", "Video, card payments and claims, each with a test mode.", "Updates that combine our changes with yours.", "A log of who opened and changed what."] },
   { title: "Yours to add", icon: ArrowRightIcon, tone: "text-accent-foreground", items: ["Your records, and a database for the sign-in.", "Your own keys for video, payments and claims.", "A review by a clinician and a security expert.", "E-prescribing stays in practice mode until you connect a certified service."] },
 ]
+const PATIENT_APPS = [
+  { name: "book-a-doctor", title: "Book a doctor", about: "People find a doctor near them, see the price and the free times, and book.", link: "See Book a doctor", tone: "bg-blue-surface", shots: ["home", "doctor"] },
+  { name: "patient-portal", title: "Patient portal", about: "Patients check in, read their results in plain words, write to you and pay.", link: "See the Patient portal", tone: "bg-teal-surface", shots: ["home", "health"] },
+]
 export default function Template() {
   const [paused, setPaused] = React.useState(false), top = useArrive<HTMLElement>(0)
   return <>
@@ -37,6 +41,10 @@ export default function Template() {
     </section>)}
     <section className={cn(WRAP, GAP)}>
       <Rise className="flex flex-col items-center gap-8 overflow-hidden rounded-[32px] bg-violet-surface px-6 pt-9 md:flex-row md:justify-between md:gap-14 md:px-14 md:pt-14"><div className="max-w-110 md:pb-14"><p className="font-semibold text-violet-foreground">Provider app</p><h2 className="mt-2.5 text-[clamp(30px,3.2vw,38px)]/[1.1] font-semibold tracking-[-1px] text-balance">And one for their phones</h2><p className="mt-3 text-[17px]/6.5 text-pretty text-muted-foreground md:text-lg/7">An Expo app for your doctors and other providers, on phones and tablets: charts, results, visits, messages and refills. It has a template of its own.</p><a href="/docs/build/provider-app" className={cn(pill("card"), "mt-5")}>See the provider app</a></div><div className="flex h-75 items-start gap-6 md:h-105">{["today", "chart"].map((n, i) => <DeviceFrame key={n} className={`w-55 shrink-0 ${i ? "max-lg:hidden" : ""}`}><Both src={(t) => `provider-app/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div></Rise>
+    </section>
+    <section className={cn(WRAP, GAP)}>
+      <Head eyebrow="For your patients" first="Two apps" second="for the people you care for.">Each is a template of its own, for phones, tablets and the browser.</Head>
+      <div className="mt-10 grid gap-4.5 md:grid-cols-2">{PATIENT_APPS.map((a, i) => <Rise key={a.name} n={i} className={cn("flex flex-col items-center overflow-hidden rounded-[32px] px-7 pt-9", a.tone)}><h3 className="text-[26px]/8 font-semibold tracking-[-0.5px]">{a.title}</h3><p className="mt-2 max-w-100 text-center text-pretty text-muted-foreground">{a.about}</p><a href={`/docs/build/${a.name}`} className={cn(pill("card"), "mt-5")}>{a.link}</a><div className="mt-8 flex h-85 items-start gap-6">{a.shots.map((n, j) => <DeviceFrame key={n} className={`w-55 shrink-0 ${j ? "max-lg:hidden" : ""}`}><Both src={(t) => `${a.name}/${n}-${t}.webp`} alt="" width={780} height={1688} className="h-auto w-full" /></DeviceFrame>)}</div></Rise>)}</div>
     </section>
     <section className={cn(WRAP, GAP)}>
       <Head eyebrow="Before you go live" first="What’s ready," second="and what’s yours to do.">It runs with made-up people from the first minute. It is a preview, not for real patients yet.</Head>

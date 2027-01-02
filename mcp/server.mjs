@@ -17,7 +17,7 @@ const INPUT = {
   clinikapi_rules: {},
   safety_checklist: { names: z.array(name).max(20).optional() },
   get_skill: { name: z.string().max(60).optional() },
-  get_template: { name: z.string().max(60).optional().describe("full-ehr for a Next.js app, or provider-app for a phone and tablet app in Expo. Leave it out for full-ehr") },
+  get_template: { name: z.string().max(60).optional().describe("full-ehr for a Next.js app, or a phone and tablet app in Expo: provider-app for clinicians, book-a-doctor or patient-portal for patients. Leave it out for full-ehr") },
   find_guide: { query: z.string().max(120).optional().describe("Leave it out for every guide") },
   whats_new: { since: z.string().max(20).optional().describe("The version the project has now, like 0.7.0") },
 }

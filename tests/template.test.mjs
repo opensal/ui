@@ -44,6 +44,17 @@ test("the provider app is made for phones, keeps its own fonts, and has no key, 
   // Passkeys wait for somebody to turn them on, in the app and on the iPhone's own list.
   assert.match(server, /const PASSKEYS = process\.env\.EXPO_PUBLIC_PASSKEYS === "yes"/); assert.match(made.sources[made.files["app.config.ts"]], /if \(!on \|\| !server\?\.startsWith\("https:\/\/"\)\) return app/)
 })
+test("the apps for patients keep nothing, ask no server by themselves, have no made-up people in a real build, and share the same files", () => {
+  const all = ["book-a-doctor", "patient-portal"].map((name) => {
+    const r = tool(box, "create", name, "--template", resolve(`dist/templates/${name}`), "--yes", "--no-install"); assert.ok(r.ok, r.text); const app = join(box, name), s = tool(app, "status", "--strict"); assert.ok(s.ok, s.text); assert.match(s.text, new RegExp(`Made from ${name}`))
+    const made = JSON.parse(readFileSync(`dist/templates/${name}/template.json`, "utf8")); for (const [path, id] of Object.entries(made.files)) if (/\.tsx?$/.test(path)) { const text = made.sources[id]; assert.doesNotMatch(text, /AsyncStorage|localStorage|sessionStorage|expo-sqlite|expo-secure-store|console\.|\bfetch\(/, path); assert.doesNotMatch(text, /#[0-9a-f]{6}\b/i, path) }
+    // Any six numbers open the made-up record, so it is off unless somebody asks for it.
+    const index = made.sources[made.files["data/index.ts"]]; assert.match(index, /__DEV__ \|\| process\.env\.EXPO_PUBLIC_SAMPLE === "yes"/); assert.match(index, /source: Source = only\(sample\)/)
+    assert.deepEqual([...new Set(Object.values(made.sources).flatMap((t) => t.match(/EXPO_PUBLIC_[A-Z]\w*/g) ?? []))].sort(), ["EXPO_PUBLIC_SAMPLE", "EXPO_PUBLIC_TODAY"]); return (path) => made.sources[made.files[path]]
+  })
+  for (const path of ["features/parts.tsx", "features/conversation.tsx", "features/map.tsx", "features/broken.tsx", "lib/days.ts", "lib/use-ask.ts", "lib/online.tsx", "lib/look.ts", "lib/phone.ts", "lib/go.ts", "lib/calendar.ts", "lib/calendar.web.ts", "lib/calendar-entry.ts", "lib/paper.ts", "lib/paper.web.ts", "lib/paper-page.ts"]) { assert.ok(all[0](path), path); assert.equal(all[0](path), all[1](path), `${path} is the same in both`) }
+  for (const [flag, value] of [["--server", "https://ehr.example.com"], ["--extras", "video"]]) assert.ok(!tool(box, "create", "no-such", "--template", resolve("dist/templates/patient-portal"), flag, value, "--no-install").ok, flag)
+})
 test("the answers end up in the app: its name, its id, its look and the settings it needs, and no key", () => {
   const PHONE = resolve("dist/templates/provider-app"), r = tool(box, "create", "both-apps", "--template", `${REAL},${PHONE}`, "--name", "A & B’s Clinic", "--theme", "sand", "--typeface", "hanken-grotesk", "--extras", "video,claims", "--server", "https://ehr.example.com/", "--no-install"); assert.ok(r.ok, r.text); assert.match(r.text, /✓ Building +Both/)
   const web = join(box, "both-apps/web"), phone = join(box, "both-apps/phone"), env = read(web, ".env.local"), app = JSON.parse(read(phone, "app.json")).expo, layout = read(phone, "app/_layout.tsx")

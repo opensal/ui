@@ -1,4 +1,4 @@
-# Builds the Expo example and runs it on an Android emulator and an iPhone simulator, and builds the Provider app for both. It takes about 45 minutes, so it
+# Builds the Expo example and runs it on an Android emulator and an iPhone simulator, and builds the apps of our phone templates for both. It takes about 45 minutes, so it
 # runs by hand from the Actions tab, or on a branch whose name starts with try/phones.
 name: Phones
 
@@ -59,17 +59,16 @@ jobs:
         if: always()
         with: { name: ios, path: apps/expo-example/shots }
 
-  # The Provider app has native code the example doesn't: the secure store and the passkeys.
-  provider-app:
-    name: "Provider app, ${{ matrix.on }}"
-    runs-on: ${{ matrix.machine }}
+  # The templates have native code the example doesn't: the secure store, passkeys, the calendar, the camera and notifications.
+  templates:
+    name: "${{ matrix.template }}, ${{ matrix.on }}"
+    runs-on: ${{ matrix.on == 'iPhone' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { on: Android, machine: ubuntu-latest }
-          - { on: iPhone, machine: macos-latest }
+        template: [provider-app, book-a-doctor, patient-portal]
+        on: [Android, iPhone]
     defaults:
       run:
         working-directory: .
@@ -77,6 +76,7 @@ jobs:
       EXPO_NO_TELEMETRY: "1"
       EXPO_PUBLIC_SERVER: https://ehr.example.com
       EXPO_PUBLIC_PASSKEYS: "yes"
+      TEMPLATE: ${{ matrix.template }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -87,12 +87,14 @@ jobs:
         if: matrix.on == 'Android'
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci && npm run mcp:build && npm run templates
-      - run: mkdir ../made && cd ../made && node "$GITHUB_WORKSPACE/cli/opensal.mjs" create my-provider-app --template "$GITHUB_WORKSPACE/dist/templates/provider-app"
+      - run: mkdir ../made && cd ../made && node "$GITHUB_WORKSPACE/cli/opensal.mjs" create my-app --template "$GITHUB_WORKSPACE/dist/templates/$TEMPLATE"
       - if: matrix.on == 'Android'
-        working-directory: ../made/my-provider-app
+        working-directory: ../made/my-app
         run: npx expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
       - if: matrix.on == 'iPhone'
-        working-directory: ../made/my-provider-app
+        working-directory: ../made/my-app
         run: |
-          npx expo prebuild -p ios --no-install && grep -A3 associated-domains ios/*/*.entitlements && cd ios && pod install --silent
+          npx expo prebuild -p ios --no-install
+          if [ "$TEMPLATE" = provider-app ]; then grep -A3 associated-domains ios/*/*.entitlements; fi
+          cd ios && pod install --silent
           xcodebuild -workspace *.xcworkspace -scheme "$(basename *.xcworkspace .xcworkspace)" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build

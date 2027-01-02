@@ -1,5 +1,6 @@
 import * as ImagePicker from "expo-image-picker"
 import * as React from "react"
+import { Platform } from "react-native"
 
 import { CameraIcon } from "@/components/opensal/shared/app-icons"
 import { toast } from "@/components/opensal/ui/toast"
@@ -11,7 +12,7 @@ export function InsuranceSheet({ open, onClose, onSaved }: { open: boolean; onCl
   const { profile, change } = useApp(), [company, setCompany] = React.useState(profile.insurer), [member, setMember] = React.useState(profile.member), [photo, setPhoto] = React.useState(false), [wrong, setWrong] = React.useState<string | null>(null)
   const snap = async () => {
     setWrong(null)
-    try { if (!(await ImagePicker.requestCameraPermissionsAsync()).granted) return setWrong("The camera is off for this app. Type the numbers instead."); const shot = await ImagePicker.launchCameraAsync({ quality: 0.7 }); if (!shot.canceled) setPhoto(true) } catch { setWrong("The camera did not open. Type the numbers instead.") }
+    try { if (Platform.OS !== "web" && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return setWrong("The camera is off for this app. Type the numbers instead."); const shot = await ImagePicker.launchCameraAsync({ quality: 0.7 }); if (!shot.canceled) setPhoto(true) } catch { setWrong("The camera did not open. Type the numbers instead.") }
   }
   const save = () => { if (!company.trim() || !member.trim()) return setWrong("Fill in the company and the member number."); change({ insurer: company.trim(), member: member.trim() }); onSaved?.(); onClose(); toast.success("Insurance saved") }
   return (

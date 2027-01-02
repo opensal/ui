@@ -17,7 +17,7 @@ type ConversationProps = { title: string; detail?: string; from: string; aside?:
 
 /** A conversation with the clinic. Words that did not go stay in the box. */
 export function Conversation({ title, detail, from, aside, note, messages, onSend, onAttach, closed }: ConversationProps) {
-  const r = useReply({ onSend }), { top } = useSafeAreaInsets(), { tablet, desk } = useSize(), side = desk ? 40 : tablet ? 28 : 16, log = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
+  const r = useReply({ onSend }), { top } = useSafeAreaInsets(), { tablet, desk } = useSize(), side = desk ? 40 : tablet ? 28 : 16, box = React.useRef<React.ComponentRef<typeof Input>>(null), log = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-background">
       <View className="min-h-15 flex-row items-center gap-2" style={{ marginTop: top, paddingLeft: side - 8, paddingRight: side, paddingTop: desk ? 20 : tablet ? 14 : 8, paddingBottom: 8 }}><Round plain icon={ChevronLeftIcon} label="Back" onPress={() => back(from)} /><View className="min-w-0 flex-1"><Text role="heading" numberOfLines={1} className="text-xl/7 font-semibold">{title}</Text>{detail && <Text className="text-sm/5 text-muted-foreground">{detail}</Text>}</View>{aside}</View>
@@ -37,8 +37,8 @@ export function Conversation({ title, detail, from, aside, note, messages, onSen
       </ScrollView>
       {closed ? <View className="border-t border-border bg-card px-4 py-4.5"><Text className="text-center text-muted-foreground">{closed}</Text></View> : <View className="flex-row items-center gap-2.5 border-t border-border bg-card" style={{ paddingHorizontal: side, paddingTop: 12, paddingBottom: tablet ? 14 : 16 }}>
         {onAttach && <Round icon={PlusIcon} label="Add a photo or file" onPress={onAttach} />}
-        <View className="min-w-0 flex-1"><Input aria-label="Your message" placeholder="Write a message" value={r.text} onChangeText={r.setText} onSubmitEditing={() => void r.send()} submitBehavior="submit" className="rounded-full" /></View>
-        <Pressable role="button" aria-label="Send" aria-disabled={!r.ready} disabled={r.busy} onPress={() => void r.send()} className="size-11 items-center justify-center rounded-full bg-primary active:bg-primary-hover">{r.busy ? <Spinner /> : <Icon icon={ArrowRightIcon} size={22} color="primaryForeground" />}</Pressable>
+        <View className="min-w-0 flex-1"><Input ref={box} aria-label="Your message" placeholder="Write a message" value={r.text} onChangeText={r.setText} onSubmitEditing={() => void r.send()} submitBehavior="submit" className="rounded-full" /></View>
+        <Pressable role="button" aria-label="Send" disabled={r.busy} onPress={() => (r.ready ? void r.send() : box.current?.focus())} className="size-11 items-center justify-center rounded-full bg-primary active:bg-primary-hover">{r.busy ? <Spinner /> : <Icon icon={ArrowRightIcon} size={22} color="primaryForeground" />}</Pressable>
       </View>}
     </KeyboardAvoidingView>
   )

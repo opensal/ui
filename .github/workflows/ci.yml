@@ -16,7 +16,7 @@ jobs:
   check:
     name: Types, registry and browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -37,6 +37,8 @@ jobs:
         run: npm run check:template
       - name: The provider app builds for phones, and works on a phone and a tablet
         run: npm run check:provider-app
+      - name: The apps for patients build for phones, and every button on every screen does something
+        run: npm run check:patient-apps
       - name: The real sign-in works, and nobody gets around it
         run: npm run check:sign-in
       - name: The provider app, with the Full EHR as its server

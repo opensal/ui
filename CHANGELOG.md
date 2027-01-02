@@ -2,8 +2,13 @@
 
 ## Unreleased
 
-Pieces for the apps your patients open.
+Two whole apps for the people you care for, and the pieces they are made of.
 
+- New template `book-a-doctor`: people find a doctor, see prices and free times, and book a visit. `npx @opensal/ui@latest create my-booking-app --template book-a-doctor`.
+- New template `patient-portal`: patients check in, read results in plain words, and look after medicines, messages, bills, forms and family. `npx @opensal/ui@latest create my-patient-portal --template patient-portal`.
+- Both work on phones, tablets and in the browser, light and dark. They are previews with made-up people, and not for real patients. A real build has no made-up people in it, and stops until it has your server.
+- `create` asks for them too. The choice for both of the older ones is now called "Full EHR and Provider app".
+- We pressed every button on every screen of both, on phones, tablets and computers.
 - Twenty new items in a new group, Patient apps, on the web and in React Native: `intro-page`, `scene`, `doctor-card`, `free-times`, `who-pays`, `visit-ticket`, `care-path`, `body-places`, `plain-result`, `dose-list`, `feeling-scale`, `goal-walk`, `choice-cards`, `visit-list`, `done-banner`, `insurance-card`, `trend-line`, `sign-box`, `waiting-room` and `video-visit`.
 - On a wide window `tab-bar` can stand at the left edge with the words beside the icons: `side="wide"`.
 - New drawings that follow light and dark: a small clinic on a hill, a family with their doctor, and wide landscapes for a tablet or a computer.
