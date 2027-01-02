@@ -222,6 +222,7 @@
   "body-places": ["Every place on the drawing is also a button with words, so nobody has to find a dot."],
   "care-path": ["What is done, next and later is said in words to a screen reader, not only shown in color."],
   "choice-cards": ["Nothing is chosen for the person."],
+  "sign-box": ["It starts empty. Only a person can sign or tick."],
   "waiting-room": ["Nobody can join until the clinician let them in."],
   "video-visit": ["Every button says in words whether it is on, and the picture says so when the camera is off."],
   "insurance-card": ["It shows what you pass and keeps nothing."],

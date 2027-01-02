@@ -13,6 +13,7 @@ import { FeelingScale } from "./src/native/patient/feeling-scale"
 import { FreeTimes } from "./src/native/patient/free-times"
 import { GoalWalk } from "./src/native/patient/goal-walk"
 import { InsuranceCard } from "./src/native/patient/insurance-card"
+import { SignBox } from "./src/native/patient/sign-box"
 import { IntroPage } from "./src/native/patient/intro-page"
 import { PlainResult } from "./src/native/patient/plain-result"
 import { Scene } from "./src/native/patient/scene"
@@ -28,7 +29,7 @@ import { CLINIC, CLINIC_WIDE, WELCOME } from "./src/shared/art/clinic"
 import { CLINICIAN, CLINICIANS, FAMILY, PEOPLE } from "./src/shared/art/people"
 import { CalendarIcon, EditIcon, ImmunizationIcon, UserIcon } from "./src/shared/icons"
 import { DropletIcon } from "./src/shared/app-icons"
-import type { BodyPlace, BookedVisit, Choice, Dose, PathStep, PlainPoint } from "./src/shared/patient"
+import { NOT_SIGNED, type BodyPlace, type BookedVisit, type Choice, type Dose, type PathStep, type PlainPoint } from "./src/shared/patient"
 
 const open = (what: string) => { (globalThis as { lastSent?: string }).lastSent = what }
 const Page = ({ top = 0, bottom = 0, children }: Edges & { children: React.ReactNode }) => <ScrollView className="flex-1 bg-background" contentContainerClassName="px-4" contentContainerStyle={{ paddingTop: top + 16, paddingBottom: bottom + 24 }}><View className="w-full max-w-120 self-center">{children}</View></ScrollView>
@@ -128,6 +129,12 @@ function Trend(e: Edges) {
   return <Page {...e}><View className="rounded-card border border-border bg-card p-4"><TrendLine label="Blood pressure at home" points={HOME_BP} /></View></Page>
 }
 
+// sign-box
+function Sign(e: Edges) {
+  const [value, setValue] = React.useState(NOT_SIGNED)
+  return <Page {...e}><SignBox value={value} onValueChange={setValue} /></Page>
+}
+
 // waiting-room
 function Waiting(e: Edges) {
   return <WaitingRoom top={e.top} bottom={e.bottom} title="Dr. Ben is getting ready" detail="Your visit is at 2:10 PM. You are next. Keep this open." picture={(width) => <Picture picture={CLINICIANS.ben} width={width} />} ready onJoin={() => open("join")} onLeave={() => open("leave")} />
@@ -139,4 +146,4 @@ function Video(e: Edges) {
   return <VideoVisit top={e.top} bottom={e.bottom} person={{ id: "ben", name: "Dr. Ben Sample", drawing: CLINICIANS.ben }} self={{ id: "me", name: "Rowan", drawing: FAMILY.rowan }} seconds={252} media={media} onMediaChange={setMedia} caption="Can you show me where it itches?" onNotes={() => open("notes")} onLeave={() => open("leave")} />
 }
 
-export const PATIENTS: Record<string, (e: Edges) => React.ReactNode> = { scene: Land, visitticket: Ticket, carepath: Path, bodyplaces: Body, freetimes: Times, doctorcard: Doctor, plainresult: Result, doselist: Doses, whopays: Cost, feelingscale: Feeling, goalwalk: Walk, intropage: Intro, choicecards: Choose, visitlist: Visits, donebanner: Done, insurancecard: Insurance, trendline: Trend, waitingroom: Waiting, videovisit: Video }
+export const PATIENTS: Record<string, (e: Edges) => React.ReactNode> = { scene: Land, visitticket: Ticket, carepath: Path, bodyplaces: Body, freetimes: Times, doctorcard: Doctor, plainresult: Result, doselist: Doses, whopays: Cost, feelingscale: Feeling, goalwalk: Walk, intropage: Intro, choicecards: Choose, visitlist: Visits, donebanner: Done, insurancecard: Insurance, trendline: Trend, signbox: Sign, waitingroom: Waiting, videovisit: Video }

@@ -26,7 +26,7 @@ function App() {
   const { ready, started } = useApp(), online = useOnline(), { top, bottom } = useSafeAreaInsets(), { tablet, desk } = useSize(), path = usePathname(), place = started || path !== "/" ? placeOf(path) : null
   if (!ready) return <View className="flex-1 bg-background" />
   const bar = place !== null && <TabBar shape={tablet ? "pill" : "rounded"} side={desk ? "wide" : tablet && "block"} head={<Brand words={desk} />} topInset={top} bottomInset={bottom} value={place} onValueChange={toRoot} items={TABS} />
-  return <View className="flex-1 bg-background"><ConnectionBar online={online} top={top}>You can look around. Booking needs a connection.</ConnectionBar><View className="flex-1 flex-row">{tablet && bar}<View className="min-w-0 flex-1"><View className="flex-1"><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }} /></View>{!tablet && bar}</View></View><Toaster short bottom={tablet ? 28 : 92} /></View>
+  return <View className="flex-1 bg-background"><ConnectionBar online={online} top={top}>You can look around. Booking needs a connection.</ConnectionBar><View className="flex-1 flex-row">{tablet && bar}<View className="min-w-0 flex-1"><View className="flex-1"><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }} /></View>{!tablet && bar}</View></View><Toaster short bottom={tablet ? 96 : 148} /></View>
 }
 export default function Layout() {
   if (!useTypeface()) return null

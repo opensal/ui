@@ -198,6 +198,7 @@
     "visit-list": "React appointment list for patients",
     "done-banner": "React success page with a picture",
     "insurance-card": "React health insurance card to show",
+    "sign-box": "React signature box for patients",
     "trend-line": "React line of readings in plain words",
     "waiting-room": "React waiting room for a video visit",
     "video-visit": "React video visit screen for patients"
@@ -344,6 +345,7 @@
     "visit-list": "React Native appointment list",
     "done-banner": "React Native success screen",
     "insurance-card": "React Native health insurance card",
+    "sign-box": "React Native signature box for patients",
     "trend-line": "React Native line of readings in words",
     "waiting-room": "React Native video visit waiting room",
     "video-visit": "React Native video visit for patients"

@@ -7,6 +7,7 @@ import { useTheme } from "@/components/opensal/lib/use-theme"
 import { LocationIcon } from "@/components/opensal/shared/app-icons"
 import { Icon } from "@/components/opensal/ui/icon"
 import { Text } from "@/components/opensal/ui/text"
+import { useSize } from "./parts"
 
 /** A drawing of a town, so the screens work before you choose a map. Put the map of your service in its place, such as react-native-maps, and keep the pins. */
 function Town() {
@@ -19,9 +20,10 @@ function Town() {
   )
 }
 export type Pin = { id: string; label: string; /** For a screen reader. */ says: string; x: number; y: number; picture?: React.ReactNode; on?: boolean; onPress?: () => unknown }
-export function TownMap({ pins, height, children }: { pins: Pin[]; height: number; /** Over the bottom of the map. */ children?: React.ReactNode }) {
+export function TownMap({ pins, height, children }: { pins: Pin[]; /** Without it, the map is tall on a tablet, where nothing sits beside it. */ height?: number; /** Over the bottom of the map. */ children?: React.ReactNode }) {
+  const { tablet, desk } = useSize()
   return (
-    <View className="w-full overflow-hidden rounded-card border border-border" style={{ height }}><Town />
+    <View className="w-full overflow-hidden rounded-card border border-border" style={{ height: height ?? (desk ? 560 : tablet ? 620 : 360) }}><Town />
       {/* The one they chose lies on top. */}
       {[...pins].sort((a, b) => Number(!!a.on) - Number(!!b.on)).map((p) => {
         const look = cn("h-11 flex-row items-center gap-1 rounded-full border border-border-strong bg-card pr-3", p.picture ? "pl-1.25" : "pl-2.5", p.on && "border-primary bg-primary"), inside = <>{p.picture ?? <Icon icon={LocationIcon} color={p.on ? "primaryForeground" : "foreground"} />}<Text numberOfLines={1} className={cn("font-semibold", p.on && "text-primary-foreground")}>{p.label}</Text></>

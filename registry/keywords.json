@@ -195,6 +195,7 @@
   "done-banner": "success confirmation thank you booked paid sent complete checkmark",
   "insurance-card": "member id card payer group wallet show pharmacy front desk flip",
   "trend-line": "history over time sparkline readings home blood pressure weight patient chart",
+  "sign-box": "signature consent draw type name pad esign agree form patient",
   "waiting-room": "telehealth virtual lobby queue join video visit admit",
   "video-visit": "telehealth video call patient side captions mute camera leave check"
 }

@@ -71,5 +71,5 @@ export function TheWay({ id }: { id: string }) {
 }
 const ARRIVING = { door: { icon: DoorIcon, hue: "violet" }, steps: { icon: WheelchairIcon, hue: "green" }, parking: { icon: WalkingIcon, hue: "amber" } } as const
 const Directions = ({ doctor: d }: { doctor: Who }) => d.miles === null ? <Text>{`${d.name} sees people by video only.`}</Text> : (
-  <Two side={<><View><Text className="text-xl/7 font-semibold">{d.clinic}</Text><Text className="text-muted-foreground">{d.address}</Text></View><List>{d.arriving.map((a) => <Row key={a.about} {...ARRIVING[a.about]} title={a.title} detail={a.detail} />)}</List></>}><TownMap height={360} pins={[{ id: d.id, label: d.clinic, says: d.clinic, x: 50, y: 52, on: true }]} /></Two>
+  <Two side={<><View><Text className="text-xl/7 font-semibold">{d.clinic}</Text><Text className="text-muted-foreground">{d.address}</Text></View><List>{d.arriving.map((a) => <Row key={a.about} {...ARRIVING[a.about]} title={a.title} detail={a.detail} />)}</List></>}><TownMap pins={[{ id: d.id, label: d.clinic, says: d.clinic, x: 50, y: 52, on: true }]} /></Two>
 )

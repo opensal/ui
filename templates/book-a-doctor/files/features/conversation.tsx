@@ -13,10 +13,10 @@ import { Text } from "@/components/opensal/ui/text"
 import { back } from "@/lib/go"
 import { Round, useSize, Wrong } from "./parts"
 
-type ConversationProps = { title: string; detail?: string; from: string; aside?: React.ReactNode; /** Over the messages: when to call instead. */ note?: string; messages: ThreadMessage[]; onSend: (text: string, options: SaveOptions) => Sent | Promise<Sent>; onAttach?: () => unknown }
+type ConversationProps = { title: string; detail?: string; from: string; aside?: React.ReactNode; /** Over the messages: when to call instead. */ note?: string; messages: ThreadMessage[]; onSend: (text: string, options: SaveOptions) => Sent | Promise<Sent>; onAttach?: () => unknown; /** It is over: these words stand in place of the box. */ closed?: string }
 
 /** A conversation with the clinic. Words that did not go stay in the box. */
-export function Conversation({ title, detail, from, aside, note, messages, onSend, onAttach }: ConversationProps) {
+export function Conversation({ title, detail, from, aside, note, messages, onSend, onAttach, closed }: ConversationProps) {
   const r = useReply({ onSend }), { top } = useSafeAreaInsets(), { tablet, desk } = useSize(), side = desk ? 40 : tablet ? 28 : 16, log = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-background">
@@ -35,11 +35,11 @@ export function Conversation({ title, detail, from, aside, note, messages, onSen
         ) })}
         <Wrong>{r.error ? `Not sent. ${r.error} Your words are still here.` : null}</Wrong>
       </ScrollView>
-      <View className="flex-row items-center gap-2.5 border-t border-border bg-card" style={{ paddingHorizontal: side, paddingTop: 12, paddingBottom: tablet ? 14 : 16 }}>
+      {closed ? <View className="border-t border-border bg-card px-4 py-4.5"><Text className="text-center text-muted-foreground">{closed}</Text></View> : <View className="flex-row items-center gap-2.5 border-t border-border bg-card" style={{ paddingHorizontal: side, paddingTop: 12, paddingBottom: tablet ? 14 : 16 }}>
         {onAttach && <Round icon={PlusIcon} label="Add a photo or file" onPress={onAttach} />}
         <View className="min-w-0 flex-1"><Input aria-label="Your message" placeholder="Write a message" value={r.text} onChangeText={r.setText} onSubmitEditing={() => void r.send()} submitBehavior="submit" className="rounded-full" /></View>
         <Pressable role="button" aria-label="Send" aria-disabled={!r.ready} disabled={r.busy} onPress={() => void r.send()} className="size-11 items-center justify-center rounded-full bg-primary active:bg-primary-hover">{r.busy ? <Spinner /> : <Icon icon={ArrowRightIcon} size={22} color="primaryForeground" />}</Pressable>
-      </View>
+      </View>}
     </KeyboardAvoidingView>
   )
 }

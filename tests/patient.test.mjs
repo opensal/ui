@@ -5,7 +5,7 @@ import { after, before, test } from "node:test"
 import { createServer } from "vite"
 import { start } from "./server.mjs"
 
-const NAMES = ["scene", "visit-ticket", "care-path", "body-places", "free-times", "doctor-card", "plain-result", "dose-list", "who-pays", "feeling-scale", "goal-walk", "intro-page", "choice-cards", "visit-list", "done-banner", "insurance-card", "trend-line", "waiting-room", "video-visit"]
+const NAMES = ["scene", "visit-ticket", "care-path", "body-places", "free-times", "doctor-card", "plain-result", "dose-list", "who-pays", "feeling-scale", "goal-walk", "intro-page", "choice-cards", "visit-list", "done-banner", "insurance-card", "trend-line", "sign-box", "waiting-room", "video-visit"]
 let app, vite, P
 before(async () => { app = await start(); vite = await createServer({ configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true } }); P = await vite.ssrLoadModule(resolve("registry/shared/patient.ts")) })
 after(async () => { await vite?.close(); await app?.stop() })

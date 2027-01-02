@@ -33,6 +33,7 @@ export const EXAMPLES: Record<string, Other[]> = {
   "done-banner": [["alert", "Alert", "One line of good news."], ["visit-ticket", "Visit ticket", "What they booked."]],
   "insurance-card": [["patient-insurance", "Patient insurance", "To write a plan down and check it."], ["who-pays", "Who pays", "What the plan paid."]],
   "trend-line": [["lab-trend", "Lab trend", "With the lab’s range, for a clinician."], ["plain-result", "Plain result", "The newest one, in words."]],
+  "sign-box": [["sign-words", "Plain-words signing", "To explain it first, part by part."], ["done-banner", "Done", "What they see after."]],
   "waiting-room": [["video-visit", "Video visit for patients", "What opens next."], ["care-path", "Care path", "The steps before the day."]],
   "video-visit": [["waiting-room", "Waiting room", "Before the doctor lets them in."], ["call-note-screen", "Call with a note", "The clinician’s side."]],
   "sample-data": [["empty-state", "Nothing here yet", "When it is connected, and there is nothing to show."], ["alert", "Something they should know", "Information or a problem, in words."]],

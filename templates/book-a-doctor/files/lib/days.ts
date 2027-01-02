@@ -15,6 +15,8 @@ export const isWeekend = (d: Day) => weekday(d) === 0 || weekday(d) === 6
 const say = (d: Day, o: Intl.DateTimeFormatOptions) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...o })
 /** "Wed" */
 export const shortWeekday = (d: Day) => say(d, { weekday: "short" })
+/** "Wednesday" */
+export const longWeekday = (d: Day) => say(d, { weekday: "long" })
 /** "Jan" */
 export const shortMonth = (d: Day) => say(d, { month: "short" })
 /** "Jan 20" */

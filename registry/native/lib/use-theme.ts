@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useColorScheme } from "react-native"
-import { Uniwind } from "uniwind"
+import { ScopedTheme, Uniwind } from "uniwind"
 
 import type { ThemeId } from "../../shared/themes"
 import { theme, themes } from "../theme"
@@ -23,8 +23,14 @@ const watch = (l: () => void) => { listeners.add(l); return () => { listeners.de
 /** Which color theme is on. */
 export const useColorTheme = () => React.useSyncExternalStore(watch, () => now.id, () => now.id)
 
+const Always = React.createContext<"light" | "dark" | null>(null)
+/** Everything inside is dark, whatever the phone is set to: a screen that is locked, a picture on a stage. */
+export const AlwaysDark = ({ children }: { children: React.ReactNode }) => React.createElement(Always.Provider, { value: "dark" }, React.createElement(ScopedTheme, { theme: "dark", children }))
+/** The same, but light: a face on a dark stage, a card that is shown to someone else. */
+export const AlwaysLight = ({ children }: { children: React.ReactNode }) => React.createElement(Always.Provider, { value: "light" }, React.createElement(ScopedTheme, { theme: "light", children }))
+
 /** Token colors as plain values, for places that can't take a class name, such as SVG. */
 export function useTheme(): Colors {
-  const all = React.useSyncExternalStore(watch, () => now, () => now)
-  return all[useColorScheme() === "dark" ? "dark" : "light"]
+  const all = React.useSyncExternalStore(watch, () => now, () => now), phone = useColorScheme() === "dark" ? "dark" : "light", always = React.useContext(Always)
+  return all[always ?? phone]
 }

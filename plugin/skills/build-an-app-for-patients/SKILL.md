@@ -24,6 +24,7 @@ Patients open an app rarely, often worried, and sometimes for somebody else. Sho
 | `dose-list` | The medicines of this part of the day |
 | `feeling-scale` | How they feel, in a check-in |
 | `goal-walk` | How far they are with a goal |
+| `sign-box` | To sign a consent. Ask `signingProblem` before you send it |
 | `insurance-card` | To show at a desk |
 | `done-banner` | After something went well |
 
