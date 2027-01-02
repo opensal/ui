@@ -16,7 +16,7 @@ jobs:
   check:
     name: Types, registry and browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -37,14 +37,34 @@ jobs:
         run: npm run check:template
       - name: The provider app builds for phones, and works on a phone and a tablet
         run: npm run check:provider-app
-      - name: The apps for patients build for phones, and every button on every screen does something
-        run: npm run check:patient-apps
       - name: The real sign-in works, and nobody gets around it
         run: npm run check:sign-in
       - name: The provider app, with the Full EHR as its server
         run: npm run check:connected
       - name: Generated themes are up to date
         run: git diff --exit-code
+
+  # Each app has its own machine, because every button of it is pressed.
+  patient-apps:
+    name: Every button of ${{ matrix.template }}
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [book-a-doctor, patient-portal]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: npm ci && npm run mcp:build && npm run templates
+      - name: It builds for phones, and every button on every screen does something
+        run: npm run check:patient-apps
+        env:
+          TEMPLATE: ${{ matrix.template }}
 
   sign-off:
     name: Commits are signed off
