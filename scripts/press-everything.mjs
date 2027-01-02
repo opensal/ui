@@ -48,8 +48,9 @@ export async function pressEverything({ browser, url, size, scheme = "light", se
   const work = async () => {
     let p; const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, colorScheme: scheme, reducedMotion: "reduce", hasTouch: true, timezoneId: "America/New_York", permissions: [] }); await context.addInitScript(OUTSIDE);
     const left = () => p.evaluate(() => { globalThis.didOutside++ }).catch(() => {}); await context.route((u) => u.origin !== new URL(url).origin && /^http/.test(u.protocol), (route) => { void left(); return route.fulfill({ status: 204 }) }); let errors = [], stuck = false
+    // A browser that a script drives sometimes refuses to open the mail app or the phone, and says so. That is no fault of the page.
     const fresh = async ({ seed, steps }) => {
-      await p?.close(); stuck = false; p = await context.newPage(); errors = []; p.setDefaultTimeout(20000); p.on("pageerror", (e) => errors.push(String(e).slice(0, 300))); p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)) })
+      await p?.close(); stuck = false; p = await context.newPage(); errors = []; p.setDefaultTimeout(20000); p.on("pageerror", (e) => errors.push(String(e).slice(0, 300))); p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|Not allowed to launch '(mailto|tel|sms):/.test(m.text())) errors.push(m.text().slice(0, 300)) })
       const cdp = await context.newCDPSession(p); await cdp.send("Page.enable"); for (const say of ["Page.frameRequestedNavigation", "Page.frameScheduledNavigation"]) cdp.on(say, (e) => { if (/^(tel|sms|mailto):/.test(e.url)) { stuck = true; void left() } })
       await p.goto(url); await start(p, seed); if (seed.at) await go(p, seed.at); if (seed.go) await seed.go(p); await still(p); for (const s of steps) { const e = await marked(p, s); if (!e) throw new Error(`${s.name} is not there`); await e.click(); await still(p) }
     }
