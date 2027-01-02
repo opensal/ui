@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "target": "native",
   "description": "A phone, tablet and web app where patients see their visits, results, medicines, messages and bills, on OpenSal UI and Expo, with sample data.",
-  "ui": "0.13.0",
+  "ui": "0.14.0",
   "items": [
     "alert",
     "body-places",

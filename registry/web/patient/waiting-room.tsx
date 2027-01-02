@@ -28,7 +28,7 @@ function WaitingRoom({ title, detail, picture, ready, onJoin, onLeave, children,
   return (
     <section aria-labelledby={id} {...props} className={cn("relative isolate flex min-h-170 w-full min-w-0 flex-col overflow-hidden bg-office-wall text-base/5.5", className)}>
       <Picture picture={OFFICE} fill className="-z-10" />
-      <div className="p-3"><Button variant="secondary" size="icon" aria-label="Leave" className="bg-card" onClick={onLeave}><Icon icon={CloseIcon} size={22} /></Button></div>
+      <div className="p-3"><Button variant="secondary" size="icon" aria-label="Leave" className="size-11 bg-card" onClick={onLeave}><Icon icon={CloseIcon} size={22} /></Button></div>
       <div aria-hidden="true" className="-mb-7 flex min-h-55 flex-1 items-end justify-center [&>*]:h-auto [&>*]:w-[86%] [&>*]:max-w-97.5">{picture}</div>
       <div className="relative rounded-t-panel bg-background px-5 pt-5.5 pb-5"><div className="mx-auto flex w-full max-w-152 flex-col gap-4">
         <div role="status"><h1 id={id} className="text-[27px]/8 font-semibold tracking-[-0.3px]">{title}</h1><p className="text-muted-foreground">{detail}</p></div>

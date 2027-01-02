@@ -14,7 +14,7 @@ import { Text } from "../ui/text"
 type VideoVisitProps = Insets & { /** The clinician. */ person: Person; self: Person; seconds: number; media: CallMedia; onMediaChange: (media: CallMedia) => void; /** What is being said, from your captions service. */ caption?: string; /** Their own questions, to look at while they talk. */ onNotes?: () => unknown; onLeave: () => unknown }
 
 function Control({ icon, label, on, leave, onPress, pressed }: { icon: IconShape; label: string; on?: boolean; leave?: boolean; pressed?: boolean; onPress: () => unknown }) {
-  return <Pressable role="button" aria-label={label} aria-pressed={pressed} accessibilityState={pressed === undefined ? undefined : { selected: pressed }} onPress={() => void onPress()} className="min-w-15 items-center gap-1 active:opacity-75"><View className={cn("size-13.5 items-center justify-center rounded-full bg-navy-raised", on && "bg-on-solid", leave && "bg-status-critical-surface")}><Icon icon={icon} size={22} color={on ? "navyInk" : "onSolid"} /></View><Text className="text-[13px]/4.5 text-on-solid">{label}</Text></Pressable>
+  return <Pressable role="button" aria-label={label} aria-pressed={pressed} accessibilityState={pressed === undefined ? undefined : { selected: pressed }} onPress={() => void onPress()} className="min-w-0 max-w-18.5 flex-1 items-center gap-1 active:opacity-75"><View className={cn("size-13.5 items-center justify-center rounded-full bg-navy-raised", on && "bg-on-solid", leave && "bg-status-critical-surface")}><Icon icon={icon} size={22} color={on ? "navyInk" : "onSolid"} /></View><Text className="text-center text-[13px]/4.5 text-on-solid">{label}</Text></Pressable>
 }
 
 /** A video visit, for the patient: the clinician large, and five buttons that say what they are. */
@@ -27,7 +27,7 @@ function VideoVisit({ person, self, seconds, media, onMediaChange, caption, onNo
         <Caption media={media} caption={caption} className="absolute inset-x-4 bottom-2.5 mx-auto max-w-152 rounded-inset bg-stage px-3.5 py-2.5" />
       </Feed>
       <View className="items-center pt-3"><Text role="heading" className="font-semibold text-on-solid">{person.name}</Text><Text className="text-navy-mist tabular-nums">{callTime(seconds)}</Text></View>
-      <View className="flex-row justify-center gap-2 px-2 pt-3.5" style={{ paddingBottom: Math.max(22, bottom + 8) }}>
+      <View className="flex-row justify-center px-1 pt-3.5" style={{ paddingBottom: Math.max(22, bottom + 8) }}>
         <Control icon={media.microphone ? MicrophoneIcon : MicrophoneOffIcon} label={media.microphone ? "Sound on" : "Muted"} on={media.microphone} pressed={media.microphone} onPress={set("microphone")} />
         <Control icon={media.camera ? VideoIcon : VideoOffIcon} label={media.camera ? "Camera on" : "Camera off"} on={media.camera} pressed={media.camera} onPress={set("camera")} />
         <Control icon={CaptionsIcon} label="Captions" on={media.captions} pressed={media.captions} onPress={set("captions")} />

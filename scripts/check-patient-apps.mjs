@@ -48,7 +48,7 @@ async function pictures(name) {
   mkdirSync(`docs/public/${name}`, { recursive: true }); const go = (p, path) => p.evaluate((x) => { history.pushState({}, "", x); dispatchEvent(new PopStateEvent("popstate", { state: {} })) }, path)
   for (const colorScheme of ["light", "dark"]) for (const [shot, way] of Object.entries(SHOTS[name])) {
     const [width, height, room] = shot === "tablet" ? [1180, 820, 0] : [390, 797, 47], p = await browser.newPage({ viewport: { width, height }, colorScheme, deviceScaleFactor: 2, reducedMotion: "reduce", timezoneId: "America/New_York" }); p.setDefaultTimeout(9000)
-    await p.goto(U); await APPS[name].start(p, {}); await go(p, typeof way === "string" ? way : "/doctor/ada"); if (typeof way !== "string") { await button(p, "See all free times").waitFor(); await way(p) } await p.waitForTimeout(4500); await p.evaluate(() => document.fonts.ready)
+    await p.goto(U); await APPS[name].start(p, {}); await go(p, typeof way === "string" ? way : "/doctor/ada"); if (typeof way !== "string") { await button(p, "See all free times").waitFor(); await way(p) } await p.waitForTimeout(8000); await p.evaluate(() => document.fonts.ready)
     const png = (await p.screenshot()).toString("base64"), webp = await p.evaluate(async ([data, top]) => { const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height + top; const x = c.getContext("2d"); x.drawImage(i, 0, top); if (top) x.drawImage(i, 0, 0, i.width, 1, 0, 0, i.width, top); return c.toDataURL("image/webp", 0.86).split(",")[1] }, [png, room * 2])
     writeFileSync(`docs/public/${name}/${shot}-${colorScheme}.webp`, Buffer.from(webp, "base64")); await p.close()
   }

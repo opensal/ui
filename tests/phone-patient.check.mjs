@@ -12,14 +12,14 @@ const sent = (p) => p.evaluate(() => globalThis.lastSent ?? ""), button = (p, na
 
 for (const mode of ["light", "dark"]) test(`everything fits and can be pressed in ${mode} mode, from a small phone to a tablet on its side`, async () => {
   const wrong = []
-  for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1180, 820]]) for (const name of SCREENS) {
-    const p = await open(name, { viewport: { width, height }, colorScheme: mode }); await p.locator("#root").getByText(/\S/).first().waitFor(); await p.waitForTimeout(120)
+  for (const name of SCREENS) { const p = await open(name, { viewport: { width: 320, height: 640 }, colorScheme: mode }); await p.locator("#root").getByText(/\S/).first().waitFor(); for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1180, 820]]) {
+    await p.setViewportSize({ width, height }); await p.waitForTimeout(250)
     wrong.push(...(await p.evaluate(() => {
       const out = [], W = document.documentElement.clientWidth, slides = (e) => { for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowX) && q.scrollWidth > q.clientWidth + 1) return true; return false }; if (document.documentElement.scrollWidth > W + 1) out.push("scrolls sideways")
       for (const e of document.querySelectorAll("[role=button], [role=radio], [role=checkbox], button, input, textarea, [role=heading], [role=tab]")) { const r = e.getBoundingClientRect(), n = (e.getAttribute("aria-label") ?? e.textContent).trim(); if (!r.width) continue; if (!slides(e) && (r.left < -1 || r.right > W + 1)) out.push(`off the side: ${n}`); if (!n) out.push(`no name: ${e.outerHTML.slice(0, 80)}`); if (!e.matches("[role=heading]") && r.height < 40) out.push(`too small: ${n}, ${Math.round(r.height)}`) }
       return out
-    })).map((w) => `${name} at ${width}: ${w}`)); await done(p)
-  }
+    })).map((w) => `${name} at ${width}: ${w}`))
+  } await done(p) }
   assert.deepEqual(wrong, [])
 })
 test("a time and a feeling start empty", async () => {

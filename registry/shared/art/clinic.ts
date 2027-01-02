@@ -28,7 +28,7 @@ export const CLINIC_WIDE = widen({ ...HILLS, layers: still(HILLS) }, house(856, 
 /** Somebody in the front row, drawn down to the bottom edge. */
 const stand = (look: PersonLook, x: number, y: number, k: number): PictureShape[] => {
   const t = `translate(${x} ${y}) scale(${k})`
-  return [{ r: [6, 128, 108, 160, 0], fill: look.clothes, t }, ...person(look).layers.flatMap((l) => l.shapes).map((s) => ({ ...s, t }))]
+  return [{ r: [6, 128, 108, 160, 0], fill: look.clothes, t }, ...person(look, "hairNight").layers.flatMap((l) => l.shapes).map((s) => ({ ...s, t }))]
 }
 /** A family and a doctor in front of the clinic, for the first page of an app. The words go under it. */
 export const WELCOME: Picture = { width: 390, height: 520, layers: [
@@ -36,9 +36,9 @@ export const WELCOME: Picture = { width: 390, height: 520, layers: [
   ...still(HILLS).slice(1).map((l) => ({ shapes: l.shapes.map((s) => ({ ...s, t: "translate(-30 70) scale(1.2)" })) })),
   { shapes: [{ r: [0, 370, 390, 150, 0], fill: "sceneGrass" }, ...house(143, 317, 1.15)] },
   { shapes: stand({ skin: "skin2", hair: "hairGrey", clothes: "violet", shirt: "onSolid", bun: true }, -6, 318, 1.15) },
-  { shapes: stand({ skin: "skin3", hair: "hair", clothes: "onSolid", shirt: "primary", bun: true }, 238, 262, 1.35) },
-  { shapes: stand({ skin: "skin2", hair: "hairBrown", clothes: "chart3", shirt: "onSolid" }, 92, 284, 1.45) },
-  { shapes: stand({ skin: "skin2", hair: "hairBrown", clothes: "green", shirt: "onSolid" }, 196, 372, 1.12) },
+  { shapes: stand({ skin: "skin4", hair: "hairNight", clothes: "onSolid", shirt: "primary", bun: true }, 238, 262, 1.35) },
+  { shapes: stand({ skin: "skin2", hair: "hairChestnut", clothes: "chart3", shirt: "onSolid" }, 92, 284, 1.45) },
+  { shapes: stand({ skin: "skin2", hair: "hairChestnut", clothes: "green", shirt: "onSolid" }, 196, 372, 1.12) },
 ] }
 
 /** A tablet and a capsule, as the medicines of a day. */

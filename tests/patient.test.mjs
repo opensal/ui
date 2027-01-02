@@ -17,8 +17,8 @@ for (const edition of ["sdk", "base"]) for (const dark of [false, true]) test(`$
   for (const width of [320, 390, 820, 1440]) for (const name of NAMES) {
     const p = await open(edition, name, { width, dark })
     wrong.push(...(await p.evaluate(() => {
-      const out = [], W = innerWidth; if (document.documentElement.scrollWidth > W) out.push("the page scrolls sideways")
-      for (const e of document.querySelectorAll("button, [role=radio]")) { const r = e.getBoundingClientRect(), n = (e.getAttribute("aria-label") ?? e.textContent).trim(); if (!r.width) continue; if (r.height < 43.5 || r.width < 43.5) out.push(`"${n}" is ${r.width.toFixed()} by ${r.height.toFixed()}`); if (r.left < 0 || r.right > W) out.push(`"${n}" leaves the page`); if (!n) out.push("a button without a name") }
+      const out = [], W = innerWidth, slides = (e) => { for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowX) && q.scrollWidth > q.clientWidth + 1) return true; return false }; if (document.documentElement.scrollWidth > W) out.push("the page scrolls sideways")
+      for (const e of document.querySelectorAll("button, [role=radio]")) { const r = e.getBoundingClientRect(), n = (e.getAttribute("aria-label") ?? e.textContent).trim(); if (!r.width) continue; /* A box to tick is small, and its whole row can be pressed. */ if (e.matches("[role=checkbox]")) { if (!n && !e.labels?.length) out.push("a box without a name"); if (e.parentElement.getBoundingClientRect().height < 43.5) out.push("a low row"); continue } if (r.height < 43.5 || r.width < 43.5) out.push(`"${n}" is ${r.width.toFixed()} by ${r.height.toFixed()}`); if ((r.left < 0 || r.right > W) && !slides(e)) out.push(`"${n}" leaves the page`); if (!n) out.push("a button without a name") }
       return out
     })).map((w) => `${name} at ${width}: ${w}`)); await done(p)
   }

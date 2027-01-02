@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.14.0 (2027-01-02)
 
 Two whole apps for the people you care for, and the pieces they are made of.
 
@@ -13,6 +13,8 @@ Two whole apps for the people you care for, and the pieces they are made of.
 - On a wide window `tab-bar` can stand at the left edge with the words beside the icons: `side="wide"`.
 - New drawings that follow light and dark: a small clinic on a hill, a family with their doctor, and wide landscapes for a tablet or a computer.
 - A new agent skill, `build-an-app-for-patients`.
+- Two apps made on the same computer no longer show each other’s name in a browser.
+- The Book a doctor and Patient portal templates are 0.1.0. The Full EHR template is 0.10.1, and the Provider app template is 0.5.2.
 
 ## 0.13.0 (2027-01-01)
 
