@@ -1,0 +1,31 @@
+name: Vercel probe
+on: { push: { branches: ["try/vercel-probe"] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TEST_TOKEN }}
+      VERCEL_PROJECT_ID: prj_hGAJeSy3t37i4usjnzaAiZkOCjEo
+      VERCEL_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 22 }
+      - run: |
+          test -n "$VERCEL_TOKEN" && echo "key: there" || { echo "key: missing"; exit 1; }
+          api() { curl -s -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com$1"; }
+          api "/v9/projects/$VERCEL_PROJECT_ID" > p.json; node -e 'const p=require("./p.json");console.log(p.name,Object.keys(p).join(" "));console.log(p.autoExposeSystemEnvs,p.ssoProtection,JSON.stringify(p.resourceConfig),p.nodeVersion)'
+          echo "only one project: $(api "/v10/projects" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log(j.projects?j.projects.length:j.error?.code)})')"
+          VERCEL_ORG_ID=$(node -p 'require("./p.json").accountId'); echo "::add-mask::$VERCEL_ORG_ID"; export VERCEL_ORG_ID
+          V="npx --yes vercel@69.12.0"; set +e
+          $V --version; $V whoami; echo "whoami $?"
+          $V env add --help 2>&1 | head -60; $V deploy --help 2>&1 | head -90; $V integration add neon --help 2>&1 | head -60
+          mkdir site && cd site && mkdir -p .opensal && echo "a test" > index.html && echo "S=1" > .env.local && printf 'node_modules\n.env*\n' > .gitignore && echo x > .opensal/x && echo '{"name":"t","scripts":{"vercel-build":"echo probe:$PROBE:${VERCEL:-none}:${VERCEL_PROJECT_PRODUCTION_URL:-none}; mkdir -p public; cp index.html public"}}' > package.json
+          printf 'a "b" #c' | $V env add PROBE --environment production --force --yes; echo "env $?"
+          $V env ls production; echo "ls $?"
+          echo "== dry"; $V deploy --dry --json; echo "dry $?"
+          echo "== deploy"; $V deploy --prod --yes --json --logs > out.json 2> err.txt; echo "deploy $?"; cat out.json; tail -40 err.txt; ls -la . .vercel; cat .gitignore
+          U=$(node -p 'const o=JSON.parse(require("fs").readFileSync("out.json","utf8"));(o.deployment?.url??o.url??"").replace(/^https:\/\//,"")'); $V inspect "$U" --json; echo "inspect $?"
+          curl -s -o /dev/null -w "%{http_code}\n" "https://$U"; curl -s -w "\n%{http_code}\n" https://opensal-deploy-test.vercel.app | tail -3
+          $V logs --help 2>&1 | head -50
