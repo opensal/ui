@@ -180,5 +180,17 @@
   {"name": "library-tile", "title": "Library tile", "description": "A picture of something, its name, and where it works.", "entry": "site/library-tile.tsx"},
   {"name": "flow-lines", "title": "Flow lines", "description": "What connects to what, with a dot that travels along each line.", "entry": "site/flow-lines.tsx"},
   {"name": "site-footer", "title": "Site footer", "description": "Columns of links, the small print, a button that holds everything still, and your name as wide as the page, with a dot that hops along it.", "entry": "site/site-footer.tsx"},
-  {"name": "cookie-choice", "title": "Cookie choice", "description": "A slim bar that asks before analytics start. Accept and Decline look the same, and the page stays usable.", "entry": "site/cookie-choice.tsx"}
+  {"name": "cookie-choice", "title": "Cookie choice", "description": "A slim bar that asks before analytics start. Accept and Decline look the same, and the page stays usable.", "entry": "site/cookie-choice.tsx"},
+  {"name": "scene", "title": "Scene", "description": "A landscape behind the top of a page, such as a clinic on a hill. It follows light and dark, and has its own picture for a wide window.", "entry": "patient/scene.tsx"},
+  {"name": "visit-ticket", "title": "Visit ticket", "description": "A visit as a ticket: who, when and where, with your buttons under it.", "entry": "patient/visit-ticket.tsx"},
+  {"name": "care-path", "title": "Care path", "description": "The steps to a visit: what is done, what is next and what comes later.", "entry": "patient/care-path.tsx"},
+  {"name": "body-places", "title": "Body places", "description": "The parts of a record on a drawing of a body. Each place is a button with words.", "entry": "patient/body-places.tsx"},
+  {"name": "free-times", "title": "Free times", "description": "Free times under morning, afternoon and evening, each with its own sky.", "entry": "patient/free-times.tsx"},
+  {"name": "doctor-card", "title": "Doctor card", "description": "A doctor with their next free times, so one press starts a booking.", "entry": "patient/doctor-card.tsx"},
+  {"name": "plain-result", "title": "Plain result", "description": "One result in plain words first, then an arc that shows where it sits beside the lab’s usual range.", "entry": "patient/plain-result.tsx"},
+  {"name": "dose-list", "title": "Dose list", "description": "The medicines of one part of the day. A person presses each one they took.", "entry": "patient/dose-list.tsx"},
+  {"name": "who-pays", "title": "Who pays", "description": "What a visit costs, and which part insurance pays and which part you pay.", "entry": "patient/who-pays.tsx"},
+  {"name": "feeling-scale", "title": "Feeling scale", "description": "How somebody feels, with a face and a word for each answer. Nothing is chosen for them.", "entry": "patient/feeling-scale.tsx"},
+  {"name": "goal-walk", "title": "Goal walk", "description": "A goal as a walk up a hill. The person goes further with each thing they do.", "entry": "patient/goal-walk.tsx"},
+  {"name": "intro-page", "title": "Intro page", "description": "One page of getting started: a picture, a few words, a question if you have one, and one thing to do.", "entry": "patient/intro-page.tsx"}
 ]

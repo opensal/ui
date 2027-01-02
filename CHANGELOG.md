@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Pieces for the apps your patients open.
+
+- Twelve new items in a new group, Patient apps, on the web and in React Native: `intro-page`, `scene`, `doctor-card`, `free-times`, `who-pays`, `visit-ticket`, `care-path`, `body-places`, `plain-result`, `dose-list`, `feeling-scale` and `goal-walk`.
+- New drawings that follow light and dark: a small clinic on a hill, a family with their doctor, and wide landscapes for a tablet or a computer.
+- A new agent skill, `build-an-app-for-patients`.
+
 ## 0.13.0 (2027-01-01)
 
 Put a Full EHR on your own computer or server with one command.

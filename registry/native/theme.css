@@ -136,6 +136,9 @@
       --color-map-water: #D3E4F5;
       --color-hill-ground: #DCE8D6;
       --color-hill-line: #B9CFB4;
+      --color-scene-house: #FFFFFE;
+      --color-scene-window: #BBD8EF;
+      --color-scene-evening: #E4DBFF;
       --color-scene-sky: #CFE6F5;
       --color-scene-far: #A9C3CF;
       --color-scene-mid: #7FA79A;
@@ -324,6 +327,9 @@
       --color-map-water: #22364C;
       --color-hill-ground: #2B3A31;
       --color-hill-line: #43594A;
+      --color-scene-house: #2F3A53;
+      --color-scene-window: #F2C46C;
+      --color-scene-evening: #2A2651;
       --color-scene-sky: #1F3145;
       --color-scene-far: #3A5264;
       --color-scene-mid: #2E544E;
@@ -527,6 +533,9 @@
   --color-map-water: #D3E4F5;
   --color-hill-ground: #DCE8D6;
   --color-hill-line: #B9CFB4;
+  --color-scene-house: #FFFFFE;
+  --color-scene-window: #BBD8EF;
+  --color-scene-evening: #E4DBFF;
   --color-scene-sky: #CFE6F5;
   --color-scene-far: #A9C3CF;
   --color-scene-mid: #7FA79A;

@@ -123,5 +123,17 @@
   {"name": "lock-screen", "title": "Lock screen", "description": "Locks the app on a phone after a while, also in the background. A face, a finger or the password opens it.", "entry": "signin/lock-screen.tsx"},
   {"name": "confirm-identity", "title": "Is it you?", "description": "Asks for the face, the finger or six numbers once more before signing, from the bottom of the screen.", "entry": "signin/confirm-identity.tsx"},
   {"name": "sign-in-methods", "title": "Sign-in methods", "description": "Someone's passkeys, sign-in app and devices, as a list on a phone.", "entry": "signin/sign-in-methods.tsx"},
-  {"name": "cms-1500", "title": "CMS-1500 claim form", "description": "The whole CMS-1500, version 02/12: on a tablet like the paper, on a phone in six parts. With a check of each box, what goes in it, and the electronic copy.", "entry": ["clinical/cms-1500.tsx", "shared/claims/sample.ts"]}
+  {"name": "cms-1500", "title": "CMS-1500 claim form", "description": "The whole CMS-1500, version 02/12: on a tablet like the paper, on a phone in six parts. With a check of each box, what goes in it, and the electronic copy.", "entry": ["clinical/cms-1500.tsx", "shared/claims/sample.ts"]},
+  {"name": "scene", "title": "Scene", "description": "A landscape behind the top of a page, such as a clinic on a hill. It follows light and dark, and has its own picture for a wide window.", "entry": "patient/scene.tsx"},
+  {"name": "visit-ticket", "title": "Visit ticket", "description": "A visit as a ticket: who, when and where, with your buttons under it.", "entry": "patient/visit-ticket.tsx"},
+  {"name": "care-path", "title": "Care path", "description": "The steps to a visit: what is done, what is next and what comes later.", "entry": "patient/care-path.tsx"},
+  {"name": "body-places", "title": "Body places", "description": "The parts of a record on a drawing of a body. Each place is a button with words.", "entry": "patient/body-places.tsx"},
+  {"name": "free-times", "title": "Free times", "description": "Free times under morning, afternoon and evening, each with its own sky.", "entry": "patient/free-times.tsx"},
+  {"name": "doctor-card", "title": "Doctor card", "description": "A doctor with their next free times, so one press starts a booking.", "entry": "patient/doctor-card.tsx"},
+  {"name": "plain-result", "title": "Plain result", "description": "One result in plain words first, then an arc that shows where it sits beside the lab’s usual range.", "entry": "patient/plain-result.tsx"},
+  {"name": "dose-list", "title": "Dose list", "description": "The medicines of one part of the day. A person presses each one they took.", "entry": "patient/dose-list.tsx"},
+  {"name": "who-pays", "title": "Who pays", "description": "What a visit costs, and which part insurance pays and which part you pay.", "entry": "patient/who-pays.tsx"},
+  {"name": "feeling-scale", "title": "Feeling scale", "description": "How somebody feels, with a face and a word for each answer. Nothing is chosen for them.", "entry": "patient/feeling-scale.tsx"},
+  {"name": "goal-walk", "title": "Goal walk", "description": "A goal as a walk up a hill. The person goes further with each thing they do.", "entry": "patient/goal-walk.tsx"},
+  {"name": "intro-page", "title": "Intro page", "description": "One page of getting started: a picture, a few words, a question if you have one, and one thing to do.", "entry": "patient/intro-page.tsx"}
 ]
