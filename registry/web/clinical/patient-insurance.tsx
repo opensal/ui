@@ -12,7 +12,7 @@ import { HUES } from "../main/parts"
 import { Button } from "../ui/button"
 import { Icon } from "../ui/icon"
 import { Segmented } from "../ui/segmented"
-import { AddressFields, CheckRows, Code, BirthField, DayField, EditPanel, FactGrid, Fields, Group, LongField, Meter, NameFields, newId, Nothing, Notice, oneLine, Part, PickField, PickFile, PRESS, Row, safeHref, SMALL, SwitchRow, TextField, usd, usDate, useWork } from "./insurance-parts"
+import { AddressFields, BirthField, CheckRows, Code, DayField, EditPanel, FactGrid, Fields, FileLimit, Group, LongField, Meter, NameFields, Nothing, Notice, PRESS, Part, PickField, PickFile, Row, SMALL, SwitchRow, TextField, newId, oneLine, safeHref, usDate, usd, useWork } from "./insurance-parts"
 import { Status } from "./status"
 import { Tag } from "./tag"
 
@@ -24,19 +24,20 @@ interface PatientInsuranceProps {
   /** Takes a picture of the card and gives back the address to keep. */ onPicture?: (coverage: Coverage, side: "front" | "back", file: File) => Promise<string>
   /** Who is signed in, for what they put on file. */ me?: string
   /** How old an answer of the insurer may be, in days. */ fresh?: number; className?: string
+  /** The biggest file people can add, in MB. Your server or host may take less than 20. */ fileLimit?: number
 }
 type Open = { what: "plan" | "holder" | "order" | "add" } | { what: "approval"; approval: Approval | null } | { what: "permission"; key: Permission } | null
 const CARDS: Hue[] = ["blue", "violet", "teal", "amber"]
 const stateOf = (c: Coverage, today: string) => { const b = c.benefits; return !counts(c, today) ? (["stale", c.from > today ? "Not started" : "Ended"] as const) : !b ? (["pending", "Not checked"] as const) : b.state === "active" ? (["normal", "Active"] as const) : b.state === "inactive" ? (["high", "Not active"] as const) : (["pending", "No answer"] as const) }
 
 /** Everything about how somebody is insured: their plans in the order they pay, what each one covers, who holds it, approvals, and what to put right before a visit. */
-function PatientInsurance({ profile: p, today, onSave, onAsk, onPicture, me = "You", fresh = 30, className }: PatientInsuranceProps) {
+function PatientInsurance({ profile: p, today, onSave, onAsk, onPicture, me = "You", fresh = 30, fileLimit = 20, className }: PatientInsuranceProps) {
   const all = inOrder(p.coverages), [picked, setPicked] = React.useState(all[0]?.id), c = all.find((x) => x.id === picked) ?? all[0], [open, setOpen] = React.useState<Open>(null), work = useWork(), close = () => setOpen(null)
   const put = (next: Coverage) => onSave!({ ...p, coverages: p.coverages.map((x) => (x.id === next.id ? next : x)) }), checks = c ? checkCoverage(c, { today, days: fresh }) : [], wrong = checks.filter((x) => !x.ok), medicare = all.some((x) => x.kind === "Medicare"), payer = p.first && whoPaysFirst(p.first)
   const fix = (x: InsuranceCheck) => { if (x.part === "benefits") { if (onAsk && c) void work.run(() => onAsk(c), "The insurer could not be asked. Try again.") } else if (x.part === "holder" || x.part === "order") setOpen({ what: x.part }); else if (x.part === "permissions") setOpen({ what: "permission", key: c?.permissions.assign ? "release" : "assign" }); else if (x.part === "plan") setOpen({ what: "plan" }); else document.getElementById(`${id}-${x.part}`)?.scrollIntoView({ block: "center" }) }
   const id = React.useId(), b = c?.benefits
   return (
-    <div className={cn("@container/ins min-w-0 text-sm text-foreground", className)}><div className="flex flex-col gap-4">
+    <FileLimit.Provider value={fileLimit}><div className={cn("@container/ins min-w-0 text-sm text-foreground", className)}><div className="flex flex-col gap-4">
       <div role="group" aria-label={`Plans of ${fullName(p.patient.name)}`} className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 py-1 [scrollbar-width:none] @2xl/ins:grid @2xl/ins:grid-cols-2 @2xl/ins:overflow-visible @5xl/ins:grid-cols-3">
         {all.map((x, i) => { const [kind, words] = stateOf(x, today), hue = HUES[CARDS[i % CARDS.length]], todo = checkCoverage(x, { today, days: fresh }).filter((k) => !k.ok).length; return <button key={x.id} type="button" aria-pressed={x.id === c?.id} onClick={() => setPicked(x.id)} className={cn("flex min-h-44 w-[86%] shrink-0 snap-start flex-col rounded-[24px] border-2 border-transparent p-4.5 text-left @2xl/ins:w-auto", PRESS, hue.surface, x.id === c?.id && "border-ring")}>
           <span className="flex w-full items-start justify-between gap-2"><span className="min-w-0"><b className="block text-[17px]/6 font-semibold break-words">{x.insurer || "New plan"}</b><span className="block break-words">{[x.plan, !x.plan.toLowerCase().includes(x.type.toLowerCase()) && x.type].filter(Boolean).join(", ")}</span></span><Tag tone="neutral" className="shrink-0 bg-card">{rankOf(x.order)}</Tag></span>
@@ -75,7 +76,7 @@ function PatientInsurance({ profile: p, today, onSave, onAsk, onPicture, me = "Y
       {onSave && c && open?.what === "approval" && <ApprovalPanel a={open.approval} onClose={close} onSave={(a) => put({ ...c, approvals: open.approval ? c.approvals.map((x) => (x.id === a.id ? a : x)) : [...c.approvals, a] })} />}
       {onSave && c && open?.what === "permission" && <PermissionPanel k={open.key} who={fullName(p.patient.name)} today={today} onClose={close} onSave={(x) => put({ ...c, permissions: { ...c.permissions, [open.key]: x } })} />}
       {onSave && open?.what === "order" && <OrderPanel all={all} first={p.first} medicare={medicare} onClose={close} onSave={(ids, first) => onSave({ ...p, coverages: p.coverages.map((x) => ({ ...x, order: ids.indexOf(x.id) + 1 })), ...(first && { first: { ...first, on: today, by: me } }) })} />}
-    </div></div>
+    </div></div></FileLimit.Provider>
   )
 }
 

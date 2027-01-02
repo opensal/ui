@@ -68,6 +68,24 @@ It builds the app, starts it with a Postgres of its own, makes the tables and wa
 
 Another host can use the same `Dockerfile`. It needs the settings above, and `DATABASE_URL`. `/api/health` tells it whether the app is well.
 
+## Put it on Vercel
+
+You need an account at [Vercel](https://vercel.com). If you didn't choose it when you made the app, run `npx @opensal/ui host vercel` first. Then:
+
+```
+npm run deploy
+```
+
+It runs Vercel's own tool, which asks you to sign in and to choose a project. It says what it will send and asks once. Then it sends your settings to Vercel's secret store, makes the tables, builds the app and waits until it is well. If there is no database yet, it offers one from Neon in your Vercel account. It is a test app: the patients are made up, and emails are not sent. Read them with `npx vercel logs --since 10m`, then open the link in the one for your account.
+
+- **The settings** are in `.env.local`. After a change, run `npm run deploy` again. Keep `AUTH_SECRET`, with a copy in your password manager.
+- **After your clinic is made**, take `ALLOW_SIGN_UP` away and deploy again, so nobody else can make one. Do it the same day: the address is on the internet.
+- **Your own address**: add it in Vercel, set `APP_URL` to it, and deploy again. Do this before staff make passkeys, because a passkey works at one address only.
+- **Files up to 4 MB.** Vercel refuses more than 4.5 MB at once, and the app says so before anybody sends. On a paid plan Vercel can take 20 MB: turn that on there, and set `UPLOAD_LIMIT=20000000`.
+- **Made-up patients forget.** Vercel can run several copies of the app and stop them between visits, so a change to a made-up patient can be gone at the next page. Staff accounts are in your Postgres, and stay.
+- **If a version is wrong**: `npx vercel rollback` brings the one before back. The tables stay as they are.
+- **Before real patients**, take `OPENSAL_SAMPLE` away, set `SMTP_URL`, and connect your own records. Vercel and your database each need an agreement about patient data, and Vercel's is a paid extra. See the rest of this page.
+
 ## Connect the Provider app
 
 The [Provider app](https://opensal.dev/docs/build/provider-app) is for phones and tablets. Set `EXPO_PUBLIC_SERVER` in that app to the address of this one, such as `https://ehr.example.com`. Nothing else is needed here: staff sign in with the same account and both steps, and see what their rights allow.

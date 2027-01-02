@@ -3,6 +3,7 @@ import "server-only"
 import { source } from "@/data"
 import { some } from "./check"
 import { getSession, isClinic, realSignIn, sampleAllowed, type StaffMember } from "./session"
+import { appUrl } from "./address"
 import { fromPhone } from "./their-headers"
 
 /*
@@ -29,7 +30,7 @@ export function headersOf(request: Request) {
 
 /** One of the few parts of Better Auth a phone needs, asked from here. It gives back what the phone has to keep. A question for a passkey also gives a ticket, which has to come back with the answer. */
 async function better(path: string, body?: object, ticket = "") {
-  const { auth } = await import("./auth"), url = process.env.APP_URL!, mine = fromPhone.getStore()!, h = new Headers({ "content-type": "application/json", origin: new URL(url).origin })
+  const { auth } = await import("./auth"), url = appUrl(), mine = fromPhone.getStore()!, h = new Headers({ "content-type": "application/json", origin: new URL(url).origin })
   for (const k of ["cookie", "user-agent", process.env.IP_HEADER || "x-forwarded-for"]) { const v = mine.get(k); if (v) h.set(k, v) }
   if (TICKET.test(ticket)) h.set("cookie", [h.get("cookie"), ticket].filter(Boolean).join("; "))
   const r = await auth().handler(new Request(`${url}/api/auth/${path}`, { method: body ? "POST" : "GET", headers: h, ...(body && { body: JSON.stringify(body) }) })), jar = unpack(`Bearer ${pack(new Map((mine.get("cookie") ?? "").split("; ").filter(Boolean).map((p) => [p.slice(0, p.indexOf("=")), p.slice(p.indexOf("=") + 1)])))}`)

@@ -41,6 +41,7 @@
     "check:provider-app": "node scripts/check-provider-app.mjs",
     "check:patient-apps": "node scripts/check-patient-apps.mjs",
     "check:docker": "node scripts/check-docker.mjs",
+    "check:vercel": "node scripts/check-vercel.mjs",
     "check:connected": "node scripts/check-connected.mjs",
     "check:sign-in": "node scripts/check-sign-in.mjs",
     "check:phone": "cd apps/expo-example && npm run typecheck && npx expo export --platform web --output-dir dist-web && cd ../.. && node --test tests/phone-*.check.mjs"

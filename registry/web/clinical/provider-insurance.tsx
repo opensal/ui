@@ -11,7 +11,7 @@ import { Initials } from "../main/parts"
 import { Button } from "../ui/button"
 import { Icon } from "../ui/icon"
 import { Segmented } from "../ui/segmented"
-import { AddressFields, CheckRows, Code, BirthField, DayField, EditPanel, FactGrid, Fields, Group, LongField, Meter, newId, Nothing, Notice, oneLine, PaperLink, Part, PickField, PickFile, PRESS, Row, SMALL, SwitchRow, TextField, toCents, usd, usDate } from "./insurance-parts"
+import { AddressFields, BirthField, CheckRows, Code, DayField, EditPanel, FactGrid, Fields, FileLimit, Group, LongField, Meter, Nothing, Notice, PRESS, PaperLink, Part, PickField, PickFile, Row, SMALL, SwitchRow, TextField, newId, oneLine, toCents, usDate, usd } from "./insurance-parts"
 import { Status } from "./status"
 import { Tag } from "./tag"
 
@@ -22,6 +22,7 @@ interface ProviderInsuranceProps {
   /** Who is signed in. They vouch with this name. */ me?: string
   /** Opens your screen for asking an insurer to join. */ onJoin?: (insurer: string) => void
   /** The part to begin with. */ start?: ProviderPart | "all"; className?: string
+  /** The biggest file people can add, in MB. Your server or host may take less than 20. */ fileLimit?: number
 }
 const PARTS: { id: ProviderPart | "all"; name: string; group?: string; icon: IconShape; person?: boolean }[] = [{ id: "all", name: "Overview", icon: CheckIcon }, { id: "who", name: "Who it is", icon: UserIcon }, { id: "licenses", name: "Licenses", icon: PadlockIcon }, { id: "places", name: "Places", icon: HomeIcon }, { id: "billing", name: "Billing and bank", icon: CreditCardIcon }, { id: "joined", name: "Insurers", icon: ImmunizationIcon }, { id: "liability", name: "Liability insurance", icon: FileIcon }, { id: "past", name: "Training and work", group: "Who works here", icon: UsersIcon }, { id: "answers", name: "Questions", icon: InfoIcon }, { id: "papers", name: "Papers", icon: FileIcon }]
 type Item = { list: "licenses"; item: License | null } | { list: "places"; item: PracticePlace | null } | { list: "joined"; item: JoinedPlan | null } | { list: "liability"; item: Liability | null } | { list: "past"; item: PastPart | null } | { list: "hospitals"; item: HospitalRight | null }
@@ -31,12 +32,12 @@ const Ends = ({ to, today, soon }: { to?: string; today: string; soon?: number }
 const Change = ({ label, onClick }: { label: string; onClick: () => void }) => <Button variant="secondary" aria-label={label} onClick={onClick}>Edit</Button>, Add = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) => <Button variant="secondary" onClick={onClick}><Icon icon={PlusIcon} size={18} />{children}</Button>
 
 /** What an insurer asks about a clinician or a clinic, kept once: who they are, licenses, places, billing, insurers, liability, training, questions and papers. It says what runs out before it does. */
-function ProviderInsurance({ profile: p, today, onSave, onPaper, onJoin, me = "", start, className }: ProviderInsuranceProps) {
+function ProviderInsurance({ profile: p, today, onSave, onPaper, onJoin, me = "", start, fileLimit = 20, className }: ProviderInsuranceProps) {
   const [at, setAt] = React.useState<ProviderPart | "all" | null>(start ?? null), now = at ?? "all", [open, setOpen] = React.useState<Open>(null), checks = checkProvider(p, today), ready = readiness(checks), wrong = checks.filter((c) => !c.ok), body = React.useRef<HTMLDivElement>(null), group = p.kind === "group", close = () => setOpen(null)
   const go = (to: ProviderPart | "all" | null) => { setAt(to); requestAnimationFrame(() => body.current?.scrollIntoView({ block: "nearest" })) }, view: View = { p, today, edit: !!onSave, open: setOpen, go, onPaper, onSave, onJoin }, Now = { all: Overview, who: Who, licenses: Licenses, places: Places, billing: Billing, joined: Joined, liability: Cover, past: Past, answers: Answers, papers: Papers }[now], main = p.specialties.find((s) => s.main) ?? p.specialties[0]
   const parts = PARTS.map((x) => ({ ...x, name: group && x.group ? x.group : x.name }))
   return (
-    <div className={cn("@container/ins min-w-0 text-sm text-foreground", className)}><div className="flex flex-col gap-4">
+    <FileLimit.Provider value={fileLimit}><div className={cn("@container/ins min-w-0 text-sm text-foreground", className)}><div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[24px] border border-border bg-card px-4.5 py-4 @2xl/ins:px-5">
         <Initials size={56} hue={group ? "teal" : "blue"}>{p.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?"}</Initials>
         <div className="min-w-0 flex-1 basis-52"><h2 className="text-xl/7 font-semibold tracking-[-0.3px] break-words">{p.name || (group ? "New clinic" : "New clinician")}{p.credentials && `, ${p.credentials}`}</h2><p className="text-muted-foreground">{[main?.name, `NPI ${p.npi || "missing"}`].filter(Boolean).join(", ")}</p></div>
@@ -48,7 +49,7 @@ function ProviderInsurance({ profile: p, today, onSave, onPaper, onJoin, me = ""
         <div ref={body} className={cn("flex min-w-0 scroll-mt-4 flex-col gap-4", !at && "@max-3xl/ins:hidden")}><button type="button" onClick={() => go(null)} className={cn("flex min-h-11 items-center gap-1 self-start rounded-full pr-3 font-semibold text-accent-foreground @3xl/ins:hidden", PRESS)}><Icon icon={ChevronLeftIcon} size={22} />All parts</button><Now {...view} /></div>
       </div>
       {onSave && open && <Panels open={open} p={p} today={today} me={me} onSave={onSave} onClose={close} />}
-    </div></div>
+    </div></div></FileLimit.Provider>
   )
 }
 
@@ -95,8 +96,9 @@ function Past({ p, today, edit, open }: View) {
 }
 const Answers = ({ p, edit, open }: View) => <Part title="Questions every insurer asks" detail="An honest yes with a few words is fine. A wrong no can end a contract." action={edit && <Change label="Edit the answers" onClick={() => open({ what: "answers" })} />}><ul>{(Object.keys(QUESTIONS) as Question[]).map((q) => { const a = p.answers[q]; return <li key={q} className="flex items-start gap-4 border-t border-border py-3"><span className="min-w-0 flex-1">{QUESTIONS[q]}{a?.about && <span className="mt-1.5 block rounded-[14px] bg-background px-3 py-2">{a.about}</span>}</span>{a ? <Tag tone={a.yes ? "pending" : "neutral"}>{a.yes ? "Yes" : "No"}</Tag> : <Status kind="high">Open</Status>}</li> })}</ul></Part>
 function Papers({ p, today, edit, onPaper, onSave }: View) {
+  const most = React.useContext(FileLimit)
   const [kind, setKind] = React.useState<Paper["kind"]>("W-9")
-  return <><Part title="Papers" detail="PDF or picture, up to 20 MB">{p.papers.length ? <ul>{p.papers.map((x) => <Row key={x.id} icon={FileIcon} title={x.kind} detail={<><PaperLink name={x.name} href={x.href} /><span className="block">Added {usDate(x.on)}{x.to && `, valid until ${usDate(x.to)}`}</span></>}>{x.to && <Ends to={x.to} today={today} />}{edit && onSave && <Button variant="secondary" size="sm" aria-label={`Remove ${x.name}`} agentConfirm={`Remove ${x.name} from the profile`} onClick={() => onSave({ ...p, papers: p.papers.filter((y) => y.id !== x.id) })}>Remove</Button>}</Row>)}</ul> : <Nothing>None yet.</Nothing>}</Part>
+  return <><Part title="Papers" detail={`PDF or picture, up to ${most} MB`}>{p.papers.length ? <ul>{p.papers.map((x) => <Row key={x.id} icon={FileIcon} title={x.kind} detail={<><PaperLink name={x.name} href={x.href} /><span className="block">Added {usDate(x.on)}{x.to && `, valid until ${usDate(x.to)}`}</span></>}>{x.to && <Ends to={x.to} today={today} />}{edit && onSave && <Button variant="secondary" size="sm" aria-label={`Remove ${x.name}`} agentConfirm={`Remove ${x.name} from the profile`} onClick={() => onSave({ ...p, papers: p.papers.filter((y) => y.id !== x.id) })}>Remove</Button>}</Row>)}</ul> : <Nothing>None yet.</Nothing>}</Part>
     {edit && onPaper && onSave && <Part title="Add a paper"><div className="@container/fill"><Fields><PickField label="What it is" value={kind} onChange={(k) => setKind(k as Paper["kind"])} options={PAPERS} /><div className="self-end"><PickFile compact label="Choose a file" onFile={async (f) => { const saved = await onPaper(kind, f); await onSave({ ...p, papers: [...p.papers, { id: newId(), kind, name: saved.name, on: today, ...(saved.href && { href: saved.href }) }] }) }} /></div></Fields></div></Part>}</>
 }
 

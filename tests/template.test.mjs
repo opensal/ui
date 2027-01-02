@@ -64,6 +64,33 @@ test("the answers end up in the app: its name, its id, its look and the settings
   assert.match(layout, /"Hanken Grotesk": require\("@expo-google-fonts\/hanken-grotesk\/400Regular/); assert.match(layout, /^setColorTheme\("sand"\)$/m); assert.match(read(web, "components/opensal/colors.css"), /--primary/)
   const plain = make("plain-one"); assert.match(read(plain, ".env.local"), /^APP_NAME="Plain One"$/m); assert.match(tool(box, "create", "both-apps", "--template", REAL).text, /already has files/)
 })
+/** A pretended Vercel tool. It writes down what it is asked, and what it is given. */
+const FAKE = `#!/usr/bin/env node
+const { appendFileSync, readFileSync } = require("node:fs"), a = process.argv.slice(2), send = a[1] === "add" && a[0] === "env" ? readFileSync(0, "utf8") : undefined
+appendFileSync(process.env.FAKE_LOG, JSON.stringify({ a, send }) + "\\n")
+if (a[0] === "env" && a[1] === "list") console.log(JSON.stringify({ envs: JSON.parse(process.env.FAKE_THERE || "[]").map((key) => ({ key, value: "old-secret-value" })) }))
+if (a[0] === "env" && a[2] === process.env.FAKE_REFUSES) { console.error("No: " + send); process.exit(1) }
+if (a[0] === "deploy") { if (process.env.FAKE_BROKEN) process.exit(1); console.log(JSON.stringify({ productionUrl: process.env.FAKE_URL })) }
+`
+test("Vercel gets its settings through its own tool, a person says yes, and no value is ever shown", { skip: process.platform === "win32" }, async () => {
+  const { createServer } = await import("node:http"), { spawn } = await import("node:child_process"), { chmodSync } = await import("node:fs"), site = createServer((q, r) => { r.statusCode = q.url === "/api/health" ? 200 : 404; r.end() }); await new Promise((d) => site.listen(0, d))
+  const app = make(undefined, "--host", "vercel"), env = read(app, ".env.local"), secret = /^AUTH_SECRET=(.*)$/m.exec(env)[1], scripts = JSON.parse(read(app, "package.json")).scripts, log = at(app, "fake.log"), url = `http://localhost:${site.address().port}`
+  assert.match(secret, /^[0-9a-f]{64}$/); assert.equal(scripts.deploy, "node deploy/vercel.mjs"); assert.match(scripts["vercel-build"], /^node db\/setup\.mjs --if-set && next build$/); assert.doesNotMatch(env, /^DB_PASSWORD=./m); assert.match(read(app, ".gitignore"), /^\.vercel$/m)
+  save(app, "fake.cjs", FAKE); chmodSync(at(app, "fake.cjs"), 0o755)
+  const go = async (more = {}, ...args) => { save(app, "fake.log", ""); const c = spawn(process.execPath, ["deploy/vercel.mjs", ...args], { cwd: app, env: { ...process.env, VERCEL_TOOL: at(app, "fake.cjs"), VERCEL_TOKEN: "t", VERCEL_PROJECT_ID: "p", VERCEL_ORG_ID: "o", FAKE_LOG: log, FAKE_URL: url, ...more }, stdio: ["ignore", "pipe", "pipe"] }); let text = ""; c.stdout.on("data", (d) => (text += d)); c.stderr.on("data", (d) => (text += d)); const code = await new Promise((d) => c.on("close", d)), lines = read(app, "fake.log").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)); return { code, text, lines, sent: Object.fromEntries(lines.filter((l) => l.a[1] === "add").map((l) => [l.a[2], l.send])), deployed: lines.some((l) => l.a[0] === "deploy") } }
+  const DB = "postgres://staff:hunter2-made-up@db.example.com/clinic?sslmode=require"
+  let r = await go({}); assert.equal(r.code, 1); assert.match(r.text, /Nobody is here to say yes/); assert.deepEqual(r.sent, {})
+  r = await go({}, "--yes"); assert.equal(r.code, 1); assert.match(r.text, /There is no database/); assert.ok(!r.deployed)
+  save(app, ".env.local", `${env}\nAPP_URL=http://localhost:3000\nDATABASE_URL=${DB}\nMAIL_FROM="Harbor #1 <no-reply@example.com>"\nPORT=3000\n`)
+  r = await go({ FAKE_THERE: '["LIVEKIT_URL","AUTH_SECRET"]' }, "--yes"); assert.equal(r.code, 0, r.text); assert.ok(r.deployed); assert.match(r.text, new RegExp(`It is well: ${url}/sign-up`)); assert.match(r.text, /Still on Vercel, and not in your \.env\.local: LIVEKIT_URL\./)
+  assert.equal(r.sent.AUTH_SECRET, secret); assert.equal(r.sent.DATABASE_URL, DB); assert.equal(r.sent.MAIL_FROM, "Harbor #1 <no-reply@example.com>"); assert.equal(r.sent.UPLOAD_LIMIT, "4000000"); assert.equal(r.sent.IP_HEADER, "x-vercel-forwarded-for"); for (const k of ["APP_URL", "PORT", "DB_PASSWORD"]) assert.ok(!(k in r.sent), k)
+  for (const v of [secret, DB, "hunter2", "old-secret-value"]) { assert.ok(!r.text.includes(v), "said nowhere"); assert.ok(!r.lines.some((l) => l.a.join(" ").includes(v)), "in no command") }
+  // Taking a switch away here turns it off there. And with real patients, only a person can say yes.
+  const safe = read(app, ".env.local").replace(/^ALLOW_SIGN_UP=yes$/m, ""); save(app, ".env.local", safe); r = await go({}, "--yes"); assert.equal(r.code, 0, r.text); assert.equal(r.sent.ALLOW_SIGN_UP, "no"); assert.doesNotMatch(r.text, /\/sign-up/)
+  save(app, ".env.local", safe.replace(/^OPENSAL_SAMPLE=yes$/m, "")); r = await go({}, "--yes"); assert.equal(r.code, 1); assert.match(r.text, /a person has to say yes/); assert.deepEqual(r.sent, {}); save(app, ".env.local", safe)
+  r = await go({ FAKE_REFUSES: "DATABASE_URL" }, "--yes"); assert.equal(r.code, 1); assert.ok(!r.deployed); assert.ok(!r.text.includes("hunter2"), "not in what Vercel answers either")
+  r = await go({ FAKE_BROKEN: "1" }, "--yes"); assert.equal(r.code, 1); assert.match(r.text, /still runs/); site.close()
+})
 test("Docker gets two secrets of its own, which are said nowhere, and nothing that is set is ever changed", () => {
   const name = "in-docker", r = tool(box, "create", name, "--template", REAL, "--host", "docker", "--no-install"), app = join(box, name); assert.ok(r.ok, r.text); assert.match(r.text, /npm run deploy +Run it in Docker/)
   const env = read(app, ".env.local"), value = (t, k) => new RegExp(`^${k}=(.*)$`, "m").exec(t)?.[1], secrets = ["DB_PASSWORD", "AUTH_SECRET"].map((k) => value(env, k)); for (const s of secrets) { assert.match(s, /^[0-9a-f]{48,64}$/); assert.ok(!r.text.includes(s)); for (const f of ["opensal.json", "package.json", "compose.yaml", "Dockerfile"]) assert.ok(!read(app, f).includes(s), f) }

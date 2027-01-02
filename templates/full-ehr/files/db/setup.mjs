@@ -2,6 +2,8 @@
 import { readdirSync, readFileSync } from "node:fs"
 import pg from "pg"
 
+// A try-out of a change at your host can be without a database. The sample sign-in stays shut there.
+if (!process.env.DATABASE_URL && process.argv.includes("--if-set")) { console.log("No DATABASE_URL here, so no tables."); process.exit(0) }
 if (!process.env.DATABASE_URL) { console.error("Set DATABASE_URL to your Postgres first. See the README."); process.exit(1) }
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect()
 try {

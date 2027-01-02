@@ -21,6 +21,10 @@ function WholeApp() {
     <P>Choose Docker when `create` asks where it will run, or run `npx @opensal/ui host docker` later. Then one command builds it and starts it with a database of its own, on your computer or your server.</P>
     <Run label="Start it in Docker">npm run deploy</Run>
     <P>It starts as a test app with made-up patients. The README of your app says how to serve it over https, back it up and stop it.</P>
+    <H2>Put it on Vercel</H2>
+    <P>Choose Vercel when `create` asks where it will run, or run `npx @opensal/ui host vercel` later. Then the same command puts it in your own Vercel account. It uses Vercel's own tool, says what it will send, and asks once. If you have no Postgres yet, it offers one there.</P>
+    <Run label="Put it on Vercel">npm run deploy</Run>
+    <P>Files can have up to 4 MB there, because Vercel refuses more than 4.5 MB at once. The README of your app has the rest.</P>
     <H2>What is in it</H2>
     <List items={["Sign-in with a second step, inviting staff, and what each role may see.", "The day, the calendar, patients, the chart, orders, results and a shared inbox.", "Video visits, intake forms and signing.", "Invoices, card payments, claims, patient and provider insurance, and enrollments.", "Reports, and settings for the clinic, services, hours, devices and appearance."]} />
     <P>For phones and tablets there is a template of its own: see Provider app for phones.</P>

@@ -1,9 +1,10 @@
 import { source } from "@/data"
 import { getSession } from "@/lib/session"
+import { MOST_UPLOAD } from "@/lib/upload"
 
 // Pictures of insurance cards. The sample keeps the last 40 in memory: put them in your own private storage.
 type Card = { type: string; bytes: ArrayBuffer }
-const place = globalThis as typeof globalThis & { sampleCards?: Map<string, Card> }, cards = (place.sampleCards ??= new Map()), TYPES = ["image/jpeg", "image/png", "image/webp"], MOST = 20_000_000
+const place = globalThis as typeof globalThis & { sampleCards?: Map<string, Card> }, cards = (place.sampleCards ??= new Map()), TYPES = ["image/jpeg", "image/png", "image/webp"], MOST = MOST_UPLOAD
 type Where = { params: Promise<{ patient: string; coverage: string; side: string }> }
 /** Null for somebody who may not see this patient. */
 async function allowed({ params }: Where) { const me = await getSession(), { patient, coverage, side } = await params; if (!me || (side !== "front" && side !== "back") || coverage.length > 80) return null; return (await source().insuranceOf(me, patient)) ? `${patient}/${coverage}/${side}` : null }

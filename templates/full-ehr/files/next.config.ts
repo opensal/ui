@@ -4,6 +4,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   // The Dockerfile asks for a folder that runs without the rest of the packages.
   output: process.env.BUILD_FOR === "docker" ? "standalone" : undefined,
+  // The biggest file, in the browser and on the server: see lib/upload.ts. A host that takes less says so in UPLOAD_LIMIT.
+  env: { MOST_UPLOAD: process.env.UPLOAD_LIMIT || "20000000" },
   // A signed form for an insurer can have 20 MB.
   experimental: { serverActions: { bodySizeLimit: "21mb" } },
   // The rule about scripts is in proxy.ts, because it changes with every page.

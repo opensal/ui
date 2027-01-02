@@ -6,6 +6,8 @@ import { betterAuth } from "better-auth"
 import { APIError, createAuthMiddleware } from "better-auth/api"
 import { nextCookies } from "better-auth/next-js"
 import { twoFactor } from "better-auth/plugins/two-factor"
+import { after } from "next/server"
+import { appUrl } from "./address"
 import { SESSION_FIELDS } from "./auth-fields"
 import { db, rows } from "./db"
 import { sendMail } from "./mail"
@@ -34,12 +36,12 @@ type Extra = { strong?: boolean; provedAt?: Date | null; place?: string | null; 
 const has = async (user: string) => (await rows<{ app: boolean; passkey: boolean }>(`select exists(select 1 from "twoFactor" where "userId" = $1 and verified) app, exists(select 1 from passkey where "userId" = $1) passkey`, [user]))[0]
 
 function make() {
-  const url = need("APP_URL"), passkeyHost = new URL(url)
+  const url = appUrl() || need("APP_URL"), passkeyHost = new URL(url)
   return betterAuth({
     appName: NAME, baseURL: url, basePath: "/api/auth", secret: need("AUTH_SECRET", 32), database: db(), telemetry: { enabled: false },
     emailAndPassword: {
       enabled: true, requireEmailVerification: true, autoSignIn: false, minPasswordLength: 12, maxPasswordLength: 128, resetPasswordTokenExpiresIn: HOURS, revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, token }) => { void sendMail(user.email, "Choose a new password", ["Somebody asked for a new password for your account.", `${url}/sign-in/new-password?token=${encodeURIComponent(token)}`, "The link works once, for one hour. If it wasn't you, do nothing. Your password stays as it is."]).catch((e) => console.error("Reset mail failed", e instanceof Error ? e.message : "")) },
+      sendResetPassword: async ({ user, token }) => { const send = () => sendMail(user.email, "Choose a new password", ["Somebody asked for a new password for your account.", `${url}/sign-in/new-password?token=${encodeURIComponent(token)}`, "The link works once, for one hour. If it wasn't you, do nothing. Your password stays as it is."]).catch((e) => console.error("Reset mail failed", e instanceof Error ? e.message : "")); after(send) },
       onPasswordReset: async ({ user }) => { await note("password-reset", { user: user.id }) },
     },
     emailVerification: { expiresIn: HOURS, sendOnSignUp: false, autoSignInAfterVerification: false, sendVerificationEmail: async ({ user, token }) => { await sendMail(user.email, "Is this your email?", ["Press this link to go on with your clinic.", `${url}/api/auth/verify-email?token=${encodeURIComponent(token)}&callbackURL=${encodeURIComponent("/sign-up/checked")}`, "It works for one hour. If it wasn't you, do nothing."]) } },

@@ -25,7 +25,7 @@ npx @opensal/ui <command>
   init                      Set this project up: colors, type and a place for the files
   add <item...>             Add items, and everything they need
   connect <backend>         Add the server route for records: ${Object.keys(BACKENDS).join(", ")}
-  host <docker>             Get an app from create ready to run there. Then \`npm run deploy\`
+  host <docker|vercel>      Get an app from create ready to run there. Then \`npm run deploy\`
   update                    Bring every item to this version of the tool, and a template to its newest one
   status                    What is installed, and which files you changed
   list [words]              Find items, like \`npx @opensal/ui list blood pressure\`
@@ -39,7 +39,7 @@ Options
   --name <"My Clinic">      With create: the name people see
   --app-id <com.you.app>    With create: the id of a phone app in the stores. It can't change after the first release
   --server <https address>  With create: the server a phone app uses
-  --host <docker>           With create: where the web app will run
+  --host <docker|vercel>    With create: where the web app will run
   --extras <a,b>            With create: video, cards, claims, dictation. Writes down the settings they need
   --target <${TARGETS.join("|")}>  web: AI agents can read and operate it. web-base: no agent support.
                                     native: Expo. Chosen once, by init.

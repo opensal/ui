@@ -22,11 +22,11 @@ type Job = { id: string; status: "queued" | "processing" | "completed" | "error"
  * AssemblyAI, with its model for medical words. It works with files, so a stretch takes a few seconds.
  * The file and the words are deleted there as soon as we have them. Set the time your account keeps files to one hour as well, for the day a deletion fails.
  */
-export function assemblyAI({ key, url = "https://api.assemblyai.com", language = "en_us" }: { key: string; url?: string; language?: string }): Speech {
+export function assemblyAI({ key, url = "https://api.assemblyai.com", language = "en_us", later = (work) => void work() }: { key: string; url?: string; language?: string; /** Runs something after the answer is sent. On a host that stops between visits it has to keep the app awake. */ later?: (work: () => Promise<void>) => void }): Speech {
   const ask = async (path: string, more: RequestInit = {}) => { const r = await fetch(`${url}/v2/${path}`, { ...more, cache: "no-store", headers: { authorization: key, ...more.headers }, signal: AbortSignal.timeout(20_000) }); if (!r.ok) throw new Error(`The speech service answered ${r.status}`); return r.json() }
   const gone = (id: string) => ask(`transcript/${id}`, { method: "DELETE" }).then(() => true, () => false)
   /** Once right away. When that fails, a few times more while the words are already on their way. */
-  const forget = async (id: string) => { if (await gone(id)) return; void (async () => { for (const pause of [1000, 5000, 20_000, 60_000]) { await wait(pause); if (await gone(id)) return } console.error("The speech service did not delete a recording. Delete it there by hand:", id) })() }
+  const forget = async (id: string) => { if (await gone(id)) return; later(async () => { for (const pause of [1000, 5000, 20_000, 60_000]) { await wait(pause); if (await gone(id)) return } console.error("The speech service did not delete a recording. Delete it there by hand:", id) }) }
   return {
     name: "AssemblyAI",
     async hear(wav) {

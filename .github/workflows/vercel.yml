@@ -1,0 +1,34 @@
+# Puts a new app on a real Vercel test project with one command, and uses it there. Made-up people only.
+# The key reaches that one project and nothing else. It never runs for a pull request from outside.
+name: Vercel
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["try/vercel*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-test-project
+
+jobs:
+  deploy:
+    name: One command puts a new app on Vercel, and it works there
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run registry && npm run build:demo && npm run site && npm run release:pack && npm run templates
+      - run: npm run check:vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TEST_TOKEN }}
+          VERCEL_PROJECT_ID: prj_hGAJeSy3t37i4usjnzaAiZkOCjEo
+          VERCEL_TELEMETRY_DISABLED: "1"

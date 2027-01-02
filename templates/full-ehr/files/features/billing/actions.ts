@@ -8,6 +8,7 @@ import { payments } from "@/data/connections"
 import { testPayments, type PayStart } from "@/data/payments"
 import { cents, date, fields, number, one, some, text, yes } from "@/lib/check"
 import { requireSession } from "@/lib/session"
+import { appUrl } from "@/lib/address"
 
 const done = () => revalidatePath("/", "layout"), BY = ["Email", "Text", "Patient portal", "Paper mail", "Fax", "Letter", "Print"] as const
 /** Money that comes from a browser is checked field by field. The amounts are added up again on the server. */
@@ -49,5 +50,5 @@ export async function sendCharges(ids: string[]) { if (!Array.isArray(ids) || id
 export async function closeDay(counted: number, note: string) { await source().closeDay(await requireSession(), cents(counted), text(note, 1000)); done() }
 
 /** For somebody with a pay link. It gives the way to pay, and nothing about them. */
-export async function payByLink(code: string): Promise<PayStart | null> { const c = some(code, 60), h = await headers(), host = h.get("host"), at = process.env.APP_URL || (host ? `${h.get("x-forwarded-proto") ?? "http"}://${host}` : ""); return source().payByLink(c, `${at}/pay/${encodeURIComponent(c)}`) }
+export async function payByLink(code: string): Promise<PayStart | null> { const c = some(code, 60), h = await headers(), host = h.get("host"), at = appUrl() || (host ? `${h.get("x-forwarded-proto") ?? "http"}://${host}` : ""); return source().payByLink(c, `${at}/pay/${encodeURIComponent(c)}`) }
 export async function settleLink(code: string, payment: string) { if (!(await source().payPage(some(code, 60)))) return "failed" as const; const s = await source().settlePayment(some(payment, 200)); revalidatePath("/", "layout"); return s }

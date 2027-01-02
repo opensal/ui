@@ -1,5 +1,7 @@
 import "server-only"
 
+import { after } from "next/server"
+
 import { realSignIn, sampleAllowed } from "@/lib/session"
 import { stediClaims } from "./stedi"
 import { testClaims, type Claims } from "./claims"
@@ -37,7 +39,7 @@ export function payments(): Payments {
 export function speech(): Speech | null {
   const { ASSEMBLYAI_API_KEY: key, ASSEMBLYAI_URL: url, ASSEMBLYAI_LANGUAGE: language } = process.env
   if (!key || (realSignIn() && process.env.ASSEMBLYAI_BAA_SIGNED !== "yes")) return null
-  return assemblyAI({ key, url: url || undefined, language: language || undefined })
+  return assemblyAI({ key, url: url || undefined, language: language || undefined, later: after })
 }
 /** Stedi when its key is there, or a test service that sends nothing. */
 export function claims(): Claims {

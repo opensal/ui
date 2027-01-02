@@ -11,6 +11,7 @@ import { LOGGED, note, type Logged } from "@/lib/staff-log"
 import { theirHeaders } from "@/lib/their-headers"
 import type { Settings } from "./settings"
 import type { Source } from "./source"
+import { appUrl } from "@/lib/address"
 import { JOBS, RIGHT_IDS, rightsOf, RULES, type Colleague, type DayHours, type ExtraJob, type Invite, type Job, type License, type Moment, type Reach, type Right, type Rule } from "./team"
 
 /*
@@ -22,7 +23,7 @@ const HUES = ["blue", "violet", "teal", "amber", "green"] as const, WEEK = 7 * 8
 const hash = (token: string) => createHash("sha256").update(token).digest("hex"), secret = () => randomBytes(32).toString("base64url"), low = (e: string) => e.trim().toLowerCase()
 const day = (d: Date | number) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(d), moment = (d: Date) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d)
 const initials = (name: string) => { const w = name.replace(/^Dr\.\s+/, "").trim().split(/\s+/); return ((w[0]?.[0] ?? "?") + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase() }
-const refuse = (why: string): never => { throw new Error(why) }, app = () => process.env.APP_URL ?? ""
+const refuse = (why: string): never => { throw new Error(why) }, app = appUrl
 const step = (title: string, detail: string, state: Moment["state"]): Moment => ({ title, detail, state })
 
 const LINES = `select s.*, i.ends, i.sent, exists(select 1 from "twoFactor" t where t."userId" = s.user_id and t.verified) app, exists(select 1 from passkey p where p."userId" = s.user_id) passkey from staff s left join staff_invite i on i.staff_id = s.id`
